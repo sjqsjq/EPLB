@@ -30,14 +30,16 @@ class _CudaIpcMemHandle(ctypes.Structure):
 
 
 class _IpcRuntime:
-    """Use SGLang's loaded libcudart. Export only dedicated cudaMalloc buffers."""
+    """Bind the engine's libcudart. Export only dedicated cudaMalloc buffers."""
 
-    def __init__(self):
-        from sglang.srt.distributed.device_communicators.cuda_wrapper import CudaRTLibrary
+    def __init__(self, runtime_factory=None):
+        if runtime_factory is None:
+            from sglang.srt.distributed.device_communicators.cuda_wrapper import CudaRTLibrary
 
-        self.runtime = CudaRTLibrary()
-        # Bind the NVIDIA ABI locally. SGLang's shared wrapper also supports
-        # MUSA, which uses a different by-value IPC handle definition.
+            runtime_factory = CudaRTLibrary
+        self.runtime = runtime_factory()
+        # Bind the NVIDIA ABI locally. Cross-platform wrappers may declare
+        # a different size for the by-value IPC handle.
         lib = self.runtime.lib
         ptr = ctypes.c_void_p
         self.get_handle = ctypes.CFUNCTYPE(
@@ -119,10 +121,12 @@ def _aligned(offset):
 class _IpcMigration:
     """Send into private staging over CUDA IPC. Gloo only exchanges CPU metadata."""
 
-    def __init__(self, my_rank, num_local, cap):
-        from sglang.srt.distributed.parallel_state import get_moe_ep_group
+    def __init__(self, my_rank, num_local, cap, *, cpu_group=None, runtime_factory=None):
+        if cpu_group is None:
+            from sglang.srt.distributed.parallel_state import get_moe_ep_group
 
-        self.group = get_moe_ep_group().cpu_group
+            cpu_group = get_moe_ep_group().cpu_group
+        self.group = cpu_group
         self.size = dist.get_world_size(self.group)
         self.rank = my_rank
         self.num_local = num_local
@@ -135,7 +139,7 @@ class _IpcMigration:
             if not torch.version.cuda:
                 raise RuntimeError("CUDA IPC migration requires NVIDIA CUDA")
             self.device = torch.cuda.current_device()
-            self.cuda = _IpcRuntime()
+            self.cuda = _IpcRuntime(runtime_factory)
             bus_id = self.cuda.bus_id(self.device)
             self.stream = torch.cuda.Stream(device=self.device)
         except Exception as exc:
@@ -285,7 +289,7 @@ class _IpcMigration:
         if pointer is not None:
             self.cuda.runtime.cudaFree(pointer)
 
-    def install(self, pending):
+    def install(self, pending, *, discard=False):
         # The intervening forward can use multiple streams, including DeepEP.
         # Joining all local readers/writers here leaves its overlap window intact.
         error = pending.stage_error
@@ -300,6 +304,11 @@ class _IpcMigration:
             # Earlier copies may have been submitted. Terminate the workers
             # together; retrying or freeing a peer export would be unsafe.
             raise RuntimeError(f"CUDA IPC migration failed before commit: {errors}")
+        if discard:
+            # At shutdown there may be no subsequent forward to activate the map.
+            # Leave the live weights unchanged and retire the shared allocation.
+            self.release(pending.peers, pending.pointer)
+            return None
         try:
             for destination, offset in pending.receives:
                 destination.copy_(self.typed_view(pending.buffer, offset, destination))
