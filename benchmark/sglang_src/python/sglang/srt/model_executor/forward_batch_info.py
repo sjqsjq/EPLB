@@ -413,6 +413,8 @@ class ForwardBatch(ForwardBatchDeepSeekMHAMixin):
     padded_static_len: int = -1  # -1 if not padded
     num_token_non_padded: Optional[torch.Tensor] = None  # scalar tensor
     num_token_non_padded_cpu: int = None
+    # On MIXED batches, local prompt rows precede the appended decode rows.
+    pb_prefill_token_count: Optional[int] = None
 
     # For Qwen2-VL
     mrope_positions: torch.Tensor = None
@@ -565,6 +567,8 @@ class ForwardBatch(ForwardBatchDeepSeekMHAMixin):
                 device, non_blocking=True
             )
         ret.num_token_non_padded_cpu = num_tokens
+        if batch.forward_mode.is_mixed() and batch.decoding_reqs is not None:
+            ret.pb_prefill_token_count = num_tokens - len(batch.decoding_reqs)
 
         # For MLP sync
         if batch.global_num_tokens is not None:

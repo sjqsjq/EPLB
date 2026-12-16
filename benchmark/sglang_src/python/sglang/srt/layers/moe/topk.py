@@ -1493,7 +1493,7 @@ def select_experts(
 
     _pb_oeplb_ctrl = get_pb_oeplb_controller()
     if _pb_oeplb_ctrl is not None:
-        _pb_oeplb_ctrl.record_next_layer(topk_ids)
+        _pb_oeplb_ctrl.record_next_layer(topk_ids, layer_id=layer_id)
 
     return StandardTopKOutput(topk_weights, topk_ids, router_logits)
 

@@ -55,13 +55,17 @@ cd /workspace/EPLB/OEPLB/quickstart_a100
 sh deploy_oeplb.sh            # 复制 OEPLB/src/*.py -> sglang/srt/managers/pb_oeplb/，并 diff server_args/model_runner/topk
 ```
 
-然后打两个必需补丁（`patch_sglang.py` **幂等**，可反复运行；会备份原文件）：
+然后运行 `patch_sglang.py`。脚本先检查 SGLang 0.5.6.post2 的源码插入位置并编译改动后的模块，重复运行会跳过已安装的改动。
 
 ```bash
 python3 patch_sglang.py
 ```
 
-`patch_sglang.py` 打的两个补丁：
+运行论文版 AERO 时，在单节点 Qwen3 MoE、TP=EP、DP=1、Triton 后端的启动命令中使用 `--enable-aero`。
+该选项启用按填充行数规划、自适应调度和重叠迁移，不需要再加 `--enable-pb-oeplb`。
+请勿与 SGLang 原生 `--enable-eplb` 或冗余专家搭配。下文的 `--enable-pb-oeplb` 用于复现旧实现。
+
+补丁把采样挂到当前 forward 的起止边界，向控制器传递 MoE 层编号和混合批次中的 prefill token 数。A100 的 Triton 路径使用每次内核调用实际选定的 `BLOCK_SIZE_M`，超过 65,536 行的调用按内核分块分别补齐。默认 `auto` 在支持的配置上启用该信号。指定 `--pb-oeplb-padding-mode padded` 可要求使用补齐工作量。复测历史 raw-count 配置时可设置 `OEPLB_PADDING_MODE=raw`。以下两处路由修复也会随补丁安装。
 
 ### 补丁 A（与 H20 相同）：server_args.py 强制 `ep_dispatch_algorithm='static'`
 `--enable-pb-oeplb` 单独启用时，SGLang 0.5.6.post2 不会自动把 dispatch 设成 static，导致 logical→physical

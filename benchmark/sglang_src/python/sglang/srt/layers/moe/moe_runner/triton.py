@@ -213,6 +213,7 @@ def pre_permute_standard_to_triton(
         use_int4_w4a16=quant_info.use_int4_w4a16,
         per_channel_quant=quant_info.per_channel_quant,
         block_shape=quant_info.block_shape,
+        layer_id=runner_config.layer_id,
     )
 
     running_state["config"] = config

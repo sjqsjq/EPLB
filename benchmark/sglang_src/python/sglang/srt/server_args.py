@@ -620,6 +620,7 @@ class ServerArgs:
     elastic_ep_rejoin: bool = False
 
     # PB-OEPLB (online expert placement load balancer)
+    enable_aero: bool = False
     enable_pb_oeplb: bool = False
     pb_oeplb_threshold_ratio: float = 1.02
     pb_oeplb_max_swaps_per_layer: int = 64
@@ -627,6 +628,9 @@ class ServerArgs:
     pb_oeplb_max_total_swap_layers: int = 94
     pb_oeplb_max_total_ops: int = 300
     pb_oeplb_min_swap_ops: int = 8
+    pb_oeplb_async_migration: bool = False
+    pb_oeplb_migration_staging_mib: Optional[int] = None
+    pb_oeplb_padding_mode: Optional[str] = None
     pb_oeplb_always_record: bool = False
     pb_oeplb_sync_window: int = 8
     pb_oeplb_decay_factor: float = 0.5
@@ -849,6 +853,15 @@ class ServerArgs:
         """
         Orchestrates the handling of various server arguments, ensuring proper configuration and validation.
         """
+
+        if self.enable_aero:
+            # Use the existing integration hooks, not a second placement manager.
+            if self.enable_eplb or self.ep_num_redundant_experts:
+                raise ValueError("--enable-aero requires exclusive placement control and no redundant experts.")
+            if self.ep_dispatch_algorithm not in (None, "static"):
+                raise ValueError("--enable-aero requires static expert dispatch.")
+            self.enable_pb_oeplb = True
+            self.ep_dispatch_algorithm = "static"
 
         self._maybe_download_model_for_runai()
 
@@ -3311,6 +3324,11 @@ class ServerArgs:
                 ) <= envs.SGLANG_MORI_NUM_MAX_DISPATCH_TOKENS_PER_RANK.get(), "SGLANG_MORI_NUM_MAX_DISPATCH_TOKENS_PER_RANK (default 4096) must be larger or equal to chunked_prefill_size"
 
     def _handle_eplb_and_dispatch(self):
+        if self.pb_oeplb_async_migration and not self.enable_pb_oeplb:
+            raise ValueError("--pb-oeplb-async-migration requires --enable-pb-oeplb.")
+        if (self.pb_oeplb_migration_staging_mib is not None
+                and self.pb_oeplb_migration_staging_mib <= 0):
+            raise ValueError("--pb-oeplb-migration-staging-mib must be positive.")
         if self.enable_eplb and (self.expert_distribution_recorder_mode is None):
             self.expert_distribution_recorder_mode = "stat"
             logger.warning(
@@ -5792,8 +5810,20 @@ class ServerArgs:
             "Default is None, which triggers automatic device detection when Mooncake Backend is enabled.",
         )
         # PB-OEPLB (online expert placement load balancer)
+        parser.add_argument("--enable-aero", action="store_true",
+            help="Enable AERO with padded work, adaptive scheduling and staged expert migration.")
         parser.add_argument("--enable-pb-oeplb", action="store_true",
             help="Enable PB-OEPLB (online expert placement load balancer).")
+        parser.add_argument(
+            "--pb-oeplb-padding-mode", choices=("auto", "padded", "raw"), default=None,
+            help="Plan with per-forward padded rows on supported MoE paths (auto), "
+                 "require a supported padded path (padded), or use raw route counts (raw). "
+                 "Defaults to OEPLB_PADDING_MODE or auto.",
+        )
+        parser.add_argument("--pb-oeplb-async-migration", action="store_true",
+            help="Stage expert weights on a separate CUDA stream during the next forward. Requires single-node CUDA IPC.")
+        parser.add_argument("--pb-oeplb-migration-staging-mib", type=int, default=None,
+            help="Per-GPU receive workspace limit for asynchronous migration, in MiB (default: 1024).")
         parser.add_argument("--pb-oeplb-threshold-ratio", type=float,
             default=ServerArgs.pb_oeplb_threshold_ratio, help="Imbalance ratio threshold to trigger a swap.")
         parser.add_argument("--pb-oeplb-max-swaps-per-layer", type=int,

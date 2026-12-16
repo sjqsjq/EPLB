@@ -143,6 +143,7 @@ class SchedulerWeightUpdaterManager:
             self.flush_cache()
 
         if GPU_MEMORY_TYPE_WEIGHTS in tags:
+            self.tp_worker.model_runner.finish_expert_migration_before_weight_update()
             self.stashed_model_static_state = _export_static_state(
                 self.tp_worker.model_runner.model
             )

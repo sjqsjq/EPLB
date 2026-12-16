@@ -16,6 +16,7 @@ import triton.language as tl
 from sglang.srt.environ import envs
 from sglang.srt.layers.moe.moe_runner import MoeRunnerConfig
 from sglang.srt.layers.moe.utils import get_moe_padding_size
+from sglang.srt.managers.pb_oeplb import get_pb_oeplb_controller
 from sglang.srt.server_args import get_global_server_args
 from sglang.srt.utils import (
     cpu_has_amx_support,
@@ -117,6 +118,7 @@ def inplace_fused_experts(
     gemm1_limit: Optional[float] = None,
     filter_expert: bool = True,
     swiglu_limit: Optional[float] = None,
+    layer_id: Optional[int] = None,
 ) -> None:
     fused_experts_impl(
         hidden_states,
@@ -148,6 +150,7 @@ def inplace_fused_experts(
         gemm1_limit,
         filter_expert,
         swiglu_limit=swiglu_limit,
+        layer_id=layer_id,
     )
 
 
@@ -181,6 +184,7 @@ def outplace_fused_experts(
     gemm1_limit: Optional[float] = None,
     filter_expert: bool = True,
     swiglu_limit: Optional[float] = None,
+    layer_id: Optional[int] = None,
 ) -> torch.Tensor:
     return fused_experts_impl(
         hidden_states,
@@ -212,6 +216,7 @@ def outplace_fused_experts(
         gemm1_limit=gemm1_limit,
         filter_expert=filter_expert,
         swiglu_limit=swiglu_limit,
+        layer_id=layer_id,
     )
 
 
@@ -271,6 +276,7 @@ def fused_experts(
             moe_runner_config.gemm1_clamp_limit,
             filter_expert,
             swiglu_limit=moe_runner_config.swiglu_limit,
+            layer_id=moe_runner_config.layer_id,
         )
         return hidden_states
     else:
@@ -303,6 +309,7 @@ def fused_experts(
             gemm1_limit=moe_runner_config.gemm1_clamp_limit,
             filter_expert=filter_expert,
             swiglu_limit=moe_runner_config.swiglu_limit,
+            layer_id=moe_runner_config.layer_id,
         )
 
 
@@ -336,6 +343,13 @@ def _down_moe_use_tma():
     return support_tensor_descriptor()
 
 
+def record_oeplb_triton_block(layer_id: Optional[int], block_size: int) -> None:
+    """Report the M tile chosen for this invocation, including tuned overrides."""
+    controller = get_pb_oeplb_controller()
+    if controller is not None and layer_id is not None:
+        controller.record_padding_block(layer_id, block_size)
+
+
 def _prepare_fused_moe_run(
     hidden_states: torch.Tensor,
     w1: torch.Tensor,
@@ -348,6 +362,7 @@ def _prepare_fused_moe_run(
     use_int4_w4a16: bool,
     per_channel_quant: bool,
     block_shape: Optional[List[int]],
+    layer_id: Optional[int] = None,
 ):
     """Resolve config, down_config, TMA flag, and aligned expert routing ids.
 
@@ -384,9 +399,11 @@ def _prepare_fused_moe_run(
         and down_config.pop("USE_TMA", False)
     )
 
+    block_size = config["BLOCK_SIZE_M"]
     sorted_token_ids, expert_ids, num_tokens_post_padded = moe_align_block_size(
-        topk_ids, config["BLOCK_SIZE_M"], E
+        topk_ids, block_size, E
     )
+    record_oeplb_triton_block(layer_id, block_size)
 
     return (
         config,
@@ -815,6 +832,7 @@ def fused_experts_impl(
     gemm1_limit: Optional[float] = None,
     filter_expert: bool = True,
     swiglu_limit: Optional[float] = None,
+    layer_id: Optional[int] = None,
 ):
     padded_size = padding_size
     if not (use_fp8_w8a8 or use_int8_w8a8) or block_shape is not None or _use_aiter:
@@ -851,6 +869,7 @@ def fused_experts_impl(
         use_int4_w4a16=use_int4_w4a16,
         per_channel_quant=per_channel_quant,
         block_shape=block_shape,
+        layer_id=layer_id,
     )
 
     return _fused_moe_kernel_sequence(

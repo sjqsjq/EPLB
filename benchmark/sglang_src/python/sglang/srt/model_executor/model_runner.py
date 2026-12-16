@@ -1578,6 +1578,16 @@ class ModelRunner(ModelRunnerKVCacheMixin):
             "All ranks are marked as elastic_ep_rejoin."
         )
 
+    def finish_expert_migration_before_weight_update(self):
+        controller = self.pb_oeplb_controller
+        if controller is None or not controller.async_executor.async_migration:
+            return
+        # Administrative requests can run on a stream different from the
+        # forward hook. Drain both old readers and the final install here.
+        torch.cuda.synchronize(self.gpu_id)
+        controller.finish_pending_migration()
+        torch.cuda.synchronize(self.gpu_id)
+
     def update_weights_from_disk(
         self,
         model_path: str,
@@ -1586,6 +1596,7 @@ class ModelRunner(ModelRunnerKVCacheMixin):
         recapture_cuda_graph: bool = False,
     ) -> tuple[bool, str]:
         """Update engine weights in-place from the disk."""
+        self.finish_expert_migration_before_weight_update()
         logger.info(
             f"Update engine weights online from disk begin. "
             f"avail mem={get_available_gpu_memory(self.device, self.gpu_id, empty_cache=False):.2f} GB"
@@ -1831,6 +1842,7 @@ class ModelRunner(ModelRunnerKVCacheMixin):
             "Please call `init_weights_update_group` first."
         )
 
+        self.finish_expert_migration_before_weight_update()
         if load_format == "flattened_bucket":
             return self._update_bucketed_weights_from_distributed(
                 names, dtypes, shapes, group_name
@@ -1903,6 +1915,7 @@ class ModelRunner(ModelRunnerKVCacheMixin):
         named_tensors: List[Tuple[str, Union[torch.Tensor, "LocalSerializedTensor"]]],
         load_format: Optional[str] = None,
     ):
+        self.finish_expert_migration_before_weight_update()
         monkey_patch_torch_reductions()
         if load_format == "flattened_bucket":
             # Handle flattened bucket format
@@ -3032,6 +3045,7 @@ class ModelRunner(ModelRunnerKVCacheMixin):
         # Check piecewies cuda graph
         can_run_graph = (
             self.piecewise_cuda_graph_runner is not None
+            and not (self.pb_oeplb_controller and self.pb_oeplb_controller.requires_eager_routing)
             and self.piecewise_cuda_graph_runner.can_run(forward_batch)
         )
         if can_run_graph:
@@ -3130,6 +3144,8 @@ class ModelRunner(ModelRunnerKVCacheMixin):
         split_forward_count: int = 1,
     ) -> ModelRunnerOutput:
         self.forward_pass_id += 1
+        if self.pb_oeplb_controller is not None:
+            self.pb_oeplb_controller.on_forward_pass_start(forward_batch)
 
         # Try msprob debugger
         if self.msprobe_debugger is not None:
@@ -3221,6 +3237,7 @@ class ModelRunner(ModelRunnerKVCacheMixin):
         can_run_graph = bool(
             mode_check()
             and self.graph_runner
+            and not (self.pb_oeplb_controller and self.pb_oeplb_controller.requires_eager_routing)
             and self.graph_runner.can_run(forward_batch)
         )
 
@@ -3403,6 +3420,7 @@ class ModelRunner(ModelRunnerKVCacheMixin):
 
     def update_weights_from_ipc(self, recv_req):
         """Update weights from IPC for checkpoint-engine integration."""
+        self.finish_expert_migration_before_weight_update()
         try:
             from sglang.srt.checkpoint_engine.checkpoint_engine_worker import (
                 SGLangCheckpointEngineWorkerExtensionImpl,

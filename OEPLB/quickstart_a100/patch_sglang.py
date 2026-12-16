@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Idempotent OEPLB integration patcher for a fresh SGLang 0.5.6.post2 install."""
-import os, sglang, sys
+import os
+import sys
+from importlib.util import find_spec
 
-S = os.path.join(os.path.dirname(sglang.__file__), "srt")
+S = os.path.join(os.path.dirname(find_spec("sglang").origin), "srt")
+updates = {}
 
 def patch(path, edits):
     p = os.path.join(S, path)
@@ -19,8 +22,8 @@ def patch(path, edits):
             src = src.replace(anchor, insert, 1)
         print(f"  [ok]   {path}: inserted '{tag}'")
     if src != orig:
-        open(p, "w").write(src)
-        print(f"  wrote {path}")
+        compile(src, p, "exec")
+        updates[p] = src
 
 # ---- server_args.py ----
 DATACLASS = """
@@ -112,10 +115,53 @@ ARGS = '''
         parser.add_argument("--pb-oeplb-calibration-forwards", type=int,
             default=ServerArgs.pb_oeplb_calibration_forwards, help="Forwards for sensitivity calibration.")'''
 
+# Keep these edits separate from the original PB-OEPLB anchors so an
+# installation that already has the older hooks can also be upgraded.
+AERO_INIT = '''        if self.enable_aero:
+            # Use the existing integration hooks, not a second placement manager.
+            if self.enable_eplb or self.ep_num_redundant_experts:
+                raise ValueError("--enable-aero requires exclusive placement control and no redundant experts.")
+            if self.ep_dispatch_algorithm not in (None, "static"):
+                raise ValueError("--enable-aero requires static expert dispatch.")
+            self.enable_pb_oeplb = True
+            self.ep_dispatch_algorithm = "static"
+
+'''
+AERO_VALIDATION = '''
+        if self.pb_oeplb_async_migration and not self.enable_pb_oeplb:
+            raise ValueError("--pb-oeplb-async-migration requires --enable-pb-oeplb.")
+        if (self.pb_oeplb_migration_staging_mib is not None
+                and self.pb_oeplb_migration_staging_mib <= 0):
+            raise ValueError("--pb-oeplb-migration-staging-mib must be positive.")'''
+
 patch("server_args.py", [
     ("enable_pb_oeplb: bool", "    enable_eplb: bool = False", DATACLASS, "after"),
     ("self.enable_pb_oeplb or", STATIC_OLD, STATIC_NEW, "replace"),
     ('parser.add_argument("--enable-pb-oeplb"', ARG_ANCHOR, ARGS, "after"),
+    ("enable_aero: bool", "    enable_pb_oeplb: bool = False",
+     "\n    enable_aero: bool = False", "after"),
+    ("pb_oeplb_async_migration: bool", "    enable_pb_oeplb: bool = False",
+     "\n    pb_oeplb_async_migration: bool = False", "after"),
+    ("pb_oeplb_migration_staging_mib: Optional[int]", "    enable_pb_oeplb: bool = False",
+     "\n    pb_oeplb_migration_staging_mib: Optional[int] = None", "after"),
+    ("if self.enable_aero:", '        if self.model_path.lower() in ["none", "dummy"]:',
+     AERO_INIT + '        if self.model_path.lower() in ["none", "dummy"]:', "replace"),
+    ("if self.pb_oeplb_async_migration and not self.enable_pb_oeplb:",
+     "    def _handle_eplb_and_dispatch(self):", AERO_VALIDATION, "after"),
+    ('"--enable-aero"', ARG_ANCHOR,
+     '\n        parser.add_argument("--enable-aero", action="store_true",'
+     '\n            help="Enable AERO with padded work, adaptive scheduling and staged expert migration.")', "after"),
+    ('"--pb-oeplb-async-migration"', ARG_ANCHOR,
+     '\n        parser.add_argument("--pb-oeplb-async-migration", action="store_true",'
+     '\n            help="Stage expert weights during the next forward using CUDA IPC.")', "after"),
+    ('"--pb-oeplb-migration-staging-mib"', ARG_ANCHOR,
+     '\n        parser.add_argument("--pb-oeplb-migration-staging-mib", type=int, default=None,'
+     '\n            help="Per-GPU workspace limit for asynchronous migration, in MiB (default: 1024).")', "after"),
+    ("pb_oeplb_padding_mode: Optional[str]", "    enable_pb_oeplb: bool = False",
+     "\n    pb_oeplb_padding_mode: Optional[str] = None", "after"),
+    ('"--pb-oeplb-padding-mode"', ARG_ANCHOR,
+     '\n        parser.add_argument("--pb-oeplb-padding-mode", choices=("auto", "padded", "raw"),'
+     '\n            default=None, help="Select the expert work signal used for placement.")', "after"),
 ])
 
 # ---- model_runner.py ----
@@ -139,15 +185,83 @@ MR_FWD = """
             self.pb_oeplb_controller.on_forward_pass_end(forward_batch)
 """
 
+MR_DRAIN = '''    def finish_expert_migration_before_weight_update(self):
+        controller = self.pb_oeplb_controller
+        if controller is None or not controller.async_executor.async_migration:
+            return
+        # Administrative requests may run on another stream.
+        torch.cuda.synchronize(self.gpu_id)
+        controller.finish_pending_migration()
+        torch.cuda.synchronize(self.gpu_id)
+
+'''
+DRAIN = '        self.finish_expert_migration_before_weight_update()\n'
+
+
+def drain_before(anchor):
+    return DRAIN + anchor, anchor, DRAIN + anchor, "replace"
+
+
 patch("model_executor/model_runner.py", [
     ("self.pb_oeplb_controller = None",
      "        self.expert_location_updater = ExpertLocationUpdater()", MR_INIT, "after"),
+    ("self.pb_oeplb_controller.on_forward_pass_start",
+     "        self.forward_pass_id += 1\n",
+     "\n        if self.pb_oeplb_controller is not None:\n"
+     "            self.pb_oeplb_controller.on_forward_pass_start(forward_batch)\n", "after"),
+    ("requires_eager_routing)\n            and self.graph_runner",
+     "            and self.graph_runner\n            and self.graph_runner.can_run(forward_batch)",
+     "            and not (self.pb_oeplb_controller and self.pb_oeplb_controller.requires_eager_routing)\n"
+     "            and self.graph_runner\n            and self.graph_runner.can_run(forward_batch)", "replace"),
+    ("requires_eager_routing)\n            and self.piecewise_cuda_graph_runner.can_run",
+     "            and self.piecewise_cuda_graph_runner.can_run(forward_batch)",
+     "            and not (self.pb_oeplb_controller and self.pb_oeplb_controller.requires_eager_routing)\n"
+     "            and self.piecewise_cuda_graph_runner.can_run(forward_batch)", "replace"),
     ("self.pb_oeplb_controller.on_forward_pass_end",
      "        if self.eplb_manager is not None:\n            self.eplb_manager.on_forward_pass_end()\n",
      MR_FWD, "after"),
+    ("def finish_expert_migration_before_weight_update(", "    def update_weights_from_disk(",
+     MR_DRAIN + "    def update_weights_from_disk(", "replace"),
+    drain_before('        logger.info(\n            f"Update engine weights online from disk begin. "'),
+    drain_before('        assert group_name in self._model_update_group, ('),
+    drain_before('        monkey_patch_torch_reductions()'),
+    drain_before('        try:\n            from sglang.srt.checkpoint_engine.checkpoint_engine_worker import ('),
+])
+
+patch("managers/scheduler_update_weights_mixin.py", [
+    ("self.tp_worker.model_runner.finish_expert_migration_before_weight_update()",
+     "        if GPU_MEMORY_TYPE_WEIGHTS in tags:",
+     "\n            self.tp_worker.model_runner.finish_expert_migration_before_weight_update()", "after"),
+])
+
+patch("managers/schedule_batch.py", [
+    ("    pb_prefill_token_count: Optional[int] = None",
+     "    reqs: Optional[List[Req]] = None\n    has_grammar: bool = False",
+     "\n    pb_prefill_token_count: Optional[int] = None", "after"),
+    ("pb_prefill_token_count=(", "        return ModelWorkerBatch(\n",
+     "            pb_prefill_token_count=(\n"
+     "                len(self.input_ids) - len(self.decoding_reqs)\n"
+     "                if self.forward_mode.is_mixed() and self.decoding_reqs is not None else None\n"
+     "            ),\n", "after"),
+])
+
+patch("model_executor/forward_batch_info.py", [
+    ("    pb_prefill_token_count: Optional[int] = None",
+     "    nsa_cp_metadata: Optional[NSAContextParallelMetadata] = None",
+     "\n    pb_prefill_token_count: Optional[int] = None", "after"),
+    ("pb_prefill_token_count=batch.pb_prefill_token_count",
+     "        ret = cls(\n            forward_mode=batch.forward_mode,",
+     "\n            pb_prefill_token_count=batch.pb_prefill_token_count,", "after"),
 ])
 
 # ---- topk.py ----
+patch("eplb/expert_location_dispatch.py", [
+    ("layer_id: Optional[int] = None", "    num_physical_experts: int\n",
+     "    layer_id: Optional[int] = None\n", "after"),
+    ("layer_id=layer_id,", "            ep_dispatch_algorithm=ep_dispatch_algorithm,",
+     "\n            layer_id=layer_id,", "after"),
+])
+
 TOPK = """
 
     from sglang.srt.managers.pb_oeplb import get_pb_oeplb_controller
@@ -160,6 +274,46 @@ patch("layers/moe/topk.py", [
     ("get_pb_oeplb_controller",
      "    get_global_expert_distribution_recorder().on_select_experts(topk_ids=topk_ids)",
      TOPK, "after"),
+    ("_pb_oeplb_ctrl.record_next_layer(topk_ids, layer_id=",
+     "_pb_oeplb_ctrl.record_next_layer(topk_ids)",
+     '_pb_oeplb_ctrl.record_next_layer(topk_ids, layer_id=getattr(expert_location_dispatch_info, "layer_id", None))',
+     "replace"),
+])
+
+# In 0.5.6.post2, the fused Triton implementation chooses a new configuration
+# for the final chunk when the batch exceeds 64K rows. Its top-k IDs have
+# already passed through StandardDispatcher's physical-to-local mapping.
+REPORT_TRITON = '''
+
+def record_oeplb_triton_block(block_size, chunk_topk_ids=None, chunk_start=0):
+    controller = get_pb_oeplb_controller()
+    if controller is not None:
+        # The synchronous fused op follows the top-k hook for the same layer.
+        if chunk_topk_ids is None:
+            controller.record_padding_block(None, block_size)
+        else:
+            controller.record_padding_chunk(None, chunk_topk_ids, block_size, chunk_start)
+
+
+'''
+patch("layers/moe/fused_moe_triton/fused_moe.py", [
+    ("from sglang.srt.managers.pb_oeplb import get_pb_oeplb_controller",
+     "from .moe_align_block_size import moe_align_block_size",
+     "\nfrom sglang.srt.managers.pb_oeplb import get_pb_oeplb_controller", "after"),
+    ("def record_oeplb_triton_block(", "def fused_experts_impl(",
+     REPORT_TRITON + "def fused_experts_impl(", "replace"),
+    ("curr_topk_ids if num_tokens > CHUNK_SIZE else None",
+     '            curr_topk_ids, config["BLOCK_SIZE_M"], E\n        )',
+     '\n        record_oeplb_triton_block(\n            config["BLOCK_SIZE_M"],'
+     '\n            curr_topk_ids if num_tokens > CHUNK_SIZE else None, begin_chunk_idx,\n        )', "after"),
+])
+
+patch("layers/moe/token_dispatcher/deepep.py", [
+    ("def normal_expert_alignment()", "logger = logging.getLogger(__name__)",
+     "\n\ndef normal_expert_alignment() -> int:\n"
+     "    return 128 if deep_gemm_wrapper.ENABLE_JIT_DEEPGEMM else 1\n", "after"),
+    ("expert_alignment=normal_expert_alignment()", "expert_alignment=128 if deep_gemm_wrapper.ENABLE_JIT_DEEPGEMM else 1",
+     "expert_alignment=normal_expert_alignment()", "replace"),
 ])
 
 # ---- models/qwen3_moe.py: forward_normal must pass expert-location dispatch ----
@@ -203,4 +357,8 @@ patch("models/qwen2_moe.py", [
      QWEN2_TOPK, "replace"),
 ])
 
+for path, updated in updates.items():
+    with open(path, "w") as output:
+        output.write(updated)
+    print(f"  wrote {path}")
 print("PATCH_DONE")

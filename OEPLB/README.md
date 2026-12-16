@@ -1,5 +1,27 @@
 # OEPLB — Online Expert Placement Load Balancer
 
+## AERO（论文第 4 章，`new` 分支）
+
+新版入口是 `--enable-aero`。单独使用 `--enable-pb-oeplb` 仍运行旧策略。下方历史实验数据不代表新版的实测性能。
+
+使用仓库内的 SGLang 源码，或按 [A100](quickstart_a100/ENVIRONMENT.md) / [H20](quickstart_h20/ENVIRONMENT.md) 的说明为独立环境中的 SGLang 0.5.6.post2 安装补丁。保留原有模型路径和平台参数，将旧的重平衡开关替换为 `--enable-aero`。不要同时开启原生 EPLB 或冗余专家。
+
+| 部署 | 必要条件 |
+|---|---|
+| Qwen3 MoE，DeepEP + DeepGEMM | TP=DP=EP，DP Attention，normal dispatch，内核提供实际行对齐值 |
+| Qwen3 MoE，标准分发 + Triton | TP=EP，DP=1，读取每次内核调用的 `BLOCK_SIZE_M` |
+
+两条路径都需要单节点、一个覆盖所有进程的 EP 组、每卡一个进程、PP=1、Gloo 和 CUDA IPC。无法获得行对齐时拒绝启动，不回退到原始 token 数。尚未接入其他模型的专用后端。
+
+1. `padding_work.py` 按前向汇总有效 Prefill 路由，分片输入先跨卡求和再对齐。Triton 独立处理的分块分别对齐；同层在一个窗口内有多个块大小时，以实际块大小的最大公约数作为规划单位。
+2. `paper_scheduler.py` 按逻辑专家的原始 token 占比计算需求变化，结合填充行数得到的归一化改善空间，在 TRACK、QUIET、RECOVER 之间切换。默认评估窗口为 16、16、8 次全局前向，采样率为 1、1/4、1。`AERO_REGULAR_WINDOW` 和 `AERO_RECOVERY_WINDOW` 可覆盖窗口长度。
+3. `paper_planner.py` 按改善空间筛层、按偏斜度排序，每次接受的交换至少降低一个块的整层峰值。`--pb-oeplb-max-total-ops` 限制搜索步数（默认 300），`--pb-oeplb-min-swap-ops` 设置执行迁移的最少交换对数（默认 8），`--pb-oeplb-min-record-tokens` 设置每次采集的最少有效 token 数（默认 32）。
+4. `controller.py` 将计划交给 `async_swapper.py`。权重和量化参数传输与下一次前向重叠，完成后统一切换布局和统计。任一卡暂存需求超过 `--pb-oeplb-migration-staging-mib`（默认每卡 1024 MiB）时，整份计划跳过，保留当前布局。日志中的 `swaps` 是计划数量，实际提交以 `swap(s) done` 为准。
+
+在 Git 仓库根目录运行 `python3 -B -m unittest discover -s OEPLB/tests -v`。双进程测试需要可用的本机回环网络；CUDA IPC 测试需要具备相应硬件的环境。
+
+## 旧版 PB-OEPLB 及历史实验
+
 在线事件驱动的 MoE expert placement 微调器，在 SGLang 推理服务运行时动态调整 expert 物理位置，降低 GPU 间负载不均衡。**当前部署版本 v0.11**（本地计数器触发 + 物理空间直接记录 + 指数衰减代替硬清零），支持 DP+EP 混合并行、DeepEP low_latency 模式。
 
 ## ⚡ 核心结论（2026-07-15 严格验证，请优先看这个，其余章节多为历史过程记录）

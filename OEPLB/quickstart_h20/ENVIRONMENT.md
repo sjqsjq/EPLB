@@ -88,13 +88,38 @@ SGLANG_PATH=$(python3 -c "import sglang,os; print(os.path.dirname(sglang.__file_
 mkdir -p $SGLANG_PATH/srt/managers/pb_oeplb
 cp OEPLB/src/*.py $SGLANG_PATH/srt/managers/pb_oeplb/
 
-# 2. Patch SGLang三个文件（参考 OEPLB/README.md "SGLang 集成" 章节）
-# - server_args.py: 加CLI参数(enable-pb-oeplb等)
-# - model_executor/model_runner.py: initialize()创建controller, forward()尾部调on_forward_pass_end
-# - layers/moe/topk.py: select_experts()后调record_next_layer
+# 2. 在刚安装的 SGLang 0.5.6.post2 上接入前向起止、路由和后端对齐信息
+python3 OEPLB/quickstart_a100/patch_sglang.py
 ```
 
 **注意**: 每次修改 `OEPLB/src/` 后要重新 `cp` 到 sglang 路径（没有symlink）。
+
+运行论文版 AERO 时，在单节点 Qwen3 MoE FP8、TP=DP=EP、DP Attention、DeepEP normal 和 DeepGEMM 的启动命令中使用 `--enable-aero`。
+该选项启用按填充行数规划、自适应调度和重叠迁移，不需要再加 `--enable-pb-oeplb` 或 `--pb-oeplb-async-migration`。
+请勿与 SGLang 原生 `--enable-eplb` 或冗余专家搭配。以下关于可选开关的说明针对旧实现。
+
+使用 `--pb-oeplb-padding-mode padded` 可以要求规划器按填充后的行数计算负载。
+在 H20 的 Qwen3 FP8 / DeepEP normal 路径上，对齐粒度取自 dispatch。
+各卡先合计同一次采样 Prefill 中发往同一专家的有效 token 数，再分别向上对齐，最后在窗口内求和。
+采样步骤需要执行路由钩子，会绕过 CUDA 图回放。默认的 `auto` 模式在识别到受支持的后端时启用这条路径。
+
+使用本仓库的 SGLang 集成版本或以上脚本补丁时，可以在旧版启动命令上追加
+`--pb-oeplb-async-migration`（同时启用 `--enable-pb-oeplb`）。
+异步路径面向单机、整个进程组参与 EP、每个逻辑专家只有一个物理槽的 NVIDIA GPU 部署。
+按计划分配的暂存空间默认每卡最多 1024 MiB，可用
+`--pb-oeplb-migration-staging-mib` 调整。任一 rank 超过上限时，全组跳过该计划。
+跨卡传输从一次 forward 的末尾开始，下一次 forward 仍使用原布局；在其结束时等待传输并安装新权重和映射。
+移植到其他 SGLang 版本时，还应同步移植本仓库 ModelRunner 的权重更新和权重内存释放钩子，
+在这些管理操作前完成待提交的迁移。
+
+在安装目标 SGLang 环境的单节点上，从仓库根目录运行双卡回归：
+
+```bash
+torchrun --standalone --nproc-per-node=2 OEPLB/tests/test_async_swap_cuda.py
+```
+
+该测试比较迁移前后的专家权重、量化参数与固定输入的计算结果。评估实际重叠时，在完整服务上用
+Nsight Systems 对照迁移流的跨卡拷贝与推理流的算子时间线，并在相同请求流上比较两种模式的吞吐与延迟。
 
 ### 3.1 关键 bug 修复：ep_dispatch_algorithm 强制为 static
 

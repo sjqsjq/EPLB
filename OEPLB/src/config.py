@@ -1,5 +1,7 @@
 import os
 from dataclasses import dataclass
+from importlib import import_module
+from typing import Optional, Tuple
 
 
 def _f(server_args, attr: str, env: str, default: float) -> float:
@@ -99,10 +101,37 @@ class PBOEPLBConfig:
     warmup_forwards: int = 10
     sample_interval: int = 1
 
+    # One receive workspace per participating GPU during an IPC transaction.
+    async_migration: bool = False
+    migration_staging_mib: int = 1024
+
+    # auto selects padded work only on recognized execution and routing paths.
+    padding_mode: str = "auto"
+    enable_aero: bool = False
+    regular_window: int = 16
+    recovery_window: int = 8
+
+    def __post_init__(self):
+        if not self.enable_aero:
+            return
+        if self.always_record or self.padding_mode not in ("auto", "padded"):
+            raise ValueError("AERO requires Prefill-only collection and padded rows")
+        if self.min_swap_ops < 1 or self.max_total_ops < 0 or self.min_record_tokens < 0:
+            raise ValueError("Invalid AERO migration, search or recording limit")
+        self.enabled = True
+        self.padding_mode = "padded"
+        self.async_migration = True
+        self.sample_interval = 1
+
     @classmethod
     def from_server_args(cls, server_args):
         return cls(
-            enabled=server_args.enable_pb_oeplb,
+            enabled=getattr(server_args, 'enable_pb_oeplb', False),
+            enable_aero=getattr(server_args, 'enable_aero', False),
+            regular_window=int(os.environ.get('AERO_REGULAR_WINDOW', 16)),
+            recovery_window=int(os.environ.get('AERO_RECOVERY_WINDOW', 8)),
+            padding_mode=(getattr(server_args, "pb_oeplb_padding_mode", None)
+                          or os.environ.get("OEPLB_PADDING_MODE", "auto")),
             # Core (CLI → env-var fallback)
             threshold_ratio=getattr(server_args, 'pb_oeplb_threshold_ratio', 1.02),
             max_swaps_per_layer=getattr(server_args, 'pb_oeplb_max_swaps_per_layer', 64),
@@ -138,4 +167,91 @@ class PBOEPLBConfig:
             # Tuning (env-var only)
             warmup_forwards=int(os.environ.get('OEPLB_WARMUP_FORWARDS', 10)),
             sample_interval=int(os.environ.get('OEPLB_SAMPLE_INTERVAL', 1)),
+            async_migration=_b(server_args, 'pb_oeplb_async_migration',
+                               'OEPLB_ASYNC_MIGRATION', False),
+            migration_staging_mib=(
+                int(os.environ.get('OEPLB_MIGRATION_STAGING_MIB', 1024))
+                if getattr(server_args, 'pb_oeplb_migration_staging_mib', None) is None
+                else server_args.pb_oeplb_migration_staging_mib
+            ),
         )
+
+
+def resolve_padding_alignment(cfg: PBOEPLBConfig, model_runner) -> Tuple[str, Optional[int], bool]:
+    """Return the work source, fixed tile (if any), and whether routes are replicated."""
+    if cfg.padding_mode not in ("auto", "raw", "padded"):
+        raise ValueError(f"Unknown PB-OEPLB padding mode: {cfg.padding_mode!r}")
+    raw = ("raw", None, False)
+    if cfg.padding_mode == "raw":
+        return raw
+
+    import torch
+
+    args = model_runner.server_args
+    model = getattr(model_runner, "model_config", None)
+    quantization = getattr(model, "quantization", None)
+    hf = getattr(model, "hf_config", None)
+    ep = getattr(args, "ep_size", 1)
+    dp = getattr(args, "dp_size", 1)
+    a2a = getattr(args, "moe_a2a_backend", None)
+    runner = getattr(args, "moe_runner_backend", None)
+    mode = getattr(args, "deepep_mode", None)
+    # The chunk reducer owns exactly one EP group. Two-batch overlap can run
+    # multiple differently shaped expert GEMMs inside a single sampled forward.
+    if (getattr(model_runner, "device", None) != "cuda" or torch.version.hip is not None
+            or getattr(hf, "model_type", None) != "qwen3_moe"
+            or getattr(args, "model_impl", "auto") not in ("auto", "sglang")
+            or quantization not in (None, "fp8") or getattr(args, "kt_weight_path", None)):
+        reason = "requires the CUDA Qwen3 MoE BF16 or FP8 execution path"
+    elif (ep <= 1 or getattr(args, "tp_size", None) != ep
+          or getattr(args, "pp_size", 1) != 1 or getattr(args, "moe_dp_size", 1) != 1
+          or getattr(args, "attn_cp_size", 1) != 1
+          or getattr(args, "enable_two_batch_overlap", False)
+          or getattr(args, "enable_pdmux", False) or getattr(args, "elastic_ep_backend", None)
+          or getattr(args, "speculative_algorithm", None)):
+        reason = "requires one TP=EP group and one expert invocation per layer per forward"
+    elif a2a == "deepep" and (
+        runner == "deep_gemm" or (runner == "auto" and quantization == "fp8")
+    ):
+        # Fp8MoEMethod.create_moe_runner in both supported SGLang releases
+        # selects DeepGEMM for auto + DeepEP when JIT DeepGEMM is enabled.
+        # The normal dispatcher below reads that same flag to choose its tile.
+        if dp != ep or not getattr(args, "enable_dp_attention", False):
+            reason = "DeepEP histogram reduction requires one DP-attention shard per EP rank"
+        elif os.environ.get("SGLANG_SCHEDULER_SKIP_ALL_GATHER", "").lower() in (
+            "true", "1", "yes", "y"
+        ):
+            reason = "DeepEP sampling requires the scheduler's common prefill/decode phase"
+        elif mode != "normal" and not (mode == "auto" and not cfg.always_record):
+            reason = "the masked low-latency DeepGEMM path has no normal-dispatch row alignment"
+        else:
+            try:
+                from sglang.srt.layers.moe.token_dispatcher.deepep import normal_expert_alignment
+            except ImportError:
+                reason = "installed DeepEP dispatcher does not expose its normal row alignment"
+            else:
+                block_size = normal_expert_alignment()
+                if block_size > 1:
+                    return "fixed", block_size, False
+                reason = "contiguous grouped DeepGEMM alignment is disabled on this worker"
+    elif a2a == "none" and runner in ("triton", "auto") and dp == 1:
+        # The unquantized and FP8 native CUDA methods both select Triton for
+        # auto + standard dispatch after ServerArgs' platform overrides.
+        # Qwen3's LayerCommunicator gathers FULL hidden states before routing
+        # in this configuration. Every rank observes the same physical routes.
+        for module_name in (
+            "sglang.srt.layers.moe.moe_runner.triton_utils.fused_moe",
+            "sglang.srt.layers.moe.fused_moe_triton.fused_moe",  # SGLang 0.5.6.post2
+        ):
+            try:
+                module = import_module(module_name)
+            except ImportError:
+                continue
+            if callable(getattr(module, "record_oeplb_triton_block", None)):
+                return "dynamic", None, True
+        reason = "installed Triton runner does not report its selected BLOCK_SIZE_M"
+    else:
+        reason = f"unrecognized routing/runner combination: a2a={a2a}, runner={runner}, dp={dp}"
+    if cfg.padding_mode == "padded":
+        raise ValueError(f"Cannot enable PB-OEPLB padded work: {reason}")
+    return raw

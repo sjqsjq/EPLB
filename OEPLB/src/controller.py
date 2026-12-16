@@ -3,68 +3,25 @@ import math
 import time
 import torch
 import torch.distributed
-import traceback
 
-from sglang.srt.managers.pb_oeplb.config import PBOEPLBConfig
-from sglang.srt.managers.pb_oeplb.rebalancer import try_build_swap_plan
-from sglang.srt.managers.pb_oeplb.async_swapper import AsyncSwapExecutor
-from sglang.srt.managers.pb_oeplb.fast_metadata import fast_init_by_mapping
+from .config import PBOEPLBConfig, resolve_padding_alignment
+from .padding_work import PaddingWorkAccumulator
+from .paper_planner import build_swap_plan, compute_headroom
+from .paper_scheduler import PaperScheduler
+from .rebalancer import try_build_swap_plan
+from .async_swapper import AsyncSwapExecutor, final_slot_sources
+from .fast_metadata import fast_init_by_mapping
 
 logger = logging.getLogger(__name__)
 
 
 
 class PBOEPLBController:
-    """
-    在线 MoE expert 负载均衡状态机：周期性检查各 rank 的专家负载不均衡度，
-    超过阈值时通过 rank 间 P2P 交换物理专家权重来纠正。当前架构的关键设计点：
+    """Sample expert routes and publish placement changes at forward boundaries.
 
-    1. 本地计数器触发，零额外通信。每个 rank 只看自己的本地 forward 计数器
-       (`_steps_since_last_check`) 判断"是否到 sync_window"，不需要每次
-       forward 都做跨 rank 共识。这样做是安全的：forward pass 本身就是
-       DP+EP 全体 rank 隐式同步的（即使是 IDLE batch，每个 rank 每个 global
-       forward step 也恰好调用一次 `on_forward_pass_end`），所以本地计数器
-       天然和其他 rank 保持一致，不需要额外的 all_reduce 来对齐"什么时候
-       检查"。每 `sync_window` 个 forward 才做一次 all_reduce(SUM)，这一次
-       collective 同时完成"聚合全局负载"和"判断是否积累够 token"两件事，
-       不需要单独一轮"是否ready"的共识。这个设计对齐了 SGLang 官方 EPLB
-       自己的本地计数器触发机制(`eplb_manager.py`)。
-
-    2. 物理空间直接记录，最小化 hot path 开销。`record_next_layer` 直接对
-       physical slot 做一次 `scatter_add_`，不做逐次的物理↔逻辑 id 转换、
-       不做 clamp_、不做单独的 bincount+add_。物理转逻辑的转换只在每个
-       sync_window 做一次向量化批处理（覆盖所有层），而不是每个 prefill
-       batch 每层都做一次。这样设计的原因：更早期的写法每次
-       `record_next_layer` 调用要花 ~800-1000us（reshape+long()+clamp_+
-       fancy-index gather+bincount+add_，5-6 次独立 CUDA kernel launch，
-       每次都要在单线程 CPU 调度器的关键路径上付 dispatch 开销），比它想要
-       摊薄的 all_reduce 本身还贵 5-6 倍（370ms allreduce vs 单次 benchmark
-       累计 ~1.8-2.0s 的 record 开销）。现在的写法直接匹配 SGLang 官方
-       EPLB 自己的热路径(`_SelectExpertsSinglePassGatherer.on_select_experts`)：
-       纯本地 scatter，零通信。
-
-    3. 指数衰减代替硬清零。每个 sync_window 做完决策后，load 历史按
-       `decay_factor`（默认 0.9）衰减而不是清零。这样单批次的路由噪声不会
-       主导决策，但最近的负载模式依然占主导——在"响应速度"和"抗噪声"之间
-       取一个折中，而不是二选一。
-
-    4. 异步 P2P swap + 精确一处的强制同步，避免死锁。swap 操作在独立的低
-       优先级 CUDA stream 上发起，非阻塞返回；`try_finish()` 默认只做非阻塞
-       的 `event.query()` 检查，真正确认 GPU 上传输完成才做 shadow buffer
-       → live weight 的拷贝并翻转路由表。但在每轮决策发起下一次 all_reduce
-       之前，必须先用 `force_wait=True` 阻塞等上一轮 P2P 传输在 GPU 上真正
-       确认完成——原因是 NCCL 要求同一个通信组里所有 rank 发起 collective
-       的"相对顺序"完全一致，不管是哪个本地 CUDA stream 发起的；如果一个
-       rank 的 CPU 线程先跑到了下一轮的 all_reduce（默认 stream），而另一个
-       rank 上一轮的 P2P op（低优先级 stream）还没真正提交给 NCCL，两个
-       rank 在 NCCL 眼里的 op 序列类型就会分叉（一个是"collective"，另一个
-       还是"P2P"），通信组永远等不到对方，直接死锁。这个强制同步只发生在
-       这一个点上，其余每次 forward pass 之间仍然走非阻塞的快路径。
-
-    5. 只在 prefill 阶段记录路由决策（OEPLB 相对官方 EPLB 的差异化设计）。
-       官方 EPLB 在 prefill 和 decode 阶段均匀记录；OEPLB 只记录 prefill，
-       因为 prefill 阶段的专家热度分布决定了紧随其后的 decode 阶段会调用
-       哪些专家——这是"提前纠偏"而不是"事后纠偏"。
+    Physical-slot histograms follow the weights across migrations. In padded
+    mode, the planner uses aligned row counts and demand tracking uses raw
+    token counts in logical expert order.
     """
 
     def __init__(self, cfg: PBOEPLBConfig, model_runner):
@@ -82,28 +39,8 @@ class PBOEPLBController:
 
         self.num_physical_experts = self._meta.num_physical_experts
 
-        # BUGFIX: models with leading dense layers (e.g. DeepSeek-V2/V3's
-        # first_k_dense_replace) have fewer real MoE layers than
-        # self.num_layers (=metadata's num_hidden_layers, which counts the
-        # dense layers too). record_next_layer() is only invoked by
-        # select_experts(), which never fires for a dense layer -- so a
-        # naive `_layer_counter % self.num_layers` cycle mis-shifts every
-        # recorded index by the number of leading dense layers, silently
-        # writing MoE layer K's data into self.load[K-1] instead of
-        # self.load[K]. This desyncs self.load from physical_to_logical_map
-        # (which IS indexed by real transformer layer_id), and downstream
-        # swap plans end up citing dense layer_ids that have no entry in
-        # model_runner.model.routed_experts_weights_of_layer -> KeyError at
-        # swap execution time. Fix: derive the leading-dense-layer offset
-        # from the actual set of layer_ids that have routed expert weights,
-        # and shift record_next_layer's cycle to start there (see below).
-        # Computed lazily on first record_next_layer() call (NOT here): at
-        # __init__ time, initialize() hasn't called load_model() yet (see
-        # model_runner.py's initialize(): controller is constructed before
-        # self.model exists), so self.model_runner.model.routed_experts_
-        # weights_of_layer would raise/be absent here. record_next_layer()
-        # is only ever invoked from a live forward pass, by which point the
-        # model is guaranteed fully loaded.
+        # Older router hooks omit the transformer layer ID. Resolve their
+        # first MoE layer after the model weights have been loaded.
         self._layer_offset = None
 
         # v0.10: load is recorded in PHYSICAL expert space (see class
@@ -112,12 +49,6 @@ class PBOEPLBController:
         self.load = torch.zeros(self.num_layers, self.num_physical_experts,
                                 dtype=torch.int64, device="cuda")
 
-        # Pre-allocated buffers for record_next_layer hot path.
-        # Avoids creating 4 temporary tensors per call (reshape+mask+masked_fill+long),
-        # cutting per-call overhead from ~100us to ~25us (1 kernel launch vs 4).
-        # Sized for max_batch * top_k; resized on demand if exceeded.
-        self._record_index_buf = torch.zeros(1, dtype=torch.int64, device="cuda")
-        self._record_src_buf = torch.ones(1, dtype=torch.int64, device="cuda")
         self.total_tokens = 0
         self._layer_counter = 0
         self._cached_p2l = self._meta.physical_to_logical_map
@@ -127,31 +58,102 @@ class PBOEPLBController:
         self.window_count = 0
 
         self._prefill_batch_counter = 0
-        # Sample every Nth prefill batch to reduce record overhead.
-        # With sync_window=256 and 48 layers, recording every batch costs
-        # ~82us × 48 × 256 = ~1s per window on scheduler critical path.
-        # Sampling every 4th batch cuts this to ~0.25s while keeping
-        # routing statistics representative (still ~3000 calls per window).
         self._sample_interval = cfg.sample_interval
         self._should_record_this_batch = False
 
+        # Resolve support on every worker before anyone allocates buffers or
+        # enters a different sequence of collectives.
+        alignment_error = None
+        distributed = torch.distributed.is_initialized()
+        try:
+            source, tile_size, replicated = resolve_padding_alignment(cfg, model_runner)
+            if source != "raw" and distributed and (
+                torch.distributed.get_world_size() != self.ep_size
+                or torch.distributed.get_rank() != model_runner.moe_ep_rank
+            ):
+                raise ValueError("Padded statistics require one group in EP rank order")
+        except (ValueError, RuntimeError, ImportError) as exc:
+            source, tile_size, replicated = "raw", None, False
+            alignment_error = str(exc)
+
+        self._padding_work = None
+        self._padded_load = None
+        self._last_recorded_layer = None
+        self._sample_rows = None
+        self._seal_sample = False
+        self._unflushed_samples = False
+        self.requires_eager_routing = False
+        self._forward_started = False
+        self._sample_token_count = 0
+
+        # The default planning process group and its ranks must agree on
+        # cadence, budget gates and transport before entering their first window.
+        local = (vars(cfg), (source, tile_size, replicated), alignment_error)
+        configs = [local]
+        if distributed and torch.distributed.get_world_size() > 1:
+            from sglang.srt.distributed.parallel_state import get_world_group
+            configs = [None] * torch.distributed.get_world_size()
+            torch.distributed.all_gather_object(configs, local, group=get_world_group().cpu_group)
+        if any(other[0] != configs[0][0] for other in configs):
+            raise ValueError("PB-OEPLB controller configuration differs across workers")
+        errors = [item[2] for item in configs if item[2]]
+        if errors or any(item[1] != configs[0][1] for item in configs):
+            if cfg.padding_mode != "auto":
+                raise ValueError(f"Incompatible PB-OEPLB work metric across workers: {configs}")
+            logger.warning("[PB-OEPLB] inconsistent or unavailable kernel alignment; using raw counts: %s", errors)
+            source, tile_size, replicated = "raw", None, False
+        if self._sample_interval < 1:
+            raise ValueError("PB-OEPLB sampling interval must be positive")
+        if self.num_physical_experts != self.num_logical_experts:
+            raise ValueError("PB-OEPLB slot swaps require one physical slot per logical expert")
+        if source != "raw":
+            self._padding_work = PaddingWorkAccumulator(
+                self.load, tile_size, replicated_routes=replicated,
+                min_tokens=cfg.min_record_tokens,
+                track_metadata=cfg.enable_aero,
+            )
+            self._padded_load = torch.zeros_like(self.load)
+        logger.info("[PB-OEPLB] planner work metric: %s (mode=%s, alignment=%s)",
+                    source, cfg.padding_mode, tile_size)
+        if cfg.async_migration:
+            args = model_runner.server_args
+            # These modes can change expert ownership, split one forward across
+            # scheduler calls, or add per-expert weights outside our slot list.
+            conflicting_modes = ("enable_eplb", "elastic_ep_backend", "enable_pdmux", "enable_lora")
+            if getattr(args, "pp_size", 1) != 1 or any(
+                getattr(args, mode, False) for mode in conflicting_modes
+            ):
+                raise ValueError(
+                    "Asynchronous expert migration requires one pipeline stage, a single "
+                    "placement owner, complete forwards, and unadapted expert weights "
+                    "(disable native EPLB, elastic EP, PDMux, and LoRA)."
+                )
         self.async_executor = AsyncSwapExecutor(
-            model_runner, self.model_runner.moe_ep_rank, self.num_local
+            model_runner, model_runner.moe_ep_rank, self.num_local,
+            async_migration=cfg.async_migration,
+            max_staging_bytes=cfg.migration_staging_mib * 1024**2,
         )
-        self._pending_plan_start_t = None
-        # Swap-budget accounting (cfg.swap_budget_frac). _cum_swap_s is this
-        # rank's own blocking time inside batch_isend_irecv, which is what
-        # competes with the headroom -- not the sum across ranks.
+        # Count host time spent staging and committing. The intervening forward
+        # runs on the old placement and is not charged to this budget.
+        self._pending_begin_s = 0.0
         self._serving_t0 = time.perf_counter()
         self._cum_swap_s = 0.0
         self._budget_warned = False
-        self._prewarmed = (self.dp_size > 1)
+        self._prewarmed = self.dp_size > 1 or cfg.async_migration
 
         # Pure local counters — no cross-rank consensus needed (see class docstring)
         self._forward_id = 0
         self._ready = False
         self._warmup_forwards = cfg.warmup_forwards
         self._steps_since_last_check = 0
+        self._aero = None
+        if cfg.enable_aero:
+            self._aero = PaperScheduler(self.ep_size, cfg.regular_window, cfg.recovery_window)
+            self._prof_record_calls = self._prof_record_ns = self._prof_finalize_ns = 0
+            self._rank = model_runner.moe_ep_rank
+            logger.info("[AERO] TRACK: window=%d recovery=%d budget=%d min_swaps=%d",
+                        cfg.regular_window, cfg.recovery_window, cfg.max_total_ops, cfg.min_swap_ops)
+            return
         self._decay_factor = cfg.decay_factor
         # Adaptive window (experimental, opt-in via cfg.adaptive_window): shrink
         # sync_window temporarily during a CONFIRMED workload shift (>=2
@@ -285,37 +287,99 @@ class PBOEPLBController:
                     f"{len(result)} MoE layers")
         return self._routed_weights_cache
 
-    def record_next_layer(self, topk_ids: torch.Tensor):
-        """Zero-communication hot path — direct scatter_add_ on PHYSICAL expert
-        ids, exactly matching EPLB's on_select_experts (expert_distribution.py:
-        507-511). No p2l gather here (see class docstring for why this
-        replaced the old bincount+gather approach)."""
+    def on_forward_pass_start(self, forward_batch):
+        """Choose the phase and valid input rows before the router sees this batch."""
+        if self._padding_work is not None and self._forward_started:
+            raise RuntimeError("Previous sampled forward has not reached its commit boundary")
+        self._forward_started = True
+        self._layer_counter = 0
+        self._last_recorded_layer = None
+        mode = forward_batch.forward_mode
+        prefill = mode.is_extend()
+        self._sample_rows = None
+        self._sample_token_count = 0
+        if self._padding_work is None:
+            if prefill:
+                self._prefill_batch_counter += 1
+            self._should_record_this_batch = not mode.is_idle() and (
+                self.cfg.always_record or
+                (prefill and self._prefill_batch_counter % self._sample_interval == 0)
+            )
+            return
+
+        # All ranks seal the same row of the time-indexed histogram even if
+        # one DP worker is idle. SGLang supplies the common extend flag from
+        # the scheduler's existing DP batch handshake.
+        global_prefill = (forward_batch.is_extend_in_batch if self.dp_size > 1
+                          else prefill)
+        # Rotate the position within each group of S global forwards. A fixed
+        # position could systematically miss Prefill in an alternating stream.
+        group, position = divmod(self._forward_id, self._sample_interval)
+        selected = self.cfg.always_record or position == group % self._sample_interval
+        self._seal_sample = selected and (global_prefill or self.cfg.always_record)
+        self.requires_eager_routing = self._seal_sample
+        self._sample_rows = getattr(forward_batch, "num_token_non_padded_cpu", None)
+        if mode.is_mixed() and not self.cfg.always_record:
+            # In a mixed batch the decode requests form a suffix. Older
+            # external worker integrations may not expose the split.
+            self._sample_rows = getattr(forward_batch, "pb_prefill_token_count", None)
+            if self._sample_rows is None:
+                self._sample_rows = 0
+        if self._sample_rows is None:
+            # The startup hook runs before the engine pads the batch.
+            input_ids = getattr(forward_batch, "input_ids", None)
+            self._sample_rows = 0 if input_ids is None else input_ids.shape[0]
+        self._should_record_this_batch = (
+            self._seal_sample and not mode.is_idle() and
+            (prefill or self.cfg.always_record) and self._sample_rows != 0
+        )
+
+    def record_padding_block(self, layer_id, block_size):
+        if self._padding_work is None or not self._should_record_this_batch:
+            return
+        if layer_id is None:
+            layer_id = self._last_recorded_layer
+        if layer_id is not None:
+            self._padding_work.set_block_size(layer_id, block_size)
+
+    def record_padding_chunk(self, layer_id, local_topk_ids, block_size, offset=0):
+        if self._padding_work is None or not self._should_record_this_batch:
+            return
+        if layer_id is None:
+            layer_id = self._last_recorded_layer
+        if layer_id is not None:
+            if self._sample_rows is not None:
+                local_topk_ids = local_topk_ids[:max(self._sample_rows - offset, 0)]
+            self._padding_work.add_chunk(layer_id, local_topk_ids, block_size)
+
+    def record_next_layer(self, topk_ids: torch.Tensor, layer_id=None):
+        """Count physical expert IDs in the local router without communication."""
         if not self._should_record_this_batch:
             return
-        if torch.cuda.is_current_stream_capturing():
+        if topk_ids.is_cuda and torch.cuda.is_current_stream_capturing():
             return
-        if topk_ids.shape[0] < self.cfg.min_record_tokens:
+        if self._padding_work is not None and self._sample_rows is not None:
+            topk_ids = topk_ids[:self._sample_rows]
+        if self._padding_work is None and topk_ids.shape[0] < self.cfg.min_record_tokens:
             return
-
-        if self._layer_offset is None:
-            try:
-                _routed_layer_ids = sorted(
-                    self._get_routed_experts_weights().keys()
-                )
-                self._layer_offset = _routed_layer_ids[0] if _routed_layer_ids else 0
-            except Exception:
-                self._layer_offset = 0
-            if self._layer_offset:
-                logger.info(f"[PB-OEPLB] detected {self._layer_offset} leading "
-                           f"dense layer(s); record_next_layer offset accordingly")
-
+        if layer_id is None:
+            if self._layer_offset is None:
+                try:
+                    self._layer_offset = min(self._get_routed_experts_weights(), default=0)
+                except (AttributeError, RuntimeError):
+                    if self._padding_work is not None:
+                        raise
+                    self._layer_offset = 0
+            num_routed_layers = max(1, self.num_layers - self._layer_offset)
+            layer_id = self._layer_offset + self._layer_counter % num_routed_layers
+        self._last_recorded_layer = layer_id
+        self._sample_token_count = topk_ids.shape[0]
         _t0 = time.perf_counter_ns()
-        _num_moe_layers = max(1, self.num_layers - self._layer_offset)
-        layer_id = self._layer_offset + (self._layer_counter % _num_moe_layers)
         self._layer_counter += 1
         flat = topk_ids.reshape(-1)
-        mask = flat != -1
-        self.load[layer_id].scatter_add_(
+        mask = (flat >= 0) & (flat < self.num_physical_experts)
+        target = self.load if self._padding_work is None else self._padding_work.current
+        target[layer_id].scatter_add_(
             dim=0, index=flat.masked_fill(~mask, 0).long(), src=mask.long()
         )
         if layer_id == 0:
@@ -323,13 +387,52 @@ class PBOEPLBController:
         self._prof_record_calls += 1
         self._prof_record_ns += time.perf_counter_ns() - _t0
 
+    def _finish_route_sample(self):
+        if self._padding_work is not None and self._seal_sample:
+            self._padding_work.finish_forward(valid_tokens=self._sample_token_count)
+            self._unflushed_samples = True
+        self._seal_sample = False
+        self._should_record_this_batch = False
+        self.requires_eager_routing = False
+        self._forward_started = False
+
+    def _flush_padded_work(self):
+        if self._padding_work is not None and self._unflushed_samples:
+            raw, work = self._padding_work.flush_counts()
+            self.load.add_(raw)
+            self._padded_load.add_(work)
+            self._unflushed_samples = False
+
+    def _load_snapshot(self):
+        if self._padding_work is not None:
+            self._flush_padded_work()
+            return self.load, self._padded_load
+        raw = self.load.clone()
+        torch.distributed.all_reduce(raw, op=torch.distributed.ReduceOp.SUM)
+        return raw, raw
+
+    def _clear_loads(self):
+        self.load.zero_()
+        if self._padded_load is not None:
+            self._padded_load.zero_()
+
     def on_forward_pass_end(self, forward_batch):
+        if not self._forward_started:
+            raise RuntimeError("Install the PB-OEPLB forward-start hook before collecting routes")
+        self._finish_route_sample()
         self._forward_id += 1
         if not self._prewarmed and not torch.cuda.is_current_stream_capturing():
             self._prewarmed = True
             self._prewarm_expert_location_updater()
 
-        self._try_finish_pending_swap()
+        self.finish_pending_migration()
+
+        if getattr(self, '_aero', None) is not None:
+            self._steps_since_last_check += 1
+            if self._steps_since_last_check == self._aero.window_size:
+                self._steps_since_last_check = 0
+                self._evaluate_aero_window()
+            return
 
         is_idle = forward_batch.forward_mode.is_idle()
         is_prefill = forward_batch.forward_mode.is_extend()
@@ -337,19 +440,6 @@ class PBOEPLBController:
 
         if not self._calib_done:
             self._update_sensitivity_calibration(is_idle, is_prefill)
-
-        # Recording decision — local-only, prefill-focused (OEPLB's differentiator
-        # vs EPLB's uniform prefill+decode recording). No cross-rank agreement needed:
-        # this only affects what THIS rank writes into its own load buffer.
-        if is_idle:
-            self._should_record_this_batch = False
-        elif self.cfg.always_record:
-            self._should_record_this_batch = True
-        elif is_prefill:
-            self._prefill_batch_counter += 1
-            self._should_record_this_batch = (self._prefill_batch_counter % self._sample_interval == 0)
-        else:
-            self._should_record_this_batch = False
 
         if not self._ready:
             if self._forward_id >= self._warmup_forwards:
@@ -368,13 +458,7 @@ class PBOEPLBController:
         self._steps_since_last_check = 0
         self._decay_factor = self.cfg.decay_factor
 
-        # Per PAPER.md §3.1: every sync_window forward passes, unconditionally
-        # (1) checks pending P2P, (2) all_reduce, (3) rebalance, (4) async P2P.
-        # No skip-cycle/stall-detection -- that was undocumented, and empirically
-        # found to suppress response to LATER workload shifts (its reactivation
-        # check uses a coarsely-sampled LOCAL ratio, not an all-reduced global
-        # one, and in a multi-domain run it entered stall after the cold-start
-        # convergence and never woke back up for the remaining domain switches).
+        # Prior migrations have committed before this window is aggregated.
         self._decide_and_begin_swap()
 
         if not hasattr(self, '_adw_converge_count'):
@@ -425,9 +509,43 @@ class PBOEPLBController:
                             logger.info(f"[PB-OEPLB-ADW] volatile 3x -> grow sw to {self._effective_sync_window} for stability")
             self._adw_last_ratio = cur_r
 
-        self.load.copy_((self.load.float() * self._decay_factor).long())
+        if self._padded_load is not None:
+            # The planning statistic is the exact sum over this window.
+            # Start both the raw sample count and its row total afresh.
+            self._flush_padded_work()
+            self._clear_loads()
+        else:
+            self.load.copy_((self.load.float() * self._decay_factor).long())
         self.total_tokens = 0
         self._prefill_batch_counter = 0
+
+    def _evaluate_aero_window(self):
+        """Use the completed window once, including any counts moved at commit."""
+        self.window_count += 1
+        raw, padded = self._load_snapshot()
+        samples, blocks = self._padding_work.take_window_metadata()
+        # The router reports physical slots. Placement changes must not look
+        # like demand shifts, so compare raw counts in logical expert order.
+        mapping = self._meta.physical_to_logical_map_cpu.numpy()
+        logical = raw.new_empty(raw.shape, device='cpu')
+        logical.scatter_(1, self._meta.physical_to_logical_map_cpu.long(), raw.cpu())
+        work = padded.cpu().numpy()
+        stats = compute_headroom(work, self.ep_size, blocks)
+        decision = self._aero.evaluate(logical.numpy(), stats.normalized, samples,
+                                       migration_pending=self.async_executor.busy)
+        self._sample_interval = self._aero.sample_interval
+        plan = None
+        if decision.should_plan and stats.eligible.any():
+            plan = build_swap_plan(work, mapping, self.ep_size, blocks, self.cfg.max_total_ops)
+        self._clear_loads()
+        if self._rank == 0:
+            logger.info("[AERO] window=%d samples=%d state=%s change=%s headroom=%.6g "
+                        "steps=%d checks=%d swaps=%d", self.window_count, samples,
+                        decision.state, decision.demand_change, stats.normalized,
+                        plan.steps if plan else 0, plan.checks if plan else 0,
+                        len(plan.swaps) if plan else 0)
+        if plan and len(plan.swaps) >= self.cfg.min_swap_ops:
+            self._issue_swap(plan.swaps)
 
     def _update_sensitivity_calibration(self, is_idle: bool, is_prefill: bool):
         """Count prefill vs decode forward passes (non-idle only, mirrors the
@@ -521,8 +639,7 @@ class PBOEPLBController:
         try:
             import time as _time
             _t0 = _time.perf_counter()
-            global_load = self.load.clone()
-            torch.distributed.all_reduce(global_load, op=torch.distributed.ReduceOp.SUM)
+            _, global_load = self._load_snapshot()
 
             if global_load.sum() == 0:
                 logger.info("[PB-OEPLB-WARMSTART] no load data yet, skipping warm-start")
@@ -532,7 +649,9 @@ class PBOEPLBController:
             current_p2l = self._meta.physical_to_logical_map
 
             physical_to_logical_map_new, _, _ = eplb_algorithms.rebalance_experts(
-                tokens_per_expert=global_load.unsqueeze(0),
+                tokens_per_expert=torch.zeros_like(global_load).scatter_(
+                    1, current_p2l.long(), global_load
+                ).unsqueeze(0),
                 num_physical_experts=self.num_local * self.ep_size,
                 num_local_physical_experts=self.num_local,
                 num_groups=None,
@@ -558,13 +677,17 @@ class PBOEPLBController:
             self._cached_p2l = self._meta.physical_to_logical_map
 
             # Reset load to match new placement (old counts are meaningless now)
-            self.load.zero_()
+            self._clear_loads()
             self.total_tokens = 0
 
             elapsed = (_time.perf_counter() - _t0) * 1000
             logger.info(f"[PB-OEPLB-WARMSTART] bulk re-placement done: "
                        f"{num_changed} layers changed in {elapsed:.1f}ms")
         except Exception as e:
+            if self.async_executor.async_migration or self._padding_work is not None:
+                # A peer may already be copying into its live expert slots.
+                # Stop the worker before serving an uncertain placement.
+                raise
             logger.warning(f"[PB-OEPLB-WARMSTART] failed (non-fatal, falling back to "
                           f"incremental swap): {e}")
 
@@ -605,7 +728,9 @@ class PBOEPLBController:
             current_p2l = self._meta.physical_to_logical_map
 
             physical_to_logical_map_new, _, _ = eplb_algorithms.rebalance_experts(
-                tokens_per_expert=global_load.unsqueeze(0),
+                tokens_per_expert=torch.zeros_like(global_load).scatter_(
+                    1, current_p2l.long(), global_load
+                ).unsqueeze(0),
                 num_physical_experts=self.num_local * self.ep_size,
                 num_local_physical_experts=self.num_local,
                 num_groups=None,
@@ -625,7 +750,7 @@ class PBOEPLBController:
             self.model_runner.update_expert_location(new_meta, update_layer_ids)
             self._meta = self._fetch_metadata()
             self._cached_p2l = self._meta.physical_to_logical_map
-            self.load.zero_()
+            self._clear_loads()
             self.total_tokens = 0
 
             elapsed = (_time.perf_counter() - _t0) * 1000
@@ -634,6 +759,10 @@ class PBOEPLBController:
                        f"elapsed={elapsed:.0f}ms")
             self._eplb_refined = True
         except Exception as e:
+            if self.async_executor.async_migration or self._padding_work is not None:
+                # A peer may already be copying into its live expert slots.
+                # Stop the worker before serving an uncertain placement.
+                raise
             logger.warning(f"[PB-OEPLB-REFINE] failed (non-fatal): {e}")
             self._eplb_refined = True  # Don't retry
 
@@ -679,29 +808,21 @@ class PBOEPLBController:
         return thr, bias
 
     def _swap_budget_exhausted(self):
-        """True when cumulative swap time has eaten its allowance.
-
-        beta*(r-r_k) bounds what perfect balancing can win, and it is a few
-        percent on every config we measured, so once the balancer has spent
-        more than that fraction of elapsed serving time inside
-        batch_isend_irecv it cannot come out ahead no matter how good the
-        remaining decisions are. Measured: two configs at swap/headroom 1.26 and
-        1.09 both realised ~0 of their ceiling.
-        """
+        """Apply the boundary-time budget consistently across all workers."""
         if self.cfg.swap_budget_frac <= 0:
             return False
-        elapsed = time.perf_counter() - self._serving_t0
-        if elapsed <= 0:
-            return False
-        spent_frac = (self._cum_swap_s / elapsed)
-        if spent_frac <= self.cfg.swap_budget_frac:
+        elapsed = max(time.perf_counter() - self._serving_t0, 1e-9)
+        local_fraction = self._cum_swap_s / elapsed
+        fraction = torch.tensor(local_fraction, dtype=torch.float64, device=self.load.device)
+        torch.distributed.all_reduce(fraction, op=torch.distributed.ReduceOp.MAX)
+        max_fraction = fraction.item()
+        if max_fraction <= self.cfg.swap_budget_frac:
             return False
         if not self._budget_warned:
             self._budget_warned = True
-            logger.info(f"[PB-OEPLB] swap budget exhausted: spent "
-                        f"{self._cum_swap_s:.2f}s of {elapsed:.1f}s "
-                        f"({100*spent_frac:.2f}% > {100*self.cfg.swap_budget_frac:.2f}%) "
-                        f"-- no further swaps will be issued")
+            logger.info("[PB-OEPLB] skipping migration: worst-rank boundary time "
+                        "%.2f%% exceeds budget %.2f%%",
+                        100 * max_fraction, 100 * self.cfg.swap_budget_frac)
         return True
 
     def _decide_and_begin_swap(self):
@@ -722,32 +843,8 @@ class PBOEPLBController:
             # This window has clean-only data after the reset. Proceed normally.
 
         try:
-            # DEADLOCK FIX: force any still-pending swap from the PREVIOUS window
-            # to genuinely finish (blocking if necessary) before this rank issues
-            # the collective all_reduce below. See async_swapper.py's try_finish()
-            # docstring for the full root-cause explanation (cross-rank NCCL op
-            # ordering divergence between the async P2P stream and the default
-            # stream's collectives). This is the ONLY blocking point -- every
-            # other forward pass in between windows still uses the non-blocking
-            # try_finish() path via on_forward_pass_end()'s _try_finish_pending_swap().
-            self._try_finish_pending_swap(force_wait=True)
-
             _t0 = time.perf_counter_ns()
-            # BUGFIX: all_reduce must NOT mutate self.load in place. self.load
-            # is a per-rank LOCAL decayed accumulator (see on_forward_pass_end);
-            # once all_reduce sums it across ranks, every rank ends up holding
-            # an IDENTICAL GLOBAL value. If that global value is decayed and
-            # left in self.load, the NEXT window's all_reduce sums 8 copies of
-            # an already-globally-summed quantity again -- compounding by
-            # ~num_ranks x decay_factor EVERY window (confirmed empirically:
-            # observed tok_global growing ~7.2x/window with decay=0.9, exactly
-            # matching 8 ranks x 0.9). Fix: reduce a CLONE for the decision;
-            # self.load itself stays per-rank-local and only ever decays its
-            # own local history.
-            global_load = self.load.clone()
-            torch.distributed.all_reduce(
-                global_load, op=torch.distributed.ReduceOp.SUM
-            )
+            raw_counts, global_load = self._load_snapshot()
             self.window_count += 1
 
             # Compute current avg_ratio for hard-reset detection
@@ -773,7 +870,7 @@ class PBOEPLBController:
                                f"prev={self._prev_window_ratio:.3f} "
                                f"current={_current_avg_ratio:.3f} "
                                f"-> zeroing load history for clean re-profiling")
-                    self.load.zero_()
+                    self._clear_loads()
                     self.total_tokens = 0
                     self._converged_ratio = None
                     self._prev_window_ratio = _current_avg_ratio
@@ -785,9 +882,9 @@ class PBOEPLBController:
             self._prev_window_ratio = _current_avg_ratio
             self._prof_allreduce_ns += time.perf_counter_ns() - _t0
 
-            global_tokens = int(global_load.sum().item())
+            global_tokens = int(raw_counts.sum().item())
             # Track current avg imbalance ratio for adaptive window grow decision
-            from sglang.srt.managers.pb_oeplb.rebalancer import compute_gpu_load
+            from .rebalancer import compute_gpu_load
             _ratios = []
             for _lid in range(0, self.num_layers, max(1, self.num_layers // 8)):
                 _gl = compute_gpu_load(global_load[_lid], self._cached_p2l[_lid], self.ep_size, self.num_local)
@@ -797,7 +894,12 @@ class PBOEPLBController:
             self._maybe_report_profile()
             # Track drift every window (even quiet ones) so adaptive window sizing
             # has an unbroken cos_sim history to react to.
-            self._last_cos_sim = self._track_routing_stability(global_load)
+            if self._padded_load is not None:
+                # Compare the same expert across placements, even after a swap.
+                raw_counts = torch.zeros_like(raw_counts).scatter_(
+                    1, self._cached_p2l.long(), raw_counts
+                )
+            self._last_cos_sim = self._track_routing_stability(raw_counts)
             if self.cfg.adaptive_window and self._last_cos_sim is not None:
                 window_ceiling = self.cfg.sync_window * 2
                 if self._last_cos_sim < self.cfg.window_shift_cos_threshold:
@@ -896,13 +998,8 @@ class PBOEPLBController:
             self._meta = self._fetch_metadata()
             p2l_map = self._meta.physical_to_logical_map.clone()
 
-            # BUGFIX: topk_ids reaching record_next_layer() are PHYSICAL slot
-            # ids (fused_topk's topk_ids_logical_to_physical() already ran,
-            # since ep_dispatch_algorithm="static" whenever --enable-pb-oeplb
-            # is set) -- NOT logical expert ids. self.load (and global_load,
-            # its all-reduced snapshot) is indexed by physical slot. Pass
-            # global_load (the all-reduced decision snapshot), not the
-            # per-rank-local self.load, to the plan builder.
+            # The planner takes work by physical slot. Its historical argument
+            # name is logical_count; the map resolves identities for migration.
             plan = try_build_swap_plan(
                 logical_count=global_load,
                 physical_to_logical_map=p2l_map,
@@ -940,10 +1037,9 @@ class PBOEPLBController:
                            f"not worth the P2P overhead)")
                 self._check_eplb_refinement(global_load)
                 return
-            self._pending_plan_start_t = time.perf_counter()
             # Skip swap if improvement is negligible: save P2P overhead,
             # let next window accumulate more data for a better decision.
-            from sglang.srt.managers.pb_oeplb.rebalancer import compute_gpu_load as _cgl
+            from .rebalancer import compute_gpu_load as _cgl
             _ratios_before = []
             _ratios_after_sim = []
             for _op in plan[:5]:  # sample first 5 ops for quick ratio check
@@ -965,11 +1061,11 @@ class PBOEPLBController:
                     return
 
             self._plateau_count = 0
-            self.async_executor.begin(plan)
-            logger.info(f"[PB-OEPLB] window#{self.window_count}: "
-                       f"issued {len(plan)} swap(s) ({global_tokens} tok global, dp={self.dp_size})")
-        except Exception as e:
-            logger.error(f"[PB-OEPLB] error: {e}\n{traceback.format_exc()}")
+            self._issue_swap(plan, global_tokens=global_tokens)
+        except Exception:
+            # A partially transferred or published plan is unsafe to serve.
+            logger.exception("[PB-OEPLB] distributed rebalancing failed")
+            raise
 
     def _dump_detailed_load(self, global_tokens, global_load):
         """Verification A+B: cross-check token count aggregation methods."""
@@ -977,7 +1073,7 @@ class PBOEPLBController:
             return
         if global_tokens < self.cfg.min_prefill_tokens:
             return
-        from sglang.srt.managers.pb_oeplb.rebalancer import compute_gpu_load
+        from .rebalancer import compute_gpu_load
         p2l = self._cached_p2l
 
         for layer_id in [24]:
@@ -1106,50 +1202,73 @@ class PBOEPLBController:
             f"total={total_ms:.2f}ms avg_record_us={1000*record_ms/max(1,self._prof_record_calls):.2f}"
         )
 
-    def _try_finish_pending_swap(self, force_wait: bool = False):
-        try:
-            plan = self.async_executor.try_finish(force_wait=force_wait)
-        except Exception as e:
-            logger.error(f"[PB-OEPLB] finish error: {e}\n{traceback.format_exc()}")
-            self.async_executor.pending = None
+    def _issue_swap(self, plan, *, global_tokens=None) -> bool:
+        """Start a plan on all ranks; publish synchronous swaps before returning."""
+        begin_start = time.perf_counter()
+        staged = self.async_executor.begin(plan)
+        self._pending_begin_s = time.perf_counter() - begin_start
+        if not staged:
+            self._cum_swap_s += self._pending_begin_s
+            self._pending_begin_s = 0.0
+            return False
+        context = "" if global_tokens is None else f" ({global_tokens} tok global, dp={self.dp_size})"
+        logger.info("[PB-OEPLB] window#%d: issued %d swap(s)%s",
+                    self.window_count, len(plan), context)
+        if not self.async_executor.async_migration:
+            self.finish_pending_migration()
+        return True
+
+    def finish_pending_migration(self):
+        """Drain the plan at a common forward or all-rank maintenance boundary."""
+        if not self.async_executor.busy:
             return
+        # The overlapping forward still used the old physical placement.
+        self._flush_padded_work()
+        start = time.perf_counter()
+        plan = self.async_executor.try_finish(force_wait=True)
         if plan is None:
-            return
-        try:
-            self._meta = self._fetch_metadata()
-            new_p2l = self._meta.physical_to_logical_map.clone()
-            update_layers = set()
-            for op in plan:
-                # Read current logical mappings from the EVOLVING new_p2l
-                # (not from op.logical_a/b which are stale for multi-step ops)
-                cur_a = new_p2l[op.layer_id, op.phys_slot_a].item()
-                cur_b = new_p2l[op.layer_id, op.phys_slot_b].item()
-                new_p2l[op.layer_id, op.phys_slot_a] = cur_b
-                new_p2l[op.layer_id, op.phys_slot_b] = cur_a
-                update_layers.add(op.layer_id)
-            _tf = time.perf_counter_ns()
-            new_meta = fast_init_by_mapping(new_p2l, self.num_logical_experts, existing_meta=self._meta)
-            self._meta.update(new_meta, update_layer_ids=list(update_layers))
-            self._cached_p2l = self._meta.physical_to_logical_map
+            raise RuntimeError("A pending migration did not complete at the commit boundary")
 
-            # BUGFIX: remap self.load (decay history) to match the new placement.
-            # Without this, decay history has counts indexed by OLD physical slots,
-            # but new forward passes record into slots under the NEW placement.
-            # The mismatch makes ratio_before stuck at the pre-swap level because
-            # 90% of the signal (decay history) still reflects the old layout.
-            # Fix: for each swapped pair, swap their counts in self.load too,
-            # so the history "follows" the experts to their new physical slots.
-            for op in plan:
-                layer = op.layer_id
-                a, b = op.phys_slot_a, op.phys_slot_b
-                self.load[layer, a], self.load[layer, b] = (
-                    self.load[layer, b].clone(), self.load[layer, a].clone()
-                )
+        # Apply the same composed permutation as the weight transfer. Read all
+        # sources before writing any destination, including cycles with reused
+        # slots. In-place writes preserve the buffers referenced by CUDA graphs.
+        sources = final_slot_sources(plan)
+        if sources:
+            layers, destinations = zip(*sources)
+            cpu_layers = torch.tensor(layers, dtype=torch.long, device="cpu")
+            cpu_dest = torch.tensor(destinations, dtype=torch.long, device="cpu")
+            cpu_src = torch.tensor(list(sources.values()), dtype=torch.long, device="cpu")
+            meta = self._fetch_metadata()
+            logical = meta.physical_to_logical_map_cpu[cpu_layers, cpu_src]
+            meta.physical_to_logical_map_cpu[cpu_layers, cpu_dest] = logical
+            cpu_inverse = meta.logical_to_all_physical_map_cpu
+            cpu_inverse[cpu_layers, logical.long(), 0] = cpu_dest.to(cpu_inverse.dtype)
 
-            self._prof_finalize_ns += time.perf_counter_ns() - _tf
-            total_ms = (time.perf_counter() - self._pending_plan_start_t) * 1000
-            self._cum_swap_s += total_ms / 1000.0
-            self.total_swaps += len(plan)
-            logger.info(f"[PB-OEPLB] {len(plan)} swap(s) done ({total_ms:.1f}ms) | total={self.total_swaps}")
-        except Exception as e:
-            logger.error(f"[PB-OEPLB] finalize error: {e}\n{traceback.format_exc()}")
+            device = self.load.device
+            gpu_layers = cpu_layers.to(device)
+            gpu_dest = cpu_dest.to(device)
+            gpu_logical = logical.to(device)
+            meta.physical_to_logical_map[gpu_layers, gpu_dest] = gpu_logical
+            gpu_inverse = meta.logical_to_all_physical_map
+            gpu_inverse[gpu_layers, gpu_logical.long(), 0] = gpu_dest.to(gpu_inverse.dtype)
+            dispatch = meta.logical_to_rank_dispatch_physical_map
+            if dispatch is not None:
+                dispatch[gpu_layers, gpu_logical.long()] = gpu_dest.to(dispatch.dtype)
+            # Includes physical counts collected by the intervening forward.
+            gpu_src = cpu_src.to(device)
+            self.load[gpu_layers, gpu_dest] = self.load[gpu_layers, gpu_src]
+            if self._padded_load is not None:
+                self._padded_load[gpu_layers, gpu_dest] = self._padded_load[gpu_layers, gpu_src]
+            self._meta = meta
+            self._cached_p2l = meta.physical_to_logical_map
+            if device.type == "cuda":
+                torch.cuda.current_stream(device).synchronize()
+
+        commit_s = time.perf_counter() - start
+        self._prof_finalize_ns += int(commit_s * 1e9)
+        boundary_s = self._pending_begin_s + commit_s
+        self._cum_swap_s += boundary_s
+        self._pending_begin_s = 0.0
+        self.total_swaps += len(plan)
+        logger.info("[PB-OEPLB] %d swap(s) done (%.1fms) | total=%d | stage+commit host time",
+                    len(plan), 1000 * boundary_s, self.total_swaps)
