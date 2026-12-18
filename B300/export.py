@@ -130,11 +130,43 @@ def compare(a, b):
     return pair
 
 
+WINDOW = re.compile(
+    r"\[AERO\] window=(\d+) samples=(\d+) state=(TRACK|QUIET|RECOVER|FIXED) "
+    r"change=(None|[0-9.eE+-]+) headroom=([0-9.eE+-]+) steps=(\d+) checks=(\d+) "
+    r"swaps=(\d+) worst_ratio=([0-9.eE+-]+)")
+WINDOW_FIELDS = ("suite", "scenario", "block", "ep", "method", "window", "samples",
+                 "next_state", "demand_change", "headroom", "steps", "checks", "planned_pairs",
+                 "worst_padded_ratio")
+
+
+def window_rows(folder, row):
+    # Only the lead worker logs window decisions. Do not export timestamps,
+    # arbitrary log lines, request bodies, hostnames or model paths.
+    if not row.get("windows"):
+        return []
+    observed = {}
+    with (folder / "server.log").open(errors="replace") as file:
+        for line in file:
+            m = WINDOW.search(line)
+            if not m:
+                continue
+            idx, samples, state, change, headroom, steps, checks, swaps, ratio = m.groups()
+            key = int(idx)
+            observed[key] = [row[k] for k in WINDOW_FIELDS[:5]] + [
+                key, int(samples), state, None if change == "None" else number(float(change)),
+                number(float(headroom)), int(steps), int(checks), int(swaps),
+                number(float(ratio)) if int(samples) else None]
+    require(len(observed) == row["windows"])
+    return [observed[k] for k in sorted(observed)]
+
+
 def export(run_dir, out):
     groups = defaultdict(dict)
+    windows = []
     for path in sorted((Path(run_dir) / "runs").glob("*/done.json")):
         item = read_run(path)
         row = item[0]
+        windows.extend(window_rows(path.parent, row))
         group = groups[tuple(row[k] for k in GROUP)]
         if row["method"] in group:
             raise ValueError("duplicate completed method in one block, check local run folders")
@@ -157,6 +189,10 @@ def export(run_dir, out):
 
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    with (out / "windows.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(WINDOW_FIELDS)
+        writer.writerows(windows)
     for name, fields, data in (("summary", SUMMARY, rows), ("pairs", PAIRS, pairs)):
         with (out / (name + ".csv")).open("w", newline="", encoding="utf-8") as stream:
             writer = csv.DictWriter(stream, fields, lineterminator="\n")

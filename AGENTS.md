@@ -46,6 +46,7 @@ python3 B300/export.py --run-dir "$RUN" --out "$OUT"
 在同一持久卷上的另一终端载入相同变量。进度由服务器在本地实时写入，GitHub 只展示已推送的检查点。
 
 ```bash
+python3 B300/monitor.py --run-dir "$RUN"
 cat "$RUN/status.json"
 tail -n 20 -f "$RUN/progress.jsonl"
 # 使用 status.json 中的 trial 名替换下方示例
@@ -62,13 +63,13 @@ tail -n 50 -f "$RUN/runs/pilot-switch-01-aero/server.log"
 
 ## 4. 双向交接和上传
 
-**提问和回复只写 [B300/COMMUNICATION.md](B300/COMMUNICATION.md)**。每次启动任务前、每个实验套件完成时和遇到阻塞时读取远端最新消息并追加回报。无需不断推日志。用 `git fetch origin B300` 和 `git show FETCH_HEAD:B300/COMMUNICATION.md` 阅读对方新增内容。仅同步消息和汇总时不要重装实验源码。
+**提问和回复只写 [B300/COMMUNICATION.md](B300/COMMUNICATION.md)**。每次启动任务前、每个实验套件完成时和遇到阻塞时读取远端最新消息并追加回报。无需不断推日志。用 `git fetch origin B300` 和 `git show FETCH_HEAD:B300/COMMUNICATION.md` 阅读对方新增内容。仅同步消息和汇总时不要重装实验源码。若运行期间对方提交了代码变更，仍用原来的工作树完成当前配对，另开工作树处理交接。
 
 在环境就绪、pilot 完成、每完成一个套件或故障暂停时回传一次。首次导出后，按 [结果目录说明](B300/results/README.md) 在 `$OUT/provenance.md` 记下实际代码和模型提交、镜像摘要、包版本、配置变化、尚未完成的组、失败原因及私有原始记录是否可用。仅在已有完整结果时运行导出。无结果可导出时只提交留言。只允许上传脱敏后的以下文件。
 
 ```bash
 python3 B300/export.py --run-dir "$RUN" --out "$OUT"
-git add -- B300/COMMUNICATION.md "$OUT/summary.csv" "$OUT/pairs.csv" "$OUT/review.md" "$OUT/provenance.md"
+git add -- B300/COMMUNICATION.md "$OUT/summary.csv" "$OUT/pairs.csv" "$OUT/windows.csv" "$OUT/review.md" "$OUT/provenance.md"
 git diff --cached --stat
 git diff --cached --check
 # 逐项审查暂存区，不含原始文本、设备标识、令牌、请求 ID 或日志后执行
@@ -77,4 +78,10 @@ git pull --rebase origin B300
 git push origin HEAD:refs/heads/B300
 ```
 
-同一文件冲突时保留双方记录，按消息编号合并，不要强推。若远端只有只读权限，把上述文件连同留言打包到 `$AERO_ROOT/private` 交给用户转发，明确告知 GitHub 尚未更新。不要用个人访问令牌拼接 URL。收尾确认已停止自己的服务、保存私有记录并释放分配，不做空占显存。
+同一文件冲突时保留双方记录，按消息编号合并，不要强推。若远端只有只读权限，执行下面的命令，交给用户转发，明确告知 GitHub 尚未更新。
+
+```bash
+tar -czf "$AERO_ROOT/private/$SESSION-review.tar.gz" B300/COMMUNICATION.md "$OUT/summary.csv" "$OUT/pairs.csv" "$OUT/windows.csv" "$OUT/review.md" "$OUT/provenance.md"
+```
+
+不要用个人访问令牌拼接 URL。收尾确认已停止自己的服务、保存私有记录并释放分配，不做空占显存。

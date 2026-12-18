@@ -59,6 +59,18 @@ class TestExport(unittest.TestCase):
         self.assertEqual(float(pairs["repeat", "identity"]["agreement_pct"]), 75)
         self.assertEqual(pairs["repeat", "identity"]["probe_mismatches"], "1")
 
+    def test_window_export(self):
+        p = self.add("aero")
+        done = json.loads((p/"done.json").read_text())
+        done["audit"]["windows"] = 1
+        (p/"done.json").write_text(json.dumps(done))
+        (p/"server.log").write_text("private [AERO] window=1 samples=8 state=TRACK change=None "
+                                    "headroom=0.02 steps=21 checks=40 swaps=9 worst_ratio=1.34\n")
+        export(self.root, self.out)
+        with (self.out/"windows.csv").open() as f:
+            self.assertEqual(next(csv.DictReader(f))["worst_padded_ratio"], "1.34")
+        self.assertNotIn("private", (self.out/"windows.csv").read_text())
+
     def test_rejects_duplicates_and_bad_data(self):
         self.add("identity")
         p = self.add("identity", suffix="2")
