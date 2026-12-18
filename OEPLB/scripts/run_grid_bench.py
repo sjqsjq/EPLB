@@ -55,6 +55,12 @@ async def send(session, req):
 
 
 async def run(label, dataset, conc):
+    if not os.path.exists(dataset):
+        if __package__:
+            from .restore_grid import ensure_grid
+        else:
+            from restore_grid import ensure_grid
+        ensure_grid(dataset)
     with open(dataset) as f:
         all_reqs = [json.loads(l) for l in f]
     N = len(all_reqs)

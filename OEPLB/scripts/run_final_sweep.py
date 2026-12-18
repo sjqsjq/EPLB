@@ -122,6 +122,12 @@ def run_one(cfg):
         return True
 
     if not os.path.exists(dataset):
+        if __package__:
+            from .restore_grid import ensure_grid
+        else:
+            from restore_grid import ensure_grid
+        ensure_grid(dataset)
+    if not os.path.exists(dataset):
         print(f"  SKIP (dataset not found: {dataset})", flush=True)
         return False
 

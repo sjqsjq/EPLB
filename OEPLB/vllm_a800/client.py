@@ -31,6 +31,14 @@ def digest(obj):
 
 
 def read_prompts(path):
+    # Restore archived output-length variants before timing the request stream.
+    if not Path(path).exists():
+        root = Path(__file__).resolve().parents[1]
+        if Path(path).resolve().is_relative_to(root / "benchmarks"):
+            import subprocess
+            import sys
+            subprocess.run([sys.executable, str(root / "scripts/restore_grid.py"), str(path)],
+                           check=True, stdout=subprocess.DEVNULL)
     with open(path, encoding="utf-8") as source:
         for n, line in enumerate(source, 1):
             if not line.strip():

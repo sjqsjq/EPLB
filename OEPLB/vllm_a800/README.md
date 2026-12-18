@@ -1,6 +1,8 @@
 # 八卡 A800 上的 AERO 服务实验
 
-这套实验用本地 Qwen3-30B-A3B 权重在 vLLM 中真实推理。先验证跨卡迁移，再比较整条请求流的耗时。仓库根目录的 grouped GEMM 微基准可以解释算子现象，不能代替这里的测量。
+这套实验用本地 Qwen3-30B-A3B 权重在 vLLM 中真实推理。先验证跨卡迁移，再比较整条请求流的耗时。[Grouped GEMM 微基准](../../docs/a800/grouped_gemm.md)可以解释算子现象，不能代替这里的测量。
+
+[查看 1,024 输入、1 输出的八卡单次实验汇总](results/2026-12-18-prefill-1024/README.md)，包含 Prover 和 BookCorpus-medium 的吞吐、TTFT、调度与迁移记录。
 
 ## 先跑一轮
 

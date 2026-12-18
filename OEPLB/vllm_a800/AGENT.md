@@ -1,6 +1,6 @@
 # 交给 A800 服务器 Agent 的任务
 
-请在当前仓库的 new-A800 分支上实测 AERO 在单机 8×A800 80 GB 的 vLLM 服务效果。先阅读 OEPLB/vllm_a800/README.md。仓库根 README 是已完成的算子微基准，这次要跑真实模型服务。
+请在当前仓库的 new-A800 分支上实测 AERO 在单机 8×A800 80 GB 的 vLLM 服务效果。先阅读 OEPLB/vllm_a800/README.md。[已完成的算子微基准](../../docs/a800/grouped_gemm.md)已归档，这次要跑真实模型服务。
 
 1. 核对 git branch --show-current、git rev-parse HEAD 和工作区状态。保留用户未提交文件。找到上次基准使用的 vLLM 0.33.0 环境与本地非量化 Qwen3-30B-A3B 完整权重。在确认分配给本任务的八卡空闲后运行，不停止别人的进程，不改系统安装，不下载或替换模型。无法定位环境或检查点时先报告缺项。
 2. 在仓库根目录设置 MODEL 为真实本地模型路径。选一个全新的 OUT 目录，执行以下命令。无需另外启动 vLLM 或 torchrun。

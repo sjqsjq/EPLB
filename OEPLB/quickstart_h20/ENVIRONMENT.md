@@ -301,8 +301,8 @@ python3 run_adaptive_optimal.py
 |------|------|
 | `OEPLB/README.md` | 项目概述、SGLang集成方法、历史版本演进 |
 | `OEPLB/COMPREHENSIVE_EXPERIMENT_LOG.md` | 最终实验结果汇总、代码优化记录 |
-| `EPLB_VS_OEPLB_REPORT.md` | 之前的EPLB vs OEPLB对比（normal模式，旧数据，仅参考） |
-| `FINAL_235B_REPORT.md` | 235B模型上的完整实验历史（adaptive window最初验证） |
+| [EPLB_VS_OEPLB_REPORT.md](../../docs/archive/EPLB_VS_OEPLB_REPORT.md) | 之前的EPLB vs OEPLB对比（normal模式，旧数据，仅参考） |
+| [FINAL_235B_REPORT.md](../../docs/archive/FINAL_235B_REPORT.md) | 235B模型上的完整实验历史（adaptive window最初验证） |
 
 ## 十、当前代码状态
 
