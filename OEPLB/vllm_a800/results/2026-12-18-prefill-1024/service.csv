@@ -1,0 +1,7 @@
+dataset,method,input_tokens,output_tokens,concurrency,requests,requests_per_s,service_s,ttft_mean_ms,ttft_p95_ms,output_match_vs_identity_pct,aero_gain_over_method_pct
+Prover,Identity,1024,1,128,8192,56.79,144.26,2236,2256,,4.21
+Prover,vLLM EPLB,1024,1,128,8192,56.22,145.71,2260,2311,95.6,5.25
+Prover,AERO,1024,1,128,8192,59.18,138.44,2146,2185,96.2,
+BookCorpus-medium,Identity,1024,1,128,8192,54.94,149.10,2311,2336,,4.83
+BookCorpus-medium,vLLM EPLB,1024,1,128,8192,55.97,146.36,2270,2321,96.4,2.90
+BookCorpus-medium,AERO,1024,1,128,8192,57.59,142.24,2205,2360,96.3,
