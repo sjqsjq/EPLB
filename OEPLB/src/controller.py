@@ -7,7 +7,7 @@ import torch.distributed
 from .config import PBOEPLBConfig, resolve_padding_alignment
 from .padding_work import PaddingWorkAccumulator
 from .paper_planner import build_swap_plan, compute_headroom
-from .paper_scheduler import PaperScheduler
+from .paper_scheduler import FixedWindowScheduler, PaperScheduler
 from .rebalancer import try_build_swap_plan
 from .async_swapper import AsyncSwapExecutor, final_slot_sources
 from .fast_metadata import fast_init_by_mapping
@@ -148,7 +148,11 @@ class PBOEPLBController:
         self._steps_since_last_check = 0
         self._aero = None
         if cfg.enable_aero:
-            self._aero = PaperScheduler(self.ep_size, cfg.regular_window, cfg.recovery_window)
+            if cfg.experiment_variant:
+                self._aero = FixedWindowScheduler(cfg.regular_window)
+                logger.info("[B300] variant=%s", cfg.experiment_variant)
+            else:
+                self._aero = PaperScheduler(self.ep_size, cfg.regular_window, cfg.recovery_window)
             self._prof_record_calls = self._prof_record_ns = self._prof_finalize_ns = 0
             self._rank = model_runner.moe_ep_rank
             logger.info("[AERO] TRACK: window=%d recovery=%d budget=%d min_swaps=%d",
@@ -540,12 +544,15 @@ class PBOEPLBController:
         self._clear_loads()
         if self._rank == 0:
             logger.info("[AERO] window=%d samples=%d state=%s change=%s headroom=%.6g "
-                        "steps=%d checks=%d swaps=%d", self.window_count, samples,
+                        "steps=%d checks=%d swaps=%d worst_ratio=%.6g", self.window_count, samples,
                         decision.state, decision.demand_change, stats.normalized,
                         plan.steps if plan else 0, plan.checks if plan else 0,
-                        len(plan.swaps) if plan else 0)
+                        len(plan.swaps) if plan else 0, stats.ratios.max(initial=0.0))
         if plan and len(plan.swaps) >= self.cfg.min_swap_ops:
-            self._issue_swap(plan.swaps)
+            issued = self._issue_swap(plan.swaps)
+            if issued and self.cfg.experiment_variant == "immediate16":
+                # Keep the transport identical; remove only the intervening forward.
+                self.finish_pending_migration()
 
     def _update_sensitivity_calibration(self, is_idle: bool, is_prefill: bool):
         """Count prefill vs decode forward passes (non-idle only, mirrors the

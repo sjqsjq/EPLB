@@ -13,6 +13,22 @@ class ScheduleDecision:
     demand_change: Optional[float]
 
 
+class FixedWindowScheduler:
+    """Experimental control: search every nonempty window, subject to the
+    same per-layer eligibility, planner and migration checks as AERO.
+    """
+
+    state = "FIXED"
+    sample_interval = 1
+
+    def __init__(self, window_size: int):
+        self.window_size = window_size
+
+    def evaluate(self, raw_counts, headroom, sampled_forwards, migration_pending=False):
+        search = sampled_forwards > 0 and not migration_pending and bool(raw_counts.any())
+        return ScheduleDecision(self.state, search, None)
+
+
 class PaperScheduler:
     """Advance once per complete evaluation window on globally agreed counts.
 

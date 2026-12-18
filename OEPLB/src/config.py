@@ -110,12 +110,25 @@ class PBOEPLBConfig:
     enable_aero: bool = False
     regular_window: int = 16
     recovery_window: int = 8
+    # Explicitly opt in to a single B300 control. The entire config is
+    # compared across EP workers before collecting routes or moving weights.
+    experiment_variant: str = ""
 
     def __post_init__(self):
+        if self.experiment_variant:
+            windows = {"fixed16": 16, "fixed32": 32, "fixed64": 64,
+                       "all16": 16, "immediate16": 16}
+            if not self.enable_aero or self.experiment_variant not in windows:
+                raise ValueError("Unknown AERO_EXPERIMENT_VARIANT or AERO disabled")
+            self.regular_window = windows[self.experiment_variant]
         if not self.enable_aero:
             return
-        if self.always_record or self.padding_mode not in ("auto", "padded"):
+        if self.experiment_variant == "all16":
+            self.always_record = True
+        elif self.always_record:
             raise ValueError("AERO requires Prefill-only collection and padded rows")
+        if self.padding_mode not in ("auto", "padded"):
+            raise ValueError("AERO requires padded rows")
         if self.min_swap_ops < 1 or self.max_total_ops < 0 or self.min_record_tokens < 0:
             raise ValueError("Invalid AERO migration, search or recording limit")
         self.enabled = True
@@ -128,6 +141,7 @@ class PBOEPLBConfig:
         return cls(
             enabled=getattr(server_args, 'enable_pb_oeplb', False),
             enable_aero=getattr(server_args, 'enable_aero', False),
+            experiment_variant=os.environ.get('AERO_EXPERIMENT_VARIANT', ''),
             regular_window=int(os.environ.get('AERO_REGULAR_WINDOW', 16)),
             recovery_window=int(os.environ.get('AERO_RECOVERY_WINDOW', 8)),
             padding_mode=(getattr(server_args, "pb_oeplb_padding_mode", None)
