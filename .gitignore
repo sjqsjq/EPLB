@@ -1,92 +1,24 @@
-# Model weights (large binary files, downloaded separately)
-models/
-
-# Trace / benchmark output (regenerated on demand)
-result/
-
-# Python
 __pycache__/
-*.pyc
-
-# macOS
+*.py[cod]
 .DS_Store
-*.swp
-raw_bookcorpus/
-
-# working backups from paper revisions
-OEPLB/PAPER*.md.pre_*_bak
-OEPLB/PAPER*.md.bak
-OEPLB/.en_part*.md
-OEPLB/scripts/core-sglang*
-*.pre_chunk_bak
-# large regenerable datasets (rebuild via OEPLB/repro/make_segmented.py)
-OEPLB/repro/segp_*.jsonl
-core-pt_nccl_watchdg-*
-
-# Pre-repro-align backups (2026-09-16)
-*.bak_before_repro_align
-OEPLB/benchmarks/results/_archive_before_d38_repro/
-OEPLB/benchmarks/results/_p256alt_prefix_bug/
-OEPLB/benchmarks/results/*.bak
-# Exploratory intermediates from prefix-bug debugging (superseded by _d38repro_*)
-OEPLB/benchmarks/results/_d38_A_r*.json
-OEPLB/benchmarks/results/_d38_B_r*.json
-OEPLB/benchmarks/results/_d38_oeadpt_r*.json
-
-# MoETuner baseline: derived artifacts (regeneratable from src + dataset)
-OEPLB/baselines/moetuner/artifacts/*.jsonl
-OEPLB/baselines/moetuner/artifacts/profile_*/
-OEPLB/baselines/moetuner/artifacts/placement_*.json
-OEPLB/baselines/moetuner/logs/
-
-# Local analysis and presentation exports
-.ipynb_checkpoints/
 .pytest_cache/
-.pptx_build/node_modules
-.pptx_build/candidate.pptx*
-.pptx_build/preview.png
-.pptx_build/run.log
-.pptx_build/validation.json
-/benchmark/analysis/*.nbconvert.ipynb
-/benchmark/analysis/*_executed.ipynb
-/benchmark/analysis/*.py.bak
-/benchmark/analysis/data/export*.log
-/benchmark/analysis/data/test_chart.png
-
-# Rebuilt benchmark inputs (OEPLB/scripts/restore_grid.py)
-/OEPLB/benchmarks/*_grid/.grid-*
-/OEPLB/benchmarks/bookcorpus_grid/long_long.jsonl
-/OEPLB/benchmarks/bookcorpus_grid/long_medium.jsonl
-/OEPLB/benchmarks/bookcorpus_grid/medium_long.jsonl
-/OEPLB/benchmarks/bookcorpus_grid/medium_medium.jsonl
-/OEPLB/benchmarks/bookcorpus_grid/short_long.jsonl
-/OEPLB/benchmarks/bookcorpus_grid/short_medium.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L1024_O1024.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L1024_O256.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L1024_O64.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L2048_O1024.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L2048_O256.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L2048_O64.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L256_O1024.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L256_O256.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L256_O64.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L4096_O1024.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L4096_O64.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L512_O1024.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L512_O256.jsonl
-/OEPLB/benchmarks/comprehensive_grid/L512_O64.jsonl
-/OEPLB/benchmarks/final_grid/L1024_O1024.jsonl
-/OEPLB/benchmarks/final_grid/L1024_O256.jsonl
-/OEPLB/benchmarks/final_grid/L1024_O64.jsonl
-/OEPLB/benchmarks/final_grid/L2048_O1024.jsonl
-/OEPLB/benchmarks/final_grid/L2048_O256.jsonl
-/OEPLB/benchmarks/final_grid/L2048_O64.jsonl
-/OEPLB/benchmarks/final_grid/L256_O1024.jsonl
-/OEPLB/benchmarks/final_grid/L256_O256.jsonl
-/OEPLB/benchmarks/final_grid/L256_O64.jsonl
-/OEPLB/benchmarks/final_grid/L4096_O1024.jsonl
-/OEPLB/benchmarks/final_grid/L4096_O256.jsonl
-/OEPLB/benchmarks/final_grid/L4096_O64.jsonl
-/OEPLB/benchmarks/final_grid/L512_O1024.jsonl
-/OEPLB/benchmarks/final_grid/L512_O256.jsonl
-/OEPLB/benchmarks/final_grid/L512_O64.jsonl
+*.log
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+*.pem
+*.key
+.env*
+models/
+private/
+cache/
+runs/
+inputs/
+B300/results/**
+!B300/results/**/
+!B300/results/**/summary.csv
+!B300/results/**/pairs.csv
+!B300/results/**/review.md
+!B300/results/**/provenance.md
+!B300/results/README.md

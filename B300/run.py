@@ -134,7 +134,6 @@ def session(args, folder):
             preflight.source_audit(runtime, ROOT/"OEPLB/src") != checked["source_sha256"]):
         raise RuntimeError("Stale SGLang patch or different environment")
     from_files = sorted((ROOT/"OEPLB/src").glob("*.py")) + sorted(HERE.glob("*.py"))
-    from_files += [ROOT/"OEPLB/quickstart_a100/patch_sglang.py"]
     conf = dict(model=str(model), index=checked["model"], profile_sha256=sha(profile),
                 staging_mib=int(os.environ.get("B300_STAGING_MIB", "1024")),
                 visible=os.environ.get("CUDA_VISIBLE_DEVICES"), versions=checked["versions"],
@@ -274,7 +273,7 @@ def execute(args, suites):
     with (folder/".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         os.environ.setdefault("B300_STATIC_PROFILE", str(
-            ROOT/"NEW_PAPER/experiments/gb200_ep4_repro/placements/logical_count_235b.json"))
+            ROOT/"B300/profiles/logical_count_235b.json"))
         manifest = session(args, folder)
         for suite in suites:
             if suite != "pilot":

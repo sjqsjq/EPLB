@@ -44,7 +44,7 @@ git rev-parse HEAD > "$AERO_ROOT/private/code.sha"
 
 ## 3. 在镜像里接入当前分支的 AERO
 
-镜像提供 torch、sgl-kernel、DeepEP 等依赖。使用 [PyPI 的 0.5.6.post2 wheel](https://pypi.org/pypi/sglang/0.5.6.post2/json) 单独解包 Python 源码并打补丁。这样能验证上游 SHA-256，且无需修改镜像的全局包。仓库内 `benchmark/sglang_src` 的依赖版本不同，不把它加入 PYTHONPATH。补丁脚本目录名带有 a100，但也包含 DeepEP normal 路径。
+镜像提供 torch、sgl-kernel、DeepEP 等依赖。使用 [PyPI 的 0.5.6.post2 wheel](https://pypi.org/pypi/sglang/0.5.6.post2/json) 单独解包 Python 源码并打补丁。这样能验证上游 SHA-256，且无需修改镜像的全局包。直接使用本分支的补丁脚本和 AERO 模块。
 
 ```bash
 mkdir -p "$AERO_ROOT/runtime/wheels"
@@ -61,7 +61,7 @@ assert Path(find_spec("sglang").origin).resolve().parent == Path(os.environ["PYT
 PY
 mkdir -p "$PYTHONPATH/sglang/srt/managers/pb_oeplb"
 cp OEPLB/src/*.py "$PYTHONPATH/sglang/srt/managers/pb_oeplb/"
-python3 OEPLB/quickstart_a100/patch_sglang.py
+python3 B300/patch_sglang.py
 python3 -m sglang.launch_server --help > "$AERO_ROOT/private/server-help.txt"
 grep -- '--enable-aero' "$AERO_ROOT/private/server-help.txt"
 python3 -m pip list --format=freeze > "$AERO_ROOT/private/packages.txt"
@@ -122,4 +122,4 @@ subprocess.run(cmd, env={**os.environ, **extra}, check=True, timeout=3600)
 PY
 ```
 
-确认有成功编译和正常退出的记录，再按 [实验说明](README.md) 运行服务冒烟。若首次 EPLB 增加冗余专家或调整为 EP4 后触发新形状编译，先在对应配置下完成预热，确认测量阶段不再编译。若预编译进程超时，先查自己的子进程和端口是否已退出。保留失败记录，不要终止其他作业。
+确认有成功编译和正常退出的记录，再按 [服务器操作说明](../AGENTS.md) 运行服务冒烟。若首次 EPLB 增加冗余专家或调整为 EP4 后触发新形状编译，先在对应配置下完成预热，确认测量阶段不再编译。若预编译进程超时，先查自己的子进程和端口是否已退出。保留失败记录，不要终止其他作业。

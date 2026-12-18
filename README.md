@@ -1,39 +1,24 @@
-# AERO · MoE 推理中的在线专家重平衡
+# AERO | B300 八卡独立实验
 
-AERO 根据 Prefill 路由估计各张 GPU 承担的专家计算负载，在限定的搜索预算内规划专家交换，并按负载变化调整采样和规划频率。**当前为 B300 实验分支**，主线使用 SGLang 0.5.6.post2。八卡 A800 的历史实验和数据仍单独保留。
+**服务器 AI 从 [AGENTS.md](AGENTS.md) 开始。** 本分支包含实验需要的 AERO 实现、两套请求源、静态画像、服务脚本、检查和导出工具。无需访问其他分支或原作者电脑。模型和推理环境按安装说明从官方来源获取。
 
-## 从这里开始
-
-**单机八卡 B300** → [运行环境与任务入口](B300/README.md) · [实验交接与问题记录](B300/COMMUNICATION.md)
-
-| 目标 | 入口 |
+| 要做的事 | 打开 |
 |---|---|
-| 在八卡 A800 上运行 vLLM 服务对比 | [配置、预检和启动说明](OEPLB/vllm_a800/README.md) · [服务器任务说明](OEPLB/vllm_a800/AGENT.md) |
-| 查看 A800 的 Prover 和 BookCorpus-medium 测量 | [1,024 输入、1 输出的单次结果与 CSV](OEPLB/vllm_a800/results/2026-12-18-prefill-1024/README.md) |
-| 对比 A800 的自适应调度与固定 16 步调度 | [三种负载的单次结果与核查范围](OEPLB/vllm_a800/results/2026-12-18-adaptive-vs-fixed/README.md) |
-| 核对 A800 上的 Triton Grouped GEMM 时间与 padding | [微基准、拟合方法和 1,528 条逐卡记录](docs/a800/grouped_gemm.md) |
-| 在 SGLang 中使用 AERO | [部署与设计说明](OEPLB/README.md) · [H20](OEPLB/quickstart_h20/ENVIRONMENT.md) · [A100](OEPLB/quickstart_a100/ENVIRONMENT.md) |
-| 查找历史实验和来源 | [论文实验索引](NEW_PAPER/EXPERIMENT_TRACE_INDEX.md) · [GB200 复现](NEW_PAPER/experiments/gb200_ep4_repro/RESULTS.md) · [早期报告](docs/archive/) |
-| 使用不同输入和输出长度的测试数据 | [基准数据和恢复方法](OEPLB/benchmarks/README.md) |
+| 把环境要求交给平台 | [八卡运行环境](B300/README.md) |
+| 安装及检查 GPU、模型和补丁 | [INSTALL.md](B300/INSTALL.md) |
+| 确认测试顺序、方法与比较条件 | [EXPERIMENTS.md](B300/EXPERIMENTS.md) |
+| 运行、续跑、看实时进度和回传结果 | [AGENTS.md](AGENTS.md) |
+| 两端 AI 提问、回复、报进度 | [COMMUNICATION.md](B300/COMMUNICATION.md) |
+| 查收脱敏后的结果 | [B300/results/](B300/results/) |
 
-## 核心实现
-
-| 模块 | 代码 |
-|---|---|
-| 路由记录与负载汇总 | [vLLM](OEPLB/vllm_a800/runtime.py) · [按前向对齐和聚合](OEPLB/vllm_a800/policy.py) · [SGLang](OEPLB/src/padding_work.py) |
-| 选择目标层与交换专家 | [paper_planner.py](OEPLB/src/paper_planner.py) |
-| TRACK、QUIET 和 RECOVER 状态切换 | [paper_scheduler.py](OEPLB/src/paper_scheduler.py) |
-| 专家权重迁移与布局切换 | [async_swapper.py](OEPLB/src/async_swapper.py) |
-| 引擎接入 | [vLLM Worker](OEPLB/vllm_a800/worker.py) · [SGLang 控制逻辑](OEPLB/src/controller.py) · [配套 SGLang 源码](benchmark/sglang_src/) |
-
-## 快速检查
-
-从仓库根目录执行以下命令。前两条运行本地测试，第三条只打印服务实验计划。真实八卡服务需要本地模型权重和相应的 CUDA 环境。
+只取本分支当前版本即可。已经在仓库中的 agent 无需再次克隆。
 
 ```bash
-python3 -B -m unittest discover -s OEPLB/tests
-python3 -B -m unittest discover -s OEPLB/vllm_a800
-python3 -B OEPLB/vllm_a800/run.py plan --model /models/Qwen3-30B-A3B
+git clone --depth 1 --single-branch --branch B300 https://github.com/sjqsjq/EPLB.git aero-b300
+cd aero-b300
+python3 B300/run.py plan --suite all
 ```
 
-早期 PB-OEPLB、当前 AERO 与原生 EPLB 的配置和测量范围不同。引用实验结果时请以相应记录中的模型、框架、输入输出长度及重复次数为准。
+**实验目标**是判断减少规划和迁移开销能否改善端到端 MoE 服务，是否随请求类型、通信规模与生成长度变化。主线是 Qwen3-235B-A22B-FP8 和 SGLang 0.5.6.post2。先过正确性检查，再测三种负载、四种方法、三轮配对。其余实验按剩余时间依次安排。总额度为 48 小时墙钟时间，八卡合计最多 384 GPU·h。
+
+`B300/` 是本轮实验工具，`OEPLB/src/` 是本轮直接安装的 AERO 代码，`OEPLB/benchmarks/` 只保留实际使用的请求源，`OEPLB/tests/` 是对应测试。本分支不含论文正文，也不需要其他实验平台的目录。
