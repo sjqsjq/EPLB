@@ -8,6 +8,7 @@ AERO 根据 Prefill 路由估计各张 GPU 承担的专家计算负载，在限�
 |---|---|
 | 在八卡 A800 上运行 vLLM 服务对比 | [配置、预检和启动说明](OEPLB/vllm_a800/README.md) · [服务器任务说明](OEPLB/vllm_a800/AGENT.md) |
 | 查看 A800 的 Prover 和 BookCorpus-medium 测量 | [1,024 输入、1 输出的单次结果与 CSV](OEPLB/vllm_a800/results/2026-12-18-prefill-1024/README.md) |
+| 对比 A800 的自适应调度与固定 16 步调度 | [三种负载的单次结果与核查范围](OEPLB/vllm_a800/results/2026-12-18-adaptive-vs-fixed/README.md) |
 | 核对 A800 上的 Triton Grouped GEMM 时间与 padding | [微基准、拟合方法和 1,528 条逐卡记录](docs/a800/grouped_gemm.md) |
 | 在 SGLang 中使用 AERO | [部署与设计说明](OEPLB/README.md) · [H20](OEPLB/quickstart_h20/ENVIRONMENT.md) · [A100](OEPLB/quickstart_a100/ENVIRONMENT.md) |
 | 查找历史实验和来源 | [论文实验索引](NEW_PAPER/EXPERIMENT_TRACE_INDEX.md) · [GB200 复现](NEW_PAPER/experiments/gb200_ep4_repro/RESULTS.md) · [早期报告](docs/archive/) |

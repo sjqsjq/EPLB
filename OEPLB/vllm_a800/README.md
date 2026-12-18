@@ -4,6 +4,8 @@
 
 [查看 1,024 输入、1 输出的八卡单次实验汇总](results/2026-12-18-prefill-1024/README.md)，包含 Prover 和 BookCorpus-medium 的吞吐、TTFT、调度与迁移记录。
 
+[自适应调度与 Fixed-16 的六组单次结果](results/2026-12-18-adaptive-vs-fixed/README.md)覆盖 Prover、BookCorpus 和每 2,048 条请求切换一次的负载。
+
 ## 先跑一轮
 
 进入上次使用的 vLLM 环境，在仓库根目录执行。把 MODEL 换成本机已有的完整 Hugging Face 模型目录。OUT 必须是新目录。脚本不会安装软件、下载模型、改写 vLLM 安装目录或终止其他服务。
