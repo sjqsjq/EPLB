@@ -159,7 +159,12 @@ def stop(proc):
         start = time.monotonic()
         while time.monotonic()-start < 20:
             proc.poll()
-            os.killpg(proc.pid, 0)
+            try:
+                os.killpg(proc.pid, 0)
+            except PermissionError:
+                # macOS can report EPERM while a terminated child is reaped.
+                proc.wait(timeout=15)
+                return
             time.sleep(.25)
         os.killpg(proc.pid, signal.SIGKILL)
     except ProcessLookupError:
@@ -252,6 +257,7 @@ def run_one(args, folder, job, manifest):
 
 
 def check_pilot(folder):
+    reference = None
     for job in trials(["pilot"]):
         done = folder/"runs"/job.key/"done.json"
         if not done.exists():
@@ -262,6 +268,12 @@ def check_pilot(folder):
             raise RuntimeError("Pilot did not exercise rebalancing. Inspect duration, staging and logs")
         if not read(done.parent/"summary.json")["probes_match"]:
             raise RuntimeError("Pilot probe mismatch")
+        probes = [json.loads(line) for line in (done.parent/"probes_before.jsonl").read_text().splitlines()]
+        values = [(r["index"], r["input_sha256"], r["output_sha256"]) for r in probes]
+        if reference is None:
+            reference = values
+        if len(values) != 4 or values != reference:
+            raise RuntimeError("Serial probe changed across methods. Inspect pilot pairs before proceeding.")
 
 
 def execute(args, suites):
