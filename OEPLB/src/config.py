@@ -210,13 +210,32 @@ def resolve_padding_alignment(cfg: PBOEPLBConfig, model_runner) -> Tuple[str, Op
     a2a = getattr(args, "moe_a2a_backend", None)
     runner = getattr(args, "moe_runner_backend", None)
     mode = getattr(args, "deepep_mode", None)
+    architecture = getattr(hf, "model_type", None)
     # The chunk reducer owns exactly one EP group. Two-batch overlap can run
     # multiple differently shaped expert GEMMs inside a single sampled forward.
     if (getattr(model_runner, "device", None) != "cuda" or torch.version.hip is not None
-            or getattr(hf, "model_type", None) != "qwen3_moe"
+            or architecture not in ("qwen3_moe", "deepseek_v3")
             or getattr(args, "model_impl", "auto") not in ("auto", "sglang")
             or quantization not in (None, "fp8") or getattr(args, "kt_weight_path", None)):
-        reason = "requires the CUDA Qwen3 MoE BF16 or FP8 execution path"
+        reason = "requires a supported CUDA Qwen3 MoE or DeepSeek-V3 execution path"
+    elif architecture == "deepseek_v3" and not (
+        cfg.enable_aero and ep == 8 and dp == 8 and a2a == "deepep"
+        and mode == "normal" and runner == "deep_gemm" and quantization == "fp8"
+        and getattr(args, "disable_shared_experts_fusion", False)
+        and not getattr(args, "enable_single_batch_overlap", False)
+        and getattr(args, "disable_cuda_graph", False)
+        and getattr(args, "ep_dispatch_algorithm", None) == "static"
+        and not getattr(args, "ep_num_redundant_experts", 0)
+        and not getattr(args, "enable_eplb", False)
+        and all(getattr(hf, key, None) == expected for key, expected in {
+            "num_hidden_layers": 61, "first_k_dense_replace": 3, "moe_layer_freq": 1,
+            "n_routed_experts": 256, "n_shared_experts": 1, "num_experts_per_tok": 8,
+            "hidden_size": 7168, "moe_intermediate_size": 2048,
+        }.items())
+    ):
+        reason = ("DeepSeek-V3 requires the official FP8 61-layer checkpoint, AERO "
+                  "TP=EP=DP=8, DeepEP normal + deep_gemm, --disable-shared-experts-fusion "
+                  "and --disable-cuda-graph, static dispatch, no replicas or batch overlap")
     elif (ep <= 1 or getattr(args, "tp_size", None) != ep
           or getattr(args, "pp_size", 1) != 1 or getattr(args, "moe_dp_size", 1) != 1
           or getattr(args, "attn_cp_size", 1) != 1

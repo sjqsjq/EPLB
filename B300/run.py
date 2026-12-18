@@ -30,12 +30,10 @@ ALL = ("prover", "book", "switch")
 SUITES = {
     "pilot": (8, 2048, 1024, 1, 128, 1, ("switch",), ("identity", "repeat", "aero", "eplb", "static")),
     "main": (8, 4096, 1024, 32, 128, 3, ALL, BASE),
-    "scale": (4, 4096, 1024, 32, 128, 3, ("switch",), BASE),
-    "policy": (8, 4096, 1024, 32, 128, 2, ("book", "switch"),
+    "scale": (4, 4096, 1024, 32, 128, 2, ("switch",), BASE),
+    "policy": (8, 4096, 1024, 32, 128, 2, ("switch",),
                ("identity", "aero", "fixed16", "fixed32", "fixed64", "all16", "immediate16")),
     "long": (8, 1024, 1024, 256, 128, 2, ("switch",), BASE),
-    "prefill": (8, 8192, 1024, 1, 128, 2, ALL, BASE),
-    "concurrency": (8, 4096, 1024, 32, 256, 2, ("switch",), BASE),
 }
 VARIANTS = {"fixed16", "fixed32", "fixed64", "all16", "immediate16"}
 
@@ -51,6 +49,7 @@ class Trial:
     block: int
     scenario: str
     method: str
+    model_id: str = "q235"
 
     @property
     def key(self):
@@ -61,15 +60,33 @@ class Trial:
         return f"{self.scenario}-{self.count}-{self.input_len}-{self.output_len}.jsonl"
 
 
-def trials(suites):
+def available(model_id):
+    if model_id not in ("q235", "v3"):
+        raise ValueError("Use modern.py for v41flash and glm53")
+    return list(SUITES) if model_id == "q235" else ["pilot", "main", "long"]
+
+
+def trials(suites, model_id="q235", through_block=None, baselines="default"):
+    if through_block is not None and through_block < 1:
+        raise ValueError("Block numbering starts at 1")
     for name in suites:
+        if name not in available(model_id):
+            raise ValueError(f"Unsupported suite {name} for {model_id}")
         ep, n, i, o, c, repetitions, scenarios, methods = SUITES[name]
+        if model_id == "v3" and name == "main":
+            scenarios = ("prover", "switch")
+        if model_id != "q235" or baselines != "default":
+            methods = tuple(m for m in methods if m != "static")
+        if baselines == "identity":
+            methods = tuple(m for m in methods if m != "eplb")
+        if through_block is not None:
+            repetitions = min(through_block, repetitions)
         for block in range(repetitions):
             for j, scenario in enumerate(scenarios):
                 offset = (block + j) % len(methods)
                 order = methods[offset:] + methods[:offset]
                 for method in order:
-                    yield Trial(name, ep, n, i, o, c, block+1, scenario, method)
+                    yield Trial(name, ep, n, i, o, c, block+1, scenario, method, model_id)
 
 
 def write(path, data):
@@ -110,7 +127,7 @@ def deadline(value):
 
 def command(job, model, port):
     kind = "aero" if job.method in VARIANTS else "identity" if job.method == "repeat" else job.method
-    cmd, overrides = engine.build(str(model), kind, job.ep, port)
+    cmd, overrides = engine.build(str(model), kind, job.ep, port, job.model_id)
     overrides["AERO_EXPERIMENT_VARIANT"] = job.method if job.method in VARIANTS else ""
     visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     ids = visible.split(",") if visible else list(map(str, range(8)))
@@ -126,16 +143,20 @@ def session(args, folder):
     checked = read(args.preflight)
     if checked.get("status") != "passed" or not checked.get("strict"):
         raise RuntimeError("Run preflight.py --strict --model first")
-    if checked.get("model") != preflight.check_model(model):
+    if checked.get("model") != preflight.check_model(model, args.model_id):
         raise RuntimeError("Model differs from strict preflight")
+    index = checked["model"]
+    if index.get("model_id") != args.model_id or not index.get("revision"):
+        raise RuntimeError("Missing matching model pin. Use models.py fetch and repeat strict preflight.")
     import importlib.util
     runtime = Path(importlib.util.find_spec("sglang").origin).resolve().parent
     if (str(runtime) != checked["active_sglang"] or
             preflight.source_audit(runtime, ROOT/"OEPLB/src") != checked["source_sha256"]):
         raise RuntimeError("Stale SGLang patch or different environment")
     from_files = sorted((ROOT/"OEPLB/src").glob("*.py")) + sorted(HERE.glob("*.py"))
-    conf = dict(model=str(model), index=checked["model"], profile_sha256=sha(profile),
-                staging_mib=int(os.environ.get("B300_STAGING_MIB", "1024")),
+    conf = dict(model=str(model), index=index, baselines=args.baselines,
+                profile_sha256=sha(profile) if args.model_id == "q235" and args.baselines == "default" else None,
+                staging_mib=int(os.environ.get("B300_STAGING_MIB", "4096")),
                 visible=os.environ.get("CUDA_VISIBLE_DEVICES"), versions=checked["versions"],
                 sources={str(p.relative_to(ROOT)): sha(p) for p in from_files})
     dest = folder/"manifest.json"
@@ -236,6 +257,9 @@ def run_one(args, folder, job, manifest):
                 raise RuntimeError("Server stopped during measurement")
             audit = engine.audit(server, kind)
             write(dest/"audit.json", audit)
+            if (job.model_id == "v3" and kind == "aero" and
+                    "v3 audit passed" not in server.read_text(errors="replace")):
+                raise RuntimeError("Missing V3 layer/weight audit evidence")
             if not audit["active"]:
                 raise RuntimeError("No evidence of requested backend, see audit.json")
             if job.method in VARIANTS and (
@@ -249,16 +273,19 @@ def run_one(args, folder, job, manifest):
                 raise RuntimeError("Incomplete or different stream")
         finally:
             stop(proc)
+    index = manifest["config"]["index"]
     result = dict(**dataclasses.asdict(job), code_sha=manifest["code_sha"], audit=audit,
+                  model_revision=index["revision"], index_sha256=index["index_sha256"],
+                  model_backend="deepep-fp8",
                   staging_mib=manifest["config"]["staging_mib"], elapsed_s=time.time()-start)
     write(dest/"done.json", result)
     event(folder, "done", trial=job.key, req_s=summary["requests_per_s"],
           elapsed_s=round(result["elapsed_s"], 1), commits=audit["commits"], warnings=audit["warnings"])
 
 
-def check_pilot(folder):
+def check_pilot(folder, model_id="q235", baselines="default"):
     reference = None
-    for job in trials(["pilot"]):
+    for job in trials(["pilot"], model_id, baselines=baselines):
         done = folder/"runs"/job.key/"done.json"
         if not done.exists():
             raise RuntimeError("Complete pilot before starting formal trials")
@@ -289,8 +316,8 @@ def execute(args, suites):
         manifest = session(args, folder)
         for suite in suites:
             if suite != "pilot":
-                check_pilot(folder)
-            for trial in trials([suite]):
+                check_pilot(folder, args.model_id, args.baselines)
+            for trial in trials([suite], args.model_id, args.through_block, args.baselines):
                 if (folder/"runs"/trial.key/"done.json").is_file():
                     continue
                 if (folder/"STOP").exists() or time.time() >= manifest["end"]-90*60:
@@ -303,7 +330,7 @@ def execute(args, suites):
                     event(folder, "failed", trial=trial.key, error=type(exc).__name__)
                     raise
             if suite == "pilot":
-                check_pilot(folder)
+                check_pilot(folder, args.model_id, args.baselines)
             event(folder, "suite_complete", suite=suite)
 
 
@@ -312,16 +339,20 @@ def main():
     parser.add_argument("action", choices=["plan", "run"])
     parser.add_argument("--suite", choices=[*SUITES, "all"], default="pilot")
     parser.add_argument("--model", type=Path)
+    parser.add_argument("--model-id", choices=["q235", "v3"], default="q235")
+    parser.add_argument("--through-block", type=int, choices=[1, 2, 3], help="cumulative block limit")
+    parser.add_argument("--baselines", choices=["default", "dynamic", "identity"], default="default",
+                        help="Drop unsupported static or both EPLB controls in a new, documented session")
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--preflight", type=Path)
     parser.add_argument("--until", help="actual allocation end with UTC offset, required at first run")
     parser.add_argument("--port", type=int, default=31080)
     args = parser.parse_args()
-    suites = list(SUITES) if args.suite == "all" else [args.suite]
+    suites = available(args.model_id) if args.suite == "all" else [args.suite]
     if args.action == "plan":
-        jobs = list(trials(suites))
+        jobs = list(trials(suites, args.model_id, args.through_block, args.baselines))
         for job in jobs:
-            print(f"{job.key:36} EP{job.ep} n={job.count} {job.input_len}/{job.output_len} C={job.concurrency}")
+            print(f"{job.model_id} {job.key:36} EP{job.ep} n={job.count} {job.input_len}/{job.output_len} C={job.concurrency}")
         print(f"{len(jobs)} fresh starts at most, in priority order. Deadline takes precedence.")
         return
     if not all((args.run_dir, args.model, args.preflight)):

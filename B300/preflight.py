@@ -13,6 +13,11 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
+if __package__:
+    from .models import MODELS, check_model
+else:
+    from models import MODELS, check_model
+
 REPO = Path(__file__).resolve().parents[1]
 VERSION = "0.5.6.post2"
 HOOKS = {
@@ -71,29 +76,15 @@ def source_audit(package, source):
             for f in files}
 
 
-def check_model(path):
-    cfg = json.loads((path / "config.json").read_text())
-    expected = dict(model_type="qwen3_moe", num_hidden_layers=94, num_experts=128,
-                    num_experts_per_tok=8, hidden_size=4096, moe_intermediate_size=1536)
-    if any(cfg.get(k) != v for k, v in expected.items()) or (
-            cfg.get("quantization_config") or {}).get("quant_method") != "fp8":
-        raise ValueError("expected Qwen3-235B-A22B-FP8 configuration")
-    index = path / "model.safetensors.index.json"
-    shards = set(json.loads(index.read_text())["weight_map"].values())
-    if not shards:
-        raise ValueError("empty weight index")
-    for name in sorted(shards | {"tokenizer.json", "tokenizer_config.json"}):
-        if Path(name).name != name or not (path / name).is_file() or not (path / name).stat().st_size:
-            raise ValueError(f"missing, empty or invalid model file: {name}")
-    return {"shards": len(shards), "index_sha256": hashlib.sha256(index.read_bytes()).hexdigest()}
-
-
 def check_devices(capabilities):
     if len(capabilities) != 8 or any(tuple(cap) != (10, 3) for cap in capabilities):
         raise RuntimeError("expected eight visible SM 10.3 GPUs, verify allocation before running")
 
 
 def strict_checks(report):
+    spec = MODELS[(report.get("model") or {}).get("model_id", "q235")]
+    if not spec.legacy_supported:
+        raise ValueError(f"{spec.repo} requires a separate runtime, not SGLang {VERSION}")
     from importlib import metadata
 
     import torch
@@ -121,22 +112,25 @@ def strict_checks(report):
         if i != j and not torch.cuda.can_device_access_peer(i, j)]
     if report["unreachable_peers"]:
         raise RuntimeError("CUDA peer access incomplete")
+    from sglang.srt.managers.pb_oeplb.async_swapper import _IpcRuntime
+    _IpcRuntime()  # ABI check only. The torchrun test in INSTALL.md exercises peer transfers.
     import deep_ep
     import deep_gemm
-    from sglang.srt.managers.pb_oeplb.async_swapper import _IpcRuntime
     from sglang.srt.layers.moe.token_dispatcher.deepep import normal_expert_alignment, use_deepep
 
     report["modules"] = {m.__name__: str(m.__file__) for m in (deep_ep, deep_gemm)}
     if not use_deepep or not hasattr(deep_ep, "Buffer"):
         raise RuntimeError("DeepEP Buffer API missing")
-    _IpcRuntime()  # ABI check only. The torchrun test in INSTALL.md exercises peer transfers.
     alignment = normal_expert_alignment()
     report["dispatch_alignment"] = alignment
     if alignment <= 1:
         raise RuntimeError("DeepGEMM JIT disabled or dispatch padding not detected")
     # Exercise the serving version's contiguous grouped API on GPU 0. Different
     # weights in each group make an ignored m_indices vector observable.
-    k, n, groups = 4096, 3072, 2
+    # The FP8 smoke probe uses the selected routed-FFN geometry. It does not
+    # prove shared expert isolation, routing correctness or migration.
+    k, n, groups = spec.hidden, 2 * spec.intermediate, 2
+    report["grouped_fp8_geometry"] = {"K": k, "N": n, "groups": groups}
     m = groups * alignment
     def ones(*shape):
         return torch.ones(shape, dtype=torch.float32, device="cuda")
@@ -158,8 +152,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--strict", action="store_true", help="inside the eight-GPU allocation only")
-    parser.add_argument("--model", type=Path, help="also check the local main model and index")
+    parser.add_argument("--model", type=Path, help="also check local model metadata and shards")
+    parser.add_argument("--model-id", choices=MODELS, help="expected B300 checkpoint alias")
     args = parser.parse_args(argv)
+    if args.model_id and not args.model:
+        parser.error("--model-id requires --model")
     out = args.out.expanduser().resolve()
     if out == REPO or REPO in out.parents:
         parser.error("write the private inventory outside the Git checkout")
@@ -168,7 +165,9 @@ def main(argv=None):
     report["strict"] = args.strict
     try:
         if args.model:
-            report["model"] = check_model(args.model)
+            report["model"] = check_model(args.model, args.model_id)
+            if args.strict and not report["model"]["revision"]:
+                raise ValueError("strict model checks require a models.py fetch pin")
         if args.strict:
             strict_checks(report)
     except Exception as exc:

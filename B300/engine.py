@@ -12,6 +12,11 @@ from pathlib import Path
 import re
 import sys
 
+if __package__:
+    from .models import MODELS, infer_model_id
+else:
+    from models import MODELS, infer_model_id
+
 METHODS = ("identity", "aero", "eplb", "static")
 
 
@@ -31,7 +36,7 @@ def _profile(layers: int, experts: int) -> str:
     return str(path.resolve())
 
 
-def build(model: str, method: str, ep: int, port: int) -> tuple[list[str], dict[str, str]]:
+def build(model: str, method: str, ep: int, port: int, model_id=None) -> tuple[list[str], dict[str, str]]:
     """Return argv and env overrides. No model downloads or machine mutations."""
     if method not in METHODS or ep not in (4, 8):
         raise ValueError(f"expected one of {METHODS} and EP 4 or 8")
@@ -39,13 +44,14 @@ def build(model: str, method: str, ep: int, port: int) -> tuple[list[str], dict[
         raise ValueError("expected a local model path and a valid TCP port")
     path = Path(model).expanduser()
     # Permit a CPU-only dry run before the model has been downloaded.
-    layers, experts = 94, 128
     if (path / "config.json").is_file():
-        cfg = json.loads((path / "config.json").read_text(encoding="utf-8"))
-        if (cfg.get("model_type") != "qwen3_moe" or
-                (cfg.get("quantization_config") or {}).get("quant_method") != "fp8"):
-            raise ValueError("this suite requires a Qwen3 MoE FP8 checkpoint")
-        layers, experts = cfg["num_hidden_layers"], cfg["num_experts"]
+        model_id = infer_model_id(json.loads((path / "config.json").read_text()), model_id)
+    model_id = model_id or "q235"
+    if model_id not in ("q235", "v3"):
+        raise ValueError("This model needs the isolated modern runtime in NEW_MODELS.md")
+    if model_id == "v3" and (ep != 8 or method == "static"):
+        raise ValueError("V3 requires EP8 and has no independent static profile")
+    layers, experts = MODELS[model_id].layers, MODELS[model_id].experts
     redundant = 16 if method in ("eplb", "static") else 0
     if (experts + redundant) % ep:
         raise ValueError("physical expert count must be divisible by EP size")
@@ -62,6 +68,8 @@ def build(model: str, method: str, ep: int, port: int) -> tuple[list[str], dict[
         "--watchdog-timeout", "600", "--random-seed", "42", "--log-level", "info",
         "--ep-num-redundant-experts", str(redundant),
     ]
+    if model_id == "v3":
+        argv.append("--disable-shared-experts-fusion")
     env = {
         "PYTHONUNBUFFERED": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
         "SGLANG_ENABLE_JIT_DEEPGEMM": "1", "SGLANG_SCHEDULER_SKIP_ALL_GATHER": "0",
@@ -70,7 +78,7 @@ def build(model: str, method: str, ep: int, port: int) -> tuple[list[str], dict[
         "NVSHMEM_REMOTE_TRANSPORT": "none", "NVSHMEM_IB_ENABLE_IBGDA": "0",
     }
     if method == "aero":
-        staging = int(os.environ.get("B300_STAGING_MIB", "1024"))
+        staging = int(os.environ.get("B300_STAGING_MIB", "4096"))
         if staging <= 0:
             raise ValueError("B300_STAGING_MIB must be positive")
         argv += ["--enable-aero", "--pb-oeplb-padding-mode", "padded",

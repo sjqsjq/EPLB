@@ -11,6 +11,11 @@ else:
 
 
 class PreflightTests(unittest.TestCase):
+    def test_separate_runtime_only(self):
+        for alias in ("glm53", "v41flash"):
+            with self.assertRaisesRegex(ValueError, "separate runtime"):
+                p.strict_checks({"model": {"model_id": alias}})
+
     def test_gpus(self):
         p.check_devices([(10, 3)] * 8)
         for bad in ([(10, 3)] * 4, [(10, 3)] * 7 + [(10, 0)]):
@@ -40,13 +45,13 @@ class PreflightTests(unittest.TestCase):
             model = Path(root)
             cfg = dict(model_type="qwen3_moe", num_hidden_layers=94, num_experts=128,
                        num_experts_per_tok=8, hidden_size=4096, moe_intermediate_size=1536,
-                       quantization_config={"quant_method": "fp8"})
+                       quantization_config={"quant_method": "fp8", "weight_block_size": [128, 128]})
             (model / "config.json").write_text(json.dumps(cfg))
-            (model / "model.safetensors.index.json").write_text('{"weight_map":{"x":"file"}}')
-            for name in ("tokenizer.json", "tokenizer_config.json", "file"):
+            (model / "model.safetensors.index.json").write_text('{"weight_map":{"x":"file.safetensors"}}')
+            for name in ("tokenizer.json", "tokenizer_config.json", "file.safetensors"):
                 (model / name).write_text("demo")
             self.assertEqual(p.check_model(model)["shards"], 1)
-            (model / "file").write_text("")
+            (model / "file.safetensors").write_text("")
             with self.assertRaises(ValueError):
                 p.check_model(model)
 

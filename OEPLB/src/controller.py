@@ -16,6 +16,24 @@ logger = logging.getLogger(__name__)
 
 
 
+def _validate_v3_weights(model, routed):
+    """Audit the pinned DeepEP path without copying any resident weight."""
+    if set(routed) != set(range(3, 61)):
+        raise ValueError("expected only routed layers 3..60")
+    names = {"w13_weight", "w2_weight", "w13_weight_scale_inv", "w2_weight_scale_inv"}
+    for layer_id, tensors in routed.items():
+        mlp = model.model.layers[layer_id].mlp
+        if getattr(mlp, "num_fused_shared_experts", None) != 0 or getattr(mlp, "shared_experts", None) is None:
+            raise ValueError(f"layer {layer_id}: shared expert must be separate")
+        params = {name: p for name, p in mlp.experts.named_parameters() if name != "correction_bias"}
+        if set(params) != names or len(tensors) != len(names):
+            raise ValueError(f"layer {layer_id}: expected two routed FP8 matrices and their two inverse scales")
+        for (name, p), view in zip(params.items(), tensors):
+            if (not view.is_set_to(p) or not view.numel() or view.shape[0] != 32
+                    or (name.endswith("_weight") and p.dtype != torch.float8_e4m3fn)):
+                raise ValueError(f"layer {layer_id}: unexpected routed tensor {name} or slot count")
+
+
 class PBOEPLBController:
     """Sample expert routes and publish placement changes at forward boundaries.
 
@@ -27,6 +45,9 @@ class PBOEPLBController:
     def __init__(self, cfg: PBOEPLBConfig, model_runner):
         self.cfg = cfg
         self.model_runner = model_runner
+        hf = getattr(getattr(model_runner, "model_config", None), "hf_config", None)
+        self._deepseek_v3 = cfg.enable_aero and getattr(hf, "model_type", None) == "deepseek_v3"
+        self._v3_checked = False
 
         self._meta = self._fetch_metadata()
         self._routed_weights_cache = None
@@ -67,6 +88,8 @@ class PBOEPLBController:
         distributed = torch.distributed.is_initialized()
         try:
             source, tile_size, replicated = resolve_padding_alignment(cfg, model_runner)
+            if self._deepseek_v3 and (self.num_layers, self.num_logical_experts, self.num_local) != (61, 256, 32):
+                raise ValueError("DeepSeek-V3 requires 61 layer IDs, 256 routed experts and 32 slots per GPU")
             if source != "raw" and distributed and (
                 torch.distributed.get_world_size() != self.ep_size
                 or torch.distributed.get_rank() != model_runner.moe_ep_rank
@@ -366,6 +389,11 @@ class PBOEPLBController:
             topk_ids = topk_ids[:self._sample_rows]
         if self._padding_work is None and topk_ids.shape[0] < self.cfg.min_record_tokens:
             return
+        if getattr(self, "_deepseek_v3", False) and (
+            layer_id is None or not 3 <= layer_id < 61
+            or topk_ids.ndim != 2 or topk_ids.shape[1] != 8
+        ):
+            raise RuntimeError("DeepSeek-V3 requires real layer IDs 3..60 and eight routed IDs per token")
         if layer_id is None:
             if self._layer_offset is None:
                 try:
@@ -534,6 +562,25 @@ class PBOEPLBController:
         logical = raw.new_empty(raw.shape, device='cpu')
         logical.scatter_(1, self._meta.physical_to_logical_map_cpu.long(), raw.cpu())
         work = padded.cpu().numpy()
+        if getattr(self, "_deepseek_v3", False) and samples:
+            totals = logical.sum(dim=1)
+            if (totals[:3].any() or work[:3].any() or totals[3] <= 0
+                    or totals[3] % 8 or (totals[3:] != totals[3]).any()):
+                raise RuntimeError("DeepSeek-V3 incomplete top-8 routing or dense-layer counts")
+            if not self._v3_checked:
+                # The controller is created before model weights are loaded.
+                # Verify the actual executor's tensor views before the first search.
+                error = None
+                try:
+                    _validate_v3_weights(self.model_runner.model, self.async_executor._get_routed_weights())
+                except Exception as exc:
+                    error = str(exc)
+                errors = self.async_executor.ipc.gather(error)
+                if any(errors):
+                    raise RuntimeError(f"DeepSeek-V3 weight audit failed: {errors}")
+                self._v3_checked = True
+                logger.info("[AERO] v3 audit passed: layers=3..60, top_k=8, routed=256, "
+                            "shared=separate, FP8 weights and scales verified")
         stats = compute_headroom(work, self.ep_size, blocks)
         decision = self._aero.evaluate(logical.numpy(), stats.normalized, samples,
                                        migration_pending=self.async_executor.busy)

@@ -5,18 +5,25 @@ import json
 import math
 import re
 from collections import defaultdict
+from itertools import combinations
 from pathlib import Path
+from statistics import median
 
 if __package__:
     from .workload import digest, scenario_order
 else:
     from workload import digest, scenario_order
 
-SUITES = {"pilot", "main", "scale", "policy", "long", "prefill", "concurrency"}
-METHODS = {"identity", "repeat", "aero", "static", "eplb", "fixed16", "fixed32",
-           "fixed64", "all16", "immediate16"}
-GROUP = ("suite", "scenario", "block", "ep", "code_sha", "staging_mib", "workload_sha256",
-         "requests", "concurrency", "input_len", "output_len", "probes")
+SUITES = {"pilot", "main", "scale", "policy", "long", "prefill", "concurrency",
+          "coverage", "confirm", "controls", "static", "sentinel"}
+# Each pair is emitted once, with the earlier method as numerator. A second
+# Identity is a repeatability check, never a substitute baseline.
+METHODS = ("aero", "fixed16", "fixed32", "fixed64", "all16", "immediate16",
+           "eplb", "static", "repeat", "identity")
+MODEL = ("model_id", "model_revision", "index_sha256", "model_backend")
+CONDITION = MODEL + ("suite", "scenario", "ep", "code_sha", "staging_mib", "workload_sha256",
+                     "requests", "concurrency", "input_len", "output_len", "probes")
+GROUP = CONDITION + ("block",)
 SPEED = ("duration_s", "requests_per_s", "output_tokens_per_s")
 LATENCY = ("mean_ttft_ms", "p95_ttft_ms", "mean_tpot_ms", "p95_tpot_ms")
 CHECKS = ("windows", "alignment", "sampled_forwards", "searches", "candidate_checks",
@@ -48,6 +55,18 @@ def sha(value, length=64):
     return value
 
 
+def model_identity(run):
+    # Old B300 reports did not record a model. Do not infer an identity from
+    # the session name or silently pair an old report with a new checkpoint.
+    if not any(k in run for k in MODEL):
+        return dict(model_id="legacy", model_revision="", index_sha256="", model_backend="")
+    require(all(k in run for k in MODEL))
+    require(run["model_id"] in ("q235", "v3"))
+    require(run["model_backend"] == "deepep-fp8")
+    return dict(model_id=run["model_id"], model_revision=sha(run["model_revision"], 40),
+                index_sha256=sha(run["index_sha256"]), model_backend=run["model_backend"])
+
+
 def read_run(done):
     folder = done.parent
     run = json.loads(done.read_text())
@@ -56,7 +75,7 @@ def read_run(done):
     require(s["valid"] is True and audit["active"] is True)
     require(run["suite"] in SUITES and run["method"] in METHODS and
             run["scenario"] == s["scenario"] and s["scenario"] in ("prover", "book", "switch"))
-    row = dict(suite=run["suite"], scenario=s["scenario"], method=run["method"],
+    row = dict(**model_identity(run), suite=run["suite"], scenario=s["scenario"], method=run["method"],
                code_sha=sha(run["code_sha"], 40), workload_sha256=sha(s["workload_sha256"]),
                elapsed_s=number(run["elapsed_s"]))
     for obj, keys in [(run, ("block", "ep", "staging_mib")),
@@ -134,7 +153,8 @@ WINDOW = re.compile(
     r"\[AERO\] window=(\d+) samples=(\d+) state=(TRACK|QUIET|RECOVER|FIXED) "
     r"change=(None|[0-9.eE+-]+) headroom=([0-9.eE+-]+) steps=(\d+) checks=(\d+) "
     r"swaps=(\d+) worst_ratio=([0-9.eE+-]+)")
-WINDOW_FIELDS = ("suite", "scenario", "block", "ep", "method", "window", "samples",
+WINDOW_KEY = GROUP + ("method",)
+WINDOW_FIELDS = WINDOW_KEY + ("window", "samples",
                  "next_state", "demand_change", "headroom", "steps", "checks", "planned_pairs",
                  "worst_padded_ratio")
 
@@ -152,12 +172,42 @@ def window_rows(folder, row):
                 continue
             idx, samples, state, change, headroom, steps, checks, swaps, ratio = m.groups()
             key = int(idx)
-            observed[key] = [row[k] for k in WINDOW_FIELDS[:5]] + [
+            observed[key] = [row[k] for k in WINDOW_KEY] + [
                 key, int(samples), state, None if change == "None" else number(float(change)),
                 number(float(headroom)), int(steps), int(checks), int(swaps),
                 number(float(ratio)) if int(samples) else None]
     require(len(observed) == row["windows"])
     return [observed[k] for k in sorted(observed)]
+
+
+def group_comparisons(group):
+    for method, baseline in combinations((m for m in METHODS if m in group), 2):
+        if baseline != "repeat":
+            yield compare(group[method], group[baseline])
+
+
+def block_summary(pairs):
+    """Summarize paired gains, never a ratio of separately averaged speeds."""
+    by_condition = defaultdict(list)
+    for pair in pairs:
+        if pair["suite"] in ("pilot", "sentinel") or pair["method"] == "repeat":
+            continue
+        key = tuple(pair[k] for k in CONDITION + ("method", "baseline"))
+        by_condition[key].append(pair)
+    if not by_condition:
+        return ["尚无可汇总的正式配对。", ""]
+    notes = ["## 各模型的配对吞吐增幅", "",
+             "先在每个块内计算增幅，再按相同条件统计。每行只计两种方法都已完成的块。"
+             "最小值和最大值给出实测范围。验收组与重复基线不计入此表。", "",
+             "| 模型 | 套件 | 负载 | EP | 方法 / 基准 | 配对块数 | 最小值 | 中位数 | 最大值 |",
+             "|---|---|---|---:|---|---:|---:|---:|---:|"]
+    for rows in by_condition.values():
+        p = rows[0]
+        gains = [r["throughput_gain_pct"] for r in rows]
+        notes.append(f"| {p['model_id']} | {p['suite']} | {p['scenario']} | {p['ep']} "
+                     f"| {p['method']} / {p['baseline']} | {len(gains)} "
+                     f"| {min(gains):+.2f}% | {median(gains):+.2f}% | {max(gains):+.2f}% |")
+    return notes + [""]
 
 
 def export(run_dir, out):
@@ -177,15 +227,7 @@ def export(run_dir, out):
     for key in sorted(groups):
         g = groups[key]
         rows.extend(g[m][0] for m in sorted(g))
-        if "identity" in g:
-            for m in sorted(g.keys() - {"identity"}):
-                pairs.append(compare(g[m], g["identity"]))
-        if "aero" in g:
-            for base in sorted(g.keys() - {"identity", "repeat", "aero"}):
-                pairs.append(compare(g["aero"], g[base]))
-        for control in ("all16", "immediate16"):
-            if control in g and "fixed16" in g:
-                pairs.append(compare(g["fixed16"], g[control]))
+        pairs.extend(group_comparisons(g))
 
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -212,11 +254,21 @@ def export(run_dir, out):
              "失败或尚未完成的运行未计入，单个实验块不能证明可重复性。", ""]
     if bad:
         notes += ["**存在串行输出差异，请先核查原因，再引用相关性能数字。**", ""]
-    notes += ["| 实验 | 负载 | EP | 输入/输出 | 并发 | 组号 | 方法 / 基准 | 吞吐提升 | 并发输出一致率 | 探针差异数 |",
-              "|---|---|---:|---:|---:|---:|---|---:|---:|---:|"]
+    versions = sorted({tuple(r[k] for k in MODEL + ("code_sha",)) for r in rows})
+    for model, rev, index, backend, code in versions:
+        if model == "legacy":
+            notes.append(f"- legacy 旧记录缺少模型元数据，单独保留。代码 `{code}`。")
+        else:
+            notes.append(f"- {model} · {backend} · 权重版本 `{rev}` · 索引 SHA-256 `{index}` · 代码 `{code}`")
+    if len(versions) > 1:
+        notes += ["", "**此目录包含多个版本。各版本分别配对和汇总，回传前请拆分会话。**"]
+    notes += [""] + block_summary(pairs)
+    notes += ["## 逐块核对", "",
+              "| 模型 | 实验 | 负载 | EP | 输入/输出 | 并发 | 组号 | 方法 / 基准 | 吞吐提升 | 并发输出一致率 | 探针差异数 |",
+              "|---|---|---|---:|---:|---:|---:|---|---:|---:|---:|"]
     for p in pairs:
         mismatch = p["probe_mismatches"] if p["probes"] else "未测"
-        notes.append(f"| {p['suite']} | {p['scenario']} | {p['ep']} | {p['input_len']}/{p['output_len']} "
+        notes.append(f"| {p['model_id']} | {p['suite']} | {p['scenario']} | {p['ep']} | {p['input_len']}/{p['output_len']} "
                      f"| {p['concurrency']} | {p['block']} | {p['method']} / {p['baseline']} "
                      f"| {p['throughput_gain_pct']:+.2f}% | {p['agreement_pct']:.2f}% | {mismatch} |")
     (out / "review.md").write_text("\n".join(notes) + "\n", encoding="utf-8")

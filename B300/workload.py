@@ -22,7 +22,7 @@ INSTRUCTIONS = {
     "prover": "Please provide a proof.",
     "book": "Continue the story in a natural way.",
 }
-RECIPE = "ordered-body-pack-v1"
+RECIPE = "native-chat-body-pack-v2"
 
 
 def encode(obj):
@@ -44,6 +44,27 @@ def scenario_order(scenario, count):
         yield phase, domain
 
 
+def chat_frame(tokenizer, domain, prefix, end):
+    """Replace the source wrapper with the target checkpoint's native template."""
+    if not hasattr(tokenizer, "apply_chat_template"):
+        # For the minimal offline tokenizer fixture only. A real tokenizer
+        # that exposes a missing or broken template must fail explicitly.
+        return prefix, end
+    system = prefix.removesuffix("<|im_start|>user\n")
+    messages = []
+    if system:
+        begin, close = "<|im_start|>system\n", "<|im_end|>\n"
+        if not (system.startswith(begin) and system.endswith(close)):
+            raise ValueError(f"unexpected {domain} system message")
+        messages.append({"role": "system", "content": system[len(begin):-len(close)]})
+    marker = "AERO_BODY_61bc28de541a"
+    messages.append({"role": "user", "content": marker + "\n\n" + INSTRUCTIONS[domain]})
+    rendered = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    if not isinstance(rendered, str) or rendered.count(marker) != 1:
+        raise ValueError(f"cannot isolate {domain} body in the target chat template")
+    return rendered.split(marker)
+
+
 def packed_inputs(domain, tokenizer, length, base=ROOT):
     """Consume each source row once per cycle, with no shared state across domains."""
     path = base / SOURCES[domain]
@@ -58,7 +79,8 @@ def packed_inputs(domain, tokenizer, length, base=ROOT):
                 raise ValueError(f"unexpected {domain} chat template at line {line_no}")
             if not bodies:
                 prefix = system + user
-            if system + user != prefix or "<|im_start|>" in body[:-len(end)]:
+            if system + user != prefix or any(tag in body[:-len(end)]
+                                               for tag in ("<|im_start|>", "<|im_end|>")):
                 raise ValueError(f"inconsistent {domain} template at line {line_no}")
             bodies.append(body[:-len(end)])
     if not bodies:
@@ -74,6 +96,9 @@ def packed_inputs(domain, tokenizer, length, base=ROOT):
             raise ValueError(f"empty tokenization in {domain}")
         return result
 
+    # Only crop the body. Keep the model's BOS, task instruction and
+    # assistant generation prefix intact, with no second automatic BOS.
+    prefix, end = chat_frame(tokenizer, domain, prefix, end)
     start, finish, join = ids(prefix), ids(end), ids("\n\n")
     budget = length - len(start) - len(finish)
     if budget < 1:
@@ -129,7 +154,7 @@ def build(tokenizer, scenario, count, input_len, output_len, out, base=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", required=True, help="local Qwen3 model/tokenizer directory")
+    parser.add_argument("--model", required=True, help="local target model/tokenizer directory")
     parser.add_argument("--scenario", choices=(*SOURCES, "switch"), required=True)
     parser.add_argument("--count", type=int, required=True)
     parser.add_argument("--input-len", type=int, required=True)

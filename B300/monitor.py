@@ -6,9 +6,9 @@ from pathlib import Path
 from statistics import median
 
 if __package__:
-    from .run import SUITES, trials, read
+    from .run import available, trials, read
 else:
-    from run import SUITES, trials, read
+    from run import available, trials, read
 
 
 def status(root, now):
@@ -17,8 +17,9 @@ def status(root, now):
     horizon = max(0, manifest["end"] - now)
     print(f"Remaining allocation {horizon/3600:.2f} h. Stop new launches in {max(0,horizon-5400)/3600:.2f} h.")
     print(json.dumps(current, ensure_ascii=False))
-    for name in SUITES:
-        jobs = list(trials([name]))
+    mid = manifest["config"]["index"].get("model_id", "q235")
+    for name in available(mid):
+        jobs = list(trials([name], mid, baselines=manifest["config"].get("baselines", "default")))
         times = []
         for job in jobs:
             done = root/"runs"/job.key/"done.json"

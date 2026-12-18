@@ -76,7 +76,7 @@ class RunnerTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name).resolve()
         self.args = SimpleNamespace(model=self.folder/"model", preflight=self.folder/"check.json",
-                                    run_dir=self.folder, port=31080, until=self.after(4))
+                                    model_id="q235", through_block=None, baselines="default", run_dir=self.folder, port=31080, until=self.after(4))
         profile = self.folder/"profile.json"
         profile.write_text("{}")
         env = patch.dict(os.environ, B300_STATIC_PROFILE=str(profile), B300_STAGING_MIB="1024",
@@ -92,9 +92,9 @@ class RunnerTests(unittest.TestCase):
         for invalid in (self.after(-1), self.after(49), "2026-12-18T01:00:00"):
             with self.assertRaises(ValueError):
                 run.deadline(invalid)
-        run.write(self.args.preflight, dict(status="passed", strict=True, model={"index": 2},
+        run.write(self.args.preflight, dict(status="passed", strict=True, model={"model_id": "q235", "revision": "a"*40},
                                            active_sglang=str(self.folder), source_sha256={}, versions={}))
-        with patch.object(run.preflight, "check_model", return_value={"index": 2}), \
+        with patch.object(run.preflight, "check_model", return_value={"model_id": "q235", "revision": "a"*40}), \
                 patch.object(run.preflight, "source_audit", return_value={}), \
                 patch("importlib.util.find_spec", return_value=SimpleNamespace(origin=self.folder/"__init__.py")):
             manifest = run.session(self.args, self.folder)
@@ -170,8 +170,8 @@ class RunnerTests(unittest.TestCase):
         else:
             self.fail("no loopback port available for test")
         pilot = (8, 8, 2, 1, 2, 1, ("switch",), run.SUITES["pilot"][-1])
-        manifest = {"code_sha": "test", "end": time.time()+7200, "config": {"staging_mib": 1024}}
-        def launch(model, method, ep, port):
+        manifest = {"code_sha": "test", "end": time.time()+7200, "config": {"staging_mib": 1024, "index": {"revision": "a"*40, "index_sha256": "b"*64}}}
+        def launch(model, method, ep, port, model_id):
             return [sys.executable, "-u", "-c", SERVER, str(port), model, method], {}
         clock = SimpleNamespace(time=time.time, monotonic=time.monotonic, time_ns=time.time_ns,
                                 sleep=lambda n: time.sleep(min(n, .05)))

@@ -1,0 +1,75 @@
+# 新模型的原版服务验收与 AERO 移植
+
+`v41flash` 对应 DeepSeek-V4.1-Flash，`glm53` 对应 GLM-5.3。先测原版 SGLang，确认模型能够推理，再尝试 EP8 和在线迁移。两者都不走 0.5.6.post2 的补丁、预检或 `export.py`。原版服务结果只证明服务可用和基准性能。
+
+## 独立环境
+
+[SGLang 的 DeepSeek-V4.1 指南](https://github.com/sgl-project/sglang/blob/main/docs/cookbook/autoregressive/DeepSeek/DeepSeek-V4_1.mdx) 提醒部分正式版本缺少支持。B300 可从官方预览镜像开始。[GLM-5.3 模型卡](https://huggingface.co/zai-org/GLM-5.3) 也提供 SGLang 部署入口。先按官方说明确认当前预览构建包含目标模型的注册与量化支持，再让平台按对应的 linux/amd64 摘要启动独立容器。下面的命令用于解析 [官方镜像清单](https://registry.hub.docker.com/v2/repositories/lmsysorg/sglang/tags/latest)，可通过 `SGLANG_TAG` 指定官方推荐的更新构建。
+
+```bash
+python3 - <<'PY'
+import json, os, re, urllib.request
+tag = os.environ.get("SGLANG_TAG", "latest")
+assert re.fullmatch("[a-zA-Z0-9_.-]+", tag)
+url = "https://registry.hub.docker.com/v2/repositories/lmsysorg/sglang/tags/" + tag
+with urllib.request.urlopen(url, timeout=30) as r:
+    images = json.load(r)["images"]
+image, = [i for i in images if i["os"] == "linux" and i["architecture"] == "amd64"]
+assert re.fullmatch("sha256:[a-f0-9]{64}", image["digest"])
+print(image.get("last_pushed"))
+print("lmsysorg/sglang@" + image["digest"])
+PY
+```
+
+本地查到的 `latest` 曾指向 2026-12-01 构建，可能早于模型更新。如果现场解析结果仍较旧或缺少目标架构，按上述官方指南查找更新的预览构建并重新解析。安装后用本地 `config.json` 中的 `architectures` 核对镜像中的模型注册表和算子支持。后续复测固定实际通过验收的完整镜像摘要，换构建时另开会话。
+
+新容器挂载相同持久卷和 B300 分支，保留八卡互联和至少 32 GiB 共享内存。不要加载旧环境的 `env.sh`。在仓库根目录设置同一 `AERO_ROOT` 和原分配的含时区截止时间 `END_UTC`。运行以下检查，确认导入路径不指向旧版补丁。每次只跑一个服务。
+
+```bash
+set -eu -o pipefail
+umask 077
+: "${AERO_ROOT:?需要持久目录}" "${END_UTC:?需要原分配的截止时间}"
+mkdir -p "$AERO_ROOT/private" "$AERO_ROOT/cache/modern"
+export HF_HOME="$AERO_ROOT/cache/modern/hf"
+export TRITON_CACHE_DIR="$AERO_ROOT/cache/modern/triton"
+python3 -c 'import torch,sglang; print(sglang.__file__,sglang.__version__,torch.__version__,torch.version.cuda); assert torch.cuda.device_count()==8'
+python3 -m sglang.launch_server --help > "$AERO_ROOT/private/modern-help.txt"
+python3 B300/modern.py run --help
+```
+
+## 逐个模型运行
+
+先跑下列命令。切换模型时改为 `export id=glm53 SESSION=glm53-01` 并重跑这一段的其余命令。下载前比较 `download_bytes`、`free_bytes` 和实际配额，留出缓存和日志空间。中断后沿用该模型的私有 pin。
+
+```bash
+export id=v41flash SESSION=v41flash-01
+python3 B300/modern.py plan --model-id "$id" --root "$AERO_ROOT"
+python3 B300/models.py inspect --model-id "$id" --root "$AERO_ROOT"
+python3 B300/models.py fetch --model-id "$id" --root "$AERO_ROOT"
+python3 B300/modern.py run --model-id "$id" --root "$AERO_ROOT" \
+  --until "$END_UTC" --session "$SESSION"
+```
+
+默认 TP8。在同一服务上先执行 4 个串行探针和 128 条 1024/1 请求验收（并发 8），再自动运行 Prover 和换域负载，各 4096 条，输入 1024、输出 32、并发 128。使用模型自带模板，保留原模型的精度配置。验收失败时不要用未完成的数据作对照。若还有时间和兼容的专家并行后端，单独验证 EP8。
+
+```bash
+export SESSION="$id-ep8-01"
+python3 B300/modern.py run --model-id "$id" --root "$AERO_ROOT" \
+  --until "$END_UTC" --session "$SESSION" --ep8
+```
+
+另开终端设置相同的 `AERO_ROOT` 和 `SESSION` 后监控进度。每个用例的客户端日志位于 `probe/`、`prover/` 或 `switch/` 下的 `client.log`。
+
+```bash
+RUN="$AERO_ROOT/private/$SESSION"
+cat "$RUN/status.json"
+tail -n 30 -F "$RUN/progress.jsonl" "$RUN/server.log"
+```
+
+剩余时间不足 90 分钟时不再启动下一组。若需主动暂停，执行 `touch "$RUN/STOP"`，脚本将在下一次检查时停止。重试使用新会话名和原分配截止时间。每完成一组就自动更新 `B300/results/$SESSION/summary.csv`。在同目录的 `provenance.md` 记录镜像摘要、模型和代码提交、实际并行方式、算子、失败与跳过原因。按 [AGENTS.md](../AGENTS.md) 同步脱敏汇总和[留言](COMMUNICATION.md)，不要上传权重或逐请求日志。
+
+## 在线移植与短时排错
+
+1. 先看第一个报错。模型类型不识别时核对权重配置与镜像里的模型注册表。算子不支持时核对设备架构、量化布局与后端。显存不足先检查自有残留服务、KV 缓存和上下文上限。每次只改变一个条件并另开会话。每个阻塞先限时排查 15 分钟，留下首个错误和下次尝试建议后继续其他模型。
+2. EP8 启动后先核实路由专家确实跨卡分布。另建独立源码副本，保留原版服务作对照。沿当前版本的 router、dispatch 和权重加载路径定位真实层号、专家 ID、有效 Prefill token 与实际分块。先接只读统计，剔除共享专家和稠密层，对照同一批输入检查路由总数。可按 [REPLAY.md](REPLAY.md) 先验证规划器。
+3. 对照原版布局试一次可回退的专家交换。核对权重、量化尺度、打包格式和全部相关映射，尤其检查 Flash 的混合精度路径。迁移完成前保持旧布局，在前向边界统一切换。验证串行探针、实际提交及下一次前向的路由归属，再做同配置端到端对照。TP8 原版、EP8 原版、离线回放及在线 AERO 各自汇报。仅将同模型、同版本、同后端、同并行配置和同请求流的实测配对用于计算在线增益。

@@ -1,5 +1,7 @@
 # B300 远端安装与验收
 
+本页只适用于 Qwen3-235B-A22B-FP8（`q235`）和 DeepSeek-V3（`v3`）的 AERO 对照实验。两者共用 SGLang 0.5.6.post2，分别固定权重、验收和运行。其余两款模型 `v41flash` 和 `glm53` 使用独立的原版 SGLang 环境，按 [NEW_MODELS.md](NEW_MODELS.md) 执行。切换环境时请关闭本页的服务并开新终端，不要把下方补丁路径带到原版环境。
+
 所有命令在容器里的仓库根目录用 Bash 执行。设备分配开始即计时，48 小时含安装与归档。这里给出的镜像、补丁和自检需要在目标节点验收，本地解包测试不代表八卡已经跑通。
 
 ## 1. 让平台启动一个八卡环境
@@ -11,7 +13,7 @@
 - [官方镜像清单](https://hub.docker.com/layers/lmsysorg/sglang/v0.5.6.post2/images/sha256-8c5dd4028551e5bf228551d1656cada22d9686408c7cdbbe1948aecd95a99010) 为 `lmsysorg/sglang:v0.5.6.post2`，架构 linux/amd64。按清单摘要拉取可固定同一构建。
 - 镜像引用为 `lmsysorg/sglang@sha256:8c5dd4028551e5bf228551d1656cada22d9686408c7cdbbe1948aecd95a99010`。平台只接受标签时，记录实际解析的摘要。如有差异，先核对构建和依赖。
 - [该版本的 Dockerfile](https://github.com/sgl-project/sglang/blob/v0.5.6.post2/docker/Dockerfile) 默认使用 CUDA 12.9.1，包含针对 SM 10.3 的 DeepEP 编译配置。宿主机 `nvidia-smi` 的 CUDA 字段不能代替镜像内 `nvcc` 和 PyTorch 的实测版本。
-- 单容器可见八卡，保留 P2P、共享内存（建议 64 GiB）、本机多进程通信和持久 SSD，供八个进程使用。不需要公开推理端口。建议至少 600 GiB 可用，确认平台配额与重启后的持久性。镜像层也不能挤爆系统盘。
+- 单容器可见八卡，保留 P2P、共享内存（建议 64 GiB）、本机多进程通信和持久 SSD，供八个进程使用。不需要公开推理端口。按第 5 步的模型清单核对剩余空间和平台配额，确认重启后文件仍可用。镜像层也不能挤爆系统盘。
 
 ## 2. 建立工作目录并采集私有环境信息
 
@@ -24,7 +26,7 @@ umask 077
 mkdir -p "$AERO_ROOT"/{private,runtime,models,cache,tmp}
 df -h "$AERO_ROOT" /dev/shm
 cat > "$AERO_ROOT/env.sh" <<'ENV'
-export MODEL="$AERO_ROOT/models/Qwen3-235B-A22B-FP8"
+export B300_STAGING_MIB=4096
 export PYTHONPATH="$AERO_ROOT/runtime/python"
 export PYTHONNOUSERSITE=1
 export HF_HOME="$AERO_ROOT/cache/hf"
@@ -81,45 +83,58 @@ timeout 600s python3 -m torch.distributed.run --standalone --nproc-per-node=8 \
 2. 多进程测试实际传输权重和量化参数，验证提交前后取值及跨进程一致性。确认八个进程全部通过且没有跳过。八卡真实 DeepEP 分发还要由后续服务冒烟测试验证。
 3. 若缺少 `deep_gemm`、`deep_ep`、`nvcc` 或出现不支持的架构，先查是否使用了正确的完整镜像和 CUDA 工具链。核对 `torch.__version__`、`torch.version.cuda`、`nvcc --version` 以及私有清单中的实际路径。不要通过关闭 JIT、改成原始 token、跳过迁移或混用新版 SGLang 来宣告通过。把脱敏错误及已验证的版本写到 [交接文件](COMMUNICATION.md)。
 
-## 5. 固定模型版本，下载一次并验证
+## 5. 按模型固定版本、检查容量和下载
 
-首次下载解析 [Qwen3-235B-A22B-FP8](https://huggingface.co/Qwen/Qwen3-235B-A22B-FP8) 的不可变提交。重试使用同一个提交和目录，避免不同组拉取不同版本。以下命令只访问公开模型，遵循 [Hugging Face 下载接口](https://huggingface.co/docs/huggingface_hub/guides/download)。
+先读取两款模型的文件清单及配置。此步不下载权重分片。使用 [Qwen3-235B-A22B-FP8](https://huggingface.co/Qwen/Qwen3-235B-A22B-FP8) 和 [DeepSeek-V3](https://huggingface.co/deepseek-ai/DeepSeek-V3) 各自的官方仓库。每个模型的完整提交 SHA 和文件大小保存在 `$AERO_ROOT/private/<id>.pin.json`，配置检查结果见 `<id>.metadata.json`。
 
 ```bash
-python3 - <<'PY'
-import os, re
-from pathlib import Path
-from huggingface_hub import HfApi, snapshot_download
-repo = "Qwen/Qwen3-235B-A22B-FP8"
-pin = Path(os.environ["AERO_ROOT"]) / "private/model.sha"
-if not pin.exists():
-    rev = HfApi().model_info(repo).sha
-    assert re.fullmatch("[a-f0-9]{40}", rev)
-    pin.write_text(rev + "\n")
-rev = pin.read_text().strip()
-assert re.fullmatch("[a-f0-9]{40}", rev)
-snapshot_download(repo_id=repo, revision=rev, local_dir=os.environ["MODEL"], max_workers=8)
-PY
-python3 B300/preflight.py --strict --model "$MODEL" --out "$AERO_ROOT/private/strict.json"
-(cd "$MODEL" && sha256sum config.json tokenizer*.json model.safetensors.index.json *.safetensors) \
-  > "$AERO_ROOT/private/model-files.sha256"
-sha256sum "$AERO_ROOT/private/model-files.sha256"
+python3 B300/models.py list
+for id in q235 v3; do
+  python3 B300/models.py inspect --model-id "$id" --root "$AERO_ROOT"
+done
+df -h "$AERO_ROOT"
 ```
 
-后续运行脚本传入 `--preflight "$AERO_ROOT/private/strict.json"`。只有这份清单同时包含通过的 GPU 实测和模型检查。模型检查会验证配置与权重索引中的分片存在且非空。文件哈希是本地复现记录，后续组复用该目录，不必每次重读几百 GB。单独携带一份已下载模型时，须核对版本和已有文件哈希再复用。Git 仅记录模型仓库名、提交 SHA 和清单摘要。
+根据清单核对模型盘的剩余容量。下载器默认在目标文件系统额外保留 64 GiB。若配额不足，先联系平台扩容或安排另一持久卷。请勿删除其他任务的权重，也不要把两个版本混装到同一目录。
+
+以下命令一次只准备一个模型。先用 `q235`，轮到 `v3` 时把第一行改为 `export id=v3`，重跑本段和第 6 步。中断后重试同一命令，下载器会沿用原提交。重新登录后也要设好当前的 `id` 和 `MODEL`。
+
+```bash
+export id=q235
+export MODEL="$AERO_ROOT/models/$id"
+python3 B300/models.py fetch --model-id "$id" --root "$AERO_ROOT" --reserve-gib 64 --workers 8
+python3 B300/preflight.py --strict --model-id "$id" --model "$MODEL" \
+  --out "$AERO_ROOT/private/$id.strict.json"
+```
+
+必须看到 `passed`。后续运行只传当前模型的 `--preflight "$AERO_ROOT/private/$id.strict.json"`。预检会核对权重索引、分片清单、配置、tokenizer 及选定模型的 FP8 grouped GEMM 形状。分片的大小与修改时间不能证明内容完全一致。若需要逐文件核验，可在非计时阶段生成本地哈希清单，每个固定版本只做一次。
+
+```bash
+(cd "$MODEL" && sha256sum config.json tokenizer*.json model.safetensors.index.json *.safetensors) \
+  > "$AERO_ROOT/private/$id.model-files.sha256"
+sha256sum "$AERO_ROOT/private/$id.model-files.sha256"
+```
 
 ## 6. 预编译和切入主实验
 
-保持与正式服务相同的 EP 和冗余配置。下例复用 `engine.build` 生成的后端参数，使用 Identity 先做 EP8 的编译。计入墙钟预算，单独保存日志。不要并行启动两个占满相同 GPU 的服务。
+八卡服务统一使用 `--tp-size 8 --ep-size 8 --dp-size 8 --pp-size 1`，启用 DP attention，使用 DeepEP normal 和 FP8 DeepGEMM，关闭 CUDA Graph。V3 各对照组还须有 `--disable-shared-experts-fusion`。前 3 层为稠密层，后 58 层只迁移路由专家。按 [V3 验收说明](DEEPSEEK.md) 核对共享专家隔离、权重和量化尺度。
+
+下例复用正式服务的启动参数，先编译 EP8 的 Identity 配置。整个过程计入墙钟预算，日志按模型隔离。不要在同一组 GPU 上并发运行编译和推理。
 
 ```bash
-python3 - <<'PY' > "$AERO_ROOT/private/compile-ep8.log" 2>&1
+python3 - <<'PY' > "$AERO_ROOT/private/$id.compile-ep8.log" 2>&1
 import os, subprocess
 from B300.engine import build
-cmd, extra = build(os.environ["MODEL"], "identity", 8, 30000)
+alias = os.environ["id"]
+assert alias in ("q235", "v3")
+cmd, extra = build(os.environ["MODEL"], "identity", 8, 30000, model_id=alias)
+if alias == "v3":
+    assert "--disable-shared-experts-fusion" in cmd
 cmd[2] = "sglang.compile_deep_gemm"
 subprocess.run(cmd, env={**os.environ, **extra}, check=True, timeout=3600)
 PY
 ```
 
-确认有成功编译和正常退出的记录，再按 [服务器操作说明](../AGENTS.md) 运行服务冒烟。若首次 EPLB 增加冗余专家或调整为 EP4 后触发新形状编译，先在对应配置下完成预热，确认测量阶段不再编译。若预编译进程超时，先查自己的子进程和端口是否已退出。保留失败记录，不要终止其他作业。
+确认预编译正常退出，再按 [服务器操作说明](../AGENTS.md) 为当前模型单独运行服务验收。AERO 使用 CUDA IPC 进行单机跨卡迁移。每卡暂存预算设为 4096 MiB，检查 `launch.json` 与 `audit.json` 中的实际设置、暂存跳过次数和提交次数。检查请求是否成功、串行输出是否一致，以及计时阶段有无临时编译。预检和 IPC 测试通过仍不能证明服务中的迁移已经生效。
+
+若 EPLB 增加冗余专家或切换到其他 EP 配置后触发新形状编译，先在对应配置下预热。若预编译超时，先查自己的子进程和端口是否已退出。保留失败记录，不要终止其他作业。

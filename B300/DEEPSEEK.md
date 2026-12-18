@@ -1,0 +1,8 @@
+# DeepSeek-V3 八卡验收
+
+本分支为固定版 SGLang 0.5.6.post2 增加了 V3 路径检查。CPU 测试检查参数和模型接口，首次八卡运行仍须单独验收。使用 [实验手册](../AGENTS.md) 的安装、会话与结果上传流程，模型 ID 选 `v3`，不要复用 Qwen 的会话、布局或模型缓存目录。
+
+- 依据 [官方配置](https://huggingface.co/deepseek-ai/DeepSeek-V3/blob/main/config.json)，共 61 层，编号 0–2 是稠密层。3–60 层各有 256 个路由专家，top-8，另有一个共享专家。八卡 AERO 每卡每层保留 32 个路由专家。共享专家不参加迁移。
+- 对照各组的 `launch.json`，检查 TP、EP、DP 均为 8，开启 DP attention，DeepEP 为 `normal`，专家算子为 `deep_gemm`，权重为 FP8。必须有 `--disable-shared-experts-fusion` 和 `--disable-cuda-graph`。AERO 使用静态 ID 映射、无冗余专家，不能同时打开原生 EPLB。
+- 在 AERO 的 `server.log` 搜索 `v3 audit passed`。程序在首个有数据的窗口核对各层的路由计数，检查迁移列表是否包含路由专家的两组权重及各自的逆缩放因子。若缺少日志，先查 Prefill 是否达到记录门槛，再查 `deepseek_v2.py` 的 `forward_deepep` 是否把真实层号传给 top-k。禁止用调用顺序推断层号，禁止只迁移 FP8 权重。
+- 检查 `audit.json` 中的实际提交和串行输出。单个路由专家的 FP8 矩阵约 42 MiB，另需缩放因子及对齐空间。若日志显示暂存不足，依照实验手册核对显存并开启新会话。没有提交时不得报告迁移生效。若黑屏、卡住或报错，保留原会话和首个错误，在 [留言](COMMUNICATION.md) 写明模型版本、启动参数、层号、各卡日志位置及修复建议。

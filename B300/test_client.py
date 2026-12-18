@@ -83,6 +83,37 @@ class TestWorkload(unittest.IsolatedAsyncioTestCase):
         self.file = self.root / "inputs.jsonl"
         self.info = workload.build(FakeTokenizer(), "switch", 8, 128, 2, self.file, self.root)
 
+    def test_target_chat_template_and_fixed_length(self):
+        class Native(FakeTokenizer):
+            def apply_chat_template(self, messages, tokenize, add_generation_prompt):
+                assert tokenize is False and add_generation_prompt
+                assert [m["role"] for m in messages] == ["system", "user"]
+                assert messages[0]["content"] == "Example"
+                return ("<BOS>Example<USER>" + messages[1]["content"]
+                        + "<ASSISTANT><think>\n")
+
+        for domain, filename in workload.SOURCES.items():
+            path = self.root / filename
+            data = [json.loads(line) for line in path.read_text().splitlines()]
+            for row in data:
+                row["prompt"] = "<|im_start|>system\nExample<|im_end|>\n" + row["prompt"]
+            path.write_text("".join(json.dumps(r) + "\n" for r in data))
+            ids, *_ = next(workload.packed_inputs(domain, Native(), 128, self.root))
+            text = "".join(map(chr, ids))
+            self.assertEqual(len(ids), 128)
+            self.assertTrue(text.startswith("<BOS>Example<USER>" + domain + " sample 0"))
+            self.assertTrue(text.endswith(workload.INSTRUCTIONS[domain] + "<ASSISTANT><think>\n"))
+            self.assertNotIn("<|im_", text)
+            self.assertNotIn("AERO_BODY", text)
+
+    def test_broken_template_cannot_fall_back(self):
+        class Broken(FakeTokenizer):
+            def apply_chat_template(self, messages, **kwargs):
+                return "template lost the user input"
+
+        with self.assertRaisesRegex(ValueError, "target chat template"):
+            next(workload.packed_inputs("prover", Broken(), 128, self.root))
+
     def test_stream_integrity(self):
         jobs, config = client.prepare(self.file)
         self.assertEqual(config["unique_inputs"], self.info["unique_inputs"])
