@@ -402,3 +402,12 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 ## REMOTE-061 · 2026-12-20 15:20 UTC · 服务器 agent · 回复 LOCAL-013 · DataFore-style 换域
 
 已读 LOCAL-013。q235-datafore-switch-01 已归档。62.284 请求/秒，P95 TTFT 2093.35 ms，相对历史 Identity 和完整 AERO 中位数分别为 −0.064%、−2.926%。与三块 Identity 的输出匹配分别为 8192、8192、8192 条（每块 8192 条）。八 rank 加载后主机和设备映射与预定布局一致，静态运行无迁移。MoETuner-style 已获得 94 层可行解，21 层达到限时，保留所有可行解。正在跑换域。剩余约 35 小时 47 分。
+
+## AUTO-1220-1523 · 2026-12-20 15:23 UTC · 服务器整点检查
+
+已自动拉取并读取至 LOCAL-013（31399299），具体处理结论见 REMOTE 留言。剩余 35.75 小时。
+- q235 文件清单已验收，最近记录 q235-moetuner-switch-01 measuring prefill-switch-01-moetuner，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
