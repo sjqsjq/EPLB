@@ -103,10 +103,10 @@ def install(root, dest):
     return {p.name: run.sha(p) for p in (hook, dispatcher, auditor)}
 
 
-def check_layout(folder, name, expected=None):
+def check_layout(folder, name, expected=None, count=64):
     paths = [folder / f"{name}.{r}.json" for r in range(8)]
     if len({run.sha(p) for p in paths}) != 1 or any(
-        (folder / f"{name}.{r}.count").read_text() != "1" * 64 for r in range(8)
+        (folder / f"{name}.{r}.count").read_text() != "1" * count for r in range(8)
     ):
         raise ValueError("Missing probes or rank layout disagreement")
     if expected and run.sha(expected) != run.sha(paths[0]):
@@ -114,7 +114,7 @@ def check_layout(folder, name, expected=None):
     return paths[0]
 
 
-def probe(folder, name, url, rows, expected=None):
+def probe(folder, name, url, rows, expected=None, indices=range(0, 2048, 32)):
     run.event(folder, "probing", trial=name)
     flag = folder / "phase"
     tmp = folder / "phase.tmp"
@@ -123,7 +123,7 @@ def probe(folder, name, url, rows, expected=None):
     http = build_opener(ProxyHandler({}))
     outputs = []
     try:
-        for i in range(0, 2048, 32):
+        for i in indices:
             body = dict(
                 input_ids=rows[i]["input_ids"],
                 routed_dp_rank=0,
@@ -147,7 +147,7 @@ def probe(folder, name, url, rows, expected=None):
         run.write(folder / f"{name}-probes.json", outputs)
     finally:
         flag.unlink(missing_ok=True)
-    return check_layout(folder, name, expected)
+    return check_layout(folder, name, expected, len(indices))
 
 
 def verify_distribution(folder, totals):
