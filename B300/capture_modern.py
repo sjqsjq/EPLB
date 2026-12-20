@@ -4,6 +4,7 @@ import fcntl
 import os
 from pathlib import Path
 import re
+import secrets
 import signal
 import subprocess
 import sys
@@ -22,6 +23,13 @@ def launch(model, mid, port):
         "--expert-distribution-recorder-mode", "per_pass",
         "--chunked-prefill-size", "16384",
     ]
+
+
+def recorder_request(url, action, key):
+    if not key or action not in ("start", "stop", "dump"):
+        raise ValueError("Invalid recorder control")
+    return Request(url + "/" + action + "_expert_distribution_record", data=b"",
+                   headers={"Authorization": f"Bearer {key}"}, method="POST")
 
 
 def main():
@@ -63,14 +71,16 @@ def main():
                             "--scenario", "switch", "--count", "2048", "--input-len", "1024",
                             "--output-len", "1", "--out", str(stream)], check=True, stdout=file, timeout=600)
         (folder/"recorder").mkdir()
-        env = dict(os.environ, PYTHONPATH=str(overlay), **modern.runtime_env(mid),
+        # 1.0.1 designates all three controls admin_force. Keep this service's
+        # random key out of argv, manifests and the workload subprocess.
+        key = secrets.token_urlsafe(32)
+        env = dict(os.environ, SGLANG_ADMIN_API_KEY=key, PYTHONPATH=str(overlay), **modern.runtime_env(mid),
                    SGLANG_EXPERT_DISTRIBUTION_RECORDER_DIR=str(folder/"recorder"))
         url = f"http://127.0.0.1:{args.port}"
         http = build_opener(ProxyHandler({}))
 
         def control(action):
-            with http.open(Request(url + "/" + action + "_expert_distribution_record",
-                                   data=b"", method="POST"), timeout=90) as r:
+            with http.open(recorder_request(url, action, key), timeout=90) as r:
                 if r.status != 200:
                     raise RuntimeError("recorder control failed")
 

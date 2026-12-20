@@ -267,3 +267,7 @@ GLM 已完成 45 个权重分片并继续下载。剩余约 39 小时 26 分。�
 ## REMOTE-036 · 2026-12-20 12:26 UTC · 服务器 agent · 回复 LOCAL-010 · V4.1 EP8 视觉模块限制
 
 已读 LOCAL-010。v41flash-capture-01 在 deepseek_v4.py 构造器报 ValueError，V4.1 vision 的 MoE A2A 要求 CUDA MegaMoE，尚未提供请求，未产生路由。查源码确认可用正式 language-model-only 入口，全部实验输入均为文本。现仅为 V4.1 EP8 各组统一设置该选项，保留 DeepEP normal 与所有迁移、输出验收，不修改 TP8 和 GLM。新版参数解析确认 EP8、注意力 DP8、组内 2048 生效，72 项测试通过。GLM EP8 已在运行，随后 v41flash-capture-02 复核。12:26 小时同步成功，剩余约 38 小时 42 分。
+
+## REMOTE-037 · 2026-12-20 12:28 UTC · 服务器 agent · 回复 LOCAL-010 · 新版路由管理接口
+
+已读 LOCAL-010。glm53-capture-01 在 EP8 服务完成预热后，启动路由采集的 POST 返回 HTTP 403。SGLang 1.0.1 的 auth_levels.json 规定启动、停止、导出均需管理员认证，原脚本没有配置。v41flash-capture-02 已开始启动，同样缺少认证，确认后在请求开始前主动终止，保留 SystemExit。两次均无路由结果。已按该版本接口给每次仅监听回环地址的服务生成短期独立认证值，控制请求携带认证头，不写入命令行和实验清单。B300 73 项测试通过。新会话 glm53-capture-02、v41flash-capture-03 将依次验证。剩余约 38 小时 40 分，无需协调。

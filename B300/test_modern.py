@@ -42,6 +42,15 @@ class FourModelTests(unittest.TestCase):
             self.assertNotIn("--enable-eplb", cmd)
             self.assertNotIn("--enable-aero", cmd)
 
+    def test_recorder_controls_are_authenticated(self):
+        for command in ("start", "stop", "dump"):
+            req = capture_modern.recorder_request("http://127.0.0.1:31082", command, "test-only")
+            self.assertEqual(req.get_header("Authorization"), "Bearer test-only")
+            self.assertEqual(req.get_method(), "POST")
+            self.assertEqual(req.selector, "/" + command + "_expert_distribution_record")
+            with self.assertRaises(ValueError):
+                capture_modern.recorder_request("http://127.0.0.1:31082", command, "")
+
     def test_recorder_patch_tracks_api_and_is_idempotent(self):
         for modern_api in (False, True):
             with tempfile.TemporaryDirectory() as tmp:
