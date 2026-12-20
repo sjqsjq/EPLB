@@ -1,6 +1,6 @@
 # B300 实验核对
 
-包含 21 次完整运行、5 个条件匹配的实验块和 31 组比较。
+包含 25 次完整运行、6 个条件匹配的实验块和 37 组比较。
 其中 0 个块缺少 Identity，0 组比较存在跨运行串行探针差异。
 有 0 次运行带有审计提醒，请核查本地日志。
 
@@ -14,12 +14,12 @@
 
 | 模型 | 套件 | 负载 | EP | 方法 / 基准 | 配对块数 | 最小值 | 中位数 | 最大值 |
 |---|---|---|---:|---|---:|---:|---:|---:|
-| q235 | prefill | book | 8 | aero / eplb | 1 | +9.92% | +9.92% | +9.92% |
-| q235 | prefill | book | 8 | aero / static | 1 | +6.86% | +6.86% | +6.86% |
-| q235 | prefill | book | 8 | aero / identity | 1 | +5.92% | +5.92% | +5.92% |
-| q235 | prefill | book | 8 | eplb / static | 1 | -2.79% | -2.79% | -2.79% |
-| q235 | prefill | book | 8 | eplb / identity | 1 | -3.64% | -3.64% | -3.64% |
-| q235 | prefill | book | 8 | static / identity | 1 | -0.87% | -0.87% | -0.87% |
+| q235 | prefill | book | 8 | aero / eplb | 2 | +9.92% | +10.24% | +10.57% |
+| q235 | prefill | book | 8 | aero / static | 2 | +6.75% | +6.80% | +6.86% |
+| q235 | prefill | book | 8 | aero / identity | 2 | +5.92% | +6.15% | +6.38% |
+| q235 | prefill | book | 8 | eplb / static | 2 | -3.46% | -3.12% | -2.79% |
+| q235 | prefill | book | 8 | eplb / identity | 2 | -3.79% | -3.71% | -3.64% |
+| q235 | prefill | book | 8 | static / identity | 2 | -0.87% | -0.61% | -0.34% |
 | q235 | prefill | prover | 8 | aero / eplb | 2 | +10.21% | +10.23% | +10.24% |
 | q235 | prefill | prover | 8 | aero / static | 2 | +1.23% | +1.33% | +1.43% |
 | q235 | prefill | prover | 8 | aero / identity | 2 | +7.25% | +7.31% | +7.37% |
@@ -50,6 +50,12 @@
 | q235 | prefill | book | 8 | 1024/1 | 128 | 1 | eplb / static | -2.79% | 100.00% | 未测 |
 | q235 | prefill | book | 8 | 1024/1 | 128 | 1 | eplb / identity | -3.64% | 100.00% | 未测 |
 | q235 | prefill | book | 8 | 1024/1 | 128 | 1 | static / identity | -0.87% | 100.00% | 未测 |
+| q235 | prefill | book | 8 | 1024/1 | 128 | 2 | aero / eplb | +10.57% | 100.00% | 未测 |
+| q235 | prefill | book | 8 | 1024/1 | 128 | 2 | aero / static | +6.75% | 100.00% | 未测 |
+| q235 | prefill | book | 8 | 1024/1 | 128 | 2 | aero / identity | +6.38% | 100.00% | 未测 |
+| q235 | prefill | book | 8 | 1024/1 | 128 | 2 | eplb / static | -3.46% | 100.00% | 未测 |
+| q235 | prefill | book | 8 | 1024/1 | 128 | 2 | eplb / identity | -3.79% | 100.00% | 未测 |
+| q235 | prefill | book | 8 | 1024/1 | 128 | 2 | static / identity | -0.34% | 100.00% | 未测 |
 | q235 | prefill | prover | 8 | 1024/1 | 128 | 1 | aero / eplb | +10.24% | 100.00% | 未测 |
 | q235 | prefill | prover | 8 | 1024/1 | 128 | 1 | aero / static | +1.43% | 100.00% | 未测 |
 | q235 | prefill | prover | 8 | 1024/1 | 128 | 1 | aero / identity | +7.25% | 100.00% | 未测 |
