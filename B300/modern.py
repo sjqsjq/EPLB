@@ -34,7 +34,8 @@ def launch(model, model_id, port, ep8):
         raise ValueError("Select a new-stack model and valid local port")
     cmd = [sys.executable, "-m", "sglang.launch_server", "--model-path", str(model),
            "--host", "127.0.0.1", "--port", str(port), "--tp-size", "8",
-           "--disable-radix-cache", "--disable-cuda-graph", "--random-seed", "42"]
+           "--disable-radix-cache", "--disable-decode-cuda-graph",
+           "--disable-prefill-cuda-graph", "--random-seed", "42"]
     if ep8:
         cmd += ["--ep-size", "8", "--moe-a2a-backend", "deepep", "--deepep-mode", "normal"]
     return cmd

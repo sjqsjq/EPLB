@@ -17,6 +17,9 @@ class FourModelTests(unittest.TestCase):
                 cmd = modern.launch("/models/"+mid, mid, 31081, ep8)
                 self.assertNotIn("--enable-aero", cmd)
                 self.assertNotIn("--quantization", cmd)
+                self.assertNotIn("--disable-cuda-graph", cmd)
+                self.assertIn("--disable-prefill-cuda-graph", cmd)
+                self.assertIn("--disable-decode-cuda-graph", cmd)
                 self.assertEqual("--ep-size" in cmd, ep8)
             with self.assertRaises(ValueError):
                 engine.build("/missing", "aero", 8, 31080, mid)
