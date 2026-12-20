@@ -58,6 +58,63 @@ def check_weights(model, routed, first, layers, slots, fp4):
                 raise ValueError(f"layer {layer_id}: review additional expert buffer {name}")
 
 
+def snapshot_slots(tensors, slots, a, b, rank):
+    if a // slots == b // slots:
+        raise ValueError("Expected one cross-rank pair")
+    moved = {a, b}
+    watched = moved | {s + delta for s in moved for delta in (-1, 1)
+                       if (s + delta) // slots == s // slots}
+    # Retain byte copies on the two participating GPUs until after rollback.
+    return {(s, i): t[s % slots].detach().contiguous().view(torch.uint8).clone()
+            for s in watched if s // slots == rank for i, t in enumerate(tensors)}
+
+
+def verify_slots(tensors, slots, a, b, snapshot, restored):
+    count = 0
+    for (s, i), original in snapshot.items():
+        if not restored and s in (a, b):
+            continue
+        current = tensors[i][s % slots].detach().contiguous().view(torch.uint8)
+        if not torch.equal(original, current):
+            raise RuntimeError(f"Changed watched slot {s} tensor {i}, restored={restored}")
+        count += 1
+    return count
+
+
+def watch_diagnostic_pair(ctrl):
+    executor = ctrl.async_executor
+    begin = executor.begin
+
+    def before_swap(plan):
+        if len(plan) != 1:
+            raise RuntimeError("Diagnostic expected one pair")
+        op = plan[0]
+        if ctrl.total_swaps == 0:
+            tensors = executor._get_routed_weights()[op.layer_id]
+            ctrl.snapshot = snapshot_slots(tensors, ctrl.num_local, op.phys_slot_a,
+                                           op.phys_slot_b, executor.my_rank)
+        return begin(plan)
+    executor.begin = before_swap
+
+
+def verify_diagnostic_pair(ctrl, restored):
+    op = ctrl.rollback
+    executor = ctrl.async_executor
+    error, count = None, 0
+    try:
+        tensors = executor._get_routed_weights()[op.layer_id]
+        count = verify_slots(tensors, ctrl.num_local, op.phys_slot_a,
+                             op.phys_slot_b, ctrl.snapshot, restored)
+    except Exception as exc:
+        error = str(exc)
+    reports = executor.ipc.gather((error, count))
+    if any(msg for msg, n in reports) or sum(n for msg, n in reports) < (16 if restored else 8):
+        raise RuntimeError(f"Diagnostic neighbor or rollback audit failed: {reports}")
+    logger.info("[AERO-DIAGNOSTIC] watched slots verified restored=%s tensors=%d", restored, count)
+    if restored:
+        ctrl.snapshot.clear()
+
+
 def init(runner):
     from sglang.srt.runtime_context import get_parallel, get_exec
     from sglang.srt.layers.moe.token_dispatcher.deepep import _DeepEPDispatcherImplNormal
@@ -100,6 +157,7 @@ def init(runner):
         if not torch.equal(ctrl.initial_layout, torch.arange(spec[1]).expand(spec[0], -1)):
             raise RuntimeError("one-pair test requires the trivial placement")
         ctrl.rollback = None
+        watch_diagnostic_pair(ctrl)
     if (ctrl.num_layers, ctrl.num_logical_experts) != spec[:2]:
         raise ValueError("Wrong live metadata dimensions")
     error = None
@@ -188,6 +246,7 @@ def end(batch):
         if layer != other or int(current[layer, a]) != b or int(current[layer, b]) != a:
             raise RuntimeError("Unexpected one-pair placement")
         c.rollback = SwapOp(layer, a, b, a//c.num_local, b//c.num_local, b, a, 0.0)
+        verify_diagnostic_pair(c, False)
         # This separate byte-audit session is limited to one swap and its inverse.
         c.cfg.min_swap_ops = c.cfg.max_total_ops + 1
     elif previous == 1:
@@ -199,4 +258,5 @@ def end(batch):
             c.finish_pending_migration()
             if not torch.equal(c._meta.physical_to_logical_map_cpu, c.initial_layout):
                 raise RuntimeError("Rollback did not restore the original layout")
+            verify_diagnostic_pair(c, True)
             logger.info("[AERO-DIAGNOSTIC] original placement restored")

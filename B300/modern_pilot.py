@@ -81,6 +81,12 @@ def validate(folder, arm):
                           ("published mapping audit passed", 16)):
             if log.count(marker) != n:
                 raise RuntimeError(f"Missing diagnostic evidence: {marker}")
+        before, after = [
+            [int(n) for n in re.findall(rf"watched slots verified restored={flag} tensors=(\d+)", log)]
+            for flag in (False, True)]
+        if (len(before) != 8 or len(after) != 8 or sum(before) < 8
+                or sum(after) != sum(before)+8):
+            raise RuntimeError("Neighbor or restoration evidence missing")
         if audit["committed_pairs"] != 2:
             raise RuntimeError("Expected exactly one swap and its inverse")
 

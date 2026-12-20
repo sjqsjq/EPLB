@@ -85,6 +85,18 @@ def summarize(runs, block):
     loc = locations(runs/(base+"aero"), *trials["aero"])
     lines += ["", "AERO 每次提交所在秒内，累计已发送的请求数范围为 " +
               ("、".join(f"{lo}–{hi}" for lo, hi in loc) if loc else "无提交") + "。", ""]
+    lines += ["各方法使用自身全流 P95（未取整）比较。每格为严格超过阈值的条数 / 等于阈值的条数。",
+              "", "| 方法 | 全流 P95 ms | 首段前 | 首段后 | 第 2 段前 | 第 2 段后 | 第 3 段前 | 第 3 段后 | 第 4 段前 | 第 4 段后 |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for method in METHODS:
+        times = [row["ttft_ms"] for row in trials[method][1]]
+        cutoff = p95(times)
+        cells = []
+        for phase in range(4):
+            start = 2048 * phase
+            for part in (times[start:start+256], times[start+256:start+2048]):
+                cells.append(f"{sum(t > cutoff for t in part)} / {sum(t == cutoff for t in part)}")
+        lines.append(f"| {method} | {cutoff:.2f} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 

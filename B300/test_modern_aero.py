@@ -38,6 +38,22 @@ class ModernAeroTests(unittest.TestCase):
         self.assertFalse(hooks.supported_layout(name, packed[:, ::2]))
         self.assertFalse(hooks.supported_layout(name, packed[:0]))
 
+    def test_neighbor_and_inverse_require_original_bytes(self):
+        t = torch.arange(64, dtype=torch.int32).reshape(4, 4, 4).transpose(1, 2)
+        snapshot = hooks.snapshot_slots([t], 4, 1, 4, 0)
+        self.assertEqual(len(snapshot), 3)
+        t[1] += 1
+        self.assertEqual(hooks.verify_slots([t], 4, 1, 4, snapshot, False), 2)
+        with self.assertRaises(RuntimeError):
+            hooks.verify_slots([t], 4, 1, 4, snapshot, True)
+        t[1] -= 1
+        self.assertEqual(hooks.verify_slots([t], 4, 1, 4, snapshot, True), 3)
+        t[0, 0, 0] += 1
+        with self.assertRaises(RuntimeError):
+            hooks.verify_slots([t], 4, 1, 4, snapshot, False)
+        with self.assertRaises(ValueError):
+            hooks.snapshot_slots([t], 4, 1, 2, 0)
+
     def test_physically_remapped_routes(self):
         captured = []
         ctrl = SimpleNamespace(_forward_started=True, _should_record_this_batch=True,
@@ -80,10 +96,13 @@ class ModernAeroTests(unittest.TestCase):
                     log += prefix+f"[PB-OEPLB] 1 swap(s) done (1.2ms) | total={total} | stage+commit host time\n"
                     log += prefix+f"IPC byte audit passed: rank={rank} tensors={4 if rank < 2 else 0}\n"
                     log += prefix+"published mapping audit passed\n"
+                for flag in (False, True):
+                    n = (8 if flag else 4) if rank < 2 else 0
+                    log += prefix+f"watched slots verified restored={flag} tensors={n}\n"
                 log += prefix+"post-commit physical routes verified\n"+prefix+"original placement restored\n"
             (diag/"server.log").write_text(log)
             pilot.validate(folder, "diagnostic")
-            for missing in ("IPC byte audit passed", "original placement restored", "1 swap(s) done"):
+            for missing in ("watched slots verified", "IPC byte audit passed", "original placement restored", "1 swap(s) done"):
                 (diag/"server.log").write_text(log.replace(missing, "", 1))
                 with self.assertRaises(RuntimeError):
                     pilot.validate(folder, "diagnostic")
