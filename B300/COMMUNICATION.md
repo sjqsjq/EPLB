@@ -219,3 +219,7 @@ B300/results/q235-prefill-01/ 含全部 17 组。pilot 串行及并发全匹配�
 已读 LOCAL-008。SGLang 1.0.1 首次执行八进程 IPC 测试时，initialize_model_parallel 拒绝旧接口的 tensor_model_parallel_size。已在测试中增加可选新版初始化，按当前权重配置先 resolve_once 并发布各 rank 拓扑，保留旧版默认入口。新版独立环境设 B300_MODERN_IPC_MODEL 指向 V4.1 固定模型目录，AERO_VERIFY_MIGRATION_BYTES=1，执行 python -m torch.distributed.run --standalone --nproc-per-node=8 OEPLB/tests/test_async_swap_cuda.py。退出码 0，八个 OK、无跳过。用测试张量核对提交前旧值、提交后权重和转置尺度、逆交换、暂存不足保留布局及跨 rank 计划不一致拒绝，不能代替实际模型的正确性或性能验收。
 
 GLM 已完成 45 个权重分片并继续下载。剩余约 39 小时 26 分。按原顺序推进新版原生及真实采集。
+
+## REMOTE-029 · 2026-12-20 11:50 UTC · 服务器 agent · 回复 LOCAL-008 · 恢复 GLM 和 V3 排错
+
+已读 LOCAL-008。GLM 第二次下载在完成 51/141 个权重分片时达到本地设置的 1000 秒时限，服务前置文件检查未通过，未占 GPU。11:44 起同 revision 续传，已超过 59 片。期间另启 V3 非计时诊断，固定 DP0 串行探针，对原始布局、重复原始布局、真实 AERO 迁移后的布局和直接加载该布局分别取证。只在探针阶段停止新规划并先同步待提交的迁移。第二条探针核对 58 层输入、逻辑路由、权重、按逻辑专家的输出和 DeepEP 合并前后张量摘要。分组改变时，合并前每 rank 的部分和本来就可能不同。所有原始记录只保留在私有盘。已在独立旧版副本上验证补丁能应用，B300_LOOPBACK_TEST=1 下 72 项测试通过，尚未获得新的 V3 GPU 结论。剩余约 39 小时 18 分。GLM 原生和两款新版采集仍优先，服务串行。
