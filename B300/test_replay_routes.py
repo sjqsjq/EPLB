@@ -47,6 +47,14 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(r["holdout"]["peak_sum_reduction_pct"], 0)
         self.assertEqual(r["holdout"]["forwards"], 1)
 
+    def test_v3_fallback_excludes_dense_layers(self):
+        m, f = self.trace("v3")
+        r = replay(self.write(m, f, dict(f, forward_id=2)), budget=1, fit_forwards=1,
+                   token_proxy=True)
+        self.assertEqual(r["model_id"], "v3")
+        self.assertEqual(r["modified_layers"], [3])
+        self.assertEqual(r["fit"]["before"]["sum_layer_peaks"], 58 * 8)
+
     def test_reject_incomplete_duplicated_or_unverified_data(self):
         m, f = self.trace()
         for records in ((m,), (m, f, f), (m, dict(f, tokens=2)),

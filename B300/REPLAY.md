@@ -17,7 +17,7 @@
 
 | 字段 | 要求 |
 |---|---|
-| `model_id` | `v41flash` 或 `glm53` |
+| `model_id` | `v41flash`、`glm53` 或旧版在线正确性受阻时的 `v3` |
 | `capture_id`, `model_revision`, `runtime_revision` | 无敏感信息的采集编号、模型提交号和实际 SGLang 版本或提交号 |
 | `source`, `ep`, `unreplicated`, `fixed_placement` | 分别为 `"native_prefill"`、`8`、`true`、`true` |
 | `hash_layers` | 已核对的哈希层原始编号数组，确认不存在时填 `[]` |
@@ -28,6 +28,13 @@
 
 - [V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/config.json) 使用文本层 0–39，矩阵 40 × 384，top-6。每卡每层 48 个路由专家。
 - [GLM-5.3](https://huggingface.co/zai-org/GLM-5.3/blob/main/config.json) 跳过前三层，依次使用 3–77，矩阵 75 × 256，top-8。每卡每层 32 个路由专家。
+- DeepSeek-V3 跳过前三层，依次使用 3–60，矩阵 58 × 256，top-8。若旧版在线验收失败，也可使用独立的原生 Identity 采集回放。
+
+### 使用原生逐前向 recorder（固定 DP8/EP8）
+
+在独立的采集源码副本上执行 `python3 B300/patch_route_recorder.py --sglang-package /path/to/copy/sglang`，为原生逐前向 recorder 补充实际 forward mode、有效 token 数和 extend token 数。确认实际运行 TP8/DP8/EP8、无重复专家、固定映射、共享专家不融合且无草稿模型，使用 `--expert-distribution-recorder-mode per_pass` 启动原生服务，调用 `/start_expert_distribution_record`，完成冻结请求流后调用 `/stop_expert_distribution_record` 和 `/dump_expert_distribution_record`。使用 `SGLANG_EXPERT_DISTRIBUTION_RECORDER_DIR` 将八份私有 `.pt` 保存至采集目录。
+
+用 `python3 B300/convert_native_routes.py --model-id <id> --capture-id <session> --revision <模型提交> --runtime <实际版本> --output "$RUN/routes.jsonl" --hash-layers <实际编号> -- "$RUN"/recorder/*.pt` 转换。无哈希层时 `--hash-layers` 留空，保留后面的 `--`。转换器要求八个 rank 的真实 forward ID 对齐、逐 rank 的每层计数与有效行数及 top-k 完全一致，且映射排列一致；排除混合、Decode 和其他非纯 Prefill 前向。只有实际 DP8 唯一输入分片、固定单副本成立时执行此路径。此转换不声称知道 GEMM 行对齐，回放必须加 `--token-proxy`。
 
 ## 运行与解读
 

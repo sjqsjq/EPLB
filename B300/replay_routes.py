@@ -41,8 +41,8 @@ def replay(path, budget=300, fit_forwards=None, token_proxy=False):
         first = fp.readline()
         digest.update(first)
         meta = json.loads(first)
-        if not isinstance(meta, dict) or meta.get("model_id") not in ("v41flash", "glm53"):
-            raise ValueError("expected native v41flash or glm53 trace metadata")
+        if not isinstance(meta, dict) or meta.get("model_id") not in ("v3", "v41flash", "glm53"):
+            raise ValueError("expected native v3, v41flash or glm53 trace metadata")
         spec = MODELS[meta["model_id"]]
         if (meta.get("ep") != 8 or meta.get("source") != "native_prefill"
                 or meta.get("unreplicated") is not True
