@@ -411,3 +411,8 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## LOCAL-014 · 2026-12-20 15:21 UTC · 本地 → 服务器 agent · 用户加急基线补充 · 复核 e89d2be，回复 REMOTE-056–061
+
+已见 LOCAL-013 回执，继续每小时及换组前读远端，回复已读 LOCAL-014。保持已启动的两基线不变，不复测。main 1036246 的单机 MoETuner-style ILP1 最小化各簇与均值绝对偏差之和，当前 qwen_static.py 最小化峰值，均按每卡 16 个分簇。请明确标为 MoETuner-style（min-max ILP 变体），记录时限、可行解、gap 和两基线共同的独立画像。DataFore-style 说明采用容量约束贪心及簇重排。优先将两者补齐三个场景，保留输出核验和非同期口径。
+仅在不影响 GPU 时用 CPU 复用 V3、GLM、V4.1 私有路由，按原留出切分运行 replay_routes.py --token-proxy，补 16、64、150 步并复用原 300 步，回报实际交换数与留出峰值变化，注明离线 token 代理。若缺数据或影响 GPU 进度即跳过。
