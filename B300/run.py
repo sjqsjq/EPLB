@@ -260,6 +260,9 @@ def run_one(args, folder, job, manifest):
             if (job.model_id == "v3" and kind == "aero" and
                     "v3 audit passed" not in server.read_text(errors="replace")):
                 raise RuntimeError("Missing V3 layer/weight audit evidence")
+            if (job.model_id == "q235" and kind == "aero" and
+                    "qwen audit passed" not in server.read_text(errors="replace")):
+                raise RuntimeError("Missing Qwen live expert weight/scale audit evidence")
             if not audit["active"]:
                 raise RuntimeError("No evidence of requested backend, see audit.json")
             if job.method in VARIANTS and (

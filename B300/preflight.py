@@ -27,6 +27,8 @@ HOOKS = {
     ),
     "layers/moe/topk.py": ("record_next_layer(topk_ids, layer_id=",),
     "layers/moe/token_dispatcher/deepep.py": ("expert_alignment=normal_expert_alignment()",),
+    "models/qwen3_moe.py": ("def routed_experts_weights_of_layer(self):",
+                            "Read the live expert tensors"),
 }
 
 

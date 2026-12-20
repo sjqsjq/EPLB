@@ -330,10 +330,31 @@ QWEN3_TOPK = """        topk_output = self.topk(
                 layer_id=self.layer_id,
             ),
         )"""
+QWEN3_CACHED_WEIGHTS = '''        # TODO mimic deepseek
+        # Lazy initialization of expert weights cache to avoid slowing down load_weights
+        if not hasattr(self, "routed_experts_weights_of_layer"):
+            self.routed_experts_weights_of_layer = {
+                layer_id: self.model.layers[layer_id].mlp.get_moe_weights()
+                for layer_id in range(self.start_layer, self.end_layer)
+                if isinstance(self.model.layers[layer_id].mlp, Qwen3MoeSparseMoeBlock)
+            }
+'''
+QWEN3_LIVE_WEIGHTS = '''    @property
+    def routed_experts_weights_of_layer(self):
+        # FP8 postprocessing can replace parameter storage after load_weights.
+        # Read the live expert tensors when the migration or EPLB caller needs them.
+        return {
+            layer_id: self.model.layers[layer_id].mlp.get_moe_weights()
+            for layer_id in range(self.start_layer, self.end_layer)
+            if isinstance(self.model.layers[layer_id].mlp, Qwen3MoeSparseMoeBlock)
+        }
+'''
 patch("models/qwen3_moe.py", [
     ("expert_location_dispatch_info=ExpertLocationDispatchInfo.init_new(\n                layer_id=self.layer_id,\n            ),\n        )\n        final_hidden_states = self.experts(hidden_states, topk_output)",
      "        topk_output = self.topk(hidden_states, router_logits)",
      QWEN3_TOPK, "replace"),
+    ("def routed_experts_weights_of_layer(self):", QWEN3_CACHED_WEIGHTS,
+     QWEN3_LIVE_WEIGHTS, "replace"),
 ])
 
 # ---- models/qwen2_moe.py: same root-cause fix for Qwen2-MoE (57B, EP power-law study) ----

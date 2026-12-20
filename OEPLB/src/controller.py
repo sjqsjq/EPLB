@@ -16,22 +16,29 @@ logger = logging.getLogger(__name__)
 
 
 
-def _validate_v3_weights(model, routed):
-    """Audit the pinned DeepEP path without copying any resident weight."""
-    if set(routed) != set(range(3, 61)):
-        raise ValueError("expected only routed layers 3..60")
+def _validate_fp8_weight_views(model, routed, layer_ids, slots):
+    """Check that migration references the live, postprocessed expert storage."""
+    if set(routed) != set(layer_ids):
+        raise ValueError(f"expected only routed layers {layer_ids[0]}..{layer_ids[-1]}")
     names = {"w13_weight", "w2_weight", "w13_weight_scale_inv", "w2_weight_scale_inv"}
     for layer_id, tensors in routed.items():
         mlp = model.model.layers[layer_id].mlp
-        if getattr(mlp, "num_fused_shared_experts", None) != 0 or getattr(mlp, "shared_experts", None) is None:
-            raise ValueError(f"layer {layer_id}: shared expert must be separate")
         params = {name: p for name, p in mlp.experts.named_parameters() if name != "correction_bias"}
         if set(params) != names or len(tensors) != len(names):
             raise ValueError(f"layer {layer_id}: expected two routed FP8 matrices and their two inverse scales")
         for (name, p), view in zip(params.items(), tensors):
-            if (not view.is_set_to(p) or not view.numel() or view.shape[0] != 32
+            if (not view.is_set_to(p) or not view.numel() or view.shape[0] != slots
                     or (name.endswith("_weight") and p.dtype != torch.float8_e4m3fn)):
                 raise ValueError(f"layer {layer_id}: unexpected routed tensor {name} or slot count")
+
+
+def _validate_v3_weights(model, routed):
+    """Audit the pinned DeepEP path without copying any resident weight."""
+    _validate_fp8_weight_views(model, routed, range(3, 61), 32)
+    for layer_id in routed:
+        mlp = model.model.layers[layer_id].mlp
+        if getattr(mlp, "num_fused_shared_experts", None) != 0 or getattr(mlp, "shared_experts", None) is None:
+            raise ValueError(f"layer {layer_id}: shared expert must be separate")
 
 
 class PBOEPLBController:
@@ -48,6 +55,9 @@ class PBOEPLBController:
         hf = getattr(getattr(model_runner, "model_config", None), "hf_config", None)
         self._deepseek_v3 = cfg.enable_aero and getattr(hf, "model_type", None) == "deepseek_v3"
         self._v3_checked = False
+        self._qwen_fp8 = (cfg.enable_aero and getattr(hf, "model_type", None) == "qwen3_moe"
+                         and getattr(model_runner.model_config, "quantization", None) == "fp8")
+        self._qwen_checked = False
 
         self._meta = self._fetch_metadata()
         self._routed_weights_cache = None
@@ -581,6 +591,19 @@ class PBOEPLBController:
                 self._v3_checked = True
                 logger.info("[AERO] v3 audit passed: layers=3..60, top_k=8, routed=256, "
                             "shared=separate, FP8 weights and scales verified")
+        if getattr(self, "_qwen_fp8", False) and samples and not self._qwen_checked:
+            error = None
+            try:
+                _validate_fp8_weight_views(self.model_runner.model,
+                                          self.async_executor._get_routed_weights(),
+                                          range(self.num_layers), self.num_local)
+            except Exception as exc:
+                error = str(exc)
+            errors = self.async_executor.ipc.gather(error)
+            if any(errors):
+                raise RuntimeError(f"Qwen FP8 live weight audit failed: {errors}")
+            self._qwen_checked = True
+            logger.info("[AERO] qwen audit passed: all live routed FP8 weights and scales verified")
         stats = compute_headroom(work, self.ep_size, blocks)
         decision = self._aero.evaluate(logical.numpy(), stats.normalized, samples,
                                        migration_pending=self.async_executor.busy)
