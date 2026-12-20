@@ -100,3 +100,18 @@ PY
 ```
 
 该探针只核对可执行性、形状、类型和值集合，不保证排列语义或完整服务正确性。
+
+### SGLang 1.0.1 实验性 AERO 验收入口
+
+仅在独立新版环境使用，原生 TP8 和只读采集副本都不加载此补丁。先完成真实路由检查，确认 DeepEP normal、TP8、attention DP8、EP8、无冗余、无共享专家融合。V4.1 还要设置 `SGLANG_DSV4_DECODER_TAIL_GRAPH_MAX_ROWS=0`，它的独立尾层图不受通用图开关控制。新版入口已加入该设置，并等待服务预热完成的日志后再提交请求。
+
+```bash
+python3 B300/patch_modern_aero.py --root "$AERO_ROOT"
+export SESSION="${id}-modern-pilot-01"
+for arm in identity repeat diagnostic aero; do
+  python3 B300/modern_pilot.py --root "$AERO_ROOT" --model-id "$id" \
+    --session "$SESSION" --until "$END_UTC" --arm "$arm" || break
+done
+```
+
+同一组内使用一份冻结输入和同一份源码。验收限定 2048 条连续换域、1024/1、并发 128、每组重新加载、4 个前后串行探针。仅诊断组把搜索限制为 1 对，验证实际 IPC 字节、发布映射、下一次命中移动专家的真实前向，再执行逆交换并检查恢复。诊断不参与计时比较。常规 AERO 仍采用 300 预算、最小 8 对、4096 MiB 暂存。逐层权重与尺度别名、共享隔离、路由层号、采样行数、每层一次分发和算子对齐必须通过。未支持的打包、额外缓冲或后端直接停止。检查客户端并发匹配率、重复基线和服务日志，未完成探针或无法证明迁移时不得声称有效在线增益。此入口仅用于验收。

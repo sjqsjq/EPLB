@@ -103,7 +103,7 @@ _MIN_SWAPS = re.compile(r"\[AERO\] TRACK: window=.*?min_swaps=(\d+)")
 _ISSUE = re.compile(r"\[PB-OEPLB\] window#(\d+): issued (\d+) swap\(s\)")
 _COMMIT = re.compile(
     r"\[PB-OEPLB\] (\d+) swap\(s\) done \(([\d.]+)ms\) \| total=(\d+) \| stage\+commit host time")
-_RANK = re.compile(r"\bEP(\d+)\]")
+_RANK = re.compile(r"\bEP(\d+)(?: PID\d+)?\]")
 _SKIP = re.compile(r"skipping plan: staging needs (\d+) bytes/rank")
 _ALIGN = re.compile(r"planner work metric: fixed \(mode=padded, alignment=(\d+)\)")
 

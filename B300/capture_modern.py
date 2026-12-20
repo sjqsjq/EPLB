@@ -20,7 +20,7 @@ def launch(model, mid, port):
     return modern.launch(model, mid, port, True) + [
         "--attn-dp-size", "8", "--disable-shared-experts-fusion",
         "--expert-distribution-recorder-mode", "per_pass",
-        "--chunked-prefill-size", "2048",
+        "--chunked-prefill-size", "16384",
     ]
 
 

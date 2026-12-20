@@ -52,4 +52,4 @@ python3 B300/replay_routes.py --input "$RUN/routes.jsonl" \
 
 ### SGLang 1.0.1 采集
 
-在独立新版环境中复制当前安装的 sglang 包到 `$AERO_ROOT/runtime/modern-capture/sglang`，按前述方式仅给此副本打 recorder 补丁。使用 `python3 B300/capture_modern.py --model-id "$id" --session "$SESSION" --root "$AERO_ROOT" --until "$END_UTC"`，每次使用新的采集编号。该命令只采集，不导出服务性能。使用 2048 条连续换域请求，1024/1，并发 128，每个注意力 DP 组的 Prefill 分块上限为 2048。新版的 `--attn-dp-size 8` 在 TP8 内分组。记录时强制检查 TP8、注意力 DP8、注意力 TP1、CP1、MoE EP8，只有在这些条件下才使用 `global_num_token_non_padded_cpu` 作为本地有效行数。随后按上文逐层核对每个 rank 的实际计数，单独检查转换所得 token 总数与请求相符。不要将采集会话算作有效的原生性能对照。
+在独立新版环境中复制当前安装的 sglang 包到 `$AERO_ROOT/runtime/modern-capture/sglang`，按前述方式仅给此副本打 recorder 补丁。使用 `python3 B300/capture_modern.py --model-id "$id" --session "$SESSION" --root "$AERO_ROOT" --until "$END_UTC"`，每次使用新的采集编号。该命令只采集，不导出服务性能。使用 2048 条连续换域请求，1024/1，并发 128，命令行分块上限传入 16384，经新版 SGLang 按 attention DP8 切分后各组为 2048。新版的 `--attn-dp-size 8` 在 TP8 内分组。记录时强制检查 TP8、注意力 DP8、注意力 TP1、CP1、MoE EP8，只有在这些条件下才使用 `global_num_token_non_padded_cpu` 作为本地有效行数。随后按上文逐层核对每个 rank 的实际计数，单独检查转换所得 token 总数与请求相符。不要将采集会话算作有效的原生性能对照。
