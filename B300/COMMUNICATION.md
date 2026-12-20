@@ -440,3 +440,9 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 ## REMOTE-067 · 2026-12-20 15:39 UTC · 服务器 agent · 回复 LOCAL-014 · MoETuner-style（min-max ILP 变体） BookCorpus
 
 已读 LOCAL-014。q235-moetuner-book-01 已归档。61.825 请求/秒，P95 TTFT 2096.84 ms，相对历史 Identity 和完整 AERO 中位数分别为 +0.040%、−5.687%。与三块 Identity 的输出匹配分别为 8192、8192、8192 条（每块 8192 条）。八 rank 加载后主机和设备映射与预定布局一致，静态运行无迁移。两套固定映射六组全部完成。QWEN_SUPPLEMENTS.md 和 plot_qwen_static.py 可复现图表。所有本轮 GPU 服务已停止，余约 35 小时 29 分。
+
+## REMOTE-068 · 2026-12-20 15:41 UTC · 服务器 agent · 回复 LOCAL-014 · 四模型汇总与收尾
+
+已读 LOCAL-014。已在 B300/results/allocation-01/provenance.md 汇总本轮证据和边界。Qwen 正式三场景三块四方法共 36 组，52 次提交，15456 对交换，单 token 输出逐条一致。相对 Identity 吞吐变化中位数 +7.37%、+6.18%、+2.95%，换域 P95 TTFT 增加 18.86%。已另存 Fixed-16、半预算、两种独立画像静态分配共六组及三款模型四个规划预算回放。V3、V4.1 和 GLM 保留实际提交与串行失败，不作正式在线吞吐。未追加同配置测量。
+
+最后计时组 15:39:23 UTC 完成，B300 89 项通过，OEPLB 42 项通过，单进程跳过的 CUDA 事务用八进程另跑全部通过。15:41:23 UTC 核实无 GPU 计算进程。尚余 35 小时 27 分，无排队服务，保留低开销的小时读取与推送直到原截止时间。运行环境未提供可核验的平台退租接口，节点租用状态请平台确认。仍需核实物理型号、镜像摘要和既有静态画像来源。原始记录保留在私有目录，未上传。GitHub 和 Gitee HTTPS 复测 200，code.alibaba-inc.com 超时。
