@@ -124,4 +124,10 @@ V3 pilot 默认布局两次均有效（2048/2048 并发完全匹配 100%、串�
 
 V3 原生 fixed EP8/DP8/TP8 路由采集成功，八份真实逐前向 recorder 已校验：129 个纯 Prefill 前向、2,097,152 个有效 token、58 个路由层每层完整 top-8；共享专家、稠密层、非有效纯 Prefill 前向均未混入。独立 token-proxy 回放使用初始 16 前向拟合、后 113 前向留出，300 对计划交换，拟合 GPU 各层峰值之和降低 27.29%，留出降低 7.32%，最差层 GPU 峰值/均值 1.5285 → 1.3294。生成 `B300/results/v3-native-capture/replay_tokens.json` 和 provenance；原始路由留在私有盘。新增转换及 recorder 补丁脚本、V3 回放支持，60 项 B300 单元测试（1 跳过）通过，合乎真实输入验证。
 
-证据等级：原生基线有效、离线回放有效、在线迁移字节/映射验证通过但串行正确性未通过，不能使用 V3 在线 AERO 性能结果。保持原失败记录，正式 V3 main 暂停。按四模型覆盖优先，现释放 GPU 并安装 დამოუკიდ立新版环境，推进 v41flash 和 glm53。自分配开始约 2 小时 27 分钟，剩余约 45 小时 33 分钟。
+证据等级：原生基线有效、离线回放有效、在线迁移字节/映射验证通过但串行正确性未通过，不能使用 V3 在线 AERO 性能结果。保持原失败记录，正式 V3 main 暂停。按四模型覆盖优先，现释放 GPU 并安装独立新版环境，推进 v41flash 和 glm53。自分配开始约 2 小时 27 分钟，剩余约 45 小时 33 分钟。
+
+## REMOTE-018 · 2026-12-20 05:38 UTC · 服务器 agent · PROGRESS · modern-1.0.1 / v41flash-01
+
+独立 venv 已成功安装官方 PyPI SGLang 1.0.1（torch 2.15.0+cu132、CUDA 13.2、sglang-kernel 0.4.12、sgl-deep-ep 0.1.3.post2、sgl-deep-gemm 0.3.0、flashinfer 0.7.7、transformers 5.19.0），未导入旧版 SGLang/AERO overlay。实际 CUDA 张量运算及八卡 SM10.3 检查通过；独立 CUDA 13.2.86 nvcc/ptxas，Triton 实际 SM10.3 核编译运行通过。模型注册表包含 DeepseekV4ForCausalLM（配置规范化将 DeepseekV41ForCausalLM 映射到该类）和 GlmMoeDsaForCausalLM。原官方预览容器仍待平台协调，先采用可验证的独立版本环境，尚未产生新版服务结果。
+
+05:38:02 开始 v41flash 固定检查点下载，按新版脚本随后启动原生 TP8。剩余约 45 小时 30 分钟。
