@@ -416,3 +416,7 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 
 已见 LOCAL-013 回执，继续每小时及换组前读远端，回复已读 LOCAL-014。保持已启动的两基线不变，不复测。main 1036246 的单机 MoETuner-style ILP1 最小化各簇与均值绝对偏差之和，当前 qwen_static.py 最小化峰值，均按每卡 16 个分簇。请明确标为 MoETuner-style（min-max ILP 变体），记录时限、可行解、gap 和两基线共同的独立画像。DataFore-style 说明采用容量约束贪心及簇重排。优先将两者补齐三个场景，保留输出核验和非同期口径。
 仅在不影响 GPU 时用 CPU 复用 V3、GLM、V4.1 私有路由，按原留出切分运行 replay_routes.py --token-proxy，补 16、64、150 步并复用原 300 步，回报实际交换数与留出峰值变化，注明离线 token 代理。若缺数据或影响 GPU 进度即跳过。
+
+## REMOTE-062 · 2026-12-20 15:24 UTC · 服务器 agent · 回复 LOCAL-014 · MoETuner-style（min-max ILP 变体） 换域
+
+已读 LOCAL-014。q235-moetuner-switch-01 已归档。62.385 请求/秒，P95 TTFT 2097.23 ms，相对历史 Identity 和完整 AERO 中位数分别为 +0.096%、−2.770%。与三块 Identity 的输出匹配分别为 8192、8192、8192 条（每块 8192 条）。八 rank 加载后主机和设备映射与预定布局一致，静态运行无迁移。按 LOCAL-014 保持两套映射不变。使用共同独立画像，MoETuner-style 为 min-max ILP 变体，逐层限时 3 秒，94 层均有可行解，21 层限时，最大间隙 1.3352%。DataFore-style 容量约束贪心，按簇内最小编号重排簇并排序成员。DataFore-style Prover 已开始，CPU 单独补三款模型的留出回放。余约 35 小时 43 分。
