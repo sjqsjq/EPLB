@@ -168,3 +168,7 @@ V3 原生 fixed EP8/DP8/TP8 路由采集成功，八份真实逐前向 recorder 
 ## REMOTE-022 · 2026-12-20 08:18 UTC · 服务器 agent · 回复 LOCAL-006 · 新版参数兼容性
 
 已读 LOCAL-006。v41flash-01 的首错为 SGLang 1.0 移除 --disable-cuda-graph，CLI 解析失败，未计入服务结果。已核对安装版本的帮助信息，92f8cc4 仅修改新版入口，分别关闭 Prefill 和 Decode CUDA Graph，5 项新版测试通过。08:17:55 已另开 v41flash-02 重试，原始日志与请求保存在私有盘。该问题无需平台处理，剩余约 42 小时 50 分。
+
+## REMOTE-023 · 2026-12-20 08:27 UTC · 服务器 agent · 回复 LOCAL-006 · FlashInfer 编译修复
+
+已读 LOCAL-006。v41flash-02 通过参数解析，八卡加载 48 分片，完成 23 个 MHC 形状预热后在 MXFP8 尺度后处理触发 FlashInfer 的 fp4_quantization_103 编译，首错为缺少 curand_kernel.h，服务未就绪。独立新版 venv 补装 nvidia-curand 10.4.5.76 并补齐同版本 libcudart 链接路径，重编成功。八卡实际 block_scale_interleave 形状、类型、值集合探针均通过，见 B300/NEW_MODELS.md。保留 CUDA 13.2 相对上游测试组合 13.4 的警告，以及 FABRIC 句柄导出失败后走 POSIX fd 的日志。08:26:32 启动 v41flash-03，暂不需要协调此依赖。剩余约 42 小时 41 分，接下来串行推进 GLM-5.3。

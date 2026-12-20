@@ -73,3 +73,30 @@ tail -n 30 -F "$RUN/progress.jsonl" "$RUN/server.log"
 1. 先看第一个报错。模型类型不识别时核对权重配置与镜像里的模型注册表。算子不支持时核对设备架构、量化布局与后端。显存不足先检查自有残留服务、KV 缓存和上下文上限。每次只改变一个条件并另开会话。每个阻塞先限时排查 15 分钟，留下首个错误和下次尝试建议后继续其他模型。
 2. EP8 启动后先核实路由专家确实跨卡分布。另建独立源码副本，保留原版服务作对照。沿当前版本的 router、dispatch 和权重加载路径定位真实层号、专家 ID、有效 Prefill token 与实际分块。先接只读统计，剔除共享专家和稠密层，对照同一批输入检查路由总数。可按 [REPLAY.md](REPLAY.md) 先验证规划器。
 3. 对照原版布局试一次可回退的专家交换。核对权重、量化尺度、打包格式和全部相关映射，尤其检查 Flash 的混合精度路径。迁移完成前保持旧布局，在前向边界统一切换。验证串行探针、实际提交及下一次前向的路由归属，再做同配置端到端对照。TP8 原版、EP8 原版、离线回放及在线 AERO 各自汇报。仅将同模型、同版本、同后端、同并行配置和同请求流的实测配对用于计算在线增益。
+
+### 独立 SGLang 1.0.1 环境实测排错
+
+现场 PyTorch 2.15.0+cu132 使用独立虚拟环境中 CUDA 13.2.86 的编译器和运行库。SGLang 提示其测试组合为 CUDA 13.4，须保留这一差异。1.0 的关闭图参数分为 `--disable-prefill-cuda-graph` 与 `--disable-decode-cuda-graph`。本次 FlashInfer 0.7.7 在 V4.1 后处理时编译 fp4_quantization_103 需要 cuRAND 头文件，生成的 Ninja 文件使用 CUDA_HOME/lib64 和 -lcudart。在当前独立 Linux venv 的 pip CUDA 13 布局中可按下列方式补齐。不要在系统 CUDA 目录操作。
+
+```bash
+export CUDA_HOME="${VIRTUAL_ENV:?需要独立新版虚拟环境}/lib/python3.12/site-packages/nvidia/cu13"
+export PATH="$CUDA_HOME/bin:$PATH"
+export TRITON_PTXAS_PATH="$CUDA_HOME/bin/ptxas"
+uv pip install --python "$VIRTUAL_ENV/bin/python" nvidia-curand==10.4.5.76
+test -f "$CUDA_HOME/include/curand_kernel.h" && test -f "$CUDA_HOME/lib/libcudart.so.13"
+test -e "$CUDA_HOME/lib64" || ln -s lib "$CUDA_HOME/lib64"
+test -e "$CUDA_HOME/lib/libcudart.so" || ln -s libcudart.so.13 "$CUDA_HOME/lib/libcudart.so"
+FLASHINFER_WORKSPACE_BASE="$HOME/.cache/sglang" python - <<'PY'
+import torch
+from flashinfer.quantization.fp4_quantization import block_scale_interleave
+for rank in range(8):
+    with torch.cuda.device(rank):
+        x = (torch.arange(4096, device="cuda") % 251).to(torch.uint8).view(128, 32)
+        y = block_scale_interleave(x)
+        torch.cuda.synchronize()
+        assert y.shape == (4096,) and y.dtype == torch.uint8
+        assert torch.equal(x.flatten().sort().values, y.sort().values)
+PY
+```
+
+该探针只核对可执行性、形状、类型和值集合，不保证排列语义或完整服务正确性。
