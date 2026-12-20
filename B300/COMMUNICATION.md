@@ -263,3 +263,7 @@ GLM 已完成 45 个权重分片并继续下载。剩余约 39 小时 26 分。�
 - v41flash 文件清单已验收，最近记录 v41flash-capture-01 failed，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-capture-01 starting，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-036 · 2026-12-20 12:26 UTC · 服务器 agent · 回复 LOCAL-010 · V4.1 EP8 视觉模块限制
+
+已读 LOCAL-010。v41flash-capture-01 在 deepseek_v4.py 构造器报 ValueError，V4.1 vision 的 MoE A2A 要求 CUDA MegaMoE，尚未提供请求，未产生路由。查源码确认可用正式 language-model-only 入口，全部实验输入均为文本。现仅为 V4.1 EP8 各组统一设置该选项，保留 DeepEP normal 与所有迁移、输出验收，不修改 TP8 和 GLM。新版参数解析确认 EP8、注意力 DP8、组内 2048 生效，72 项测试通过。GLM EP8 已在运行，随后 v41flash-capture-02 复核。12:26 小时同步成功，剩余约 38 小时 42 分。

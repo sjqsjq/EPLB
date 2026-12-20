@@ -37,6 +37,9 @@ def launch(model, model_id, port, ep8):
            "--disable-radix-cache", "--disable-decode-cuda-graph",
            "--disable-prefill-cuda-graph", "--random-seed", "42"]
     if ep8:
+        if model_id == "v41flash":
+            # Vision A2A requires MegaMoE. All frozen workloads here are text-only.
+            cmd.append("--language-model-only")
         cmd += ["--ep-size", "8", "--moe-a2a-backend", "deepep", "--deepep-mode", "normal"]
     return cmd
 

@@ -21,6 +21,7 @@ class FourModelTests(unittest.TestCase):
                 self.assertIn("--disable-prefill-cuda-graph", cmd)
                 self.assertIn("--disable-decode-cuda-graph", cmd)
                 self.assertEqual("--ep-size" in cmd, ep8)
+                self.assertEqual("--language-model-only" in cmd, ep8 and mid == "v41flash")
             with self.assertRaises(ValueError):
                 engine.build("/missing", "aero", 8, 31080, mid)
         with self.assertRaises(ValueError):
