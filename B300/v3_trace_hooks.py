@@ -19,12 +19,23 @@ def digest(x):
     return hashlib.sha256(x.detach().contiguous().view(torch.uint8).cpu().numpy()).hexdigest()
 
 
-def begin(controller):
+def begin(controller, batch):
     global stage, rank, placement
     flag = root / "probe"
     stage = flag.read_text() if flag.exists() else None
     if stage is None:
         return False
+    # Overlap scheduling may execute a speculative next step for a one-token
+    # response. Only the global extend pass is the fixed 1024-token probe.
+    if not batch.is_extend_in_batch:
+        if torch.distributed.get_rank() == 0:
+            with (root / "additional.jsonl").open("a") as f:
+                print(json.dumps(dict(stage=stage, mode=str(batch.forward_mode),
+                                      tokens=batch.global_num_tokens_cpu)), file=f)
+        stage = None
+        return True
+    if list(batch.global_num_tokens_cpu) != [1024] + [0] * 7:
+        raise ValueError(f"unexpected DP layout {batch.global_num_tokens_cpu}")
     if controller is not None:
         controller.finish_pending_migration()
     rank = torch.distributed.get_rank()

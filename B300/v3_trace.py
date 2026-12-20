@@ -34,7 +34,7 @@ def patch(src, dest):
     start = "        if self.pb_oeplb_controller is not None:\n            self.pb_oeplb_controller.on_forward_pass_"
     change(runner, start + "start(forward_batch)",
            "        from sglang.srt import v3_trace_hooks as trace\n"
-           "        probing = trace.begin(self.pb_oeplb_controller)\n"
+           "        probing = trace.begin(self.pb_oeplb_controller, forward_batch)\n"
            + start.replace("if self", "if not probing and self") + "start(forward_batch)")
     change(runner, start + "end(forward_batch)",
            start.replace("if self", "if not probing and self") + "end(forward_batch)")
