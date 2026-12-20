@@ -1,0 +1,9 @@
+# q235-02 实验记录
+
+- 代码 `39177d846a9f83a49dac38494f1d14b100b0d54f`，模型 `39eb2b067ea6b8e3e1dd97d3cd0c7ffeaf3e1a35`，FP8 权重，索引 SHA-256 `e03d4abec9611fca05844d2c8b5a08318ddc3c86acfb9481a0ef5692bf76e6d6`。下载文件大小和元数据经固定清单核验。
+- 旧版独立 overlay SGLang 0.5.6.post2、torch 2.9.1+cu129、sgl-kernel 0.3.19 precise-math SM103a 现场构建，二进制 SHA-256 `a97a0d2e644eee5aba2248eb7c6f27ed7665ea5d9626be03758cd61f5291405a`，Triton 3.5.1 + CUDA 12.9.86 ptxas、DeepEP 1.2.1、DeepGEMM JIT、transformers 4.57.1、flashinfer-python/cubin 0.5.3。容器镜像摘要待平台证明。
+- 八卡 SM 10.3 与 NV18，实际 TP=EP=DP=8、PP=1、DeepEP normal + FP8 DeepGEMM、trtllm_mha 注意力、无 CUDA Graph 与前缀缓存。每卡暂存 4096 MiB。硬件显示名与计划型号存在差异，物理 B300 身份待平台确认。
+- 静态画像仓库内 `B300/profiles/logical_count_235b.json`，SHA-256 `41007ef959d75dc5b942cf7bfeda6eb0cccb1bb0badac1bf07cb6026acda1f22`；画像数据独立性尚未核实。动态及静态 EPLB 每层增加 16 个冗余专家。
+- 相对 q235-01 的改变：消除 Qwen 上游 FP8 后处理前缓存的旧专家参数视图，新增 live-weight 审计要求；干净会话重新完成严格预检和图预编译。原无效会话及错误日志见 q235-01 provenance，私有原始请求与日志保留。
+- 03:47:54–03:58:05 UTC，pilot 五组全部有效：每组 2048/2048 返回，串行探针前后及跨方法均 4/4，并发逐请求输出均与 Identity 2048/2048 一致。AERO 14 个窗口、131 个采样前向、10 次搜索、2925 对计划/下发/提交、10 次实际提交、0 暂存跳过；所有 rank 的 live FP8 权重/尺度别名审计通过。动态 EPLB 完成 1 次重排。保留全部正负吞吐变化，pilot 仅用于验收。
+- main 首块（Prover、BookCorpus、换域）正在执行；second、third、机制、规模、长输出尚未执行。其他三模型优先于重复块。
