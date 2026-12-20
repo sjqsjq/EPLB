@@ -1,6 +1,6 @@
 # B300 实验核对
 
-包含 25 次完整运行、6 个条件匹配的实验块和 37 组比较。
+包含 29 次完整运行、7 个条件匹配的实验块和 43 组比较。
 其中 0 个块缺少 Identity，0 组比较存在跨运行串行探针差异。
 有 0 次运行带有审计提醒，请核查本地日志。
 
@@ -26,12 +26,12 @@
 | q235 | prefill | prover | 8 | eplb / static | 2 | -8.15% | -8.07% | -7.99% |
 | q235 | prefill | prover | 8 | eplb / identity | 2 | -2.71% | -2.64% | -2.58% |
 | q235 | prefill | prover | 8 | static / identity | 2 | +5.74% | +5.90% | +6.07% |
-| q235 | prefill | switch | 8 | aero / eplb | 1 | +8.67% | +8.67% | +8.67% |
-| q235 | prefill | switch | 8 | aero / static | 1 | -0.06% | -0.06% | -0.06% |
-| q235 | prefill | switch | 8 | aero / identity | 1 | +2.95% | +2.95% | +2.95% |
-| q235 | prefill | switch | 8 | eplb / static | 1 | -8.04% | -8.04% | -8.04% |
-| q235 | prefill | switch | 8 | eplb / identity | 1 | -5.27% | -5.27% | -5.27% |
-| q235 | prefill | switch | 8 | static / identity | 1 | +3.01% | +3.01% | +3.01% |
+| q235 | prefill | switch | 8 | aero / eplb | 2 | +8.67% | +8.91% | +9.14% |
+| q235 | prefill | switch | 8 | aero / static | 2 | -0.06% | +0.21% | +0.48% |
+| q235 | prefill | switch | 8 | aero / identity | 2 | +2.95% | +2.97% | +2.99% |
+| q235 | prefill | switch | 8 | eplb / static | 2 | -8.04% | -7.99% | -7.94% |
+| q235 | prefill | switch | 8 | eplb / identity | 2 | -5.63% | -5.45% | -5.27% |
+| q235 | prefill | switch | 8 | static / identity | 2 | +2.51% | +2.76% | +3.01% |
 
 ## 逐块核对
 
@@ -74,3 +74,9 @@
 | q235 | prefill | switch | 8 | 1024/1 | 128 | 1 | eplb / static | -8.04% | 100.00% | 未测 |
 | q235 | prefill | switch | 8 | 1024/1 | 128 | 1 | eplb / identity | -5.27% | 100.00% | 未测 |
 | q235 | prefill | switch | 8 | 1024/1 | 128 | 1 | static / identity | +3.01% | 100.00% | 未测 |
+| q235 | prefill | switch | 8 | 1024/1 | 128 | 2 | aero / eplb | +9.14% | 100.00% | 未测 |
+| q235 | prefill | switch | 8 | 1024/1 | 128 | 2 | aero / static | +0.48% | 100.00% | 未测 |
+| q235 | prefill | switch | 8 | 1024/1 | 128 | 2 | aero / identity | +2.99% | 100.00% | 未测 |
+| q235 | prefill | switch | 8 | 1024/1 | 128 | 2 | eplb / static | -7.94% | 100.00% | 未测 |
+| q235 | prefill | switch | 8 | 1024/1 | 128 | 2 | eplb / identity | -5.63% | 100.00% | 未测 |
+| q235 | prefill | switch | 8 | 1024/1 | 128 | 2 | static / identity | +2.51% | 100.00% | 未测 |
