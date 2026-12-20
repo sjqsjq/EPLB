@@ -128,3 +128,17 @@ python3 B300/modern_layout.py --root "$AERO_ROOT" --until "$END_UTC" \
 ```
 
 PILOT 使用已通过四组验收且含相邻未动槽核验的同一模型会话。SESSION 必须是全新的模型前缀会话。若相同布局下在线和直接重载有输出差异，继续排查权重、映射或执行路径，不能据此宣称迁移正确。
+
+### 新版 EP8 配对
+
+使用独立的 modern_pairs.py，不运行旧版 export.py。先检查四组 modern_pilot.py 的全部证据和源文件摘要，再按上节核对布局。不将独立核验的错误归为噪声。如发现同一布局下在线搬运与直接加载不一致，暂停该模型的正式结论，保留问题和原始数据。
+
+```bash
+python3 B300/modern_pairs.py --root "$AERO_ROOT" --until "$END_UTC" \
+  --model-id "$id" --session "$id-pairs-01" --pilot "$PILOT" \
+  --scenario prover --block 1
+```
+
+每次只跑一个模型的一个场景、一个块。场景可选 prover、book、switch，块号 1–3。使用固定 8192 条 1024/1 请求、并发 128。Identity、重复 Identity 和完整 AERO 各自加载一次服务，场景与块号决定轮换顺序。探针前后各 4 条，不计入请求时间。串行和跨组输出必须匹配，确认有效请求与零缓存命中、八个 rank 的计划下发及提交序列一致。policy_noop 必须单列。完整 AERO 关闭额外字节审计，不改变真实迁移。对照中应保留重复基线自身的并发差异，不能仅凭串行一致性宣称输出等价。
+
+summary.csv 使用与本块 Identity 对比的吞吐变化和 P95 变化，P95 正值表示延迟增加。只输出三组都验证过的配对。正式复测使用原会话并传入相同 PILOT。失败会话和无效组在私有目录保留，另记入 provenance.md 和双方留言。
