@@ -6,3 +6,4 @@
 - 对照各组的 `launch.json`，检查 TP、EP、DP 均为 8，开启 DP attention，DeepEP 为 `normal`，专家算子为 `deep_gemm`，权重为 FP8。必须有 `--disable-shared-experts-fusion` 和 `--disable-cuda-graph`。AERO 使用静态 ID 映射、无冗余专家，不能同时打开原生 EPLB。
 - 在 AERO 的 `server.log` 搜索 `v3 audit passed`。程序在首个有数据的窗口核对各层的路由计数，检查迁移列表是否包含路由专家的两组权重及各自的逆缩放因子。若缺少日志，先查 Prefill 是否达到记录门槛，再查 `deepseek_v2.py` 的 `forward_deepep` 是否把真实层号传给 top-k。禁止用调用顺序推断层号，禁止只迁移 FP8 权重。
 - 检查 `audit.json` 中的实际提交和串行输出。单个路由专家的 FP8 矩阵约 42 MiB，另需缩放因子及对齐空间。若日志显示暂存不足，依照实验手册核对显存并开启新会话。没有提交时不得报告迁移生效。若黑屏、卡住或报错，保留原会话和首个错误，在 [留言](COMMUNICATION.md) 写明模型版本、启动参数、层号、各卡日志位置及修复建议。
+- 若迁移后串行输出不一致，可在独立排错会话设置 `AERO_VERIFY_MIGRATION_BYTES=1`。此模式在专家搬运前对每个源张量的实际字节计算摘要，提交后核对真正被算子读取的目标张量，并在各 rank 检查发布的映射与逆映射一致。只记录核验状态和计数，不上传张量摘要。开启此核验的运行有额外同步及读回开销，不能进入论文性能比较；还须独立检查串行输出及候选 token 的 logprob 差异。

@@ -12,7 +12,7 @@ import torch
 import torch.distributed as dist
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.async_swapper import AsyncSwapExecutor, _IpcMigration, final_slot_sources
+from src.async_swapper import AsyncSwapExecutor, _IpcMigration, _tensor_digest, final_slot_sources
 from src.controller import PBOEPLBController
 from src.padding_work import PaddingWorkAccumulator
 from src.rebalancer import SwapOp
@@ -154,6 +154,14 @@ class MigrationBoundaryTest(unittest.TestCase):
         transport.describe = Mock(return_value=(b"plan", [], [], 64))
         transport.gather = Mock(return_value=[(None, b"plan", 64), (None, b"plan", 320)])
         self.assertIsNone(transport.stage(self.plan, {}))
+
+    def test_diagnostic_digest_includes_noncontiguous_scale_bytes(self):
+        scale = torch.arange(12, dtype=torch.int32).reshape(3, 4).T
+        self.assertFalse(scale.is_contiguous())
+        self.assertEqual(_tensor_digest(scale), _tensor_digest(scale.contiguous()))
+        changed = scale.contiguous()
+        changed[0, 0] += 1
+        self.assertNotEqual(_tensor_digest(scale), _tensor_digest(changed))
 
     def test_peer_transfer_error_blocks_all_live_writes(self):
         transport = object.__new__(_IpcMigration)

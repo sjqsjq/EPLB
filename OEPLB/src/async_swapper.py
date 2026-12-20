@@ -3,6 +3,7 @@ from __future__ import annotations
 import ctypes
 import hashlib
 import logging
+import os
 import socket
 import time
 from typing import NamedTuple
@@ -112,6 +113,13 @@ class _StagedPlan(NamedTuple):
     sends: list
     done: torch.cuda.Event | None
     stage_error: str | None
+    expected_hashes: dict | None
+
+
+def _tensor_digest(tensor):
+    # Compare the actual payload, including packed FP8 and non-contiguous scales.
+    payload = tensor.detach().contiguous().reshape(-1).view(torch.uint8).cpu()
+    return hashlib.sha256(payload.numpy()).digest()
 
 
 def _aligned(offset):
@@ -131,6 +139,7 @@ class _IpcMigration:
         self.rank = my_rank
         self.num_local = num_local
         self.cap = cap
+        self.verify_bytes = os.getenv("AERO_VERIFY_MIGRATION_BYTES") == "1"
         if self.size != dist.get_world_size() or dist.get_backend(self.group) != "gloo":
             raise ValueError("CUDA IPC migration requires the entire EP world and a Gloo CPU group")
         # Ordinals may be private to a process. PCI bus IDs identify devices on a host.
@@ -144,13 +153,14 @@ class _IpcMigration:
             self.stream = torch.cuda.Stream(device=self.device)
         except Exception as exc:
             error = str(exc)
-        topology = self.gather((error, socket.gethostname(), bus_id, my_rank, cap, num_local))
-        errors, hosts, devices, ranks, caps, capacities = zip(*topology)
+        topology = self.gather((error, socket.gethostname(), bus_id, my_rank, cap, num_local,
+                                self.verify_bytes))
+        errors, hosts, devices, ranks, caps, capacities, audits = zip(*topology)
         if any(msg is not None for msg in errors):
             raise RuntimeError(f"CUDA IPC migration initialization failed: {errors}")
         if (len(set(hosts)) != 1 or len(set(devices)) != self.size
                 or list(ranks) != list(range(self.size)) or len(set(caps)) != 1
-                or len(set(capacities)) != 1 or cap <= 0):
+                or len(set(capacities)) != 1 or len(set(audits)) != 1 or cap <= 0):
             raise ValueError("CUDA IPC migration needs one EP rank per GPU on a single host, "
                              "matching rank order, and the same positive staging limit")
 
@@ -208,6 +218,23 @@ class _IpcMigration:
         length = tensor.numel() * tensor.element_size()
         return buffer.narrow(0, offset, length).view(tensor.dtype).reshape(tensor.shape)
 
+    def _expected_payloads(self, sends, receives):
+        """Diagnostic-only digest rendezvous before any source slot is changed."""
+        error, local = None, {}
+        try:
+            local = {(send.peer, send.offset): _tensor_digest(send.tensor) for send in sends}
+        except Exception as exc:
+            error = repr(exc)
+        reports = self.gather((error, local))
+        if any(err is not None for err, _ in reports):
+            raise RuntimeError("Failed to hash source migration payloads")
+        expected = {offset: digest for _, hashes in reports
+                    for (peer, offset), digest in hashes.items() if peer == self.rank}
+        errors = self.gather(set(expected) != {offset for _, offset in receives})
+        if any(errors):
+            raise RuntimeError("Diagnostic migration source/destination inventory mismatch")
+        return expected
+
     def stage(self, plan, routed_weights):
         error = None
         signature, sends, receives, size = None, [], [], 0
@@ -223,6 +250,8 @@ class _IpcMigration:
             logger.info("[PB-OEPLB] skipping plan: staging needs %d bytes/rank, cap=%d",
                         max(sizes), self.cap)
             return None
+
+        expected_hashes = self._expected_payloads(sends, receives) if self.verify_bytes else None
 
         pointer, handle, buffer = None, None, None
         runtime = self.cuda.runtime
@@ -274,7 +303,7 @@ class _IpcMigration:
             logger.critical("[PB-OEPLB] staging failed on rank %d: %s", self.rank, error)
         # No rendezvous after enqueue: the next forward can now start. Keep
         # every export live even after an error until the ranks agree to stop.
-        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error)
+        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error, expected_hashes)
 
     def release(self, peers, pointer, error=None):
         # CUDA IPC requires ALL importers to close before any owner frees an export.
@@ -313,6 +342,12 @@ class _IpcMigration:
             for destination, offset in pending.receives:
                 destination.copy_(self.typed_view(pending.buffer, offset, destination))
             torch.cuda.current_stream(self.device).synchronize()
+            if pending.expected_hashes is not None:
+                for destination, offset in pending.receives:
+                    if _tensor_digest(destination) != pending.expected_hashes[offset]:
+                        raise RuntimeError("Live migration payload differs from source bytes")
+                logger.info("[AERO-DIAGNOSTIC] IPC byte audit passed: rank=%d tensors=%d",
+                            self.rank, len(pending.receives))
         except Exception as exc:
             error = repr(exc)
         self.release(pending.peers, pending.pointer, error)

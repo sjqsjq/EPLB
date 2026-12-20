@@ -1,4 +1,5 @@
 import logging
+import hashlib
 import math
 import time
 import torch
@@ -1340,6 +1341,29 @@ class PBOEPLBController:
             self._cached_p2l = meta.physical_to_logical_map
             if device.type == "cuda":
                 torch.cuda.current_stream(device).synchronize()
+
+        ipc = getattr(self.async_executor, "ipc", None)
+        if ipc is not None and getattr(ipc, "verify_bytes", False) is True:
+            error, digest = None, None
+            try:
+                meta = self._fetch_metadata()
+                p2l = meta.physical_to_logical_map_cpu
+                logical_ids = torch.arange(p2l.shape[1], dtype=p2l.dtype).expand_as(p2l)
+                expected_inverse = p2l.argsort(dim=1)
+                if (not torch.equal(p2l.sort(dim=1).values, logical_ids)
+                        or not torch.equal(meta.physical_to_logical_map.cpu(), p2l)
+                        or not torch.equal(meta.logical_to_all_physical_map_cpu[:, :, 0], expected_inverse)
+                        or not torch.equal(meta.logical_to_all_physical_map.cpu(),
+                                           meta.logical_to_all_physical_map_cpu)
+                        or not torch.equal(meta.logical_to_rank_dispatch_physical_map.cpu(), expected_inverse)):
+                    raise RuntimeError("Published expert mapping is not the inverse of the live placement")
+                digest = hashlib.sha256(p2l.contiguous().numpy()).digest()
+            except Exception as exc:
+                error = repr(exc)
+            reports = ipc.gather((error, digest))
+            if any(err is not None for err, _ in reports) or len({d for _, d in reports}) != 1:
+                raise RuntimeError(f"Migration diagnostic mapping audit failed: {reports}")
+            logger.info("[AERO-DIAGNOSTIC] published mapping audit passed")
 
         commit_s = time.perf_counter() - start
         self._prof_finalize_ns += int(commit_s * 1e9)
