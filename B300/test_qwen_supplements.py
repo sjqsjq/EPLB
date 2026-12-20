@@ -46,3 +46,15 @@ class SupplementTest(unittest.TestCase):
         rows, loads = [12,4,8,0], [16,8]
         self.assertIsNone(w.max_delta(rows,loads,1)[0])
         self.assertEqual(w.planner._first_improvement(rows,loads,1)[0][:2],(1,3))
+
+    def test_static_evidence(self):
+        if __package__:
+            from . import engine
+        else:
+            import engine
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/"check.log"
+            lines = [f"[2026 EP{i}] [B300] static map verified rank={i} sha={'b'*64}\n" for i in range(8)]
+            for count in (7,8):
+                path.write_text("The server is fired up and ready to roll!\n"+"".join(lines[:count]))
+                self.assertEqual(engine.audit(path,"static")["active"],count==8)

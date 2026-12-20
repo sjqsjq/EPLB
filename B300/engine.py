@@ -119,6 +119,7 @@ def audit(log_path, method: str) -> dict:
     if method not in METHODS:
         raise ValueError(f"unknown method {method}")
     warnings = []
+    verified = {}
     states = {}
     windows, issued, committed = {}, {}, {}
     ready = track = native = static = identity = False
@@ -135,6 +136,10 @@ def audit(log_path, method: str) -> dict:
             bad_precision |= "scale_fmt of checkpoint is not ue8m0" in line
             raw_fallback |= "using raw counts:" in line
             rank = _RANK.search(line)
+            if match := re.search(r"\[B300\] static map verified rank=([0-7]) sha=([a-f0-9]{64})", line):
+                if not rank or rank[1] != match[1] or match[1] in verified:
+                    raise ValueError("Inconsistent static placement evidence")
+                verified[match[1]] = match[2]
             if rank and int(rank[1]) != 0:
                 continue
             track |= "[AERO] TRACK: window=" in line
@@ -160,6 +165,7 @@ def audit(log_path, method: str) -> dict:
     for _, state, *_ in windows.values():
         states[state] = states.get(state, 0) + 1
     samples = sum(w[0] for w in windows.values())
+    static |= len(verified)==8 and len(set(verified.values()))==1
     active = {
         "identity": ready and identity and not (track or native or static),
         "aero": track and alignment > 1 and samples > 0 and not raw_fallback,

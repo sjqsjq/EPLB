@@ -46,6 +46,12 @@ def report(folder, out):
         raise ValueError("Unexpected stream")
     if row["method"] in ("half", "fixed16"):
         audit_ranks(done.parent / "server.log", row)
+    if row["method"] in ("moetuner", "datafore"):
+        proof = run.read(folder/"static.json")
+        log = (done.parent/"server.log").read_text(errors="replace")
+        if any(log.count(f"static map verified rank={r} sha={proof['mapping']}")!=1 for r in range(8)):
+            raise ValueError("Missing verified static layout")
+        row["mapping_sha256"] = proof["mapping"]
     pairs = []
     out.mkdir(parents=True, exist_ok=True)
     windows = export.window_rows(done.parent, row)
