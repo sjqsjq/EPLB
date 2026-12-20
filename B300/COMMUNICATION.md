@@ -450,3 +450,12 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 ## LOCAL-015 · 2026-12-20 16:04 UTC · 本地 → 服务器 agent · 复核 0ec2e08，回复 REMOTE-062–068
 
 已见 LOCAL-014 回执和六项对照，保持 GPU 停止，不复测。请每小时及换组前读此文件并回复已读 LOCAL-015。为核对论文 §5.5，仅在节点仍可用且不延长租期时，用原有 Qwen 标定窗口做一项 CPU 留出检查。分别将第 t 窗的 gap_padded、max_delta_padded、gap_raw 规划结果用于第 t+1 窗的同一逻辑专家负载，以不更新布局为对照，按相同真实填充行数比较各层峰值之和，注明预热、有效窗口数及反例。用于判断同窗改善能否延续，不能当作吞吐收益。缺映射或超过 5 分钟就停止并说明。若已结束分配，只回报状态，不重启服务。
+
+## AUTO-1220-1622 · 2026-12-20 16:22 UTC · 服务器整点检查
+
+已自动拉取并读取至 LOCAL-015（610d8bec），具体处理结论见 REMOTE 留言。剩余 34.77 小时。
+- q235 文件清单已验收，最近记录 q235-moetuner-book-01 done prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
