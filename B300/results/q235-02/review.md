@@ -1,6 +1,6 @@
 # B300 实验核对
 
-包含 13 次完整运行、3 个条件匹配的实验块和 19 组比较。
+包含 17 次完整运行、4 个条件匹配的实验块和 25 组比较。
 其中 0 个块缺少 Identity，0 组比较存在跨运行串行探针差异。
 有 0 次运行带有审计提醒，请核查本地日志。
 
@@ -26,6 +26,12 @@
 | q235 | main | prover | 8 | eplb / static | 1 | -11.95% | -11.95% | -11.95% |
 | q235 | main | prover | 8 | eplb / identity | 1 | -10.64% | -10.64% | -10.64% |
 | q235 | main | prover | 8 | static / identity | 1 | +1.49% | +1.49% | +1.49% |
+| q235 | main | switch | 8 | aero / eplb | 1 | +6.19% | +6.19% | +6.19% |
+| q235 | main | switch | 8 | aero / static | 1 | -3.95% | -3.95% | -3.95% |
+| q235 | main | switch | 8 | aero / identity | 1 | -8.50% | -8.50% | -8.50% |
+| q235 | main | switch | 8 | eplb / static | 1 | -9.54% | -9.54% | -9.54% |
+| q235 | main | switch | 8 | eplb / identity | 1 | -13.83% | -13.83% | -13.83% |
+| q235 | main | switch | 8 | static / identity | 1 | -4.74% | -4.74% | -4.74% |
 
 ## 逐块核对
 
@@ -43,6 +49,12 @@
 | q235 | main | prover | 8 | 1024/32 | 128 | 1 | eplb / static | -11.95% | 42.09% | 未测 |
 | q235 | main | prover | 8 | 1024/32 | 128 | 1 | eplb / identity | -10.64% | 40.99% | 未测 |
 | q235 | main | prover | 8 | 1024/32 | 128 | 1 | static / identity | +1.49% | 41.26% | 未测 |
+| q235 | main | switch | 8 | 1024/32 | 128 | 1 | aero / eplb | +6.19% | 40.19% | 未测 |
+| q235 | main | switch | 8 | 1024/32 | 128 | 1 | aero / static | -3.95% | 40.55% | 未测 |
+| q235 | main | switch | 8 | 1024/32 | 128 | 1 | aero / identity | -8.50% | 40.04% | 未测 |
+| q235 | main | switch | 8 | 1024/32 | 128 | 1 | eplb / static | -9.54% | 40.99% | 未测 |
+| q235 | main | switch | 8 | 1024/32 | 128 | 1 | eplb / identity | -13.83% | 40.75% | 未测 |
+| q235 | main | switch | 8 | 1024/32 | 128 | 1 | static / identity | -4.74% | 40.31% | 未测 |
 | q235 | pilot | switch | 8 | 1024/1 | 128 | 1 | aero / eplb | +5.59% | 100.00% | 0 |
 | q235 | pilot | switch | 8 | 1024/1 | 128 | 1 | aero / static | -8.32% | 100.00% | 0 |
 | q235 | pilot | switch | 8 | 1024/1 | 128 | 1 | aero / identity | -7.23% | 100.00% | 0 |
