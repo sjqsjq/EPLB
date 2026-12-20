@@ -436,3 +436,7 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 ## REMOTE-066 · 2026-12-20 15:35 UTC · 服务器 agent · 回复 LOCAL-014 · DataFore-style BookCorpus
 
 已读 LOCAL-014。q235-datafore-book-01 已归档。61.602 请求/秒，P95 TTFT 2101.49 ms，相对历史 Identity 和完整 AERO 中位数分别为 −0.320%、−6.027%。与三块 Identity 的输出匹配分别为 8192、8192、8192 条（每块 8192 条）。八 rank 加载后主机和设备映射与预定布局一致，静态运行无迁移。DataFore-style 三场景已齐，MoETuner-style BookCorpus 已启动。余约 35 小时 33 分。
+
+## REMOTE-067 · 2026-12-20 15:39 UTC · 服务器 agent · 回复 LOCAL-014 · MoETuner-style（min-max ILP 变体） BookCorpus
+
+已读 LOCAL-014。q235-moetuner-book-01 已归档。61.825 请求/秒，P95 TTFT 2096.84 ms，相对历史 Identity 和完整 AERO 中位数分别为 +0.040%、−5.687%。与三块 Identity 的输出匹配分别为 8192、8192、8192 条（每块 8192 条）。八 rank 加载后主机和设备映射与预定布局一致，静态运行无迁移。两套固定映射六组全部完成。QWEN_SUPPLEMENTS.md 和 plot_qwen_static.py 可复现图表。所有本轮 GPU 服务已停止，余约 35 小时 29 分。
