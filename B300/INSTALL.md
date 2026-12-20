@@ -73,6 +73,8 @@ python3 -m pip list --format=freeze > "$AERO_ROOT/private/packages.txt"
 
 在 B300 上还需要核对 Triton 实际选择的 assembler。如果 Triton 随附的 CUDA 12.8 `ptxas` 报 `Value 'sm_103a' is not defined for option 'gpu-name'`，而镜像内 CUDA 12.9 的 `ptxas --help` 列出了 `sm_103a`，可在旧版环境的 `env.sh` 中统一加入 `export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas`。确认 `python3 -c 'from triton import knobs; print(knobs.nvidia.ptxas.version)'` 为 `12.9`，实际编译并执行一个 Triton CUDA 核验算结果，再重新预编译。所有对照方法必须使用同一 assembler；在 provenance 中记录版本与失败尝试。
 
+如果 sgl-kernel 0.3.19 的 RMSNorm 报 `no kernel image is available for execution on the device`，先用 `cuobjdump -lelf` 检查实际加载的 `sm100/common_ops.abi3.so` 是否包含 SM103a。现场容器及同版本 PyPI wheel 均缺失该架构。对具备 CUDA 12.9 和固定版上游源码的容器，可执行 `bash B300/rebuild_sgl_kernel_sm103.sh`（默认 `SGLANG_SOURCE=/sgl-workspace/sglang`）。脚本固定上游 0.5.6.post2 源码提交，仅重新编译 SM103a precise-math `common_ops`，安装至旧版 Python overlay。记录私有构建日志和二进制 SHA-256，再执行严格预检；必须对所有比较方法使用同一构建。
+
 ## 4. 先做短验收，再下载主模型
 
 ```bash
@@ -81,7 +83,7 @@ timeout 600s python3 -m torch.distributed.run --standalone --nproc-per-node=8 \
   OEPLB/tests/test_async_swap_cuda.py 2>&1 | tee "$AERO_ROOT/private/ipc.log"
 ```
 
-1. 检查 `gpu.json` 的 `status`。严格测试核对活动源码、八张卡的计算能力、双向 P2P、Gloo/NCCL、DeepEP、实际对齐和 CUDA IPC 接口。它还在 GPU 0 上执行分成两组、权重正负相反的 FP8 grouped GEMM，核对输出。该探针只检测可用性，不能作性能数据。
+1. 检查 `gpu.json` 的 `status`。严格测试核对活动源码、八张卡的计算能力、双向 P2P、Gloo/NCCL、DeepEP、实际对齐和 CUDA IPC 接口。它还在 GPU 0 上执行分成两组、权重正负相反的 FP8 grouped GEMM，以及原生 sgl-kernel RMSNorm，核对输出。探针只检测可用性，不能作性能数据。
 2. 多进程测试实际传输权重和量化参数，验证提交前后取值及跨进程一致性。确认八个进程全部通过且没有跳过。八卡真实 DeepEP 分发还要由后续服务冒烟测试验证。
 3. 若缺少 `deep_gemm`、`deep_ep`、`nvcc` 或出现不支持的架构，先查是否使用了正确的完整镜像和 CUDA 工具链。核对 `torch.__version__`、`torch.version.cuda`、`nvcc --version` 以及私有清单中的实际路径。不要通过关闭 JIT、改成原始 token、跳过迁移或混用新版 SGLang 来宣告通过。把脱敏错误及已验证的版本写到 [交接文件](COMMUNICATION.md)。
 

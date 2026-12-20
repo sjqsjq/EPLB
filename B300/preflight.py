@@ -147,6 +147,22 @@ def strict_checks(report):
         raise RuntimeError("FP8 grouped GEMM returned unexpected results")
     report["grouped_fp8_probe"] = "ok"
 
+    # The grouped GEMM runs via DeepGEMM JIT. It cannot detect a missing
+    # SM 10.3 image in the separate sgl-kernel library used by model layers.
+    import sgl_kernel
+    from triton import knobs
+
+    report["modules"]["sgl_kernel"] = str(sgl_kernel.__file__)
+    report["triton_ptxas"] = {"path": knobs.nvidia.ptxas.path,
+                              "version": knobs.nvidia.ptxas.version}
+    x = torch.ones((2, spec.hidden), dtype=torch.bfloat16, device="cuda")
+    x[1].mul_(-1)
+    weight = torch.ones(spec.hidden, dtype=x.dtype, device=x.device)
+    normalized = sgl_kernel.rmsnorm(x, weight, 1e-6)
+    torch.cuda.synchronize()
+    torch.testing.assert_close(normalized, x, rtol=0, atol=0)
+    report["native_rmsnorm_probe"] = "ok"
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)

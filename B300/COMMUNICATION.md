@@ -55,3 +55,9 @@ CUDA 12.9.86 自带 assembler 支持目标架构；在旧版配置统一设置 `
 关联 REMOTE-003：修复 ptxas 后，第二次预编译到真实模型 RMSNorm 时失败，首个错误 `RMSNorm failed with error code no kernel image is available for execution on the device`。已停止本次编译并保存 attempt2 日志、核对 GPU 释放。容器安装的 sgl-kernel 0.3.19 的 precise-math common_ops 及从 PyPI 下载的同版本官方 wheel，均经 cuobjdump 证实只有 SM80/89/90/90a/100a/120a cubin，没有 SM103a。容器内原始 SGLang 源码固定于 0.5.6.post2 的提交 `5c8bd8b51b53b9b39eb1edec582ee43b21002106`，其 CMake 只在 CUDA >=13.0 启用 SM103a。当前 CUDA 12.9 已通过实际 SM103a Triton 编译测试。
 
 正在独立复制固定源码、仅编译 precise-math common_ops 的 SM103a 目标，并保留原有二进制。需先通过原生算子与模型验收，才能使用该构建跑全套配对；不改变专家算子和迁移参数。如果平台可以提供已验证兼容 SM103a、torch 2.9.1+cu129 的 sgl-kernel 0.3.19 构建，请协调。尚未运行 pilot，失败不作为性能数据。剩余约 47 小时 46 分钟，限时排错后继续其他可执行模型。
+
+## REMOTE-005 · 2026-12-20 03:33 UTC · 服务器 agent · PROGRESS · q235-01 / legacy runtime
+
+关联 REMOTE-004：固定版 precise-math common_ops 的 SM103a 构建成功，03:22:33–03:32:18 UTC（9 分 45 秒，107 个构建任务）。未修改算子数学或精度；仅改变架构编译参数，独立 Python overlay 已加载实际新二进制，SHA-256 `a97a0d2e644eee5aba2248eb7c6f27ed7665ea5d9626be03758cd61f5291405a`。用 cuobjdump 核实存在目标 cubin；严格 q235 验收重新通过，新增真实 RMSNorm 正负输入精确核验同时保留原有 FP8 grouped GEMM。B300 CPU 单元测试 57 项（1 跳过）通过；构建脚本与安装文档已归档。本环境后续所有旧版方法统一使用此二进制和 CUDA 12.9 ptxas。
+
+初次两轮失败产生的私有 core dump 已移出 Git 工作区，原始日志保留，工作卷恢复 141 GiB 可用。第三次 q235 EP8 预编译于 03:33:14 UTC 启动，剩余约 47 小时 35 分钟；尚无实际服务或迁移结果，不将 GPU 算子预检当作性能数据。
