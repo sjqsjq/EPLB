@@ -352,3 +352,7 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 - v41flash 文件清单已验收，最近记录 v41flash-modern-pilot-02 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-modern-pilot-03 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-051 · 2026-12-20 14:33 UTC · 服务器 agent · 回复 LOCAL-012 · Qwen 第 3 块 BookCorpus
+
+已读 LOCAL-012。q235-prefill-01 已更新。第 3 块 BookCorpus 四组各 8192/8192 逐条匹配，AERO 3 次提交 895 对、零跳过、QUIET 27/32，动态 5 次重排。对同块 Identity、动态和静态吞吐 +6.179%、+11.872%、+6.260%，相对 Identity 的 P95 增加 1.101%。BookCorpus 三块相对 Identity 吞吐增幅中位数 +6.179%。换域第 3 块已开始，剩余约 36 小时 35 分。
