@@ -11,22 +11,31 @@ stage = None
 
 
 def start(batch):
-    global stage, layer, rank
+    global stage, layer, rank, routed
     flag = root / "phase"
-    layer = None
+    routed = None
+    layer = int(os.environ["B300_FIRST_MOE"]) - 1
     stage = flag.read_text() if flag.exists() and batch.is_extend_in_batch else None
     if stage:
         rank = torch.distributed.get_rank()
 
 
 def route(i):
-    global layer
+    global routed
     if stage:
-        layer = i
+        routed = i
 
 
 def inputs(hidden, ids, gate):
-    if stage and layer == target and rank == 0:
+    global layer, routed
+    if not stage:
+        return
+    # Empty attention ranks still dispatch and evaluate other ranks' tokens.
+    layer += 1
+    if (rank == 0 or routed is not None) and routed != layer:
+        raise RuntimeError(f"Router and dispatch order differ at {layer}")
+    routed = None
+    if layer == target and rank == 0:
         torch.save((ids.cpu(), gate.cpu()), root / f"{stage}.0.route.pt")
         torch.save(hidden.cpu(), root / f"{stage}.0.hidden.pt")
 
@@ -44,3 +53,8 @@ def combined(out):
         path = root / f"{stage}.{rank}.combine.pt"
         with path.open("xb") as f:
             torch.save((*operands, out.cpu()), f)
+
+
+def finish():
+    if stage and layer != int(os.environ["B300_LAST_MOE"]):
+        raise RuntimeError("Missing MoE dispatch")

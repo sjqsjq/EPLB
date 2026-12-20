@@ -27,6 +27,7 @@ def install(root, dest):
     hook = trace.with_name("modern.py")
     use = "from sglang.srt.managers.pb_oeplb import operand_trace"
     replace(hook,
+            ("def end(batch):\n    if not _probe:", f"def end(batch):\n    {use}\n    operand_trace.finish()\n    if not _probe:"),
             ("    global _probe", f"    global _probe\n    {use}\n    operand_trace.start(batch)"),
             ("    _dispatch_audit.physical(_active, ids, layer)",
              f"    {use}\n    operand_trace.route(layer)\n    _dispatch_audit.physical(_active, ids, layer)"))
@@ -107,7 +108,8 @@ def execute(args, root, folder, limit):
         if arm == "direct":
             cmd += ["--init-expert-location", str(layout)]
         env = modern_pilot.flags("identity", mid)
-        env.update(PYTHONPATH=str(source), B300_LAYOUT_DIR=str(folder), B300_LAYER=str(layer))
+        env.update(PYTHONPATH=str(source), B300_LAYOUT_DIR=str(folder), B300_LAYER=str(layer),
+                   B300_FIRST_MOE="3" if mid == "glm53" else "0", B300_LAST_MOE=str(len(left)-1))
         run.event(folder, "starting", trial=arm)
         log = folder / f"{arm}.log"
         with log.open("wb") as fp:
