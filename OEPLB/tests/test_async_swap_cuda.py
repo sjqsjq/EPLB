@@ -27,14 +27,28 @@ class AsyncSwapCudaTest(unittest.TestCase):
         cls.world = int(os.environ["WORLD_SIZE"])
         local_rank = int(os.environ["LOCAL_RANK"])
         torch.cuda.set_device(local_rank)
+        # SGLang 1.0.1 resolves widths before process-group construction.
+        modern_model = os.getenv("B300_MODERN_IPC_MODEL")
+        if modern_model:
+            from sglang.srt.runtime_context import SpawnRanks, publish
+            from sglang.srt.server_args import ServerArgs
+            args = ServerArgs(model_path=modern_model, tp_size=cls.world, ep_size=cls.world,
+                              attn_dp_size=cls.world, moe_a2a_backend="deepep",
+                              deepep_mode="normal", disable_shared_experts_fusion=True,
+                              disable_prefill_cuda_graph=True, disable_decode_cuda_graph=True)
+            args.resolve_once()
+            publish(args, role="scheduler", ranks=SpawnRanks(world_rank=cls.rank, gpu_id=local_rank))
         parallel_state.init_distributed_environment(
             world_size=cls.world, rank=cls.rank, local_rank=local_rank,
             backend="nccl", timeout=120,
         )
         cls.addClassCleanup(parallel_state.destroy_distributed_environment)
-        parallel_state.initialize_model_parallel(
-            tensor_model_parallel_size=cls.world, expert_model_parallel_size=cls.world
-        )
+        if modern_model:
+            parallel_state.initialize_model_parallel()
+        else:
+            parallel_state.initialize_model_parallel(
+                tensor_model_parallel_size=cls.world, expert_model_parallel_size=cls.world
+            )
         cls.addClassCleanup(parallel_state.destroy_model_parallel)
         cls.cpu_group = parallel_state.get_moe_ep_group().cpu_group
 

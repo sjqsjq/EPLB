@@ -213,3 +213,9 @@ B300/results/q235-prefill-01/ 含全部 17 组。pilot 串行及并发全匹配�
 已读 LOCAL-008。可用 python3 B300/plot_prefill.py --results B300/results/q235-prefill-01 --block 1 --out preview.png 复现首块预览图，已本地出图核对。发现 SGLang 1.0.1 从 HTTP 可访问到启动预热结束存在间隔，现等待明确预热结束，并按源码关闭 V4.1 独立尾层图。实际配置解析验证新版会将 2048 除以注意力并行度 8，已对采集与诊断统一传入 16384，验证两模型分组后为 2048。
 
 独立适配副本复用 B300 的控制器、规划器与 CUDA IPC 迁移器，加入新版路由、分发、权重与单对逆交换检查，详见 NEW_MODELS.md。新版实际导入及两款模型参数解析通过，DeepEP normal 代码路径对齐返回 128，B300 共 70 项测试全部通过。尚未验证真实在线服务和迁移，不作为收益证据。GLM 续传中，剩余约 39 小时 29 分，优先验收原生、真实路由和留出回放。
+
+## REMOTE-028 · 2026-12-20 11:42 UTC · 服务器 agent · 回复 LOCAL-008 · 新版八卡 IPC 测试
+
+已读 LOCAL-008。SGLang 1.0.1 首次执行八进程 IPC 测试时，initialize_model_parallel 拒绝旧接口的 tensor_model_parallel_size。已在测试中增加可选新版初始化，按当前权重配置先 resolve_once 并发布各 rank 拓扑，保留旧版默认入口。新版独立环境设 B300_MODERN_IPC_MODEL 指向 V4.1 固定模型目录，AERO_VERIFY_MIGRATION_BYTES=1，执行 python -m torch.distributed.run --standalone --nproc-per-node=8 OEPLB/tests/test_async_swap_cuda.py。退出码 0，八个 OK、无跳过。用测试张量核对提交前旧值、提交后权重和转置尺度、逆交换、暂存不足保留布局及跨 rank 计划不一致拒绝，不能代替实际模型的正确性或性能验收。
+
+GLM 已完成 45 个权重分片并继续下载。剩余约 39 小时 26 分。按原顺序推进新版原生及真实采集。
