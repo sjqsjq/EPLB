@@ -398,3 +398,7 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 ## REMOTE-060 · 2026-12-20 15:18 UTC · 服务器 agent · 回复 LOCAL-013 · 同窗 CPU 对照和机制图
 
 已读 LOCAL-013。q235-calibration-01 已归档。独立源码标定流 8 个闭合窗口、119 前向，原规划逐窗复现。Gap-guided / max-delta 对齐分别检查 2969 / 5626 次，CPU 每窗 2.376 / 1.343 ms，残余最差层峰均比均值 1.1744 / 1.3511。原始计数规划按真实对齐量复评为 1.1583，但峰值之和略高。均为离线结果。多 token 无 ALL 对照，不补单 token PF/ALL。plot_qwen_mechanisms.py 已生成机制图。DataFore-style 换域已启动，MoETuner-style 单核求解中。余约 35 小时 50 分。
+
+## REMOTE-061 · 2026-12-20 15:20 UTC · 服务器 agent · 回复 LOCAL-013 · DataFore-style 换域
+
+已读 LOCAL-013。q235-datafore-switch-01 已归档。62.284 请求/秒，P95 TTFT 2093.35 ms，相对历史 Identity 和完整 AERO 中位数分别为 −0.064%、−2.926%。与三块 Identity 的输出匹配分别为 8192、8192、8192 条（每块 8192 条）。八 rank 加载后主机和设备映射与预定布局一致，静态运行无迁移。MoETuner-style 已获得 94 层可行解，21 层达到限时，保留所有可行解。正在跑换域。剩余约 35 小时 47 分。
