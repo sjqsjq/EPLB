@@ -1,6 +1,6 @@
 # B300 实验核对
 
-包含 29 次完整运行、7 个条件匹配的实验块和 43 组比较。
+包含 33 次完整运行、8 个条件匹配的实验块和 49 组比较。
 其中 0 个块缺少 Identity，0 组比较存在跨运行串行探针差异。
 有 0 次运行带有审计提醒，请核查本地日志。
 
@@ -20,12 +20,12 @@
 | q235 | prefill | book | 8 | eplb / static | 2 | -3.46% | -3.12% | -2.79% |
 | q235 | prefill | book | 8 | eplb / identity | 2 | -3.79% | -3.71% | -3.64% |
 | q235 | prefill | book | 8 | static / identity | 2 | -0.87% | -0.61% | -0.34% |
-| q235 | prefill | prover | 8 | aero / eplb | 2 | +10.21% | +10.23% | +10.24% |
-| q235 | prefill | prover | 8 | aero / static | 2 | +1.23% | +1.33% | +1.43% |
-| q235 | prefill | prover | 8 | aero / identity | 2 | +7.25% | +7.31% | +7.37% |
-| q235 | prefill | prover | 8 | eplb / static | 2 | -8.15% | -8.07% | -7.99% |
-| q235 | prefill | prover | 8 | eplb / identity | 2 | -2.71% | -2.64% | -2.58% |
-| q235 | prefill | prover | 8 | static / identity | 2 | +5.74% | +5.90% | +6.07% |
+| q235 | prefill | prover | 8 | aero / eplb | 3 | +10.21% | +10.24% | +10.72% |
+| q235 | prefill | prover | 8 | aero / static | 3 | +1.23% | +1.43% | +1.45% |
+| q235 | prefill | prover | 8 | aero / identity | 3 | +7.25% | +7.37% | +8.09% |
+| q235 | prefill | prover | 8 | eplb / static | 3 | -8.37% | -8.15% | -7.99% |
+| q235 | prefill | prover | 8 | eplb / identity | 3 | -2.71% | -2.58% | -2.38% |
+| q235 | prefill | prover | 8 | static / identity | 3 | +5.74% | +6.07% | +6.54% |
 | q235 | prefill | switch | 8 | aero / eplb | 2 | +8.67% | +8.91% | +9.14% |
 | q235 | prefill | switch | 8 | aero / static | 2 | -0.06% | +0.21% | +0.48% |
 | q235 | prefill | switch | 8 | aero / identity | 2 | +2.95% | +2.97% | +2.99% |
@@ -68,6 +68,12 @@
 | q235 | prefill | prover | 8 | 1024/1 | 128 | 2 | eplb / static | -8.15% | 100.00% | 未测 |
 | q235 | prefill | prover | 8 | 1024/1 | 128 | 2 | eplb / identity | -2.58% | 100.00% | 未测 |
 | q235 | prefill | prover | 8 | 1024/1 | 128 | 2 | static / identity | +6.07% | 100.00% | 未测 |
+| q235 | prefill | prover | 8 | 1024/1 | 128 | 3 | aero / eplb | +10.72% | 100.00% | 未测 |
+| q235 | prefill | prover | 8 | 1024/1 | 128 | 3 | aero / static | +1.45% | 100.00% | 未测 |
+| q235 | prefill | prover | 8 | 1024/1 | 128 | 3 | aero / identity | +8.09% | 100.00% | 未测 |
+| q235 | prefill | prover | 8 | 1024/1 | 128 | 3 | eplb / static | -8.37% | 100.00% | 未测 |
+| q235 | prefill | prover | 8 | 1024/1 | 128 | 3 | eplb / identity | -2.38% | 100.00% | 未测 |
+| q235 | prefill | prover | 8 | 1024/1 | 128 | 3 | static / identity | +6.54% | 100.00% | 未测 |
 | q235 | prefill | switch | 8 | 1024/1 | 128 | 1 | aero / eplb | +8.67% | 100.00% | 未测 |
 | q235 | prefill | switch | 8 | 1024/1 | 128 | 1 | aero / static | -0.06% | 100.00% | 未测 |
 | q235 | prefill | switch | 8 | 1024/1 | 128 | 1 | aero / identity | +2.95% | 100.00% | 未测 |
