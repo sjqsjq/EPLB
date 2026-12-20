@@ -45,7 +45,7 @@ def patch(src, dest):
     anchor = "    ep_gather(hidden_states, topk_ids, topk_weights, output_index, gather_out)"
     change("layers/moe/moe_runner/deep_gemm.py", anchor,
            "    from sglang.srt import v3_trace_hooks as trace\n"
-           "    trace.experts(hidden_states, topk_ids, output_index)\n" + anchor)
+           "    trace.experts(hidden_states, topk_ids, output_index, topk_weights)\n" + anchor)
     anchor = "        self.handle = None\n        self.src2dst = None\n        return hidden_states"
     change("layers/moe/token_dispatcher/deepep.py", anchor,
            "        from sglang.srt import v3_trace_hooks as trace\n"

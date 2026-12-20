@@ -13,6 +13,7 @@ rank = None
 placement = None
 layer = None
 record = None
+operands = None
 
 
 def digest(x):
@@ -58,11 +59,14 @@ def route(i, hidden, topk):
     ids = topk.topk_ids.cpu().long()
     if ids.numel() and (ids.min() < 0 or ids.max() >= 256):
         raise ValueError("unexpected padded expert in fixed probe")
+    if layer == 3 and rank == 0:
+        torch.save((ids, topk.topk_weights.cpu()), root / f"{stage}.0.route.pt")
     record = dict(layer=i, rank=rank, shape=list(hidden.shape), inputs=digest(hidden),
                   routes=digest(placement[i, ids]), weights=digest(topk.topk_weights))
 
 
-def experts(hidden, ids, index):
+def experts(hidden, ids, index, weights):
+    global operands
     if not stage or not stage.endswith("-512"):
         return
     # DeepEP normal receives rank-local ids. Ignore invalid routes and DeepGEMM padding.
@@ -77,11 +81,15 @@ def experts(hidden, ids, index):
         selected = rows.index_select(0, index[ids == j])
         traces[logical] = [len(selected), digest(selected)]
     record["experts"] = traces
+    if layer == 3:
+        operands = ids, weights.cpu(), rows.index_select(0, index[valid])
 
 
 def combine(before, after):
     if not stage or not stage.endswith("-512"):
         return
+    if layer == 3:
+        torch.save((*operands, before.cpu(), after.cpu()), root / f"{stage}.{rank}.combine.pt")
     record.update(partial=digest(before), combined=digest(after),
                   partial_shape=list(before.shape), combined_shape=list(after.shape))
     with (root / f"{stage}.{rank}.jsonl").open("a") as f:

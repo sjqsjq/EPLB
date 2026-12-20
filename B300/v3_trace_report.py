@@ -1,5 +1,6 @@
 """Reduce private V3 digests to layer indexes and equality counts only."""
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -40,14 +41,36 @@ def compare(a, b):
 
 def report(folder):
     audit = json.loads((folder / "audit.json").read_text())
-    if audit.get("migration_outcome") != "committed" or not audit["searches"]:
+    outcome = audit.get("migration_outcome")
+    if (outcome not in ("committed", "committed_with_skips") or not audit["searches"]
+            or not audit["commits"] or bool(audit["staging_skips"]) != (outcome == "committed_with_skips")):
         raise ValueError("no verified migration")
+    log = (folder / "online-server.log").read_text(errors="replace")
+    tensors = 0
+    expected = None
+    for r in range(8):
+        lines = [line for line in log.splitlines() if f" EP{r}]" in line]
+        issued = [int(m[1]) for line in lines if (m := re.search(r"issued (\d+) swap", line))]
+        commits = [tuple(map(int, m.groups())) for line in lines
+                   if (m := re.search(r"(\d+) swap\(s\) done .*?total=(\d+)", line))]
+        sizes = [int(m[1]) for line in lines
+                 if (m := re.search(rf"IPC byte audit passed: rank={r} tensors=(\d+)", line))]
+        if (len(commits) != audit["commits"] or sum(issued) != audit["committed_pairs"]
+                or len(sizes) != len(commits) or len(issued) != len(commits)
+                or sum("published mapping audit passed" in line for line in lines) != len(commits)
+                or any((n, sum(issued[:i+1])) != commits[i] for i, n in enumerate(issued))
+                or (expected is not None and commits != expected)):
+            raise ValueError(f"rank {r} migration audit failed")
+        tensors += sum(sizes)
+        expected = commits
     layers = {arm: load_layers(folder, arm) for arm in ARMS}
     probes = {arm: json.loads((folder / f"{arm}-probe.json").read_text()) for arm in ARMS}
     for rows in probes.values():
         if [r["index"] for r in rows] != [0, 512, 1024, 1536]:
             raise ValueError("missing probes")
-    result = {"commits": audit["commits"], "pairs": audit["committed_pairs"]}
+    result = dict(scope="diagnostic_only", migration_outcome=outcome,
+                  staging_skips=audit["staging_skips"], commits=audit["commits"],
+                  pairs=audit["committed_pairs"], verified_tensors=tensors)
     for a, b in (("original", "repeat"), ("original", "online"), ("original", "direct"),
                  ("online", "direct")):
         result[f"{a}_{b}"] = dict(compare(layers[a], layers[b]),
