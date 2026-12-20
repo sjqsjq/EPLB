@@ -45,6 +45,23 @@ class TestExport(unittest.TestCase):
         (path / "done.json").write_text(json.dumps(done))
         return path
 
+    def test_preserve_formal_policy_noop(self):
+        self.add("identity", suite="prefill")
+        d = self.add("aero", suite="prefill", speed=1)
+        done = json.loads((d/"done.json").read_text())
+        done["audit"].update(migration_outcome="policy_noop", windows=1, sampled_forwards=4,
+                             planned_pairs=0, issued_pairs=0, committed_pairs=0, staging_skips=0)
+        (d/"done.json").write_text(json.dumps(done))
+        (d/"server.log").write_text("[AERO] window=1 samples=4 state=QUIET change=None "
+                                    "headroom=0 steps=0 checks=0 swaps=0 worst_ratio=1.0\n")
+        self.assertEqual(export(self.root, self.out), (2, 1))
+        self.assertIn("policy_noop", (self.out/"summary.csv").read_text())
+        self.assertIn("主动未迁移", (self.out/"review.md").read_text())
+        done["audit"]["staging_skips"] = 1
+        (d/"done.json").write_text(json.dumps(done))
+        with self.assertRaises(ValueError):
+            export(self.root, self.out)
+
     def test_paired(self):
         self.add("identity")
         self.add("repeat", changed=True)

@@ -31,7 +31,7 @@ CHECKS = ("windows", "alignment", "sampled_forwards", "searches", "candidate_che
           "host_ms", "staging_skips", "max_skipped_required_mib", "eplb_updates")
 SUMMARY = GROUP + ("method", "elapsed_s", "unique_inputs", "merged_first_chunks",
                    "probes_match") + SPEED + LATENCY + CHECKS + (
-                       "TRACK", "QUIET", "RECOVER", "FIXED", "warning_count")
+                       "TRACK", "QUIET", "RECOVER", "FIXED", "warning_count", "migration_outcome")
 PAIRS = GROUP + ("method", "baseline", "throughput_gain_pct", "service_time_reduction_pct",
                  "mean_ttft_reduction_pct", "p95_ttft_reduction_pct",
                  "mean_tpot_reduction_pct", "p95_tpot_reduction_pct",
@@ -105,6 +105,13 @@ def read_run(done):
     for state in ("TRACK", "QUIET", "RECOVER", "FIXED"):
         row[state] = number(audit.get("states", {}).get(state, 0))
     row["warning_count"] = len(audit.get("warnings", []))
+    outcome = audit.get("migration_outcome")
+    require(outcome in (None, "committed", "committed_with_skips", "policy_noop",
+                        "staging_skipped", "unconfirmed", "inactive"))
+    if outcome == "policy_noop":
+        require(row["method"] == "aero" and row["windows"] and row["sampled_forwards"]
+                and row["issued_pairs"] == row["committed_pairs"] == row["staging_skips"] == 0)
+    row["migration_outcome"] = outcome
 
     def records(name, indices):
         inputs, outputs = [], []
@@ -252,6 +259,10 @@ def export(run_dir, out):
              "repeat 对 Identity 的一致率用于判断相同基线重复运行时的波动。"
              "服务指标只计正式请求流，服务端审计覆盖整次启动，可能包含预热与探针。"
              "失败或尚未完成的运行未计入，单个实验块不能证明可重复性。", ""]
+    for r in rows:
+        if r["migration_outcome"] == "policy_noop":
+            notes.append(f"- {r['suite']} / {r['scenario']} / 第 {r['block']} 块 AERO 策略主动未迁移，"
+                         "保留端到端配对，不作为实际迁移证据。")
     if bad:
         notes += ["**存在串行输出差异，请先核查原因，再引用相关性能数字。**", ""]
     versions = sorted({tuple(r[k] for k in MODEL + ("code_sha",)) for r in rows})

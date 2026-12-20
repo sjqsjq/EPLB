@@ -110,6 +110,27 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(data["host_ms"], 4.2)
         self.assertTrue(any("pending" in warn for warn in data["warnings"]))
 
+    def test_migration_outcome_requires_evidence(self):
+        base = ("[PB-OEPLB] planner work metric: fixed (mode=padded, alignment=128)\n"
+                "[AERO] TRACK: window=16 recovery=8 budget=300 min_swaps=8\n"
+                "[AERO] window=1 samples=16 state=TRACK change=None headroom=0.005 "
+                "steps=24 checks=24 swaps=7\n")
+        def outcome(text):
+            self.server.write_text(text)
+            return audit(self.server, "aero")["migration_outcome"]
+        self.assertEqual(outcome(base), "policy_noop")
+        self.assertEqual(outcome(base.replace("swaps=7", "swaps=0")), "policy_noop")
+        self.assertEqual(outcome(base.replace("samples=16", "samples=0")), "inactive")
+        self.assertEqual(outcome(base.replace("window=1 samples", "window=2 samples")), "unconfirmed")
+        self.assertEqual(outcome(base.replace("min_swaps=8", "")), "unconfirmed")
+        plan = base.replace("swaps=7", "swaps=8")
+        self.assertEqual(outcome(plan), "unconfirmed")
+        self.assertEqual(outcome(plan + "skipping plan: staging needs 8192 bytes/rank\n"), "staging_skipped")
+        issued = plan + "[PB-OEPLB] window#1: issued 8 swap(s)\n"
+        self.assertEqual(outcome(issued), "unconfirmed")
+        self.assertEqual(outcome(issued + "[PB-OEPLB] 8 swap(s) done (1.0ms) | total=8 | "
+                                 "stage+commit host time\n"), "committed")
+
     def test_fixed_and_empty_windows(self):
         text = ("[PB-OEPLB] planner work metric: fixed (mode=padded, alignment=128)\n"
                 "[AERO] TRACK: window=16 recovery=8 budget=300 min_swaps=8\n"

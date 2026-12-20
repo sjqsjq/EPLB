@@ -99,6 +99,7 @@ def build(model: str, method: str, ep: int, port: int, model_id=None) -> tuple[l
 _WINDOW = re.compile(
     r"\[AERO\] window=(\d+) samples=(\d+) state=(\w+) change=\S+ headroom=\S+ "
     r"steps=(\d+) checks=(\d+) swaps=(\d+)")
+_MIN_SWAPS = re.compile(r"\[AERO\] TRACK: window=.*?min_swaps=(\d+)")
 _ISSUE = re.compile(r"\[PB-OEPLB\] window#(\d+): issued (\d+) swap\(s\)")
 _COMMIT = re.compile(
     r"\[PB-OEPLB\] (\d+) swap\(s\) done \(([\d.]+)ms\) \| total=(\d+) \| stage\+commit host time")
@@ -122,6 +123,7 @@ def audit(log_path, method: str) -> dict:
     windows, issued, committed = {}, {}, {}
     ready = track = native = static = identity = False
     alignment = skips = need = eplb_updates = 0
+    min_swaps = None
     bad_precision = raw_fallback = False
     with Path(log_path).open(encoding="utf-8", errors="replace") as f:
         for line in f:
@@ -139,7 +141,9 @@ def audit(log_path, method: str) -> dict:
             native |= "[EPLBManager] system started," in line
             static |= "init_expert_location from init_by_eplb" in line
             eplb_updates += int("[EPLBManager] rebalance end" in line)
-            if m := _ALIGN.search(line):
+            if m := _MIN_SWAPS.search(line):
+                min_swaps = int(m[1])
+            elif m := _ALIGN.search(line):
                 alignment = int(m[1])
             elif m := _WINDOW.search(line):
                 windows[int(m[1])] = (int(m[2]), m[3], int(m[4]), int(m[5]), int(m[6]))
@@ -177,7 +181,25 @@ def audit(log_path, method: str) -> dict:
         warnings.append("commit lines missing or inconsistent with cumulative total")
     if sum(issued.values()) != committed_pairs:
         warnings.append("issued and committed pair counts differ; check pending transfers")
+    outcome = None
+    if method == "aero":
+        if not active:
+            outcome = "inactive"
+        elif (sum(issued.values()) != committed_pairs or len(issued) != len(committed)
+              or committed_pairs != max(committed, default=0)):
+            outcome = "unconfirmed"
+        elif committed_pairs:
+            outcome = "committed_with_skips" if skips else "committed"
+        elif skips:
+            outcome = "staging_skipped"
+        elif (min_swaps and sorted(windows) == list(range(1, len(windows)+1))
+              and all(w[4] < min_swaps for w in windows.values())):
+            # The controller never calls begin() below its logged per-window threshold.
+            outcome = "policy_noop"
+        else:
+            outcome = "unconfirmed"
     return {
+        "migration_outcome": outcome,
         "active": active, "windows": len(windows), "states": states,
         "alignment": alignment or None, "sampled_forwards": samples,
         "searches": sum(w[2] > 0 for w in windows.values()),

@@ -267,8 +267,9 @@ def run_one(args, folder, job, manifest):
             if not audit["active"]:
                 raise RuntimeError("No evidence of requested backend, see audit.json")
             if job.suite == "prefill":
-                if kind == "aero" and not audit["commits"]:
-                    raise RuntimeError("No actual AERO commit during prefill")
+                if kind == "aero" and audit["migration_outcome"] not in (
+                        "committed", "committed_with_skips", "policy_noop"):
+                    raise RuntimeError(f"Check prefill migration audit: {audit['migration_outcome']}")
                 if kind == "eplb" and not audit["eplb_updates"]:
                     raise RuntimeError("No dynamic EPLB rebalance during prefill")
             if job.method in VARIANTS and (
