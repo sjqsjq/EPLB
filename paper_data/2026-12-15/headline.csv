@@ -1,0 +1,9 @@
+lines,section,scope,method,comparator,metric,summary,reported_value,unit
+16-19,abstract,single request type across H20/A100/GB200,AERO,replication techniques,throughput,increase_up_to,21.8,percent
+16-21,abstract,changing request types across H20/A100/GB200,AERO,replication techniques,throughput,increase_up_to,30.8,percent
+23-24,abstract,phase recording,PF,ALL,mean output-token throughput,increase_range_low,15.8,percent
+23-24,abstract,phase recording,PF,ALL,mean output-token throughput,increase_range_high,47.8,percent
+25-28,abstract,identical routing inputs,AERO,greedy maximum-transfer,candidate checks,baseline_divided_by_AERO_max,4.6,ratio
+76,introduction,L512/O1,AERO,Identity,mean complete-service throughput,increase,19.4,percent
+76,introduction,A100 changing request types,AERO,unspecified in sentence,throughput,increase,12.7,percent
+76,introduction,GB200 changing request types,AERO,unspecified in sentence,throughput,increase,4.8,percent

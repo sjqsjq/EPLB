@@ -1,0 +1,30 @@
+lines,observation,scope,metric,qualifier,value,unit
+234-246,1,GPU 0,real tokens,illustration,384,tokens
+234-246,1,GPU 1,real tokens,illustration,384,tokens
+234-246,1,GPU 0,padded rows,illustration,768,rows
+234-246,1,GPU 1,padded rows,illustration,512,rows
+234-246,1,GPU level,token imbalance,illustration,1,ratio
+234-246,1,GPU level,padded imbalance,illustration,1.2,ratio
+234-246,1,expert level,token imbalance,illustration rounded,1.339,ratio
+234-246,1,expert level,padded imbalance,illustration,1.6,ratio
+255-272,1,H20 M=256,kernel time,reported,31.88,us
+255-272,1,H20 M=257,kernel time,reported,52.27,us
+293-302,2,all invocations,invocations,total,12,count
+293-302,2,all invocations,process starts,total,48,count
+293-302,2,all invocations,successive placement comparisons,total,83,count
+314-319,2,1.60-1.80,execution time saving,mean,452,us
+314-319,2,1.40-1.60,execution time saving,mean,330,us
+314-319,2,1.20-1.40,execution time saving,mean,260,us
+314-319,2,1.15-1.20,execution time saving,mean,124,us
+314-319,2,1.10-1.15,execution time saving,mean,72,us
+314-319,2,1.05-1.10,execution time saving,mean,45,us
+314-319,2,1.00-1.05,execution time saving,mean,12,us
+319-321,2,Final step,execution time saving,mean separate statistic,-4.4,us
+463-468,4,MMLU layer 30 expert 10 each 20-forward window,relative token count,at least,4.4,ratio
+463-468,4,MMLU layer 30 expert 61 window 1,relative token count,mean,1.1,ratio
+463-468,4,MMLU layer 30 expert 61 window 5,relative token count,mean,7.0,ratio
+463-468,4,MMLU layer 30 expert 107 window 2,relative token count,mean,8.4,ratio
+463-468,4,MMLU layer 30 expert 107 window 5,relative token count,mean,0.3,ratio
+495-501,4,MMLU GPU 4,hotspot frequency,200 forwards,42.0,percent
+495-501,4,Prover GPU 5,hotspot frequency,200 forwards,85.5,percent
+495-501,4,Book GPU 0,hotspot frequency,200 forwards,36.0,percent
