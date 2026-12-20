@@ -29,6 +29,7 @@ ALL = ("prover", "book", "switch")
 # Pilot is for validation only. A repeated Identity measures output variability.
 SUITES = {
     "pilot": (8, 2048, 1024, 1, 128, 1, ("switch",), ("identity", "repeat", "aero", "eplb", "static")),
+    "prefill": (8, 8192, 1024, 1, 128, 3, ALL, BASE),
     "main": (8, 4096, 1024, 32, 128, 3, ALL, BASE),
     "scale": (4, 4096, 1024, 32, 128, 2, ("switch",), BASE),
     "policy": (8, 4096, 1024, 32, 128, 2, ("switch",),
@@ -265,6 +266,11 @@ def run_one(args, folder, job, manifest):
                 raise RuntimeError("Missing Qwen live expert weight/scale audit evidence")
             if not audit["active"]:
                 raise RuntimeError("No evidence of requested backend, see audit.json")
+            if job.suite == "prefill":
+                if kind == "aero" and not audit["commits"]:
+                    raise RuntimeError("No actual AERO commit during prefill")
+                if kind == "eplb" and not audit["eplb_updates"]:
+                    raise RuntimeError("No dynamic EPLB rebalance during prefill")
             if job.method in VARIANTS and (
                 f"[B300] variant={job.method}" not in server.read_text(errors="replace")
                 or set(audit["states"]) != {"FIXED"}):

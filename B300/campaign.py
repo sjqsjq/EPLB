@@ -32,6 +32,9 @@ STEPS = {
 for alias, suite in (("q235", "policy"), ("q235", "scale"), ("q235", "long"), ("v3", "long")):
     STEPS[f"{alias}-{suite}"] = (alias, ((suite, None),))
 
+for block in (1, 2, 3):
+    STEPS[f"q235-prefill-{block}"] = ("q235", (("pilot", None), ("prefill", block)))
+
 # Wall-clock targets, including any retries. Only the allocation deadline is binding.
 QUEUE = (
     (4, "环境、数据、四模型元数据与预检", ()),
@@ -39,7 +42,7 @@ QUEUE = (
     (8, "v3 验收与首块", ("v3-first",)),
     (7, "v41flash 独立原生验证，尝试移植或离线回放", ("v41flash",)),
     (7, "glm53 独立原生验证，尝试移植或离线回放", ("glm53",)),
-    (10, "补齐主实验重复块", ("q235-second", "v3-second", "q235-third", "v3-third")),
+    (10, "优先单 token 正式配对，旧 main 重复暂缓", ("q235-prefill-1", "q235-prefill-2", "q235-prefill-3", "q235-second", "v3-second", "q235-third", "v3-third")),
     (4, "按剩余时间选择机制、规模与长输出实验", ("q235-policy", "q235-scale", "q235-long", "v3-long")),
     (2, "核对数据、回传脱敏汇总、停止自有服务并释放资源", ()),
 )
@@ -60,10 +63,12 @@ def plan():
             for alias in MODELS:
                 print(f'python3 B300/models.py inspect --model-id {alias} --root "$AERO_ROOT"')
         for step in steps:
-            if step in STEPS:
+            if step.startswith("q235-prefill-"):
+                print(f"python3 B300/campaign.py run --step {step} --session q235-prefill-01 {common}")
+            elif step in STEPS:
                 print(f"python3 B300/campaign.py run --step {step} {common}")
             else:
-                print(f"python3 B300/modern.py run --model-id {step} {common} --session {step}-01")
+                print(f"python3 B300/modern.py run --model-id {step} {common} --session {step}-01 --prefill")
                 print("  仅在独立运行环境中执行。按需追加 --ep8，旧版服务不支持该模型。")
         elapsed += hours
 

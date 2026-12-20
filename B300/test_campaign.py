@@ -71,6 +71,16 @@ class CampaignTest(unittest.TestCase):
             for cmd in (pilot, main, first, second):
                 self.assertEqual(Path(option(cmd, "--run-dir")), self.root / "private" / (model + "-01"))
 
+    def test_prefill_separate_session(self):
+        for block in (1, 2, 3):
+            self.assertEqual(c.main(self.args + [f"q235-prefill-{block}",
+                                                  "--session", "q235-prefill-01"]), 0)
+            pilot, _, formal, export = self.commands[-4:]
+            self.assertEqual(option(pilot, "--suite"), "pilot")
+            self.assertEqual(option(formal, "--suite"), "prefill")
+            self.assertEqual(option(formal, "--through-block"), str(block))
+            self.assertEqual(Path(option(export, "--out")).name, "q235-prefill-01")
+
     def test_repetitions_and_optional_suites(self):
         for step in ("q235-second", "v3-third", "q235-scale", "q235-policy", "q235-long", "v3-long"):
             model, suffix = step.split("-")

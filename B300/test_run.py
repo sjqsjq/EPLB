@@ -46,6 +46,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.server.started:
             self.server.started = True
             if method == "aero":
+                print("[PB-OEPLB] qwen audit passed")
                 print("[AERO] window=1 samples=6 state=TRACK change=None headroom=0.05 steps=12 checks=12 swaps=10 worst_ratio=1.5")
                 print("[PB-OEPLB] window#1: issued 10 swap(s)")
                 print("[PB-OEPLB] 10 swap(s) done (1.2ms) | total=10 | stage+commit host time")
@@ -107,6 +108,22 @@ class RunnerTests(unittest.TestCase):
             os.environ["B300_STAGING_MIB"] = "4096"
             with self.assertRaises(RuntimeError):
                 run.session(self.args, self.folder)
+
+    def test_prefill_paired_rotation(self):
+        jobs = list(run.trials(["prefill"]))
+        self.assertEqual(len(jobs), 36)
+        self.assertEqual(len({j.stream for j in jobs}), 3)
+        self.assertEqual({(j.ep, j.count, j.input_len, j.output_len, j.concurrency)
+                          for j in jobs}, {(8, 8192, 1024, 1, 128)})
+        for scenario in run.ALL:
+            orders = [tuple(j.method for j in jobs if j.scenario == scenario and j.block == b)
+                      for b in (1, 2, 3)]
+            self.assertEqual(len(set(orders)), 3)
+            for order in orders:
+                self.assertCountEqual(order, run.BASE)
+        stream = list(workload.scenario_order("switch", 8192))
+        self.assertEqual(stream, [(i, domain) for i, domain in enumerate(
+            ("prover", "book", "prover", "book")) for _ in range(2048)])
 
     def test_queue_and_isolation(self):
         jobs = list(run.trials(run.SUITES))

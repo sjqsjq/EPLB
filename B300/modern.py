@@ -22,6 +22,8 @@ NEW = ("v41flash", "glm53")
 # Reuse one native server. These are compatibility/coverage runs, not paired AERO runs.
 CASES = (("probe", "switch", 128, 1, 8), ("prover", "prover", 4096, 32, 128),
          ("switch", "switch", 4096, 32, 128))
+PREFILL_CASES = (CASES[0], ("prover", "prover", 4096, 1, 128),
+                 ("switch", "switch", 4096, 1, 128))
 METRICS = ("scenario", "count", "input_len", "output_len", "concurrency", "workload_sha256",
            "requests_per_s", "output_tokens_per_s", "duration_s", "mean_ttft_ms", "p95_ttft_ms",
            "mean_tpot_ms", "p95_tpot_ms", "completed", "errors")
@@ -77,6 +79,7 @@ def export(folder, dest, meta):
 
 def execute(args, root, model, cmd):
     mid = args.model_id
+    cases = PREFILL_CASES if args.prefill else CASES
     end = run.deadline(args.until)
     private = root/"private"
     folder = private/args.session
@@ -106,7 +109,7 @@ def execute(args, root, model, cmd):
         run.write(folder/"manifest.json", dict(**meta, argv=cmd, end=end, index=index, runtime=str(src)))
         run.event(folder, "preparing", model=mid)
         try:
-            for case, scenario, count, output, _ in CASES:
+            for case, scenario, count, output, _ in cases:
                 path = folder/(case+".jsonl")
                 with (folder/(case+".metadata.json")).open("w") as log:
                     subprocess.run([sys.executable, str(run.HERE/"workload.py"), "--model", str(model),
@@ -125,7 +128,7 @@ def execute(args, root, model, cmd):
                                         env={**os.environ, "HF_HUB_OFFLINE":"1", "TRANSFORMERS_OFFLINE":"1"})
                 try:
                     ready(proc, url, model, min(time.time()+2100, end-2700))
-                    for case, _, _, _, concurrency in CASES:
+                    for case, _, _, _, concurrency in cases:
                         if time.time() >= end-5400 or (folder/"STOP").exists():
                             run.event(folder, "paused", next_trial=case)
                             return
@@ -158,6 +161,7 @@ def main():
     p.add_argument("--root", type=Path)
     p.add_argument("--until")
     p.add_argument("--session")
+    p.add_argument("--prefill", action="store_true", help="native coverage with exactly one output token")
     p.add_argument("--ep8", action="store_true")
     p.add_argument("--port", type=int, default=31081)
     a = p.parse_args()
@@ -166,7 +170,7 @@ def main():
     cmd = launch(model, a.model_id, a.port, a.ep8)
     if a.action == "plan":
         print(" ".join(cmd))
-        for case in CASES:
+        for case in (PREFILL_CASES if a.prefill else CASES):
             print("native_only", *case)
         return
     if not (a.root and a.until and a.session):
