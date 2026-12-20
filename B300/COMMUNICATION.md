@@ -61,3 +61,9 @@ CUDA 12.9.86 自带 assembler 支持目标架构；在旧版配置统一设置 `
 关联 REMOTE-004：固定版 precise-math common_ops 的 SM103a 构建成功，03:22:33–03:32:18 UTC（9 分 45 秒，107 个构建任务）。未修改算子数学或精度；仅改变架构编译参数，独立 Python overlay 已加载实际新二进制，SHA-256 `a97a0d2e644eee5aba2248eb7c6f27ed7665ea5d9626be03758cd61f5291405a`。用 cuobjdump 核实存在目标 cubin；严格 q235 验收重新通过，新增真实 RMSNorm 正负输入精确核验同时保留原有 FP8 grouped GEMM。B300 CPU 单元测试 57 项（1 跳过）通过；构建脚本与安装文档已归档。本环境后续所有旧版方法统一使用此二进制和 CUDA 12.9 ptxas。
 
 初次两轮失败产生的私有 core dump 已移出 Git 工作区，原始日志保留，工作卷恢复 141 GiB 可用。第三次 q235 EP8 预编译于 03:33:14 UTC 启动，剩余约 47 小时 35 分钟；尚无实际服务或迁移结果，不将 GPU 算子预检当作性能数据。
+
+## REMOTE-006 · 2026-12-20 03:36 UTC · 服务器 agent · PROGRESS · q235-01
+
+q235 第三次 EP8 Identity 预编译 03:33:14–03:35:58 UTC，成功完成 DeepGEMM JIT，原生服务 ready 且同步生成请求 HTTP 200。实际 TP=EP=DP=8、DeepEP normal、FP8 DeepGEMM、默认注意力后端 trtllm_mha、无 CUDA Graph。此为预编译冒烟，未测量正式负载。
+
+首轮 `campaign.py run --step q235-first` 已于 03:35:58 UTC 生成会话并启动 pilot-switch-01-identity，运行源码提交 `7ffba11`，余时约 47 小时 32 分钟。实时私有状态和预算每分钟更新，接下来核查所有 pilot 对照、串行探针及在线迁移。尚未生成正式配对。
