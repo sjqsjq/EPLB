@@ -18,7 +18,7 @@ SUITES = {"pilot", "main", "scale", "policy", "long", "prefill", "concurrency",
           "coverage", "confirm", "controls", "static", "sentinel"}
 # Each pair is emitted once, with the earlier method as numerator. A second
 # Identity is a repeatability check, never a substitute baseline.
-METHODS = ("aero", "fixed16", "fixed32", "fixed64", "all16", "immediate16",
+METHODS = ("aero", "half", "moetuner", "datafore", "fixed16", "fixed32", "fixed64", "all16", "immediate16",
            "eplb", "static", "repeat", "identity")
 MODEL = ("model_id", "model_revision", "index_sha256", "model_backend")
 CONDITION = MODEL + ("suite", "scenario", "ep", "code_sha", "staging_mib", "workload_sha256",
