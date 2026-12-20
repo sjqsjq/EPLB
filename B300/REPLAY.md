@@ -49,3 +49,7 @@ python3 B300/replay_routes.py --input "$RUN/routes.jsonl" \
 - 不指定 `--fit-forwards` 时，所有前向都用于规划，只能报告样本内结果。对齐信息不足时加 `--token-proxy`，另存 `replay_tokens.json`。此时一行按一个原始 token 计，不能称为填充负载实验。
 - 工具逐次对齐后再求和，各层按实测粒度的最大公约数确定最小变化单位。比较固定原布局与模拟布局的最差层 GPU 最大值/均值、各层 GPU 峰值之和及其相对降幅。后续窗口沿用规划结果，不再搜索，负收益和零交换原样保留。
 - `planned_swaps` 只是计划交换数。原始数据保留在私有盘。只归档带 `scope=offline_planner_only` 的结果 JSON 和采集说明，勿送入服务实验的 `export.py`。脚本拒绝覆盖已有结果。
+
+### SGLang 1.0.1 采集
+
+在独立新版环境中复制当前安装的 sglang 包到 `$AERO_ROOT/runtime/modern-capture/sglang`，按前述方式仅给此副本打 recorder 补丁。使用 `python3 B300/capture_modern.py --model-id "$id" --session "$SESSION" --root "$AERO_ROOT" --until "$END_UTC"`，每次使用新的采集编号。该命令只采集，不导出服务性能。使用 2048 条连续换域请求，1024/1，并发 128，每个注意力 DP 组的 Prefill 分块上限为 2048。新版的 `--attn-dp-size 8` 在 TP8 内分组。记录时强制检查 TP8、注意力 DP8、注意力 TP1、CP1、MoE EP8，只有在这些条件下才使用 `global_num_token_non_padded_cpu` 作为本地有效行数。随后按上文逐层核对每个 rank 的实际计数，单独检查转换所得 token 总数与请求相符。不要将采集会话算作有效的原生性能对照。
