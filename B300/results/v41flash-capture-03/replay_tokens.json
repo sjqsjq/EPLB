@@ -1,0 +1,86 @@
+{
+  "scope": "offline_planner_only",
+  "ep": 8,
+  "trace_sha256": "0b197428d265fc027fa13965d2eaf4fe004a6e3974b121f42dc18cf8c969de0f",
+  "model_id": "v41flash",
+  "capture_id": "v41flash-capture-03",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "runtime_revision": "1.0.1",
+  "metric": "token_proxy",
+  "alignment_source": null,
+  "frozen_hash_layers": [],
+  "budget": 300,
+  "search_steps": 300,
+  "candidate_checks": 300,
+  "planned_swaps": 300,
+  "modified_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ],
+  "fit": {
+    "forwards": 16,
+    "before": {
+      "worst_layer_ratio": 2.381226423182442,
+      "sum_layer_peaks": 13607396,
+      "normalized_headroom": 0.09319463868527092
+    },
+    "simulated_after": {
+      "worst_layer_ratio": 1.2969500171467765,
+      "sum_layer_peaks": 9459846,
+      "normalized_headroom": 0.02374433352623457
+    },
+    "peak_sum_reduction_pct": 30.480115372551808
+  },
+  "holdout": {
+    "forwards": 113,
+    "before": {
+      "worst_layer_ratio": 1.8234310076177285,
+      "sum_layer_peaks": 77351593,
+      "normalized_headroom": 0.04937364967465951
+    },
+    "simulated_after": {
+      "worst_layer_ratio": 1.5197981590489382,
+      "sum_layer_peaks": 69908500,
+      "normalized_headroom": 0.03259468959198984
+    },
+    "peak_sum_reduction_pct": 9.622417213825186
+  }
+}
