@@ -26,6 +26,11 @@ class FourModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             modern.launch("/models/v3", "v3", 31080, False)
 
+    def test_private_graph_disabled_only_for_flash(self):
+        variable = "SGLANG_DSV4_DECODER_TAIL_GRAPH_MAX_ROWS"
+        self.assertEqual(modern.runtime_env("v41flash")[variable], "0")
+        self.assertNotIn(variable, modern.runtime_env("glm53"))
+
     def test_capture_separates_dp_slices_and_shared_experts(self):
         for mid in modern.NEW:
             cmd = capture_modern.launch("/models/"+mid, mid, 31082)

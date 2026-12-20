@@ -41,12 +41,23 @@ def launch(model, model_id, port, ep8):
     return cmd
 
 
-def ready(proc, url, model, limit):
+def runtime_env(model_id):
+    env = dict(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    # SGLang 1.0.1 captures a separate late-layer graph after startup on V4.1.
+    if model_id == "v41flash":
+        env["SGLANG_DSV4_DECODER_TAIL_GRAPH_MAX_ROWS"] = "0"
+    return env
+
+
+def ready(proc, url, model, limit, server_log=None):
     http = run.build_opener(run.ProxyHandler({}))
     while time.time() < limit:
         if proc.poll() is not None:
             raise RuntimeError("Native server exited. Inspect server.log and the installed model registry.")
-        for route in ("/get_model_info", "/model_info"):
+        if server_log and "The server is fired up and ready to roll!" not in server_log.read_text(errors="replace"):
+            time.sleep(3)
+            continue
+        for route in ("/model_info", "/get_model_info"):
             try:
                 with http.open(url+route, timeout=5) as response:
                     info = run.json.load(response)
@@ -107,7 +118,7 @@ def execute(args, root, model, cmd):
         if time.time() >= end-5400 or out.exists():
             raise RuntimeError("Insufficient time or existing output. Never overwrite an earlier session.")
         folder.mkdir(exist_ok=False)
-        run.write(folder/"manifest.json", dict(**meta, argv=cmd, end=end, index=index, runtime=str(src)))
+        run.write(folder/"manifest.json", dict(**meta, argv=cmd, end=end, index=index, runtime=str(src), env=runtime_env(mid)))
         run.event(folder, "preparing", model=mid)
         try:
             for case, scenario, count, output, _ in cases:
@@ -126,9 +137,9 @@ def execute(args, root, model, cmd):
             run.event(folder, "starting", model=mid)
             with (folder/"server.log").open("wb") as log:
                 proc = subprocess.Popen(cmd, start_new_session=True, stdout=log, stderr=subprocess.STDOUT,
-                                        env={**os.environ, "HF_HUB_OFFLINE":"1", "TRANSFORMERS_OFFLINE":"1"})
+                                        env={**os.environ, **runtime_env(mid)})
                 try:
-                    ready(proc, url, model, min(time.time()+2100, end-2700))
+                    ready(proc, url, model, min(time.time()+2100, end-2700), folder/"server.log")
                     for case, _, _, _, concurrency in cases:
                         if time.time() >= end-5400 or (folder/"STOP").exists():
                             run.event(folder, "paused", next_trial=case)

@@ -54,7 +54,7 @@ def main():
     with (private/".campaign.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         folder.mkdir(exist_ok=False)
-        run.write(folder/"launch.json", dict(argv=cmd, index=index, recorder_sha256=run.sha(recorder),
+        run.write(folder/"launch.json", dict(argv=cmd, index=index, env=modern.runtime_env(mid), recorder_sha256=run.sha(recorder),
                   code_sha=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=run.ROOT, text=True).strip()))
         run.event(folder, "preparing", model=mid)
         stream = folder/"switch.jsonl"
@@ -63,7 +63,7 @@ def main():
                             "--scenario", "switch", "--count", "2048", "--input-len", "1024",
                             "--output-len", "1", "--out", str(stream)], check=True, stdout=file, timeout=600)
         (folder/"recorder").mkdir()
-        env = dict(os.environ, PYTHONPATH=str(overlay), HF_HUB_OFFLINE="1",
+        env = dict(os.environ, PYTHONPATH=str(overlay), **modern.runtime_env(mid),
                    SGLANG_EXPERT_DISTRIBUTION_RECORDER_DIR=str(folder/"recorder"))
         url = f"http://127.0.0.1:{args.port}"
         http = build_opener(ProxyHandler({}))
@@ -79,7 +79,7 @@ def main():
             proc = subprocess.Popen(cmd, env=env, start_new_session=True,
                                     stdout=log, stderr=subprocess.STDOUT)
             try:
-                modern.ready(proc, url, model, min(limit, time.time()+900))
+                modern.ready(proc, url, model, min(limit, time.time()+2100), folder/"server.log")
                 control("start")
                 work = folder/"capture-workload"
                 work.mkdir()
