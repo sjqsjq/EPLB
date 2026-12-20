@@ -17,6 +17,19 @@ def resolve_padding_alignment(cfg, runner):
     return "fixed", runner.aero_alignment, False
 
 
+def supported_layout(name, param):
+    if not param.numel() or param.layout != torch.strided:
+        return False
+    if param.is_contiguous():
+        return True
+    # Blackwell DeepGEMM packs four UE8M0 bytes into each int32, then
+    # transposes the last two axes. Require independent, dense expert slots.
+    # IPC packs one logical slot, and copies back through the original stride.
+    return (name in ("w13_weight_scale_inv", "w2_weight_scale_inv")
+            and param.ndim == 3 and param.dtype == torch.int32
+            and param.stride() == (param.shape[1] * param.shape[2], 1, param.shape[1]))
+
+
 def check_weights(model, routed, first, layers, slots, fp4):
     expected = {"w13_weight", "w2_weight", "w13_weight_scale_inv", "w2_weight_scale_inv"}
     if set(routed) != set(range(first, layers)):
@@ -29,9 +42,13 @@ def check_weights(model, routed, first, layers, slots, fp4):
         if set(params) != expected or len(views) != 4:
             raise ValueError(f"layer {layer_id}: unverified parameter set {sorted(params)}")
         for name, param in params.items():
-            if (param.shape[0] != slots or not param.is_contiguous() or not param.numel()
+            if (not param.ndim or param.shape[0] != slots or not supported_layout(name, param)
                     or sum(v.is_set_to(param) for v in views) != 1):
-                raise ValueError(f"layer {layer_id}: stale or non-slot-major {name}")
+                raise ValueError(f"layer {layer_id}: stale or unsupported {name} "
+                                 f"shape={tuple(param.shape)} stride={param.stride()} dtype={param.dtype}")
+            if layer_id == first:
+                logger.info("[AERO] verified %s shape=%s stride=%s dtype=%s", name,
+                            tuple(param.shape), param.stride(), param.dtype)
             if name.endswith("_weight"):
                 dtypes = (torch.uint8, torch.int8) if fp4 else (torch.float8_e4m3fn,)
                 if param.dtype not in dtypes:

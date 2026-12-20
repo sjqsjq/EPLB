@@ -27,6 +27,17 @@ class ModernAeroTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             hooks.check_weights(model, {0:views}, 0, 1, 2, True)
 
+    def test_packed_scale_requires_disjoint_slot_major_layout(self):
+        name = "w13_weight_scale_inv"
+        packed = torch.empty((32, 16, 4096), dtype=torch.int32).transpose(1, 2)
+        self.assertTrue(hooks.supported_layout(name, packed))
+        self.assertFalse(hooks.supported_layout("w13_weight", packed))
+        self.assertFalse(hooks.supported_layout(name, packed.float()))
+        self.assertFalse(hooks.supported_layout(name, packed.transpose(0, 1)))
+        self.assertFalse(hooks.supported_layout(name, packed[0:1].expand_as(packed)))
+        self.assertFalse(hooks.supported_layout(name, packed[:, ::2]))
+        self.assertFalse(hooks.supported_layout(name, packed[:0]))
+
     def test_physically_remapped_routes(self):
         captured = []
         ctrl = SimpleNamespace(_forward_started=True, _should_record_this_batch=True,
