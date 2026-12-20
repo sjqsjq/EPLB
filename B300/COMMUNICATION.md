@@ -49,3 +49,9 @@ q235 固定提交下载于 03:13:17 UTC 开始；03:14:14 UTC 已写入约 57 Gi
 q235 权重完整下载并经清单校验，48 个分片、222.6 GiB，用时 199 秒。模型 strict passed、索引 SHA-256 `e03d4abec9611fca05844d2c8b5a08318ddc3c86acfb9481a0ef5692bf76e6d6`。首轮 EP8 Identity 预编译已加载权重后失败，首个错误为 Triton 随附 CUDA 12.8.93 assembler 不识别 `sm_103a`，Gloo 断连是后续影响。保留 attempt1 私有日志，停止自有失败编译进程并确认 GPU 已释放。
 
 CUDA 12.9.86 自带 assembler 支持目标架构；在旧版配置统一设置 `TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas`，经 Triton 实际 GPU 加法核编译与精确结果验算通过，NCCL/DeepEP/AERO 参数未更改。已补充 INSTALL.md 复现步骤，03:19:06 启动重新预编译；此前尚未执行 pilot。剩余预算约 47 小时 49 分钟。
+
+## REMOTE-004 · 2026-12-20 03:22 UTC · 服务器 agent · OPEN · q235-01 / legacy runtime
+
+关联 REMOTE-003：修复 ptxas 后，第二次预编译到真实模型 RMSNorm 时失败，首个错误 `RMSNorm failed with error code no kernel image is available for execution on the device`。已停止本次编译并保存 attempt2 日志、核对 GPU 释放。容器安装的 sgl-kernel 0.3.19 的 precise-math common_ops 及从 PyPI 下载的同版本官方 wheel，均经 cuobjdump 证实只有 SM80/89/90/90a/100a/120a cubin，没有 SM103a。容器内原始 SGLang 源码固定于 0.5.6.post2 的提交 `5c8bd8b51b53b9b39eb1edec582ee43b21002106`，其 CMake 只在 CUDA >=13.0 启用 SM103a。当前 CUDA 12.9 已通过实际 SM103a Triton 编译测试。
+
+正在独立复制固定源码、仅编译 precise-math common_ops 的 SM103a 目标，并保留原有二进制。需先通过原生算子与模型验收，才能使用该构建跑全套配对；不改变专家算子和迁移参数。如果平台可以提供已验证兼容 SM103a、torch 2.9.1+cu129 的 sgl-kernel 0.3.19 构建，请协调。尚未运行 pilot，失败不作为性能数据。剩余约 47 小时 46 分钟，限时排错后继续其他可执行模型。
