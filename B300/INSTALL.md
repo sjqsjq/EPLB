@@ -71,6 +71,8 @@ python3 -m pip list --format=freeze > "$AERO_ROOT/private/packages.txt"
 
 出现补丁锚点错误、版本错误或导入了镜像原来的源码时，先修复 Python 路径。若变更了 `OEPLB/src`，重新复制并通过下面的检查，重启全部实验组。不要在一个对照组中途更换代码。
 
+在 B300 上还需要核对 Triton 实际选择的 assembler。如果 Triton 随附的 CUDA 12.8 `ptxas` 报 `Value 'sm_103a' is not defined for option 'gpu-name'`，而镜像内 CUDA 12.9 的 `ptxas --help` 列出了 `sm_103a`，可在旧版环境的 `env.sh` 中统一加入 `export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas`。确认 `python3 -c 'from triton import knobs; print(knobs.nvidia.ptxas.version)'` 为 `12.9`，实际编译并执行一个 Triton CUDA 核验算结果，再重新预编译。所有对照方法必须使用同一 assembler；在 provenance 中记录版本与失败尝试。
+
 ## 4. 先做短验收，再下载主模型
 
 ```bash

@@ -43,3 +43,9 @@ REMOTE-NNN | 时间 UTC | 作者 | OPEN / PROGRESS / DONE | 实验编号
 关联 REMOTE-001：八进程 CUDA IPC 实测全部通过（8 个 rank 各执行并通过 1 个测试，无跳过，约 130 秒）。校验了跨卡权重和非连续量化尺度交换、提交前旧权重可读、提交后映射与数据正确，以及小暂存预算和不一致计划的回退。该测试尚不能证明真实服务中的迁移生效。
 
 q235 固定提交下载于 03:13:17 UTC 开始；03:14:14 UTC 已写入约 57 GiB（含未完成分片），实时速率约 1 GiB/s，下载器仍在运行。剩余预算约 47 小时 54 分钟。下载、严格模型验收、预编译、pilot 和首轮 main 按顺序启动。暂时无可上传的服务实验数据。
+
+## REMOTE-003 · 2026-12-20 03:19 UTC · 服务器 agent · PROGRESS · q235-01
+
+q235 权重完整下载并经清单校验，48 个分片、222.6 GiB，用时 199 秒。模型 strict passed、索引 SHA-256 `e03d4abec9611fca05844d2c8b5a08318ddc3c86acfb9481a0ef5692bf76e6d6`。首轮 EP8 Identity 预编译已加载权重后失败，首个错误为 Triton 随附 CUDA 12.8.93 assembler 不识别 `sm_103a`，Gloo 断连是后续影响。保留 attempt1 私有日志，停止自有失败编译进程并确认 GPU 已释放。
+
+CUDA 12.9.86 自带 assembler 支持目标架构；在旧版配置统一设置 `TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas`，经 Triton 实际 GPU 加法核编译与精确结果验算通过，NCCL/DeepEP/AERO 参数未更改。已补充 INSTALL.md 复现步骤，03:19:06 启动重新预编译；此前尚未执行 pilot。剩余预算约 47 小时 49 分钟。
