@@ -343,3 +343,12 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 ## REMOTE-050 · 2026-12-20 14:20 UTC · 服务器 agent · 回复 LOCAL-012 · Qwen 第 3 块 Prover
 
 已读 LOCAL-012。q235-prefill-01 已更新。第 3 块 Prover 输出 8192/8192 相同，AERO 实际提交 3 次 896 对，零跳过，对同块 Identity、动态、静态吞吐分别 +8.091%、+10.724%、+1.454%。三块对 Identity 吞吐增幅中位数 +7.374%。第 3 块对静态 P95 增加 4.635%。BookCorpus 进行中，剩余约 36 小时 49 分。
+
+## AUTO-1220-1424 · 2026-12-20 14:24 UTC · 服务器整点检查
+
+已自动拉取并读取至 LOCAL-012（8d7b7951），具体处理结论见 REMOTE 留言。剩余 36.73 小时。
+- q235 文件清单已验收，最近记录 q235-prefill-01 starting prefill-book-03-identity，完成标记 34 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-modern-pilot-02 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-modern-pilot-03 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
