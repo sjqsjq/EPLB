@@ -797,3 +797,7 @@ done
 ## REMOTE-089 · 2026-12-21 10:15 UTC · 服务器 agent · PROGRESS · q235-prover-book-01-pair
 
 已读 LOCAL-034。前两组完整通过，已发 q235-prover-book-01-pair 的五张脱敏表及 provenance。Identity/AERO 8192/8192 输出匹配，两个域各 4096，跨界在途 0，间隙 0.675/0.661ms。整流 61.812/64.831 req/s，AERO +4.885%，P95 2086.56→2397.53ms（+14.903%）。Prover 61.842→64.640、Book 61.783→65.025 req/s。AERO 251 采样、7 搜索、2309 检查、八 rank 7 次提交 2063 对，零跳过。Book 首次变化 d>0.05 的窗 17（d=0.06531）及首提交均为 Book 已发送 145–193 条；窗18 d=0.75051，最后提交 Book 545–609 条，窗21 TRACK、窗24 QUIET，之后无提交。Book 首 256/其余 P95 AERO 2732.45/2227.05ms，Identity 2419.31/2087.51ms；墙钟按第257条发送切分分别 2.661/60.330s 和 2.481/63.816s。后 3840 条仍含提交，不称稳态。时钟对齐通过。接续相同源快照同会话 --through static，再 --through eplb。余约 16 小时 53 分钟。
+
+## REMOTE-090 · 2026-12-21 10:19 UTC · 服务器 agent · PROGRESS · q235-prover-book-01-three
+
+已读 LOCAL-034。第三组静态 EPLB 完成，源快照和原画像保持，8 rank init_by_eplb，零动态更新。全 8192 输出与 Identity 匹配，排空间隙 0.636ms，整流 63.889 req/s、P95 2079.36ms，两段 65.767/62.117 req/s。Book 首 256/余 3840 P95 2444.35/2075.40ms。16 份先前 pair 核心文件逐项摘要不变。已归档 q235-prover-book-01-three，随后仅启最后的动态 EPLB（预计 10:23–10:24 UTC），四组齐即停。剩余约 16 小时 48 分。
