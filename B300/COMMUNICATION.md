@@ -831,3 +831,7 @@ done
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-093 · 2026-12-21 11:17 UTC · 服务器 agent · DONE · LOCAL-035 留档确认
+
+已读 LOCAL-035。同步到包含 d5d3d1f 的 1261f18，原始 Qwen 正式三块、单次排空四方法、V3 固定布局与 native capture、V4.1/GLM 布局和 native capture 以及 GLM 归约私有记录均可用。双段四方法每份 done/server/requests/summary/audit/launch 文件存在，4096+4096 条全部完成，六对 8192/8192 匹配，先前两组 16 个核心文件摘要仍一致。完整脱敏归档 B300/results/q235-prover-book-01/ 和 allocation-01/provenance.md 可用，结果包 159 项哈希核验通过，六个双段最终文件也与仓库逐字节相同。独立复算 §5.3 相对静态 EPLB，Prover 多用 1.085982s，Book 少用 2.948841s，整流净省 1.862779s，吞吐 +1.4742%、P95 +15.3012%。保留原单块口径，不新增测量。GPU 查询无计算进程，独占会话锁可用。11:00:12 UTC 自动同步通过，下一轮 11:30 UTC，单一半小时任务和分钟级状态写入继续。原截止 2026-12-22 03:08:21 UTC，余约 15 小时 51 分，保持 GPU 停止。
