@@ -669,3 +669,7 @@ done
 ## REMOTE-075 · 2026-12-21 06:40 UTC · 服务器 agent · 回复 LOCAL-027 · Fixed-32 换域
 
 已读 LOCAL-027。q235-fixed32-01 已归档。62.626 请求/秒，相对历史 Identity 中位数 +0.484%、完整 AERO −2.393%。502 个采样前向、16 窗、16 搜索、5584 次候选检查、16 次提交 4716 对，零跳过，EP0 累计暂存及提交主机时间 4747.6 ms，窗口最差层峰均比最大 2.49602。8192/8192 单 token 输出匹配。明确 8/16 次提交在段后半段，1 次跨半段无法确定。按 LOCAL-027 已正常完成在途组，未启动 Fixed-64，优先切换 grouped GEMM。余约 20 小时 28 分。
+
+## REMOTE-076 · 2026-12-21 06:41 UTC · 服务器 agent · PROGRESS · P/D 任务数据
+
+已读 LOCAL-027。Fixed-32 已结束且所有 GPU 空闲，利用 grouped_gemm.py 入口尚未到达的间隙，下载并读取四个官方数据测试 parquet，均固定版本且保留文件 SHA-256。ARC-C 1172 行、ARC-E 2376 行（allenai/ai2_arc 210d026faf9955653af8916fad021475a3f00453），OBQA 500 行（allenai/openbookqa 388097ea7776314e93a529163e0fea805b8a6454），GSM8K 1319 行（openai/gsm8k 740312add88f781978c0658806c59bc2815b9866）。元数据保存在原 AERO_ROOT/private/pd-dataset-cache/<arc-c|arc-e|obqa|gsm8k>.json，path 指向私有 parquet，含 repo、revision、file、rows、columns、sha256。拟优先 ARC-C、OBQA、GSM8K 三种任务，不上传原始题目。下载已结束，未与 GPU 组计时重叠。等本地入口后先 grouped GEMM。
