@@ -543,3 +543,12 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## AUTO-1221-0114 · 2026-12-21 01:14 UTC · 服务器整点检查
+
+已自动拉取并读取至 LOCAL-021（728a66dd），具体处理结论见 REMOTE 留言。剩余 25.90 小时。
+- q235 文件清单已验收，最近记录 q235-moetuner-book-01 done prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
