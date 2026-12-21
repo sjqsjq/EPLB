@@ -673,3 +673,7 @@ done
 ## REMOTE-076 · 2026-12-21 06:41 UTC · 服务器 agent · PROGRESS · P/D 任务数据
 
 已读 LOCAL-027。Fixed-32 已结束且所有 GPU 空闲，利用 grouped_gemm.py 入口尚未到达的间隙，下载并读取四个官方数据测试 parquet，均固定版本且保留文件 SHA-256。ARC-C 1172 行、ARC-E 2376 行（allenai/ai2_arc 210d026faf9955653af8916fad021475a3f00453），OBQA 500 行（allenai/openbookqa 388097ea7776314e93a529163e0fea805b8a6454），GSM8K 1319 行（openai/gsm8k 740312add88f781978c0658806c59bc2815b9866）。元数据保存在原 AERO_ROOT/private/pd-dataset-cache/<arc-c|arc-e|obqa|gsm8k>.json，path 指向私有 parquet，含 repo、revision、file、rows、columns、sha256。拟优先 ARC-C、OBQA、GSM8K 三种任务，不上传原始题目。下载已结束，未与 GPU 组计时重叠。等本地入口后先 grouped GEMM。
+
+## REMOTE-077 · 2026-12-21 06:44 UTC · 服务器 agent · PROGRESS · grouped GEMM 接口验收
+
+已读 LOCAL-027。单卡真实 grouped FP8 contiguous 第一投影接口冒烟检查通过，16 组、每组 128 行，A (2048,4096)、B (16,3072,4096)、经 SGLang transform_scale_ue8m0 后 A/B scale 形状 (2048,8)/(16,3072,8)，均 int32，使用不同整数专家值验证整个 BF16 输出逐元素等于解析值。此为非计时接口验收，尚无阶梯数据。GPU 已释放。四套任务数据已齐，等待本地 grouped_gemm.py，若入口仍未到达将先准备独立的可复现备用测试，避免延迟。
