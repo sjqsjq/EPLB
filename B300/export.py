@@ -74,7 +74,7 @@ def read_run(done):
     audit = run["audit"]
     require(s["valid"] is True and audit["active"] is True)
     require(run["suite"] in SUITES and run["method"] in METHODS and
-            run["scenario"] == s["scenario"] and s["scenario"] in ("prover", "book", "switch"))
+            run["scenario"] == s["scenario"] and s["scenario"] in ("prover", "book", "switch", "prover_book"))
     row = dict(**model_identity(run), suite=run["suite"], scenario=s["scenario"], method=run["method"],
                code_sha=sha(run["code_sha"], 40), workload_sha256=sha(s["workload_sha256"]),
                elapsed_s=number(run["elapsed_s"]))

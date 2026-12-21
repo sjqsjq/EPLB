@@ -34,8 +34,14 @@ def digest(obj):
 
 
 def scenario_order(scenario, count):
-    if count < 1 or scenario not in (*SOURCES, "switch"):
+    if count < 1 or scenario not in (*SOURCES, "switch", "prover_book"):
         raise ValueError("invalid scenario or request count")
+    if scenario == "prover_book":
+        if count % 2:
+            raise ValueError("prover_book needs two equal segments")
+        for i in range(count):
+            yield (0, "prover") if i < count // 2 else (1, "book")
+        return
     if scenario == "switch" and count % 4:
         raise ValueError("switch needs four equal segments")
     for i in range(count):
@@ -155,7 +161,7 @@ def build(tokenizer, scenario, count, input_len, output_len, out, base=ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, help="local target model/tokenizer directory")
-    parser.add_argument("--scenario", choices=(*SOURCES, "switch"), required=True)
+    parser.add_argument("--scenario", choices=(*SOURCES, "switch", "prover_book"), required=True)
     parser.add_argument("--count", type=int, required=True)
     parser.add_argument("--input-len", type=int, required=True)
     parser.add_argument("--output-len", type=int, required=True)

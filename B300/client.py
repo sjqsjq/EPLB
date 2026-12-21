@@ -104,13 +104,22 @@ async def read_stream(lines, prompt_length, output_length, sent, clock=time.perf
                 if first_chunk == 1 and len(ids) > 1 else None)
 
 
-async def measure(url, jobs, concurrency, output_len, timeout):
+async def measure(url, jobs, concurrency, output_len, timeout, *, scenario=None):
     import aiohttp
-    queue = iter(jobs)
+    batches = (jobs,)
+    if scenario == "prover_book":
+        # prepare() validates the frozen stream. Keep both phases on one
+        # service and one clock, including the time to drain all Prover jobs.
+        split = next((i for i, (meta, _) in enumerate(jobs) if meta["domain"] == "book"), 0)
+        if not split or any((meta["phase"], meta["domain"]) !=
+                            ((0, "prover") if i < split else (1, "book"))
+                            for i, (meta, _) in enumerate(jobs)):
+            raise ValueError("expected a Prover segment followed by a BookCorpus segment")
+        batches = (jobs[:split], jobs[split:])
     rows = []
     failed = False
 
-    async def worker():
+    async def worker(queue):
         nonlocal failed
         while not failed:
             job = next(queue, None)
@@ -136,7 +145,11 @@ async def measure(url, jobs, concurrency, output_len, timeout):
                                      timeout=aiohttp.ClientTimeout(total=timeout)) as session:
         start_ns = time.time_ns()
         start = time.perf_counter()
-        await asyncio.gather(*(worker() for _ in range(n)))
+        for batch in batches:
+            queue = iter(batch)
+            await asyncio.gather(*(worker(queue) for _ in range(min(n, len(batch)))))
+            if failed:
+                break
         elapsed = time.perf_counter() - start
         end_ns = time.time_ns()
     return sorted(rows, key=lambda r: r["index"]), dict(start_unix_ns=start_ns,
@@ -203,7 +216,9 @@ async def run(args):
         raise FileExistsError("result files already exist, use a new directory")
 
     async def stage(name, items, concurrency):
-        rows, timing = await measure(url, items, concurrency, config["output_len"], args.timeout)
+        opts = {"scenario": "prover_book"} if (
+            name == "requests" and config["scenario"] == "prover_book") else {}
+        rows, timing = await measure(url, items, concurrency, config["output_len"], args.timeout, **opts)
         with (out / (name + ".jsonl")).open("xb") as stream:
             for row in rows:
                 stream.write(encode(row) + b"\n")
