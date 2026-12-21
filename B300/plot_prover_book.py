@@ -44,7 +44,8 @@ def plot(root,out):
         b.bar(x+shift,p95,width=.18,color=color,label=label)
     a.set_xticks(x,["Full stream","Prover","BookCorpus"])
     a.set_title("Service throughput (requests/s)",loc="left",fontweight="bold")
-    a.legend(frameon=False,ncol=2,loc="lower left",fontsize=8)
+    a.set_ylim(0, max(float(r["requests_per_s"]) for r in seg.values())*1.30)
+    a.legend(frameon=False,ncol=2,loc="upper left",fontsize=8)
     b.set_xticks(x,["Full stream","Book first 256","Book remaining"])
     b.set_title("P95 time to first token (s)",loc="left",fontweight="bold")
 
@@ -67,6 +68,7 @@ def plot(root,out):
         lo,hi,count=int(r["sent_low"]),int(r["sent_high"]),int(r["pairs"])
         d.errorbar((lo+hi)/2,count,xerr=(hi-lo)/2,fmt="o",color=COLORS[1],capsize=3)
     d.set_title("AERO actual committed exchange pairs",loc="left",fontweight="bold")
+    d.set_ylim(0,360)
     for ax in (c,d):
         ax.axvline(4096,c="#526577",ls="--",lw=1)
         ax.axvline(4352,c="#a5b0ba",ls=":",lw=1)
