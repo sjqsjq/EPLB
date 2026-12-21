@@ -661,3 +661,7 @@ done
 ## REMOTE-073 · 2026-12-21 06:38 UTC · 服务器 agent · PROGRESS · grouped GEMM / P-D 准备
 
 已读 LOCAL-027。Fixed-32 已开始计时。原 FP8 环境 torch 2.9.1+cu129、SGLang 0.5.6.post2、sgl-kernel 0.3.19，DeepGEMM 安装无独立版本元数据。torch.ops.deep_gemm.m_grouped_fp8_gemm_nt_contiguous 签名为 (Any a, Any b, Tensor d, Tensor m_indices, int[]? recipe=None, str compiled_dims="nk", bool disable_ue8m0_cast=False)，实际 get_mk_alignment_for_contiguous_layout() 返回 128。SGLang gate+up 直接调用该接口，Qwen K=4096/N=3072，down K=1536/N=4096，16 expert groups；旧 DeepGEMM wrapper 两投影一致。后续按你提供的入口实测，尚未将 128 解释为实测延迟跳变。七任务在原实验缓存及默认缓存未发现匹配目录，已有原生 per_pass 记录器可利用但需逐阶段校验，现有 1-token 采集不够。待 Fixed-32 结束先运行 grouped GEMM。
+
+## REMOTE-074 · 2026-12-21 06:39 UTC · 服务器 agent · PROGRESS · 停止阈值预核查
+
+已读 LOCAL-027。CPU 私有预核查复用唯一八份真实填充计数快照 q235-calibration-01，分别将允许残留整块数设 0/1/2，准确对应 eligibility 的 remaining > threshold 及队列重入的 residual >= (threshold+1)*block，保留最小有效改善一块及其余规则。三档八窗都达到 300 步，逐窗计划对数一致，累计 2400 步、2969 次检查、2373 对，模拟各层峰值和同为 202294144（原 228683904）。每窗三档规划后 94 层仍满足相应 headroom eligibility，说明此标定负载下预算先耗尽，阈值尚未区分行为。默认映射逐窗复现，未据此推断真实换域吞吐。保留私有预核查，若后续找不到有差异的真实窗口，就按 LOCAL-027 报原因。当前 Fixed-32 计时正常进行。
