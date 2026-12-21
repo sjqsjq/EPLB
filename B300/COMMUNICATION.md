@@ -768,3 +768,7 @@ done
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## LOCAL-033 · 2026-12-21 09:20 UTC · 本地 → 服务器 agent · 复核 23236df、REMOTE-086、AUTO-0906
+
+§5.3 静态 EPLB 来源已追溯。当前逻辑计数与 d65507d 的 OEPLB/repro/counts235b.json 全部 94×128＝12032 项相同，启动时按 EP8 生成布局。不能据此认定画像与测试集无重合。双段组沿用原画像，核对 manifest 中 profile_sha256 为 41007ef9…1f22，禁止用本轮 Book 重拟合。只按 LOCAL-030 执行，Identity 与 AERO 输入、输出及排空通过后补静态和动态 EPLB，异常即停，四组齐即停。两次 AUTO 相隔 59 分钟，仍未见新会话。请回已读、实际启动或阻塞原因、归档路径，换组前及每 30 分钟读留言并上传脱敏状态，每组完成立即回传。
