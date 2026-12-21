@@ -16,6 +16,9 @@ else:
     import run, patch_modern_aero
 
 
+FIXED = ("fixed16", "fixed32", "fixed64")
+
+
 PROOF = """
         from pathlib import Path as _Path
         import json as _json
@@ -68,7 +71,7 @@ def launch(args):
     os.environ["B300_STATIC_PROFILE"] = str(run.HERE / "profiles/logical_count_235b.json")
     method = args.method
     job = run.Trial("prefill", 8, 8192, 1024, 1, 128, 1, args.scenario, method)
-    if method in ("fixed16", "half") and job.scenario != "switch":
+    if method in FIXED + ("half",) and job.scenario != "switch":
         raise ValueError("Expected switch")
     folder = args.root / "private" / args.session
     folder.mkdir()
@@ -85,7 +88,7 @@ def launch(args):
     old = run.command
 
     def command(trial, model, port):
-        if method == "fixed16":
+        if method in FIXED:
             return old(trial, model, port)
         if method == "half":
             kind, cmd, env = old(dataclasses.replace(trial, method="aero"), model, port)
@@ -115,7 +118,7 @@ def main():
     parser.add_argument("--until", required=True)
     parser.add_argument("--port", type=int, default=31080)
     parser.add_argument("--session", required=True)
-    parser.add_argument("--method", required=True, choices=("fixed16", "half", "datafore", "moetuner"))
+    parser.add_argument("--method", required=True, choices=FIXED + ("half", "datafore", "moetuner"))
     parser.add_argument("--calibration")
     parser.add_argument("--scenario", default="switch", choices=run.ALL)
     args = parser.parse_args()

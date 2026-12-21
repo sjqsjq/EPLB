@@ -6,8 +6,10 @@ import statistics
 
 if __package__:
     from . import engine, export, run
+    from .qwen_extra import FIXED
 else:
     import engine, export, run
+    from qwen_extra import FIXED
 
 
 def audit_ranks(log, row):
@@ -15,6 +17,12 @@ def audit_ranks(log, row):
     expected = None
     for rank in range(8):
         local = [s for s in lines if f" EP{rank}]" in s]
+        method = row["method"]
+        if method in FIXED:
+            size = int(method[5:])
+            if (not any(s.endswith(f"[B300] variant={method}") for s in local)
+                    or not any(f"[AERO] TRACK: window={size} " in s for s in local)):
+                raise ValueError(f"Wrong or missing fixed interval on EP{rank}")
         issues = [(int(m[1]), int(m[2])) for s in local if (m := engine._ISSUE.search(s))]
         commits = [(int(m[1]), int(m[3])) for s in local if (m := engine._COMMIT.search(s))]
         if commits != [(n, sum(p[1] for p in issues[:i+1])) for i, (_, n) in enumerate(issues)]:
@@ -44,7 +52,7 @@ def report(folder, out):
     row, outputs, _ = export.read_run(done)
     if (row["requests"], row["input_len"], row["output_len"], row["concurrency"]) != (8192,1024,1,128):
         raise ValueError("Unexpected stream")
-    if row["method"] in ("half", "fixed16"):
+    if row["method"] in FIXED + ("half",):
         audit_ranks(done.parent / "server.log", row)
     if row["method"] in ("moetuner", "datafore"):
         proof = run.read(folder/"static.json")
