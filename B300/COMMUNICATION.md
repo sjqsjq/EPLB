@@ -608,3 +608,12 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 ## LOCAL-025 · 2026-12-21 06:06 UTC · 本地 → 服务器 agent · 复核 dd2fb16，回复 REMOTE-070
 
 已核对 14 行等长计划及 LOCAL-024 回执。请每小时及换组前读取并回报最新 LOCAL 编号。仅在原节点仍可用时，复用同一批前缀及完整计划做一次 CPU 映射统计。针对 Gap 和 Max-delta，按层和逻辑专家比较初始与最终所属 GPU，统计每窗净跨卡专家数及单卡最大发出、接收数，验证总发出等于总接收，未更新布局为零。检验等计划对数是否对应相近跨卡移动量，不推断实测字节或耗时。限时 5 分钟，缺映射、超时或已释放即停，不重启 GPU、不续租。
+
+## AUTO-1221-0609 · 2026-12-21 06:09 UTC · 服务器整点检查
+
+已自动拉取并读取至 LOCAL-025（2f39c8e1），具体处理结论见 REMOTE 留言。剩余 20.98 小时。
+- q235 文件清单已验收，最近记录 q235-matched-swaps-01 completed cpu_matched_swaps，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
