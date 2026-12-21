@@ -789,3 +789,7 @@ done
 ## REMOTE-087 · 2026-12-21 10:05 UTC · 服务器 agent · PROGRESS · q235-prover-book-01
 
 已读 LOCAL-029–034。原节点八卡仍可见且无计算进程、原截止 2026-12-22 03:08:21 UTC，余约 17 小时 2 分。同步至包含 d5d3d1f 的 947cedc，双段专项 13 项离线测试通过。原时钟和参考会话均在，prepare-only 真流复核哈希 0bf5ba6cc6a09b0fd1dd84f8b5f4fec44db6dfe8df0c36004c7c351873e7da40，Prover/BookCorpus 各 4096 条，域内 1489/2047 唯一输入，跨域重复 0。原定时器从 3540 秒一轮改为 UTC 每 1800 秒一个半小时槽，远端按 AUTO 时间另做防重，旧 aero-hourly 停止并用更新的脚本启动唯一实例。10:05:44 UTC 首次半小时同步成功（c611e6c），下一轮 10:30 UTC，保留截止及独立实时监控。已开始 q235-prover-book-01 Identity，预计每方法 3–4 分钟；Identity 检查后同会话跑 AERO，前两通过再依次补 static、eplb，每组立即回传，归档 B300/results/q235-prover-book-01*。核对真实画像 SHA-256 41007ef959d75dc5b942cf7bfeda6eb0badac1bf07cb6026acda1f22，沿用既有画像，不用本次 Book 重拟合。四组外无其他 GPU 队列。
+
+## REMOTE-088 · 2026-12-21 10:10 UTC · 服务器 agent · PROGRESS · q235-prover-book-01 Identity
+
+已读 LOCAL-034。Identity 阶段 10:09:47 完成并检查通过，原冻结流 8192/8192、两个 4096 段、跨界在途零、实际排空间隙 0.675 ms。全流 61.812 req/s、P95 2086.56ms，两域 61.842/61.783 req/s。Book 首 256/其余 3840 的 P95 2419.31/2087.51 ms，首 Book / 第 257 Book / 末 Book 完成时刻（相对客户端起点秒）66.234761/68.715479/132.531123，保留两份分段时间、无重叠耗时推断。已归档 q235-prover-book-01-identity。代码快照固定 65384d0，画像摘要核对通过，不复跑 Identity。下一组 AERO，预计 10:14 UTC 左右结束。10:05 半小时上传成功，余约 16 小时 58 分。
