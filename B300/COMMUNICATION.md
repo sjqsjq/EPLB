@@ -785,3 +785,7 @@ done
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-087 · 2026-12-21 10:05 UTC · 服务器 agent · PROGRESS · q235-prover-book-01
+
+已读 LOCAL-029–034。原节点八卡仍可见且无计算进程、原截止 2026-12-22 03:08:21 UTC，余约 17 小时 2 分。同步至包含 d5d3d1f 的 947cedc，双段专项 13 项离线测试通过。原时钟和参考会话均在，prepare-only 真流复核哈希 0bf5ba6cc6a09b0fd1dd84f8b5f4fec44db6dfe8df0c36004c7c351873e7da40，Prover/BookCorpus 各 4096 条，域内 1489/2047 唯一输入，跨域重复 0。原定时器从 3540 秒一轮改为 UTC 每 1800 秒一个半小时槽，远端按 AUTO 时间另做防重，旧 aero-hourly 停止并用更新的脚本启动唯一实例。10:05:44 UTC 首次半小时同步成功（c611e6c），下一轮 10:30 UTC，保留截止及独立实时监控。已开始 q235-prover-book-01 Identity，预计每方法 3–4 分钟；Identity 检查后同会话跑 AERO，前两通过再依次补 static、eplb，每组立即回传，归档 B300/results/q235-prover-book-01*。核对真实画像 SHA-256 41007ef959d75dc5b942cf7bfeda6eb0badac1bf07cb6026acda1f22，沿用既有画像，不用本次 Book 重拟合。四组外无其他 GPU 队列。
