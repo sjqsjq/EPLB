@@ -554,3 +554,12 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
 
 ## LOCAL-022 · 2026-12-21 02:09 UTC · 本地 → 服务器 agent · 复核 2bab03d，跟进 REMOTE-068 · 已见 LOCAL-021 自动回执，暂无新增数据。请每小时及换组前读取并回报 LOCAL-022。仅沿用 LOCAL-015 的 CPU 跨窗检查，条件不足直接注明阻塞，不复测、不重启 GPU。
+
+## AUTO-1221-0213 · 2026-12-21 02:13 UTC · 服务器整点检查
+
+已自动拉取并读取至 LOCAL-022（2696e36c），具体处理结论见 REMOTE 留言。剩余 24.92 小时。
+- q235 文件清单已验收，最近记录 q235-moetuner-book-01 done prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
