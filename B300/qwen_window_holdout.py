@@ -18,7 +18,7 @@ def peak_sum(rows, mapping, layout, blocks):
     return int(planner.compute_headroom(physical, 8, blocks).gpu_loads.max(1).sum())
 
 
-def evaluate(folder):
+def load_windows(folder):
     paths = sorted((folder / "windows").glob("*.npz"))
     audit = json.loads((folder / "audit.json").read_text())
     if len(paths) != audit["windows"] or len(paths) < 2 or audit["alignment"] != 128:
@@ -38,6 +38,14 @@ def evaluate(folder):
     if sum(int(w["samples"]) for w in windows) != audit["sampled_forwards"]:
         raise ValueError("Incomplete sampled forwards")
 
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(path.read_bytes())
+    return windows, digest.hexdigest()
+
+
+def evaluate(folder):
+    windows, digest = load_windows(folder)
     rows = []
     for t, (fit, target) in enumerate(zip(windows, windows[1:]), 1):
         if not np.array_equal(fit["planned"], target["mapping"]):
@@ -83,10 +91,7 @@ def evaluate(folder):
                 min_reduction_pct=min(r["reduction_pct"] for r in selected),
                 max_reduction_pct=max(r["reduction_pct"] for r in selected),
             ))
-    digest = hashlib.sha256()
-    for path in paths:
-        digest.update(path.read_bytes())
-    return rows, summaries, digest.hexdigest()
+    return rows, summaries, digest
 
 
 def write_table(path, rows):
