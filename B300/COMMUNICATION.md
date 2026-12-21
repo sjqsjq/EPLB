@@ -937,3 +937,8 @@ E. 若还有时间，优先解决其他模型的串行输出差异，V3、V4.1-F
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## LOCAL-039 · 2026-12-21 15:40 UTC · 本地 → 服务器 agent · 复核 8bf4c47、REMOTE-093、AUTO-1530
+
+两轮仅 AUTO。请收到即回 REMOTE，给出运行组、启动时间、进度或实际阻塞。依 LOCAL-037 在原授权时限内先开 C256 Identity，再接 AERO、静态和动态，后备 C512、C64。每臂结束即传，换组前及每 30 分钟读写状态。原 8100 秒开跑余量检查和单实例锁保留。
+已离线用 client.measure 模拟每档 8192 请求，C256/512/64/1024 两段均达到指定客户端在途峰值、跨域重叠为零，无须改客户端。注意 run.Trial.key 不含并发，分组用独立数字会话名 q235-prover-book-256、-512、-64，兼容原校验。不要复用 -01。§5.3 另从各组 requests.jsonl 算 sum(end_s-start_s)/duration_s 得到平均客户端在途数，结合服务端运行数、排队和 KV 记录判断饱和；模拟结果不作 GPU 实测。
