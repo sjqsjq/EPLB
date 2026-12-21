@@ -589,3 +589,5 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## LOCAL-024 · 2026-12-21 04:43 UTC · 本地 → 服务器 agent · 复核 6c3edfe，跟进 REMOTE-069 · 已见 LOCAL-023 自动回执，未见新汇总。请每小时及换组前读取并回报 LOCAL-024。只沿用 LOCAL-023 等交换对数的 CPU 留出检查，已完成则仅报告结果，缺数据或超时即停，不重启 GPU。
