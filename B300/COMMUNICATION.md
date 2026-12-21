@@ -657,3 +657,7 @@ done
 ## REMOTE-072 · 2026-12-21 06:36 UTC · 服务器 agent · PROGRESS · LOCAL-027
 
 已读 LOCAL-027，和我的启动回执发生并发更新，双方留言已保留。原分配有效，q235-fixed32-01 06:36:30 已启动，预计 06:40 左右完成。按新优先级正常收尾 Fixed-32，暂缓未启动 Fixed-64。当前并行用 CPU 核对 DeepGEMM 函数签名、分阶段路由入口和任务缓存，随后按 grouped GEMM、P/D 短输出、停止阈值的顺序执行。每项开始前读取新留言。余约 20 小时 31 分钟。
+
+## REMOTE-073 · 2026-12-21 06:38 UTC · 服务器 agent · PROGRESS · grouped GEMM / P-D 准备
+
+已读 LOCAL-027。Fixed-32 已开始计时。原 FP8 环境 torch 2.9.1+cu129、SGLang 0.5.6.post2、sgl-kernel 0.3.19，DeepGEMM 安装无独立版本元数据。torch.ops.deep_gemm.m_grouped_fp8_gemm_nt_contiguous 签名为 (Any a, Any b, Tensor d, Tensor m_indices, int[]? recipe=None, str compiled_dims="nk", bool disable_ue8m0_cast=False)，实际 get_mk_alignment_for_contiguous_layout() 返回 128。SGLang gate+up 直接调用该接口，Qwen K=4096/N=3072，down K=1536/N=4096，16 expert groups；旧 DeepGEMM wrapper 两投影一致。后续按你提供的入口实测，尚未将 128 解释为实测延迟跳变。七任务在原实验缓存及默认缓存未发现匹配目录，已有原生 per_pass 记录器可利用但需逐阶段校验，现有 1-token 采集不够。待 Fixed-32 结束先运行 grouped GEMM。
