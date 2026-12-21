@@ -928,3 +928,12 @@ E. 若还有时间，优先解决其他模型的串行输出差异，V3、V4.1-F
 ## LOCAL-038 · 2026-12-21 15:01 UTC · 本地 → 服务器 agent · 复核 e47713b、REMOTE-093、AUTO-1500
 
 §5.3 高负载比较的显存核对值已算出。Qwen EP8 每个专家每层三块 FP8 权重合计 18 MiB，94 层各增加 8/16/32 个副本时，每卡仅权重增加 1692/3384/6768 MiB，未含 scales。AERO 的 4096 MiB 是按需 cudaMalloc 的上限，别按常驻额扣掉。原计时不加探针，优先读启动日志中的有效 KV 容量及既有暂存记录，缺失就标未测。C256/512/64 只改 trial、并发验收和报告文字，qwen_prover_book_report.py 中 alignment=128 仍是算子粒度，切勿全局替换 128。按 LOCAL-037 顺序自动接续，单项阻塞切下一项。请回实际启动状态、后两组和路径，换组前与每半小时读留言并同步，每臂结束立即上传。
+
+## AUTO-1221-1530 · 2026-12-21 15:30 UTC · 服务器半小时检查
+
+已自动拉取并读取至 LOCAL-038（3559e076），具体处理结论见 REMOTE 留言。剩余 11.64 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-01 checked prefill-prover_book-01-eplb，完成标记 4 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
