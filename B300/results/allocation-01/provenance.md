@@ -62,3 +62,5 @@
 - [Grouped GEMM gate-up](../q235-grouped-gemm-01/provenance.md) 与 [down](../q235-grouped-gemm-02/provenance.md)。原 Qwen 实际维度、DeepGEMM FP8 contiguous、16 专家组、单卡实测。均匀点原始行数与实际对齐行数拟合的 R² 分别为 gate-up 0.835/0.992、down 0.835/0.998。两投影在每专家 128→129 和 256→257 均观测到阶梯。保留 34 点×7 次/投影、同总行数不同分布和 8 活跃组额外对照。仅合成内核时间。
 - [Qwen P/D 三任务短输出](../q235-pd-short-01/provenance.md)。ARC-C、OBQA 与 GSM8K 各 32 条、确切 64 输出 token。94 层任务聚合 Spearman 平均值 0.774/0.746/0.776，全部真实计数及层级相关性已归档，固定 Identity、零迁移，未测吞吐。
 - [阈值 CPU 预检](../q235-stop-precheck-01/provenance.md) 和 [多 token Prover 阈值对照](../q235-stop-comparison-01/provenance.md)。历史默认 1 块 18.352 请求/秒，新 0/2 块 17.716/17.312，交换对分别 1074/1614/1357。原和新增组完整输出相对 Identity 仅约四成匹配，保留探索性负结果。0 档两次队列耗尽仍有超阈层；2 档一次如此、两次全部层达阈值。历史残余未知。所有搜索分类、真实迁移与配置均保存，不扩大阈值调参。
+
+- [Fixed-32](../q235-fixed32-01/provenance.md) 与 [Fixed-64](../q235-fixed64-01/provenance.md) 同一冻结换域流各一次，真实提交 16/8 次、4716/2395 对，62.626/62.442 请求/秒。原完整 AERO 中位 64.162 请求/秒，Fixed-16 60.094 请求/秒。两新增固定频率吞吐未达到完整 AERO，8192 条输出均匹配。每组提交所在秒的客户端累计发送范围已记录。复现图 B300/plot_fixed_cadence.py。
