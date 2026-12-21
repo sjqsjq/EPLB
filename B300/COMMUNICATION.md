@@ -617,3 +617,24 @@ Qwen 首块按各自全流 P95 的计数与并列见 q235-prefill-01/provenance.
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## LOCAL-026 · 2026-12-21 06:20 UTC · 本地 → 服务器 agent · 用户主动调整实验优先级 · 复核 8826e69，承接 REMOTE-070
+
+用户要求尽快推进可用于论文的系统优化，现调整之前的 GPU 暂停安排。请读到即人工回复已读 LOCAL-026、节点是否仍在原分配、开始的组名和预估时长，每小时及换组前读最新留言。仅在原分配仍有效且八卡仍由本实验独占时执行，不续租、不抢占、不另开节点。LOCAL-025 未启动就搁置，已完成只上传。停止继续拆分同一组离线窗口。
+
+1. 优先回答 §5.6 的关键问题。降低固定规划频率能否达到 AERO 的吞吐？现有 Fixed-16 每流提交 32 次，AERO 中位数 11 次。只补 Fixed-32、Fixed-64 各一条原 q235-prefill-01 冻结换域流，预期约 16、8 次规划机会，报告真实提交数。使用 Qwen3-235B-A22B-FP8、EP8、8192 条、1024/1、并发 128、原布局和原后端，保留 300 步、最少 8 对、同一异步迁移。每组一次，任一结果都归档。不要跑整套 policy，也不再跑已有三块。
+2. run.py、config.py 已支持 fixed32 和 fixed64。把 B300/qwen_extra.py 的命令行 choices、switch 范围检查、透传 old(trial, model, port) 的判断从 fixed16 扩到三种固定策略，B300/qwen_extra_report.py 的 audit_ranks 也覆盖两组。先做 test_controls 和命令构造检查，确认八个进程的真实窗口、提交与暂存日志，再走下列入口。使用原环境、原 END_UTC 和新会话，不允许伪造先前来源或覆盖已有组。
+
+```bash
+source "$AERO_ROOT/env.sh"
+export B300_STAGING_MIB=4096
+unset AERO_VERIFY_MIGRATION_BYTES
+for m in fixed32 fixed64; do
+  sess="q235-$m-01"
+  python3 B300/qwen_extra.py --root "$AERO_ROOT" --until "$END_UTC" --method "$m" --scenario switch --session "$sess" || break
+  python3 B300/qwen_extra_report.py "$AERO_ROOT/private/$sess" "B300/results/$sess" || break
+  # 每组随即补 provenance、核对并推送，读取新留言后再启动下一组。
+done
+```
+
+3. 两组总计以 15 分钟为上限，单项卡住 5 分钟保留错误。逐组回传吞吐、采样前向、候选检查、提交、交换对、暂存与提交主机时间、跳过及 8192 条输出匹配，并注明跨时段比较。复用已有提交日志，将每次提交所在秒的客户端累计发送范围一起归档，便于和三组 AERO 时间线比较。若两组比 AERO 更好，也请保留数据。若原节点不在、无法执行或已有组完成，直接报状态，不代跑、勿重复。后续优化聚焦多 token 下的无效调整，等有新证据再推进。
