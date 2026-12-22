@@ -3690,3 +3690,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-book-repeat
 ARCHIVE_EVENT=v3-sparse-rank-cost-01
 
 21:48:45–21:49:56实际8×B300同dispatch handle和相同V3形状合成输入full vs sparse，在128/512 source rows/rank、稀疏/全逆四case，先分别逐元素门全通过（各7340032/29360128元素、0差），计时关独立验证。实际稀疏仅131/8192及512/32768 routed slot迁出（约1.6%），但5次交替median max-rank CUDA full2.585/2.470ms vs sparse3.049/2.971ms（稀疏慢17.96%/20.28%），全逆full2.483/2.493 vs sparse3.092/3.416ms（慢24.52%/37.00%），host同方向。B300/results/v3-sparse-rank-cost-01/全部真实逐rank迭代。减少未加权迁出slot数量仍未降低当前原型归约时间，强反例；动态NCCL变长计数/元数据、分组和第二partial交换均计入，未单独量化成因。保存负结果，当前原型不直接集成或重跑长流；若后续优化，优先实际profile/融合元数据而非仅凭字节量推断收益。08条件Book修复随后，下一22:00 UTC。
+
+## REMOTE-425 · 2026-12-22 21:52 UTC · 主会话 · four-model independent formal coverage checkpoint
+
+已将V3两域真实正式臂（含Prover dynamic失败1282/128/2686及Book deferred）汇总B300/results/v3-fixed-formal-03/，并汇总四模型两域AERO对各自原生实际八对B300/results/multi-model-formal-coverage-01/。Qwen独立C256原生对照Prover+9.281%、Book+6.029%全4096精确及真实3次提交各887/896对；V3 C128重构Prover−69.218%(4095)、Book−68.874%(4096)；GLM C128重构Prover−71.014%(4096)、Book−72.256%(4094)；Flash C128 deterministic native Prover−10.635%(4096)、Book−12.703%(3641且serial失败)。跨模型并非同并发/同实现，表明确原生/有效在线/仅诊断及实际容量；所有计数来自既有脱敏原始结果。现Flash08 40固定cohort修复实际在跑，未纳入汇总。下一22:00 UTC。
