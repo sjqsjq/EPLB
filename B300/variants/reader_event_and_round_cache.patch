@@ -1,0 +1,679 @@
+diff --git a/OEPLB/src/async_swapper.py b/OEPLB/src/async_swapper.py
+index 8a891f5..2f3bc87 100644
+--- a/OEPLB/src/async_swapper.py
++++ b/OEPLB/src/async_swapper.py
+@@ -102,6 +102,12 @@ class _Send(NamedTuple):
+     pack_offset: int | None
+ 
+ 
++class _StagingMemory(NamedTuple):
++    pointer: ctypes.c_void_p | None
++    peers: dict
++    buffer: torch.Tensor | None
++
++
+ class _StagedPlan(NamedTuple):
+     plan: list
+     pointer: ctypes.c_void_p | None
+@@ -114,6 +120,16 @@ class _StagedPlan(NamedTuple):
+     done: torch.cuda.Event | None
+     stage_error: str | None
+     expected_hashes: dict | None
++    # Hold the pinned host tensor and its device copy through the transfer event.
++    indices: tuple[torch.Tensor, torch.Tensor] | None = None
++
++
++def _prepare_indices(moves, device):
++    """Prepare only immutable slot indices. Live maps and counts stay untouched."""
++    layers, destinations = zip(*moves) if moves else ((), ())
++    host = torch.tensor((layers, destinations, tuple(moves.values())),
++                        dtype=torch.long, device="cpu", pin_memory=device.type == "cuda")
++    return host, host.to(device, non_blocking=True)
+ 
+ 
+ def _tensor_digest(tensor):
+@@ -140,6 +156,13 @@ class _IpcMigration:
+         self.num_local = num_local
+         self.cap = cap
+         self.verify_bytes = os.getenv("AERO_VERIFY_MIGRATION_BYTES") == "1"
++        self.prepare_indices = os.getenv("AERO_PREPARE_INDICES") == "1"
++        self.reuse_ipc = os.getenv("AERO_REUSE_IPC") == "1"
++        self.profile = os.getenv("AERO_PROFILE_MIGRATION") == "1"
++        self.round_cache = os.getenv("AERO_IPC_CACHE_ROUND") == "1"
++        self.forward_event = os.getenv("AERO_FORWARD_EVENT") == "1"
++        self.cached = None
++        self.cached_sizes = None
+         if self.size != dist.get_world_size() or dist.get_backend(self.group) != "gloo":
+             raise ValueError("CUDA IPC migration requires the entire EP world and a Gloo CPU group")
+         # Ordinals may be private to a process. PCI bus IDs identify devices on a host.
+@@ -154,13 +177,16 @@ class _IpcMigration:
+         except Exception as exc:
+             error = str(exc)
+         topology = self.gather((error, socket.gethostname(), bus_id, my_rank, cap, num_local,
+-                                self.verify_bytes))
+-        errors, hosts, devices, ranks, caps, capacities, audits = zip(*topology)
++                                self.verify_bytes, self.prepare_indices, self.reuse_ipc, self.profile,
++                                self.round_cache, self.forward_event))
++        errors, hosts, devices, ranks, caps, capacities, audits, indices, reuse, profiles, rounding, event_waits = zip(*topology)
+         if any(msg is not None for msg in errors):
+             raise RuntimeError(f"CUDA IPC migration initialization failed: {errors}")
+         if (len(set(hosts)) != 1 or len(set(devices)) != self.size
+                 or list(ranks) != list(range(self.size)) or len(set(caps)) != 1
+-                or len(set(capacities)) != 1 or len(set(audits)) != 1 or cap <= 0):
++                or len(set(capacities)) != 1 or len(set(audits)) != 1 or len(set(indices)) != 1
++                or len(set(reuse)) != 1 or len(set(profiles)) != 1 or len(set(rounding)) != 1
++                or len(set(event_waits)) != 1 or cap <= 0):
+             raise ValueError("CUDA IPC migration needs one EP rank per GPU on a single host, "
+                              "matching rank order, and the same positive staging limit")
+ 
+@@ -169,9 +195,8 @@ class _IpcMigration:
+         dist.all_gather_object(result, local, group=self.group)
+         return result
+ 
+-    def describe(self, plan, routed_weights):
++    def describe(self, plan, routed_weights, moves):
+         """Derive identical wire layouts. Transposed scales are packed on the sender."""
+-        moves = final_slot_sources(plan)
+         layers = sorted({layer for layer, slot in moves})
+         schema = []
+         for layer in layers:
+@@ -235,24 +260,9 @@ class _IpcMigration:
+             raise RuntimeError("Diagnostic migration source/destination inventory mismatch")
+         return expected
+ 
+-    def stage(self, plan, routed_weights):
++    def _allocate_staging(self, size, peers_needed):
++        """Collectively allocate exports and open specified remote allocations."""
+         error = None
+-        signature, sends, receives, size = None, [], [], 0
+-        try:
+-            signature, sends, receives, size = self.describe(plan, routed_weights)
+-        except Exception as exc:
+-            error = str(exc)
+-        specs = self.gather((error, signature, size))
+-        errors, signatures, sizes = zip(*specs)
+-        if any(msg is not None for msg in errors) or len(set(signatures)) != 1:
+-            raise ValueError(f"Ranks disagree on migration plan or weight schema: {errors}")
+-        if max(sizes) > self.cap:
+-            logger.info("[PB-OEPLB] skipping plan: staging needs %d bytes/rank, cap=%d",
+-                        max(sizes), self.cap)
+-            return None
+-
+-        expected_hashes = self._expected_payloads(sends, receives) if self.verify_bytes else None
+-
+         pointer, handle, buffer = None, None, None
+         runtime = self.cuda.runtime
+         try:
+@@ -276,7 +286,7 @@ class _IpcMigration:
+ 
+         peers = {}
+         try:
+-            for peer in sorted({send.peer for send in sends if send.peer != self.rank}):
++            for peer in sorted(peers_needed):
+                 peers[peer] = self.cuda.open(exports[peer][1])
+         except Exception as exc:
+             error = str(exc)
+@@ -285,7 +295,70 @@ class _IpcMigration:
+             self.release(peers, pointer)
+             raise RuntimeError(f"Could not open CUDA IPC peer staging: {errors}")
+ 
+-        done = None
++        return _StagingMemory(pointer, peers, buffer)
++
++    def _acquire_staging(self, sizes, sends):
++        """Reuse one bounded allocation per rank until a larger wire layout needs it."""
++        if not getattr(self, "reuse_ipc", False):
++            return self._allocate_staging(sizes[self.rank],
++                {send.peer for send in sends if send.peer != self.rank})
++        previous = self.cached_sizes
++        if previous is not None and all(required <= capacity for required, capacity in zip(sizes, previous)):
++            if self.profile:
++                logger.info("[AERO-IPC-PROF] cache_hit rank=%d requested=%d capacity=%d",
++                            self.rank, sizes[self.rank], previous[self.rank])
++            return self.cached
++        capacities = tuple(max(a, b) for a,b in zip(sizes, previous or (0,)*len(sizes)))
++        if getattr(self, "round_cache", False):
++            # Round upward on first use and growth, bounded by the existing
++            # per-rank limit. Every rank computes the same reservation vector.
++            capacities = tuple(min(self.cap, 1 << (size-1).bit_length()) if size else 0
++                               for size in capacities)
++        if self.cached is not None:
++            self.close_cache()
++        memory = self._allocate_staging(capacities[self.rank],
++            {rank for rank, capacity in enumerate(capacities) if rank != self.rank and capacity})
++        if memory is not None:
++            self.cached = memory
++            self.cached_sizes = capacities
++            if self.profile:
++                logger.info("[AERO-IPC-PROF] cache_allocate rank=%d requested=%d capacity=%d",
++                            self.rank, sizes[self.rank], capacities[self.rank])
++        return memory
++
++    def close_cache(self):
++        """Collective cleanup at an idle, agreed boundary before replacement or shutdown."""
++        if self.cached is not None:
++            self.release(self.cached.peers, self.cached.pointer)
++            self.cached = self.cached_sizes = None
++
++    def stage(self, plan, routed_weights):
++        stage_start = time.perf_counter()
++        error = None
++        signature, sends, receives, size = None, [], [], 0
++        try:
++            moves = final_slot_sources(plan)
++            signature, sends, receives, size = self.describe(plan, routed_weights, moves)
++        except Exception as exc:
++            error = str(exc)
++        specs = self.gather((error, signature, size))
++        errors, signatures, sizes = zip(*specs)
++        if any(msg is not None for msg in errors) or len(set(signatures)) != 1:
++            raise ValueError(f"Ranks disagree on migration plan or weight schema: {errors}")
++        if max(sizes) > self.cap:
++            logger.info("[PB-OEPLB] skipping plan: staging needs %d bytes/rank, cap=%d",
++                        max(sizes), self.cap)
++            return None
++
++        expected_hashes = self._expected_payloads(sends, receives) if self.verify_bytes else None
++
++        allocation_start = time.perf_counter()
++        memory = self._acquire_staging(sizes, sends)
++        if memory is None:
++            return None
++        pointer, peers, buffer = memory
++        enqueue_start = time.perf_counter()
++        done = indices = None
+         try:
+             self.stream.wait_stream(torch.cuda.current_stream(self.device))
+             with torch.cuda.stream(self.stream):
+@@ -297,13 +370,20 @@ class _IpcMigration:
+                     target = pointer.value if peer == self.rank else peers[peer]
+                     self.cuda.copy(target + offset, tensor.data_ptr(),
+                                    tensor.numel() * tensor.element_size(), self.stream)
++                if self.prepare_indices:
++                    indices = _prepare_indices(moves, torch.device("cuda", self.device))
+                 done = self.stream.record_event()
+         except Exception as exc:
+             error = repr(exc)
+             logger.critical("[PB-OEPLB] staging failed on rank %d: %s", self.rank, error)
+         # No rendezvous after enqueue: the next forward can now start. Keep
+         # every export live even after an error until the ranks agree to stop.
+-        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error, expected_hashes)
++        if getattr(self, "profile", False):
++            logger.info("[AERO-IPC-PROF] stage rank=%d describe_ms=%.3f acquire_ms=%.3f enqueue_ms=%.3f requested=%d",
++                        self.rank, 1000*(allocation_start-stage_start), 1000*(enqueue_start-allocation_start),
++                        1000*(time.perf_counter()-enqueue_start), size)
++        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error,
++                           expected_hashes, indices)
+ 
+     def release(self, peers, pointer, error=None):
+         # CUDA IPC requires ALL importers to close before any owner frees an export.
+@@ -318,14 +398,22 @@ class _IpcMigration:
+         if pointer is not None:
+             self.cuda.runtime.cudaFree(pointer)
+ 
+-    def install(self, pending, *, discard=False):
++    def install(self, pending, *, discard=False, reader_stream=None):
+         # The intervening forward can use multiple streams, including DeepEP.
+         # Joining all local readers/writers here leaves its overlap window intact.
++        wait_start = time.perf_counter()
+         error = pending.stage_error
+         if error is None:
+             try:
+-                pending.done.synchronize()
+-                torch.cuda.synchronize(self.device)
++                if reader_stream is None:
++                    pending.done.synchronize()
++                    torch.cuda.synchronize(self.device)
++                else:
++                    # The guarded Qwen normal DeepEP forward joins all expert
++                    # reads on this stream. Add the IPC transfer event to the
++                    # existing ordered readers, then wait once for both.
++                    reader_stream.wait_event(pending.done)
++                    reader_stream.record_event().synchronize()
+             except Exception as exc:
+                 error = repr(exc)
+         errors = self.gather(error)
+@@ -333,10 +421,14 @@ class _IpcMigration:
+             # Earlier copies may have been submitted. Terminate the workers
+             # together; retrying or freeing a peer export would be unsafe.
+             raise RuntimeError(f"CUDA IPC migration failed before commit: {errors}")
++        install_start = time.perf_counter()
+         if discard:
+             # At shutdown there may be no subsequent forward to activate the map.
+             # Leave the live weights unchanged and retire the shared allocation.
+-            self.release(pending.peers, pending.pointer)
++            if getattr(self, "reuse_ipc", False):
++                self.close_cache()
++            else:
++                self.release(pending.peers, pending.pointer)
+             return None
+         try:
+             for destination, offset in pending.receives:
+@@ -350,7 +442,19 @@ class _IpcMigration:
+                             self.rank, len(pending.receives))
+         except Exception as exc:
+             error = repr(exc)
+-        self.release(pending.peers, pending.pointer, error)
++        rendezvous_start = time.perf_counter()
++        if getattr(self, "reuse_ipc", False):
++            # Each rank has completed its installs before any rank can reuse the
++            # exported staging buffers. Preserve the cross-rank rendezvous.
++            errors = self.gather(error)
++            if any(msg is not None for msg in errors):
++                raise RuntimeError(f"CUDA IPC install failed; terminating workers: {errors}")
++        else:
++            self.release(pending.peers, pending.pointer, error)
++        if getattr(self, "profile", False):
++            logger.info("[AERO-IPC-PROF] install rank=%d wait_ms=%.3f install_ms=%.3f rendezvous_ms=%.3f wait_mode=%s",
++                        self.rank, 1000*(install_start-wait_start), 1000*(rendezvous_start-install_start),
++                        1000*(time.perf_counter()-rendezvous_start), "event" if reader_stream is not None else "device")
+         return pending.plan
+ 
+ 
+@@ -371,6 +475,26 @@ class AsyncSwapExecutor:
+     @property
+     def busy(self) -> bool:
+         return self.pending is not None
++
++    def guarded_forward_stream(self, qwen_fp8, device):
++        """Only the audited eager Qwen3 MoE normal-DeepEP path may join by event."""
++        args = getattr(self.model_runner, "server_args", None)
++        if (not self.async_migration or not getattr(self.ipc, "forward_event", False)
++                or not qwen_fp8 or device.type != "cuda" or args is None):
++            return None
++        required = dict(disable_cuda_graph=True, enable_two_batch_overlap=False,
++                        enable_single_batch_overlap=False, deepep_mode="normal",
++                        moe_a2a_backend="deepep", moe_runner_backend="deep_gemm", pp_size=1)
++        if any(getattr(args, name, None) != value for name, value in required.items()):
++            return None
++        if not torch.cuda.is_current_stream_capturing():
++            return torch.cuda.current_stream(device)
++        return None
++
++    @property
++    def prepared_indices(self):
++        return self.pending.indices if isinstance(self.pending, _StagedPlan) else None
++
+     def _get_routed_weights(self):
+         """Model-agnostic access to routed expert weights."""
+         model = self.model_runner.model
+@@ -464,14 +588,15 @@ class AsyncSwapExecutor:
+         return True
+ 
+     @torch.no_grad()
+-    def try_finish(self, force_wait: bool = False):
++    def try_finish(self, force_wait: bool = False, *, reader_stream=None):
+         """Commit async only at an agreed boundary, never on a rank-local event query."""
+         if self.pending is None:
+             return None
+         if self.async_migration:
+             if not force_wait:
+                 return None
+-            plan = self.ipc.install(self.pending)
++            plan = (self.ipc.install(self.pending) if reader_stream is None else
++                    self.ipc.install(self.pending, reader_stream=reader_stream))
+         else:
+             plan = self.pending
+         self.pending = None
+diff --git a/OEPLB/src/controller.py b/OEPLB/src/controller.py
+index 2ab6cd3..266c854 100644
+--- a/OEPLB/src/controller.py
++++ b/OEPLB/src/controller.py
+@@ -330,6 +330,15 @@ class PBOEPLBController:
+         if self._padding_work is not None and self._forward_started:
+             raise RuntimeError("Previous sampled forward has not reached its commit boundary")
+         self._forward_started = True
++        # With a plan pending, record each actual expert reader's stream through
++        # the Qwen normal-forward hook. Incomplete coverage falls back to the
++        # all-device synchronization at the commit boundary.
++        self._reader_stream = None
++        self._reader_layers = set()
++        self._reader_stream_mismatch = False
++        if self.async_executor.busy:
++            self._reader_stream = self.async_executor.guarded_forward_stream(
++                getattr(self, "_qwen_fp8", False), self.load.device)
+         self._layer_counter = 0
+         self._last_recorded_layer = None
+         mode = forward_batch.forward_mode
+@@ -459,6 +468,14 @@ class PBOEPLBController:
+         if self._padded_load is not None:
+             self._padded_load.zero_()
+ 
++    def mark_expert_reader_stream(self, layer_id):
++        if getattr(self, "_reader_stream", None) is None:
++            return
++        current = torch.cuda.current_stream(self.load.device)
++        if current.cuda_stream != self._reader_stream.cuda_stream:
++            self._reader_stream_mismatch = True
++        self._reader_layers.add(layer_id)
++
+     def on_forward_pass_end(self, forward_batch):
+         if not self._forward_started:
+             raise RuntimeError("Install the PB-OEPLB forward-start hook before collecting routes")
+@@ -468,7 +485,7 @@ class PBOEPLBController:
+             self._prewarmed = True
+             self._prewarm_expert_location_updater()
+ 
+-        self.finish_pending_migration()
++        self.finish_pending_migration(forward_boundary=True)
+ 
+         if getattr(self, '_aero', None) is not None:
+             self._steps_since_last_check += 1
+@@ -611,7 +628,12 @@ class PBOEPLBController:
+         self._sample_interval = self._aero.sample_interval
+         plan = None
+         if decision.should_plan and stats.eligible.any():
++            plan_start = time.perf_counter()
+             plan = build_swap_plan(work, mapping, self.ep_size, blocks, self.cfg.max_total_ops)
++            if getattr(getattr(self.async_executor, "ipc", None), "profile", False) is True:
++                logger.info("[AERO-IPC-PROF] plan window=%d plan_ms=%.3f pairs=%d",
++                            self.window_count, 1000*(time.perf_counter()-plan_start),
++                            len(plan.swaps) if plan else 0)
+         self._clear_loads()
+         if self._rank == 0:
+             logger.info("[AERO] window=%d samples=%d state=%s change=%s headroom=%.6g "
+@@ -1296,36 +1318,53 @@ class PBOEPLBController:
+             self.finish_pending_migration()
+         return True
+ 
+-    def finish_pending_migration(self):
++    def finish_pending_migration(self, *, forward_boundary=False):
+         """Drain the plan at a common forward or all-rank maintenance boundary."""
+         if not self.async_executor.busy:
+             return
+         # The overlapping forward still used the old physical placement.
+         self._flush_padded_work()
+         start = time.perf_counter()
+-        plan = self.async_executor.try_finish(force_wait=True)
++        # Keep both index buffers alive after try_finish retires the IPC ticket.
++        prepared = self.async_executor.prepared_indices
++        reader_stream = None
++        if forward_boundary and getattr(self, "_reader_stream", None) is not None:
++            current = self.async_executor.guarded_forward_stream(
++                getattr(self, "_qwen_fp8", False), self.load.device)
++            if (current is not None and current.cuda_stream == self._reader_stream.cuda_stream
++                    and not self._reader_stream_mismatch
++                    and self._reader_layers == set(range(self.num_layers))):
++                reader_stream = current
++        plan = (self.async_executor.try_finish(force_wait=True) if reader_stream is None else
++                self.async_executor.try_finish(force_wait=True, reader_stream=reader_stream))
+         if plan is None:
+             raise RuntimeError("A pending migration did not complete at the commit boundary")
++        weight_commit_end = time.perf_counter()
+ 
+         # Apply the same composed permutation as the weight transfer. Read all
+         # sources before writing any destination, including cycles with reused
+         # slots. In-place writes preserve the buffers referenced by CUDA graphs.
+-        sources = final_slot_sources(plan)
+-        if sources:
+-            layers, destinations = zip(*sources)
+-            cpu_layers = torch.tensor(layers, dtype=torch.long, device="cpu")
+-            cpu_dest = torch.tensor(destinations, dtype=torch.long, device="cpu")
+-            cpu_src = torch.tensor(list(sources.values()), dtype=torch.long, device="cpu")
++        sources = final_slot_sources(plan) if prepared is None else None
++        if sources or (prepared is not None and prepared[0].numel()):
++            device = self.load.device
+             meta = self._fetch_metadata()
++            if prepared is None:
++                layers, destinations = zip(*sources)
++                cpu_layers = torch.tensor(layers, dtype=torch.long, device="cpu")
++                cpu_dest = torch.tensor(destinations, dtype=torch.long, device="cpu")
++                cpu_src = torch.tensor(list(sources.values()), dtype=torch.long, device="cpu")
++                gpu_layers = cpu_layers.to(device)
++                gpu_dest = cpu_dest.to(device)
++                gpu_src = cpu_src.to(device)
++            else:
++                (cpu_layers, cpu_dest, cpu_src), (gpu_layers, gpu_dest, gpu_src) = prepared
+             logical = meta.physical_to_logical_map_cpu[cpu_layers, cpu_src]
++            gpu_logical = (logical.to(device) if prepared is None else
++                           meta.physical_to_logical_map[gpu_layers, gpu_src])
+             meta.physical_to_logical_map_cpu[cpu_layers, cpu_dest] = logical
+             cpu_inverse = meta.logical_to_all_physical_map_cpu
+             cpu_inverse[cpu_layers, logical.long(), 0] = cpu_dest.to(cpu_inverse.dtype)
+ 
+-            device = self.load.device
+-            gpu_layers = cpu_layers.to(device)
+-            gpu_dest = cpu_dest.to(device)
+-            gpu_logical = logical.to(device)
+             meta.physical_to_logical_map[gpu_layers, gpu_dest] = gpu_logical
+             gpu_inverse = meta.logical_to_all_physical_map
+             gpu_inverse[gpu_layers, gpu_logical.long(), 0] = gpu_dest.to(gpu_inverse.dtype)
+@@ -1333,7 +1372,6 @@ class PBOEPLBController:
+             if dispatch is not None:
+                 dispatch[gpu_layers, gpu_logical.long()] = gpu_dest.to(dispatch.dtype)
+             # Includes physical counts collected by the intervening forward.
+-            gpu_src = cpu_src.to(device)
+             self.load[gpu_layers, gpu_dest] = self.load[gpu_layers, gpu_src]
+             if self._padded_load is not None:
+                 self._padded_load[gpu_layers, gpu_dest] = self._padded_load[gpu_layers, gpu_src]
+@@ -1365,7 +1403,12 @@ class PBOEPLBController:
+                 raise RuntimeError(f"Migration diagnostic mapping audit failed: {reports}")
+             logger.info("[AERO-DIAGNOSTIC] published mapping audit passed")
+ 
+-        commit_s = time.perf_counter() - start
++        commit_end = time.perf_counter()
++        commit_s = commit_end - start
++        if ipc is not None and getattr(ipc, "profile", False) is True:
++            logger.info("[AERO-IPC-PROF] commit stage_ms=%.3f weight_commit_ms=%.3f metadata_ms=%.3f",
++                        1000*self._pending_begin_s, 1000*(weight_commit_end-start),
++                        1000*(commit_end-weight_commit_end))
+         self._prof_finalize_ns += int(commit_s * 1e9)
+         boundary_s = self._pending_begin_s + commit_s
+         self._cum_swap_s += boundary_s
+diff --git a/OEPLB/tests/test_async_swap_cuda.py b/OEPLB/tests/test_async_swap_cuda.py
+index 77e081a..e5072fe 100644
+--- a/OEPLB/tests/test_async_swap_cuda.py
++++ b/OEPLB/tests/test_async_swap_cuda.py
+@@ -101,6 +101,10 @@ class AsyncSwapCudaTest(unittest.TestCase):
+                 )
+             self.assertEqual((weights.data_ptr(), scales.data_ptr()), addresses)
+ 
++        def finish():
++            return executor.try_finish(force_wait=True,
++                reader_stream=foreground if executor.ipc.forward_event else None)
++
+         with torch.cuda.stream(foreground), torch.inference_mode():
+             inputs = torch.ones((columns, 1), dtype=weights.dtype, device=device)
+             mapping = original
+@@ -122,7 +126,7 @@ class AsyncSwapCudaTest(unittest.TestCase):
+                 old_layout_read = (weights @ inputs) * scales[:, 0, 0, None, None]
+                 if step == 1:
+                     with torch.cuda.nvtx.range("migration-commit"):
+-                        completed = executor.try_finish(force_wait=True)
++                        completed = finish()
+                 else:
+                     completed = executor.try_finish()
+                 voted = [None] * self.world
+@@ -132,13 +136,33 @@ class AsyncSwapCudaTest(unittest.TestCase):
+                     self.assertTrue(executor.busy)
+                     assert_payload(mapping)
+                     with torch.cuda.nvtx.range("migration-commit"):
+-                        completed = executor.try_finish(force_wait=True)
++                        completed = finish()
+                 self.assertEqual(completed, plan)
+                 torch.testing.assert_close(old_layout_read, before, rtol=0, atol=0)
+                 self.assertFalse(executor.busy)
+                 assert_payload(expected)
+                 mapping = expected
+             self.assertEqual(mapping, original)
++            if executor.ipc.reuse_ipc:
++                self.assertIsNotNone(executor.ipc.cached)
++                first_sizes = executor.ipc.cached_sizes
++                first_cache = executor.ipc.cached
++                # Switch to ranks that had no payload in the original plan,
++                # forcing the collective growth path and new peer mappings.
++                if self.world >= 4:
++                    more = [(0, 4), (1, 6)]
++                    for edges in (more, list(reversed(more))):
++                        plan, expected = make_plan(mapping, edges)
++                        self.assertTrue(executor.begin(plan))
++                        assert_payload(mapping)
++                        finish()
++                        assert_payload(expected)
++                        mapping = expected
++                    self.assertEqual(mapping, original)
++                    self.assertIsNot(executor.ipc.cached, first_cache)
++                    self.assertGreater(executor.ipc.cached_sizes[2], first_sizes[2])
++                executor.ipc.close_cache()
++                self.assertIsNone(executor.ipc.cached)
+ 
+             # Only participating ranks exceed the limit; all ranks should
+             # agree to skip before writing any live weights.
+diff --git a/OEPLB/tests/test_migration_boundary.py b/OEPLB/tests/test_migration_boundary.py
+index 3b5de44..f18bcaf 100644
+--- a/OEPLB/tests/test_migration_boundary.py
++++ b/OEPLB/tests/test_migration_boundary.py
+@@ -1,5 +1,6 @@
+ """CPU regressions for placement publication on the model worker."""
+ 
++from contextlib import nullcontext
+ from datetime import timedelta
+ from pathlib import Path
+ import sys
+@@ -12,7 +13,9 @@ import torch
+ import torch.distributed as dist
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+-from src.async_swapper import AsyncSwapExecutor, _IpcMigration, _tensor_digest, final_slot_sources
++from src.async_swapper import (
++    AsyncSwapExecutor, _IpcMigration, _StagingMemory, _prepare_indices, _tensor_digest, final_slot_sources,
++)
+ from src.controller import PBOEPLBController
+ from src.padding_work import PaddingWorkAccumulator
+ from src.rebalancer import SwapOp
+@@ -148,6 +151,135 @@ class MigrationBoundaryTest(unittest.TestCase):
+         raw, padded = ctrl._load_snapshot()
+         self.assertEqual((raw[1].sum().item(), padded[1].sum().item()), (52, 64))
+ 
++    def _mock_transport(self):
++        # Exercise real stage/install with an empty local payload, as on an idle rank.
++        ipc = self.executor.ipc = object.__new__(_IpcMigration)
++        self.executor.async_migration = True
++        ipc.device = ipc.rank = 0
++        ipc.cap, ipc.verify_bytes, ipc.prepare_indices = 256, False, True
++        ipc.cuda, ipc.stream = Mock(), Mock()
++        ipc.describe = Mock(return_value=(b"plan", [], [], 0))
++        ipc.gather = lambda value: [value]
++        return ipc
++
++    def test_prepared_indices_publish_once_including_intervening_counts(self):
++        ipc = self._mock_transport()
++        old = {key: val.data_ptr() for key, val in vars(self.meta).items()}
++        self.ctrl._padded_load = self.ctrl.load.clone() * 4
++
++        def prepare(moves, device):
++            self.assertEqual(device, torch.device("cuda", 0))
++            ipc.stream.record_event.assert_not_called()
++            return _prepare_indices(moves, torch.device("cpu"))
++
++        with patch("src.async_swapper.final_slot_sources", wraps=final_slot_sources) as compose, \
++                patch("src.controller.final_slot_sources", side_effect=AssertionError), \
++                patch("src.async_swapper._prepare_indices", side_effect=prepare), \
++                patch.object(torch.cuda, "current_stream"), patch.object(torch.cuda, "synchronize"), \
++                patch.object(torch.cuda, "stream", return_value=nullcontext()):
++            self.assertTrue(self.ctrl._issue_swap(self.plan))
++            torch.testing.assert_close(self.meta.physical_to_logical_map, self.mapping)
++            self.ctrl.load[1, 2] += 5
++            self.ctrl._padded_load[1, 2] += 8
++            self.ctrl.finish_pending_migration()
++            compose.assert_called_once_with(self.plan)
++        expected = torch.tensor([[0, 1, 2, 3], [3, 2, 0, 1]])
++        inverse = expected.argsort(dim=1)
++        for suffix in ("", "_cpu"):
++            torch.testing.assert_close(getattr(self.meta, "physical_to_logical_map" + suffix), expected)
++            reverse = getattr(self.meta, "logical_to_all_physical_map" + suffix)
++            torch.testing.assert_close(reverse[:, :, 0], inverse)
++        torch.testing.assert_close(self.meta.logical_to_rank_dispatch_physical_map, inverse)
++        self.assertEqual(old, {key: val.data_ptr() for key, val in vars(self.meta).items()})
++        self.assertEqual(self.ctrl.load[1].tolist(), [18, 12, 10, 11])
++        self.assertEqual(self.ctrl._padded_load[1].tolist(), [60, 48, 40, 44])
++
++    def test_index_preparation_failure_cannot_publish(self):
++        self._mock_transport()
++        with patch("src.async_swapper._prepare_indices", side_effect=RuntimeError("copy failed")), \
++                patch.object(torch.cuda, "current_stream"), \
++                patch.object(torch.cuda, "stream", return_value=nullcontext()), \
++                self.assertLogs("src.async_swapper", level="CRITICAL"):
++            self.assertTrue(self.ctrl._issue_swap(self.plan))
++        with self.assertRaisesRegex(RuntimeError, "before commit"):
++            self.ctrl.finish_pending_migration()
++        torch.testing.assert_close(self.meta.physical_to_logical_map, self.mapping)
++        self.assertEqual(self.ctrl.load[1].tolist(), [12, 10, 13, 11])
++
++    def test_bounded_cache_reuses_then_collectively_replaces(self):
++        ipc = object.__new__(_IpcMigration)
++        ipc.rank, ipc.reuse_ipc, ipc.profile = 0, True, False
++        ipc.cached = ipc.cached_sizes = None
++        first = _StagingMemory(11, {1: 21}, 'first')
++        second = _StagingMemory(12, {1: 22, 2: 23}, 'second')
++        ipc._allocate_staging = Mock(side_effect=[first, second, None])
++        ipc.release = Mock()
++        self.assertIs(ipc._acquire_staging((8, 16, 0), []), first)
++        ipc._allocate_staging.assert_called_once_with(8, {1})
++        self.assertIs(ipc._acquire_staging((4, 16, 0), []), first)
++        ipc.release.assert_not_called()
++        self.assertIs(ipc._acquire_staging((16, 8, 8), []), second)
++        ipc.release.assert_called_once_with(first.peers, first.pointer)
++        self.assertEqual(ipc.cached_sizes, (16, 16, 8))
++        ipc._allocate_staging.assert_called_with(16, {1, 2})
++        self.assertIsNone(ipc._acquire_staging((32, 8, 8), []))
++        ipc.release.assert_called_with(second.peers, second.pointer)
++        self.assertIsNone(ipc.cached)
++        self.assertIsNone(ipc.cached_sizes)
++
++    def test_geometric_reserve_is_capped_and_reuses_slack(self):
++        ipc=object.__new__(_IpcMigration)
++        ipc.rank,ipc.cap,ipc.reuse_ipc,ipc.profile,ipc.round_cache=0,17,True,False,True
++        ipc.cached=ipc.cached_sizes=None
++        first=_StagingMemory(1,{},None);second=_StagingMemory(2,{},None)
++        ipc._allocate_staging=Mock(side_effect=[first,second]);ipc.release=Mock()
++        self.assertIs(ipc._acquire_staging((9,0),[]),first)
++        self.assertEqual(ipc.cached_sizes,(16,0))
++        self.assertIs(ipc._acquire_staging((15,0),[]),first)
++        self.assertIs(ipc._acquire_staging((17,0),[]),second)
++        self.assertEqual(ipc.cached_sizes,(17,0))
++        ipc._allocate_staging.assert_called_with(17,set())
++
++    def test_reader_event_joins_stage_and_keeps_cross_rank_votes(self):
++        ipc=object.__new__(_IpcMigration)
++        ipc.device,ipc.reuse_ipc,ipc.profile=0,False,False
++        ipc.gather=Mock(side_effect=lambda value:[value]);ipc.release=Mock()
++        pending=SimpleNamespace(stage_error=None,done=Mock(),receives=[],expected_hashes=None,
++                               peers={},pointer=None,plan=self.plan)
++        stream=Mock()
++        with patch.object(torch.cuda,'synchronize') as device_sync, patch.object(torch.cuda,'current_stream'):
++            self.assertEqual(ipc.install(pending,reader_stream=stream),self.plan)
++            stream.wait_event.assert_called_once_with(pending.done)
++            stream.record_event.return_value.synchronize.assert_called_once_with()
++            pending.done.synchronize.assert_not_called()
++            device_sync.assert_not_called()
++        ipc.gather.assert_called_once_with(None)
++        ipc.release.assert_called_once_with({},None,None)
++
++    def test_guarded_reader_only_for_eager_qwen_normal_backend(self):
++        executor=self.executor
++        executor.async_migration=True
++        executor.ipc=SimpleNamespace(forward_event=True)
++        executor.model_runner.server_args=SimpleNamespace(disable_cuda_graph=True,
++             enable_two_batch_overlap=False,enable_single_batch_overlap=False,deepep_mode='normal',
++             moe_a2a_backend='deepep',moe_runner_backend='deep_gemm',pp_size=1)
++        device=torch.device('cuda',0)
++        with patch.object(torch.cuda,'is_current_stream_capturing',return_value=False),                 patch.object(torch.cuda,'current_stream') as current:
++            self.assertIs(executor.guarded_forward_stream(True,device),current.return_value)
++            self.assertIsNone(executor.guarded_forward_stream(False,device))
++            executor.model_runner.server_args.enable_two_batch_overlap=True
++            self.assertIsNone(executor.guarded_forward_stream(True,device))
++
++    def test_default_staging_does_not_cache(self):
++        ipc = object.__new__(_IpcMigration)
++        ipc.rank, ipc.reuse_ipc = 0, False
++        ipc._allocate_staging = Mock(return_value='fresh')
++        send = SimpleNamespace(peer=1)
++        self.assertEqual(ipc._acquire_staging((8,16), [send]), 'fresh')
++        self.assertEqual(ipc._acquire_staging((8,16), [send]), 'fresh')
++        self.assertEqual(ipc._allocate_staging.call_count, 2)
++        ipc._allocate_staging.assert_called_with(8, {1})
++
+     def test_one_peer_over_budget_skips_before_gpu_allocation(self):
+         transport = object.__new__(_IpcMigration)
+         transport.cap = 256

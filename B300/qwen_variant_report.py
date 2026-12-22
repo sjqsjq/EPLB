@@ -12,7 +12,7 @@ else:
 NUM = r'([\d.]+)'
 STAGE = re.compile(r'\[AERO-IPC-PROF\] stage rank=(\d+) describe_ms='+NUM+r' acquire_ms='+NUM+r' enqueue_ms='+NUM+r' requested=(\d+)')
 CACHE = re.compile(r'\[AERO-IPC-PROF\] (cache_hit|cache_allocate) rank=(\d+) requested=(\d+) capacity=(\d+)')
-INSTALL = re.compile(r'\[AERO-IPC-PROF\] install rank=(\d+) wait_ms='+NUM+r' install_ms='+NUM+r' rendezvous_ms='+NUM)
+INSTALL = re.compile(r'\[AERO-IPC-PROF\] install rank=(\d+) wait_ms='+NUM+r' install_ms='+NUM+r' rendezvous_ms='+NUM+r'(?: wait_mode=(event|device))?')
 COMMIT = re.compile(r'\[AERO-IPC-PROF\] commit stage_ms='+NUM+r' weight_commit_ms='+NUM+r' metadata_ms='+NUM)
 PLAN = re.compile(r'\[AERO-IPC-PROF\] plan window=(\d+) plan_ms='+NUM+r' pairs=(\d+)')
 
@@ -31,7 +31,7 @@ def profile(path, commits, reuse, events):
                 record['stage'].append((float(m[2]),float(m[3]),float(m[4]),int(m[5])))
             elif m:=INSTALL.search(line):
                 pb.check(rank==int(m[1]),'Install rank mismatch')
-                record['install'].append(tuple(map(float,m.groups()[1:])))
+                record['install'].append((*map(float,m.groups()[1:4]),m[5] or 'device'))
             elif m:=COMMIT.search(line):
                 record['commit'].append(tuple(map(float,m.groups())))
             elif m:=CACHE.search(line):
@@ -48,13 +48,13 @@ def profile(path, commits, reuse, events):
         pb.check(len(record['cache'])==(commits if reuse else 0),f'Rank {rank} cache profile mismatch')
         for i,window in enumerate(windows):
             describe,acquire,enqueue,requested=record['stage'][i]
-            wait,install,rendezvous=record['install'][i]
+            wait,install,rendezvous,wait_mode=record['install'][i]
             begin,weight,metadata=record['commit'][i]
             cache,cache_requested,capacity=record['cache'][i] if reuse else ('disabled',requested,requested)
             pb.check(cache_requested==requested and capacity>=requested,'Cache capacity mismatch')
             result.append(dict(rank=rank,window=window,describe_ms=describe,acquire_ms=acquire,enqueue_ms=enqueue,
                 requested_bytes=requested,cache_event=cache,allocated_staging_bytes=capacity,
-                wait_ms=wait,install_ms=install,rendezvous_ms=rendezvous,stage_host_ms=begin,
+                wait_ms=wait,install_ms=install,rendezvous_ms=rendezvous,wait_mode=wait_mode,stage_host_ms=begin,
                 weight_commit_host_ms=weight,metadata_host_ms=metadata))
     pb.check(plans and all(any(r['rank']==rank and r['window']==window for r in plans)
                            for rank in range(8) for window in windows),'Missing planning profiles')

@@ -15,12 +15,16 @@ else:
 
 original = extension.original
 run, pb, export = extension.run, extension.pb, extension.export
-FLAGS = {'off': ('0','0','0'), 'indices': ('1','0','0'), 'reuse': ('1','1','0'), 'audit': ('1','1','1')}
+FLAGS = {'off': ('0','0','0','0','0'), 'indices': ('1','0','0','0','0'),
+         'reuse': ('1','1','0','0','0'), 'audit': ('1','1','1','0','0'),
+         'round': ('1','1','0','1','0'), 'event': ('1','1','0','1','1'),
+         'event-audit': ('1','1','1','1','1')}
 
 
 def variant_flags(name):
     values=FLAGS[name]
-    return dict(zip(('AERO_PREPARE_INDICES','AERO_REUSE_IPC','AERO_VERIFY_MIGRATION_BYTES'),values),
+    return dict(zip(('AERO_PREPARE_INDICES','AERO_REUSE_IPC','AERO_VERIFY_MIGRATION_BYTES',
+                     'AERO_IPC_CACHE_ROUND','AERO_FORWARD_EVENT'),values),
                 AERO_PROFILE_MIGRATION='1')
 
 
@@ -95,7 +99,7 @@ def launch(args):
         pb.verify_service(path,row,concurrency=args.concurrency)
         events=pb.timings(path,row)
         matched=output_agreement(item,control,events,reference_events)
-        if args.variant=='audit':
+        if flags['AERO_VERIFY_MIGRATION_BYTES']=='1':
             audit_bytes(path,row['commits'])
         run.event(folder,'checked',trial=job.key,variant=args.variant,matched=matched,requests=8192,
                   req_s=row['requests_per_s'],commits=row['commits'],drain_gap_ms=row['drain_gap_ms'])

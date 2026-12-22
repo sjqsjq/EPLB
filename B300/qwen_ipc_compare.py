@@ -19,9 +19,14 @@ def compare(off,on,off_report,on_report,out):
     baseline=run.read(off/'variant.json'); treatment=run.read(on/'variant.json')
     pb.check(baseline['concurrency']==treatment['concurrency'] and baseline['patch_sha256']==treatment['patch_sha256'],
              'Variant patch/concurrency mismatch')
-    pb.check(baseline['flags']['AERO_VERIFY_MIGRATION_BYTES']==treatment['flags']['AERO_VERIFY_MIGRATION_BYTES']=='0' and
-             baseline['flags']['AERO_REUSE_IPC']=='0' and treatment['flags']['AERO_REUSE_IPC']=='1',
-             'Expected timed flags-off and reuse variants')
+    old_flags,new_flags=baseline['flags'],treatment['flags']
+    reuse_pair=(old_flags['AERO_REUSE_IPC']=='0' and new_flags['AERO_REUSE_IPC']=='1')
+    event_pair=(old_flags['AERO_REUSE_IPC']==new_flags['AERO_REUSE_IPC']=='1' and
+                old_flags.get('AERO_IPC_CACHE_ROUND')==new_flags.get('AERO_IPC_CACHE_ROUND')=='1' and
+                old_flags.get('AERO_FORWARD_EVENT')=='0' and new_flags.get('AERO_FORWARD_EVENT')=='1')
+    pb.check(old_flags['AERO_VERIFY_MIGRATION_BYTES']==new_flags['AERO_VERIFY_MIGRATION_BYTES']=='0' and
+             (reuse_pair or event_pair),'Expected matched timed reuse or reader-event comparison')
+    old_label,new_label=('round','event') if event_pair else ('off','reuse')
     results=[]; timelines=[]
     for folder in (off,on):
         path=folder/'runs/prefill-prover_book-01-aero'
@@ -45,16 +50,17 @@ def compare(off,on,off_report,on_report,out):
         count=sum(a==b for a,b in zip(results[0][0][1][lo:hi],results[1][0][1][lo:hi]))
         row=dict(domain=domain,requests=int(old['requests']),matching_outputs=count)
         for name in ('requests_per_s','mean_ttft_ms','p50_ttft_ms','p90_ttft_ms','p95_ttft_ms','p99_ttft_ms'):
-            a,b=float(old[name]),float(new[name]); row.update({f'off_{name}':a,f'reuse_{name}':b,f'change_pct_{name}':100*(b/a-1)})
+            a,b=float(old[name]),float(new[name]); row.update({f'{old_label}_{name}':a,f'{new_label}_{name}':b,f'change_pct_{name}':100*(b/a-1)})
         rows.append(row)
     phases=[]
-    for mode,folder in (('off',off_report),('reuse',on_report)):
+    for mode,folder in ((old_label,off_report),(new_label,on_report)):
         profile=load_csv(folder/'profile.csv')
         for rank in range(8):
             records=[r for r in profile if int(r['rank'])==rank]
             pb.check(records,'Missing rank profile')
             aggregate=dict(mode=mode,rank=rank,transactions=len(records),
                 cache_hits=sum(r['cache_event']=='cache_hit' for r in records),
+                event_waits=sum(r.get('wait_mode')=='event' for r in records),
                 max_requested_bytes=max(int(r['requested_bytes']) for r in records),
                 max_allocated_staging_bytes=max(int(r['allocated_staging_bytes']) for r in records))
             for field in ('describe_ms','acquire_ms','enqueue_ms','wait_ms','install_ms','rendezvous_ms','stage_host_ms','weight_commit_host_ms','metadata_host_ms'):
@@ -65,11 +71,11 @@ def compare(off,on,off_report,on_report,out):
     pb.save(out/'summary.csv',list(rows[0]),rows)
     pb.save(out/'profile.csv',list(phases[0]),phases)
     (out/'provenance.md').write_text('\n'.join([
-        f'# C{baseline["concurrency"]} same-patch flags-off versus IPC reuse + prepared indices','',
+        f'# C{baseline["concurrency"]} same-patch {old_label} versus {new_label}','',
         f'Revision `{results[0][0][0]["code_sha"]}`; isolated patch `{baseline["patch_sha256"]}`; frozen workload verified in exact order.',
-        f'Off flags `{baseline["flags"]}`; reuse flags `{treatment["flags"]}`.',
+        f'{old_label} flags `{baseline["flags"]}`; {new_label} flags `{treatment["flags"]}`.',
         f'Exact single-token agreement {matched}/8192. Original Identity agreement checked separately in per-arm reports.',
-        f'Actual recorded (window,pairs) sequences: off {timelines[0]}, reuse {timelines[1]}.',
+        f'Actual recorded (window,pairs) sequences: {old_label} {timelines[0]}, {new_label} {timelines[1]}.',
         'Matching counts alone do not establish identical expert permutations, batch composition, or migration causality. The primary comparisons are end-to-end.',
         'All timing rows include full stream, domains and fixed first-768/remaining-3328 cohorts. Cohort spans may overlap; full stream is primary.',
         'Profile totals/means are per-rank host timings; stage allocation bytes are staging reservation, and wait includes cross-rank rendezvous. Byte-check diagnostic time excluded.',
