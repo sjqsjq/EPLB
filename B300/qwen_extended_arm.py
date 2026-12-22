@@ -5,9 +5,9 @@ from pathlib import Path
 import statistics
 
 if __package__:
-    from . import export, qwen_prover_book_capacity as capacity, qwen_prover_book_report as pb
+    from . import export, qwen_prover_book_capacity as capacity, qwen_prover_book_report as pb, qwen_gpu_telemetry as telemetry
 else:
-    import export, qwen_prover_book_capacity as capacity, qwen_prover_book_report as pb
+    import export, qwen_prover_book_capacity as capacity, qwen_prover_book_report as pb, qwen_gpu_telemetry as telemetry
 
 
 def report(folder, out, method, concurrency, *, identity_folder=None, early_cohorts=False, verify=pb.verify_service):
@@ -47,6 +47,9 @@ def report(folder, out, method, concurrency, *, identity_folder=None, early_coho
         kv,ranks=capacity.read_arm(path,method,concurrency=concurrency,verify=verify)
     except ValueError as exc:
         error=str(exc)
+    metadata=pb.run.read(path/'summary.json')
+    gpu_samples=(telemetry.summarize(folder.parent/'gpu_samples.jsonl',metadata['start_unix_ns'],metadata['end_unix_ns'])
+                 if metadata.get('start_unix_ns') and metadata.get('end_unix_ns') else [])
     windows=list(dict(zip(export.WINDOW_FIELDS,w)) for w in export.window_rows(path,row))
     trace=pb.timeline(path,events,row) if row['commits'] else []
     out.mkdir(parents=True,exist_ok=False)
@@ -58,6 +61,8 @@ def report(folder, out, method, concurrency, *, identity_folder=None, early_coho
         pb.save(out/'windows.csv',export.WINDOW_FIELDS,windows)
     if trace:
         pb.save(out/'events.csv',list(trace[0]),trace)
+    if gpu_samples:
+        pb.save(out/'telemetry.csv',list(gpu_samples[0]),gpu_samples)
     if kv:
         pb.save(out/'kv.csv',list(kv),[kv])
         pb.save(out/'kv_ranks.csv',list(ranks[0]),ranks)
@@ -74,6 +79,7 @@ def report(folder, out, method, concurrency, *, identity_folder=None, early_coho
         'The first 768/remaining 3328 cohorts are disjoint by send order, but their timing spans may overlap.' if early_cohorts else '',
         'Capacity data are from logged KV allocation and sampled queue metrics; staging cap and logged weight load memory are distinct from measured staging high water and parameter bytes.',
         f'KV audit: {error or "passed"}. Raw logs and request records remain local.',
+        f'GPU monitor: {gpu_samples[0]["samples"]} interval-aligned NVML samples per rank. Sampled utilization and memory are not continuous high-water or saturation evidence.' if gpu_samples else 'No interval-aligned GPU utilization samples available for this arm.',
         'Output mismatches, if present, are retained as diagnostic evidence and invalidate performance claims for that pair.', '',
     ]))
     return row,comparison,kv,error
