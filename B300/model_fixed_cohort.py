@@ -437,39 +437,6 @@ def prepare_formal(root, private, mid):
     return folder
 
 
-def static_profile(private, mid, domain):
-    """Use actual earlier switch-capture counts, excluding any boundary-crossing forward."""
-    from model_replay_costs import CAPTURES
-    import numpy as np
-    spec=MODEL_SPECS[mid]
-    path=private/CAPTURES[mid]/'routes.jsonl'
-    counts=np.zeros((spec.layers,spec.experts),dtype=np.int64)
-    cumulative=0; used=0; tokens=0; omitted=0
-    with path.open() as fp:
-        meta=json.loads(next(fp))
-        if meta['model_id']!=mid:raise ValueError('Wrong static calibration capture')
-        for line in fp:
-            row=json.loads(line);amount=row['tokens'];first=cumulative//(512*1024);last=(cumulative+amount-1)//(512*1024)
-            cumulative+=amount
-            if first!=last:
-                omitted+=1;continue
-            selected='prover' if first%2==0 else 'book'
-            if selected==domain:
-                values=np.asarray(row['counts'],dtype=np.int64)
-                if values.shape!=(spec.moe_layers,spec.experts) or not np.all(values.sum(axis=1)==amount*spec.top_k):
-                    raise ValueError('Invalid held-out trace count')
-                counts[spec.dense_layers:]+=values;used+=1;tokens+=amount
-    if cumulative!=2048*1024 or not used or np.any(counts[spec.dense_layers:].sum(axis=1)==0):
-        raise ValueError('Incomplete earlier four-phase calibration capture')
-    output=private/f'{mid}-fixed-formal-input-01'/f'{domain}-native-static-profile.json'
-    output.parent.mkdir(exist_ok=True)
-    run.write(output,dict(logical_count=counts.tolist()))
-    metadata=dict(source_capture=CAPTURES[mid],trace_sha256=run.sha(path),actual_forward_count=used,
-                  actual_input_tokens=tokens,omitted_boundary_forwards=omitted,profile_sha256=run.sha(output))
-    run.write(output.with_suffix('.metadata.json'),metadata)
-    return output,metadata
-
-
 def formal_arm(args, folder, domain, arm, stream, end):
     dest=folder/f'{domain}-{arm}';dest.mkdir()
     private=(args.root/'private').resolve()
@@ -477,7 +444,12 @@ def formal_arm(args, folder, domain, arm, stream, end):
              private/'v3-native-gather-runtime/python' if args.model=='v3' else args.root/'runtime/modern-aero')
     model,cmd,flags=server_args(args.root,args.model,arm,args.port,False,runtime,args.reduction)
     if arm=='static':
-        profile,metadata=static_profile(private,args.model,domain)
+        independent=private/f'{args.model}-independent-calibration-01'/f'{domain}-profile.json'
+        if not independent.is_file():
+            raise RuntimeError('Independent disjoint calibration is not yet available')
+        profile=independent;metadata=run.read(independent.with_suffix('.metadata.json'))
+        if metadata.get('disjoint_from_test') is not True or metadata.get('profile_sha256')!=run.sha(profile):
+            raise RuntimeError('Independent calibration disjointness or digest proof missing')
         if '--ep-num-redundant-experts' in cmd:cmd[cmd.index('--ep-num-redundant-experts')+1]='16'
         else:cmd+=['--ep-num-redundant-experts','16']
         cmd+=['--init-expert-location',str(profile)]
