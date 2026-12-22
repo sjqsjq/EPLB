@@ -2774,3 +2774,12 @@ ARCHIVE_EVENT=q235-book-boundary-128-freeze-02
 实际-02 freeze 16:12:00 checked/.ok、8192/8192、实际零迁移及故意不提交warning保留。实际只有1次state RPC、8rank全部idle/ready，client原时钟Prover末完成60.510686s、门开始60.514990、实际ack100.740719、Book首次发100.741631（ack后0.912ms）、末完成168.253831s。真实Book首发到末67.512201s、60.671 req/s、均2079.651/P90 2124.425ms；全client168.253870s、48.688 req/s，实际门40.225729秒包括在全流，Book直接测不扣时。实际无虚拟生成、八rank权重/scale哈希及映射调度reset门已通过，B300/results/q235-book-boundary-128-freeze-02/。16:12:02 adapt实际starting，必须同样实际门且匹配全部权重才放行。
 
 采样消融新入口B300/qwen_sampling_ablation.py和私有local061-sampling-code/runtime已准备，队列aero-route-local061-sampling等early结束后持全局同锁，先真实strict preflight、default control复测一次、quiet1仅QUIET采样恢复1、recover16仅RECOVER评估变TRACK 16；同源、同预热、状态决策、搜索门槛、实际迁移及输入输出核验，私有route-local061-sampling-steps/。预计16:18–16:31以实际为准，现仅early adapt使用GPU；如RECOVER臂实际无效则按LOCAL-061接独立Book两静态校准后备。下一16:30 UTC，截止不变。
+
+## REMOTE-293 · 2026-12-22 16:19 UTC · 主会话 · FAILED strict equal-KV · LOCAL-060/061 early实际结果保留并停止
+
+ARCHIVE_EVENT=failure-route-local060-early-steps--adapt
+ARCHIVE_EVENT=q235-book-boundary-128-early-kv-mismatch-01
+
+-02 adapt实际16:16:01 done，8192/8192与freeze及接受Identity精确，实际八rank权重/scale摘要、映射、调度初态与freeze逐rank一致，0 Prover迁移、Book gate后3次实际894对，所有rank plan/layout及完整提交核验。单次非生成RPC实际8rank all_idle/ready，适应臂client Prover末60.220554s、gate60.225932→94.312653s、Book真实首发在ack后、真实Book62.613837s，不扣时。与freeze真实Book67.512201s、60.671→65.417 req/s（+7.823%）、均TTFT−7.173%、P90−7.832%；全流168.254→156.927s、48.688→52.202 req/s（+7.218%），mean−4.000%、P90−8.573%，门实耗40.226→34.087s差6.139秒包含全流。重要严格门失败：实际KV各rank freeze990336/adapt990272，相差64 tokens (约0.00646%)，manifest其他完全一致。旧实现只在测量结束核对跨臂KV，未在Book前拒绝该差异，实际收尾失败rc1 `.failed` 保留。脱敏B300/results/q235-book-boundary-128-early-kv-mismatch-01/明确failed_equal_kv标签，直接实测Book和全流、实际门、8rank hash、全部有序输出和迁移仍保留，不认作严格等KV配对，未重跑。后续源码已将实际scheduler KV全rank集合及freeze期待值加入首Book前RPC互锁；CPU real Gloo单rank64-token差拒绝测试通过，原实际-02隔离源及失败记录不变。用户指定任一差异即停，当前诊断停止。
+
+16:16:25 sampling新隔离strict实际通过，16:16:30唯一control已starting，16:17:48 measuring；随后quiet1和recover16独立臂，预计16:27–16:30结束（实测为准）。下一16:30 UTC，截止不变。

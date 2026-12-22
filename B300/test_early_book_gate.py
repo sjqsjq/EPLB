@@ -39,11 +39,20 @@ def worker(rank, directory):
         (root/'marker').touch()
     dist.barrier()
     obj=SimpleNamespace(tp_worker=SimpleNamespace(model_runner=SimpleNamespace(pb_oeplb_controller=Controller())),
-         _is_no_request=lambda:rank!=3,waiting_queue=[],chunked_req=None,grammar_queue=[],offload_tags=[])
+         _is_no_request=lambda:rank!=3,max_total_num_tokens=990336,waiting_queue=[],chunked_req=None,grammar_queue=[],offload_tags=[])
     first=ns['rpc'](obj)['aero_diagnostic_book_gate']
     assert not first['ready'] and not first['all_idle']
     obj._is_no_request=lambda:True
-    second=ns['rpc'](obj)['aero_diagnostic_book_gate']
+    with patch.dict(os.environ,{'AERO_DIAG_EXPECTED_KV_TOKENS':'990336'}):
+        obj.max_total_num_tokens=990272 if rank==5 else 990336
+        try:
+            ns['rpc'](obj)
+        except RuntimeError:
+            assert not obj.tp_worker.model_runner.pb_oeplb_controller._diag_book_started
+        else:
+            raise AssertionError('unequal KV reached Book gate')
+        obj.max_total_num_tokens=990336
+        second=ns['rpc'](obj)['aero_diagnostic_book_gate']
     assert second['rank']==rank and second['ready'] and second['all_idle']
     dist.destroy_process_group()
 

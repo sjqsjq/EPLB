@@ -16,6 +16,11 @@ CONTROL = '''        controller = self.tp_worker.model_runner.pb_oeplb_controlle
             if len(idle) != controller.ep_size:
                 raise RuntimeError("Diagnostic idle rank inventory incomplete")
             if all(idle) and not controller._diag_book_started:
+                capacities = controller.async_executor.ipc.gather(int(self.max_total_num_tokens))
+                expected = os.getenv("AERO_DIAG_EXPECTED_KV_TOKENS")
+                if (len(capacities) != controller.ep_size or len(set(capacities)) != 1 or
+                        (expected is not None and any(k != int(expected) for k in capacities))):
+                    raise RuntimeError("Diagnostic Book KV capacity differs before submission")
                 controller._diagnostic_book_boundary(None)
             diagnostic = dict(rank=controller._rank, ready=controller._diag_book_started,
                               all_idle=all(idle))

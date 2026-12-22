@@ -49,6 +49,10 @@ def main(args):
                  AERO_DIAG_LAYOUT_SHA256=LAYOUT_SHA,AERO_DIAG_WEIGHT_FILE=str(expected_weights),AERO_DIAG_ROUTES_FILE=str(routes))
     if args.early:
         flags['AERO_DIAG_EARLY_GATE']='1'
+        if args.mode=='adapt':
+            previous=run.read(parent/'checked.json')['startup_kv']
+            pb.check(len(previous)==8 and len(set(previous))==1,'Invalid frozen KV reference')
+            flags['AERO_DIAG_EXPECTED_KV_TOKENS']=str(previous[0])
     os.environ.update(flags)
     job=replace(original.trial('aero'),suite='confirm')
     path=folder/'runs'/job.key
