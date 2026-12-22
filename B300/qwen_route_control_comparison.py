@@ -9,21 +9,30 @@ from qwen_extended_variant import output_agreement
 from qwen_prover_book_report import check, engine, export, run, save, timings, timeline
 
 GROUPS={'fixed':('prepared','fixed16','fixed32','fixed64'),
-        'metric':('padded','raw'), 'calibrated':('prepared','datafore','moetuner')}
+        'metric':('padded','raw'), 'calibrated':('prepared','datafore','moetuner'),
+        'sampling':('sampling-control','quiet1','recover16')}
 
 
 def folder_name(arm):
-    return 'q235-prover-book-256-ipc-round-late-prepare-8' if arm=='prepared' else f'q235-prover-book-256-{arm}'
+    if arm=='prepared':
+        return 'q235-prover-book-256-ipc-round-late-prepare-8'
+    if arm in ('sampling-control','quiet1','recover16'):
+        return 'q235-prover-book-256-sampling-'+arm.removeprefix('sampling-')
+    return f'q235-prover-book-256-{arm}'
 
 
 def report(private,results,out,group):
     raw={}; events={}; manifests={}; summaries=[]; schedules=[]; windows=[]; commits=[]
     for arm in GROUPS[group]:
-        label=folder_name(arm);folder=private/label;method='aero' if arm=='prepared' else method_for(arm)
+        label=folder_name(arm);folder=private/label;method='aero' if arm=='prepared' or group=='sampling' else method_for(arm)
         path=folder/'runs'/f'prefill-prover_book-01-{method}'
         raw[arm]=export.read_run(path/'done.json');row=raw[arm][0]
         verify_service(path,row,concurrency=256)
-        if arm!='prepared':verify_control(path,arm,row)
+        if group=='sampling':
+            from qwen_sampling_ablation import verify_control as verify_sampling
+            import qwen_prover_book_report as pb
+            verify_sampling(path,arm.removeprefix('sampling-'),pb)
+        elif arm!='prepared':verify_control(path,arm,row)
         events[arm]=timings(path,row);manifests[arm]=run.read(folder/'manifest.json')
         with (results/label/'segments.csv').open() as f:
             for r in csv.DictReader(f):
@@ -33,9 +42,12 @@ def report(private,results,out,group):
         with (results/label/'kv.csv').open() as f:
             kv,=csv.DictReader(f)
         schedules.append(dict(arm=arm,kv_tokens=kv['min_kv_pool_tokens'],**{k:row[k] for k in ('windows','sampled_forwards','searches','candidate_checks','planned_pairs','issued_plans','commits','committed_pairs','staging_skips','host_ms','warning_count','migration_outcome')}))
+        if group=='sampling':
+            schedules[-1].update(QUIET=row['QUIET'],TRACK=row['TRACK'],RECOVER=row['RECOVER'])
         if not row['windows']:
             continue
         trace=timeline(path,events[arm],row); issued={r['window'] for r in trace if r['event']=='issue'}; complete={r['window'] for r in trace if r['event']=='commit'}
+        prior_state='TRACK'
         for values in export.window_rows(path,row):
             r=dict(zip(export.WINDOW_FIELDS,values));w=r['window']
             if w in complete: reason='committed'
@@ -48,6 +60,9 @@ def report(private,results,out,group):
                 reason='low_headroom'
             else: reason='no_search_counter_scheduler_or_eligibility_gate'
             windows.append(dict(arm=arm,window=w,samples=r['samples'],state=r['next_state'],headroom=r['headroom'],checks=r['checks'],steps=r['steps'],planned_pairs=r['planned_pairs'],reason=reason))
+            if group=='sampling':
+                windows[-1]['prior_state']=prior_state
+            prior_state=r['next_state']
         origin=run.read(path/'summary.json')['start_unix_ns']/1e9;book=events[arm][4096][0]
         ranks={r:[] for r in range(8)}
         for line in (path/'server.log').open(errors='replace'):
@@ -71,8 +86,9 @@ def report(private,results,out,group):
     for arm in GROUPS[group][1:]:
         # Prepared/padded is the numerator in every comparison.
         for domain in (r['domain'] for r in summaries if r['arm']==ref):
-            a,b=lookup[ref,domain],lookup[arm,domain]
-            row=dict(arm=ref,baseline=arm,domain=domain,matching_outputs=a['matching_outputs'])
+            numerator,denominator=(arm,ref) if group=='sampling' else (ref,arm)
+            a,b=lookup[numerator,domain],lookup[denominator,domain]
+            row=dict(arm=numerator,baseline=denominator,domain=domain,matching_outputs=a['matching_outputs'])
             for key in ('req_s','mean_ttft_ms','p90_ttft_ms'):
                 row[key+'_change_pct']=100*(float(a[key])/float(b[key])-1)
             pairs.append(row)
