@@ -3207,3 +3207,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-03
 18:40:50 V3 03真迁移重构完成，四臂均85/85 atomic及完整八rank实际global成员相同、680/680有序输出精确；实际4提交1130对全下发完成、73采样4搜索1155候选检查、零暂存跳过、每rank4字节/4映射审核共8852实际张量，72 trace rank/cohort无activation或逻辑route/weight差。门槛实际gate=true，旧manifest及resume-source核验通过。B300/results/v3-fixed-cohort-03/完整脱敏。与04真实原生路径46条差异相比，此固定批次的重构结果精确恢复；不将诊断计时充正式收益。实际同一起点blocked/aero四真实提交后确定位置区间lead首尾分别−8662.637→−9280.912、−12150.283→−7714.765、−10615.874→−9064.259、−13903.083→−14202.658ms，存fixed-commit-progress.csv，重型byte/trace开销实际计入、仅诊断；旧identity/repeat连续clock缺口明确留空。
 
 18:40:54已实际进入独立正式 Prover 4096×1024/1 C128 EP8 native Identity starting，私有同组prover-identity/server.log；后独立同栈repeat、实际AERO、可用原生动态及新独立校准后原生static，再Book同口径。正式计时不启用重型诊断hook，严格完整有序输出、native serial probes及真实全rank提交、原生动态更新验收；若正式batch调度导致差异，原结果保留并不晋级。18:37:47已安全重启scheduler，修复handoff旧gate的误触发检测，保留18:30 slot998869实际验收，下一19:00 UTC。
+
+## REMOTE-351 · 2026-12-22 18:44 UTC · 主会话 · DONE/RUNNING · V3 独立Prover正式原生Identity
+
+ARCHIVE_EVENT=v3-fixed-formal-03-prover-identity
+
+18:42:14 measuring、18:43:18实际done。冻结独立4096×1024/1 C128 EP8，4096完整、4前后serial probes精确、零错误/零迁移，真实计时54.514s，75.137 req/s，mean TTFT1679.002ms，P90 1710.851ms，八rank实际KV1767296。新独立形式化审核已核完整有序请求、真实源/模型及各rank容量，B300/results/v3-fixed-formal-03-prover-identity/。18:43:21同栈原始rank repeat正式starting，随后实际AERO，需核全4096对原生及两阶段探针、真实提交。此前固定诊断通过不预先判正式性能。下一19:00 UTC。
