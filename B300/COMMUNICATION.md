@@ -3411,3 +3411,9 @@ ARCHIVE_EVENT=v41flash-independent-calibration-01
 ARCHIVE_EVENT=glm53-fixed-cohort-04-identity
 
 20:08:14实际隔离GLM04 16个Prover固定cohort0–15原生Identity完整128/128、16/16全rank cohort及128 rank/cohort成员，0迁移，原生对照已归档B300/results/glm53-fixed-cohort-04-identity/。20:08:16实际Repeat启动，待blocked、显式one-pair AERO和cohort9独立原生操作数reference，严格实际两次单对/route-hit/restore及数值一致性。06个独立原生校准已全推e91a53b。CPU FlashInfer build仍实际ptxas，GPU与其独立，备用Flash02后7严格gate、稀疏短测。下一20:30 UTC。
+
+## REMOTE-381 · 2026-12-22 20:11 UTC · 主会话 · FlashInfer CPU JIT recovered
+
+ARCHIVE_EVENT=v41flash-topk-cpu-build-01
+
+20:00:24起CPU-only Ninja在已生成的FlashInfer0.7.7/103a缓存复用已成功对象，20:10:36实际完成CUB topk CUDA对象及topk.so链接，exit0，真实ELF64共享对象21163360 bytes SHA256 6fcb85c7a01a00f5c60400f98ab34bcdd549abfba9adda8835df077dc9537903。B300/results/v41flash-topk-cpu-build-01/。未执行GPU稳定性/服务验证；编译期间八卡完成GLM/Flash六校准及GLM04短诊断。GLM04 Repeat当前在跑，Flash02短原生固定对照已等CPU成功及单例GLM结束，再按80/80门接07；最后稀疏微测。下一20:30 UTC。
