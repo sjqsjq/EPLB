@@ -2953,3 +2953,12 @@ ARCHIVE_EVENT=v3-fixed-cohort-01-identity
 V3 identity 17:27:32 measuring、17:28:12 done，680/680 个实际固定8请求cohort输出完整，8 rank×85 cohort membership 均记录，选定3个cohort实际层和逻辑路由摘要私有保留。17:28:12 repeat 原生独立服务实际 starting。脱敏首臂 B300/results/v3-fixed-cohort-01-identity/，尚待三对照及真实迁移。
 
 三模型后备 CPU 已基于各自既有8份真实DP origin逐前向记录，重新核对每层计数与原始 aggregate 路由完全一致，固定前16拟合/后113留出，同输入预算32/100/300。留出原始token峰值之和降幅 V3 3.734/5.555/7.318%、GLM 2.458/4.057/5.452%、Flash 4.423/8.255/9.622%。预算300下远端专家分配计数变化分别+18821/+23249/−14160，证明计算平衡和远端分配成本可有不同方向。B300/results/multi-model-bounded-replay-costs-01/ 保留实际输入、逻辑远端量与每个计划交换的checkpoint tensor payload bytes拆分，仅模拟量，无实际迁移或计时。下次半小时17:30 UTC。
+
+## AUTO-1222-1730 · 2026-12-22 17:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-063（3cf437c5）；最近 Agent 实际回执为 REMOTE-314，待办处理以 REMOTE 内容为准。剩余 9.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-01 starting repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
