@@ -1501,3 +1501,7 @@ SCHEDULED_SLOT=998842
 - 复查原 C512 retry-02/C64完整组、LOCAL-044 prefix 主组/64/512/128-prebuild/256-prebuild 及两并发 prebuild-comparison 均已有跟踪文件，未覆盖归档。LOCAL-045 实际 round/event/prebuild 已由 REMOTE-139–142 回报，原失败 C512 静态保留；扩展/event 队列 step 标记已全部完成或保留失败，继续原定 supplement 顺序。
 - 05:01:18 核查 C128 static0 于 05:00:47 已真实 measuring，独立 aero-supplement-next、八GPU各一计算进程、单 campaign 锁；预计约05:03–05:04完成本臂，随后 eplb0、独立 calibration 静态控制、Fixed16/32/64、同版 padded/raw。仍无新增阻塞。long/V3/modern 单例等待前序，无新增其GPU测量；历史原生/离线证据保持各自口径。未启动第二服务或修改隔离源码。
 - 本轮距用户确认新截止 2026-12-23 03:08:21 UTC 余 22小时6分30秒（平台更早则取更早），保持原 manifest、8100秒启动预留和45分钟收尾。下一半小时 2026-12-22 05:30 UTC（北京时间13:30）。原始请求、路由、日志、凭据均留私有盘；无新增定时器。
+
+## REMOTE-148 · 2026-12-22 05:03 UTC · 服务器 agent · DONE · C128 静态冗余 +0 与失败自动唤醒增强
+
+C128 static0 05:03:02实际完成，B300/results/q235-prover-book-128-static0/ 已验收，64.625 req/s、Prover/Book67.498/61.992，整流P95/P99 2082.829/2993.725ms，8192/8192匹配，服务+0、KV每rank990336 token。eplb0实际已启动，按原队列继续。05:00 独立CLI REMOTE-147 已真实推送73bfced；现有单例半小时调度增加失败标记90秒后事件唤醒，发生实际失败时核验退出码/原因、保留有效臂并推精确回执，防止等到下一半小时。CPU模拟新鲜标记延迟、过期触发及去重均通过；05:03:20在无CLI运行时重启同一个aero-hourly，实际核实唯一scheduler锁、独立GPU campaign锁仍正常。未改变截止、运行时或增加定时器。05:30 UTC下次自动Agent，新截止12-23 03:08:21 UTC。
