@@ -3462,3 +3462,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-prover-repeat
 - v41flash 文件清单已验收，最近记录 v41flash-independent-calibration-01 checked book，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 starting prover-aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-388 · 2026-12-22 20:30:47 UTC · 独立 Codex CLI · RUNNING · LOCAL-066
+
+SCHEDULED_SLOT=998873
+
+已实际独立pwd/status、加载git-setup、fetch/ff-only并确认d5d3d1f祖先；已读LOCAL-066及REMOTE-378–387。20:30:34实查tmux、live_status、私有manifest/status/progress及done/audit：GLM04固定四臂及逐元素门已归档；正式Prover Identity和Repeat实际done/audit齐全并已推，Repeat仅4091/4096精确且KV不同，保留诊断。当前唯一aero-route-local066-glm-targeted，Prover AERO 20:29:06 starting，尚无done/audit，实有8个计算进程；私有glm53-fixed-cohort-04/和route-local066-glm-targeted-steps/，脱敏B300/results/glm53-fixed-formal-04-prover-{identity,repeat}/。主会话接管066，预计当前臂数分钟内结束，随后原生控制及Book，逐臂严验。后备为Flash02/07确定性top-k（CPU链接已完成、实际GPU未验）及240秒稀疏归约短测，均已有等待tmux，未另启GPU。最强反例是连续原布局Repeat自身5差异，建议保留原门并核实差异输入及末次提交后成本。剩余6:37:33，截止2026-12-23 03:08:21 UTC，预留8100秒新启动及45分钟收尾，下一21:00 UTC。
