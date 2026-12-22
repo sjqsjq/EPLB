@@ -2178,3 +2178,9 @@ SCHEDULED_SLOT=998853
 - 实际pwd为本次授权独立检出 agent-checkouts/998853-1797935410660579923，B300干净，加载git-setup.sh，fetch origin B300并ff-only至1bb651a，d5d3d1f祖先通过。已读AGENTS、EXTENSION、LOCAL-054/055/056、REMOTE-216–218及AUTO-1222-1030；主会话已接管上述LOCAL，暂无更新LOCAL。已完成CPU交集/crossings/preclient归档 B300/results/q235-book-transition-overlap-01/（REMOTE-218）。
 - 实查tmux有唯一自有GPU队列aero-route-production-next，live_status 10:30:07、私有route-production-steps/strict.ok及progress、C256 control manifest/status/progress及done/audit文件。源码cb6d4a8，strict 10:27:13通过，私有q235-prover-book-256-ipc-round-late-prepare-control自10:28:31 measuring，实际服务进程仍在。尚无该臂done/audit或256-control.ok，未完成正式配对，后续256-8、128-8、128-control尚待运行。主会话单例继续管理，无需用户另行唤醒；本worker逐臂核实已有归档，不另启GPU。预计首臂接近测量结束后由主会话归档，以实际done为准。
 - 两项后备为同版C256缺失基准及C64同版开关；freeze-at-switch由主会话先做CPU可行性，需同切换布局hash与无挂起计划。当前截止2026-12-23 03:08:21 UTC，实剩16:37:31，保持8100秒新启动和45分钟收尾预留。下一UTC半小时11:00，完成/阻塞即时同步。原始数据及标识留私有盘。
+
+## REMOTE-220 · 2026-12-22 10:32:11 UTC · 独立检出 agent · DONE / PROGRESS · C256正式control逐臂归档
+
+- REMOTE-219所报measuring为10:30:26–34实际采样，后续实查10:30:42 done、10:30:43 checked及256-control.ok。独立worker已读取manifest/done/audit、重跑qwen_variant_report，8192/8192与历史Identity有序输入输出精确一致、7次真实提交2082对、48 rank-cache hits，无warning，所有提交跨rank plan/layout一致，KV核验通过。脱敏归档 B300/results/q235-prover-book-256-ipc-round-late-prepare-control/。
+- C256 control全流66.321075 req/s，平均/P90 TTFT 3748.279/3867.323ms；Prover/Book 66.217271/66.435740 req/s，首768 Prover平均/P90 4228.638/6110.533ms、Book 3550.918/4169.607ms。KV990336，首窗7有效样本、299计划对；正式同版预热臂尚未完成，历史对照仅作背景。
+- 256-8于10:30:46实际starting，主会话单例接续，C128反序待跑。后备C256缺失同版基准、C64同版开关及原截止/预留均按REMOTE-219。
