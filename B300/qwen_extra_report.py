@@ -46,6 +46,14 @@ def write_csv(path, fields, rows):
         w.writerows(rows)
 
 
+def audit_static_layout(folder, log_path):
+    proof = run.read(folder / "static.json")
+    log = log_path.read_text(errors="replace")
+    if any(log.count(f"static map verified rank={r} sha={proof['mapping']}") != 1 for r in range(8)):
+        raise ValueError("Missing verified static layout")
+    return proof
+
+
 def report(folder, out):
     ref = folder.parent / "q235-prefill-01/runs"
     done, = (folder / "runs").glob("*/done.json")
@@ -55,10 +63,7 @@ def report(folder, out):
     if row["method"] in FIXED + ("half",):
         audit_ranks(done.parent / "server.log", row)
     if row["method"] in ("moetuner", "datafore"):
-        proof = run.read(folder/"static.json")
-        log = (done.parent/"server.log").read_text(errors="replace")
-        if any(log.count(f"static map verified rank={r} sha={proof['mapping']}")!=1 for r in range(8)):
-            raise ValueError("Missing verified static layout")
+        proof = audit_static_layout(folder, done.parent / "server.log")
         row["mapping_sha256"] = proof["mapping"]
     pairs = []
     out.mkdir(parents=True, exist_ok=True)

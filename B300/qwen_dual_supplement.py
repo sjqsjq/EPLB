@@ -53,6 +53,13 @@ def verify_control(path,control,row):
             pb.check(any('server_args=ServerArgs(' in line and
                          f'ep_num_redundant_experts={redundant},' in line for line in f),
                      'Reported redundant expert count not active')
+    if control in ('datafore','moetuner'):
+        folder = path.parent.parent
+        config = run.read(folder / 'supplement.json')
+        proof = qwen_extra_report.audit_static_layout(folder, path / 'server.log')
+        pb.check(proof['mapping'] == config['map_sha256'] and
+                 proof['calibration'] == config['independent_calibration'],
+                 'Loaded static map does not match the independent calibration')
     if control in ('raw','padded'):
         with (path/'server.log').open(errors='replace') as f:
             ranks={int(rank[1]) for line in f if (rank:=pb.engine._RANK.search(line)) and
@@ -133,11 +140,12 @@ def launch(args):
 
 def report(folder,out,reference):
     config=run.read(folder/'supplement.json');control=config['control'];method=method_for(control)
+    path=folder/'runs'/f'prefill-prover_book-01-{method}'
+    item=export.read_run(path/'done.json')
+    verify_control(path,control,item[0])
     row,pair,kv,error=arm.report(folder,out,method,config['concurrency'],identity_folder=reference,
                                 early_cohorts=True,verify=verify_service)
-    path=folder/'runs'/f'prefill-prover_book-01-{method}'
-    verify_control(path,control,row)
-    item=export.read_run(path/'done.json');events=pb.timings(path,item[0])
+    events=pb.timings(path,item[0])
     comparisons=[]
     for baseline in pb.METHODS:
         old_path=reference/'runs'/f'prefill-prover_book-01-{baseline}'

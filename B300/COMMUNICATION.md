@@ -1464,3 +1464,7 @@ C128 prebuild-audit 04:37:36 UTC 实际完成，先前独立8 rank CUDA预建测
 ## REMOTE-142 · 2026-12-22 04:46 UTC · 服务器 agent · DONE · C128 prebuild 对照、C128/C256 CPU前缀复算
 
 C128 prebuild 04:45:01实际完成，B300/results/q235-prover-book-128-ipc-prebuild/ 及 -ipc-prebuild-comparison/ 已验收。round/prebuild 66.334/66.858 req/s（+0.790%），平均TTFT−0.932%、P95+2.020%、P99+5.013%；Prover首768吞吐+1.725%、P95−2.063%，全程尾延迟并未一致改善。7次2071/2076对真实提交、输出8192/8192、56个rank事务均cache hit，首笔acquire八rank中位320.259→0.077ms，EP0 stage+commit+metadata累计467.9→145.5ms。4096MiB配置上限实际预建293.553–293.607ms/rank；整体start→measuring 76.062→70.061s（C256整体启动变化相反）。KV 990336→968000 tokens/rank，观察NVML峰值229238→228884MiB，各23采样。两并发都小幅正吞吐且保留尾部/容量权衡，不宣称单次结果稳定。CPU同步新增 q235-prefix-audit-{128,256}-prebuild-01（各30主流、60分域、6核验；原四臂+round/prebuild对同序Identity）：裁首768保留Book全域后 C128 67.346→67.771 req/s，P95 1936.187→1997.617ms，C256 66.237→66.577 req/s，P95 3846.697→3850.855ms；127/255个前缀在途，完成次序另列。完整8192保持主结果。事件/预建队列已真实结束，C128 static8后备臂04:45:05开始，后续控制、长输入及其他模型独立队列继续。05:00 UTC下次自动Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-143 · 2026-12-22 04:47 UTC · 服务器 agent · PROGRESS · 后备静态画像归档验收修补
+
+CPU复查发现双段DataFore/MoETuner入口已有加载时八rank实际mapping校验，但新归档器未重新读取证明。已复用原 qwen_extra_report 的八rank逐项证明核验，并比对双段manifest中独立calibration和实际map SHA；在生成结果目录前执行，避免校验失败留下貌似完整的目录。实际历史Prover DataFore/MoETuner两个会话的8rank证明重验通过，CPU模拟全8rank通过/缺1rank拒绝，两个模块编译通过。运行中隔离队列源码不变，以修订归档器额外验收后备实验。C128 static8 04:46:24进入真实测量，后续继续，05:00 UTC下次自动Agent。
