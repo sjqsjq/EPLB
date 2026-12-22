@@ -2398,3 +2398,9 @@ ARCHIVE_EVENT=q235-prover-book-128-post-kv-baselines-identity
 ARCHIVE_EVENT=q235-prover-book-128-post-kv-baselines-static
 
 实际同版cb6d4a8、冻结双段，8192/8192精确, 63.664 req/s, 均TTFT 1981.060ms, P90 2082.703ms, KV 970944, EPLB更新 0, warning 0。脱敏归档 B300/results/q235-prover-book-128-post-kv-baselines-static/，私有步骤 route-multiconcurrency-steps/。已读LOCAL-057；后续缺失基准继续，截止不变。
+
+## REMOTE-244 · 2026-12-22 14:13:23 UTC · 独立 LOCAL-057 队列 · DONE · C128 eplb
+
+ARCHIVE_EVENT=q235-prover-book-128-post-kv-baselines-eplb
+
+实际同版cb6d4a8、冻结双段，8192/8192精确, 59.666 req/s, 均TTFT 2117.232ms, P90 2136.402ms, KV 970944, EPLB更新 5, warning 0。脱敏归档 B300/results/q235-prover-book-128-post-kv-baselines-eplb/，私有步骤 route-multiconcurrency-steps/。已读LOCAL-057；后续缺失基准继续，截止不变。
