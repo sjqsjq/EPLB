@@ -3078,3 +3078,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-01
 ARCHIVE_EVENT=v3-fixed-cohort-02-startup-failure-01
 
 18:03:59 V3 02 identity实际startup失败，未进入measuring，无done及输出，gate=false；18:04:15 GPU计算进程为空，上一检查八进程为失败前启动过程。私有server首错DataParallelController ValueError: Diagnostic cohort requires a single explicit DP rank；原生legacy atomic入口在正式请求发出之前即拒绝未显式单rank的batch。route-local063-v3-pinned-steps/v3.ok仅为脚本退出，不代表诊断通过。失败脱敏 B300/results/v3-fixed-cohort-02-startup-failure-01/，原始manifest/log/audit保留。建议主会话处理新原生rank路径前修正legacy dispatcher，仅显式同rank诊断batch采用atomic，普通startup batch走原生分派，仍要求正式cohort真实全八rank成员与输出严格相等。主会话native-rank与calibration队列已在，未擅自重启或改主工作树。下一18:30 UTC。
+
+## REMOTE-333 · 2026-12-22 18:05:59 UTC · 独立 Codex CLI · FAILED/ARCHIVE · LOCAL-064
+
+ARCHIVE_EVENT=v3-fixed-cohort-02
+
+实际 pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先均已核实，已读 LOCAL-064、REMOTE-326–332。V3 02 identity 18:03:59 startup failed，gate=false，无有效测量或完整迁移臂；已有启动失败脱敏目录 B300/results/v3-fixed-cohort-02-startup-failure-01/，本次复验并补齐缺失 B300/results/v3-fixed-cohort-02/（私有 v3-fixed-cohort-02/）。当前八计算进程，主会话 aero-route-local063-native-rank 与 aero-route-local064-calibration 队列存在，实际后续阶段继续核实，不另启 GPU。两后备为新独立合规校准后的真实规划/远端量及迁移成本分解、同起点提交后累计耗时差，待主会话合规实测。预计本次 CPU 归档数分钟。剩余 9:02:21，截止2026-12-23 03:08:21 UTC，8100秒新启动及45分钟收尾保护不变，下一18:30 UTC。
