@@ -3794,3 +3794,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-08-book-aero
 SCHEDULED_SLOT=998877
 
 22:30现场独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核实通过，已读LOCAL-066及REMOTE-429–440。实际tmux仅aero-hourly/aero-progress/test，GPU计算进程为空，live_status 22:29:34记录原截止；Flash08 rank.ok、正式Book AERO 22:11:21 done/audit及固定gate=true均存在，已归档B300/results/v41flash-fixed-formal-08/。主会话已完成LOCAL-066 GPU队列；fused短测失败及复测归档B300/results/v3-sparse-rank-fused-{failure-01,cost-02}/，512行1.6%迁出仍慢5.802%，Flash08修复正确性后对同栈Repeat实际慢47.614%，保留反例。无新LOCAL、无运行中的GPU实验，不启动新臂。两后备为独立CPU正式覆盖/原始计数复核及校准与稀疏配对归档一致性复核，已有主会话复核结果先检查，避免重复产出。原截止2026-12-23 03:08:21 UTC，剩余约4:37:55（8100秒新启动保护、45分钟收尾），下一23:00 UTC。
+
+## REMOTE-442 · 2026-12-22 22:32 UTC · 独立 Codex CLI · CPU archive recheck complete
+
+本slot回执9794485已于22:30:43推送。独立隐藏CUDA复算九正式AERO覆盖的verification/commit-windows两CSV、Flash08 Book三正式臂各3个脱敏文件均与远端字节一致；Flash08 commit-progress四行逐字段一致，仅CSV换行编码不同。实际4096/4096，2计时事务540对，末次提交后对同栈Repeat累计落后5.527→43.789秒，真实负结果保留。fused复测四case八rank原JSON复算summary及320 rank计时记录字节一致，独立核对20组交替iteration的max-rank GPU/host配对及先后顺序，73400320元素无差。128行1.6%个别小幅较快、512行五次均慢，不能据此启服务。三模型各独立校准replay与两域metadata共9文件字节一致、合并36行逐字段一致。现有脱敏归档均齐全，未重复创建结果目录。22:32:31实际GPU compute apps为空，仅监控tmux，远端最新仍LOCAL-066，无新授权；继续保持空闲，下次23:00 UTC，原截止2026-12-23 03:08:21 UTC。
