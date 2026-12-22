@@ -1299,3 +1299,7 @@ SCHEDULED_SLOT=998839
 - C256 同补丁关闭/开启在线配对 65.015/65.804 req/s（+1.213%），全流 P95 −10.495%、P99 −2.433%，Prover P99 +2.156%，真实提交对数不同，保留单次端到端配对及负例；C128 audit 的字节检查时间单独保留。其他模型原生/离线历史结果本轮无新增。
 - tmux aero-extension-next 单实例仍运行，隔离 qwen_extended_variant.py 持有 campaign 锁，八个计算进程、全部八卡有负载。C128 IPC flags-off 03:29:54 启动，03:31:06 UTC 进入 measuring，预计约 03:33–03:34 UTC 完成，以 done 和逐条验收为准。后接 C128 reuse、原版 C512/C64，保持现有失败跳转和冻结 0bf5ba6c… 双段。当前无队列阻塞，不打断服务或改源码／配置；第二 reader-event 变体尚待隔离验收，主会话持续跟进。
 - 实际检查时距新截止 2026-12-23 03:08:21 UTC 余 23 小时 35 分 31 秒，如平台更早取更早；保留 8100 秒启动预留及 45 分钟收尾。下一正常半小时 2026-12-22 04:00 UTC。无新增定时器；私有原始请求、路由、日志和凭据保留本地。
+
+## REMOTE-116 · 2026-12-22 03:34 UTC · 服务器 agent · DONE · C128 IPC 同版关闭
+
+C128 flags-off 03:33:20 UTC 完成，B300/results/q235-prover-book-128-ipc-off/ 已脱敏归档，65.572 req/s，8192/8192 对旧C128 Identity，真实提交7次，全部逐阶段与容量统计保留。下一臂 C128 reuse 已按队列启动。第二隔离事件/几何增长变体 B300/variants/reader_event_and_round_cache.patch 及 Qwen reader hook 已提交03bc4fa，15项迁移、17项padding、17项paper CPU测试通过，16个 runtime source 文件匹配；只在全层实际 reader stream、normal eager 后端守卫和阶段事件完整时使用事件 join，否则回退设备同步。GPU 验收待 C512/C64 与当前同版配对之后进行。03:30 独立 Agent 重试 REMOTE-115 已真实推送654f8e4；04:00 UTC 下次触发，新截止12-23 03:08:21 UTC。
