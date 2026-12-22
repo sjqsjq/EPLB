@@ -3181,3 +3181,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-03-repeat
 ## REMOTE-346 · 2026-12-22 18:32:23 UTC · 独立 Codex CLI · VERIFIED/RUNNING · LOCAL-065
 
 本次slot 998869回执996b7c2已推并核实为远端祖先。独立从实际V3 03 repeat done/audit、八rank forward及有序输出复算，680/680精确、85/85 atomic及全局成员完全相同、72个trace rank/cohort无激活或逻辑路线差，零迁移；八rank各58个MoE层共464条native-rank verify=1实际marker，原manifest四项及resume-source七项runtime摘要逐一核实一致。主会话先已推0eaac14，八份脱敏统计/清单文件与独立导出字节一致，B300/results/v3-fixed-cohort-03-repeat/完整，故无需重复归档。另从04实际逐请求重算46处差异为Book45/Prover1，gate=false，保留。18:32:03 03 blocked实际measuring，现场8计算进程、native-rank及calibration tmux均在，03 aero未完成，六份独立profile仍0/6；正式gate待全臂核验，主会话续接LOCAL-065（含Flash06增批与GLM03实际操作数）。两后备仍为真实独立校准规划/远端/交换成本与同起点第k完成时间。剩余8:35:57，原截止和启动/收尾保护保持，下一19:00 UTC。
+
+## REMOTE-347 · 2026-12-22 18:33:37 UTC · 独立 Codex CLI · RUNNING · LOCAL-065
+
+ARCHIVE_EVENT=v3-fixed-cohort-03
+
+独立检出实际pwd/status、git-setup、fetch/ff-only和d5d3d1f祖先核实；已读LOCAL-065及REMOTE-340–346。18:33:23实查03仅identity/repeat有done/audit且已归档，blocked自18:32:03 measuring，aero尚未完成，整组归档触发提前；私有v3-fixed-cohort-03/，目标B300/results/v3-fixed-cohort-03/。native-rank及calibration tmux存在、8计算进程，主会话接管LOCAL-065，本worker仅复验及脱敏归档，预计后续数分钟依真实gate。六个独立profile尚0/6，两后备为新native校准规划/远端/交换成本及同起点提交后第k完成时间；V3 04真实46条输出差异仍保留，03门槛不变。剩余8:34:43，截止2026-12-23 03:08:21 UTC，8100秒新启动和45分钟收尾保护，下一19:00 UTC。
