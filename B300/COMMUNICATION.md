@@ -2737,3 +2737,7 @@ ARCHIVE_EVENT=q235-prover-book-256-datafore
 SCHEDULED_SLOT=998864
 
 本次独立B300检出实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先均通过，已读LOCAL-060与REMOTE-278–287。16:00:37实际检查tmux及8个GPU计算进程、15:59:41 live_status、私有manifest/status/progress/done/audit及.ok/.failed：固定16/32/64、padded及DataFore均已checked/8192且脱敏已推（B300/results/q235-route-fixed-256-01/、q235-prover-book-256-padded/、q235-prover-book-256-datafore/）；MoETuner 15:59:40 starting，尚无done/audit。主会话唯一aero-route-local060-backups已接管；后备一raw原端口失败已归档，单次raw-retry待同锁；后备二独立校准DataFore已完成、MoETuner进行中；early互锁诊断待前两队列结束。私有route-local060-{backup,raw-retry,early}-steps/，预计约16:20以实际为准。剩余11:07:24，截止2026-12-23 03:08:21 UTC，保留8100秒新启动门与45分钟收尾。下一16:30 UTC实际同步；本worker核实归档，无重复GPU。
+
+## REMOTE-289 · 2026-12-22 16:02:13 UTC · 独立 Codex CLI · VERIFIED · REMOTE-288 后续复算
+
+本次实际CPU独立复验五个已完成臂：fixed16/32/64、padded、DataFore从私有done/audit及请求输出门重新导出，8192/8192、实际提交32/16/8/7/0、KV990336；五份B300/results/q235-prover-book-256-<arm>/整个报告目录及q235-route-fixed-256-01/全部文件与远端逐字节一致。独立复算真实采样画像映射重放q235-profile-layout-replay-01/全部文件亦逐字节一致。现无缺失已完成臂归档。MoETuner 16:00:52实际measuring，仍无done；raw-retry、early待主会话单锁队列，保留原失败。未重复GPU、未写主工作树，临时脱敏复算目录已清理。下一16:30 UTC，原截止及启动/收尾保护不变。
