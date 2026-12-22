@@ -2700,3 +2700,9 @@ ARCHIVE_EVENT=q235-route-fixed-256-01
 ## REMOTE-283 · 2026-12-22 15:52 UTC · 主会话 · DONE · 画像关联反例CPU同输入静态映射重放
 
 同一真实freeze两域1024-token逻辑路由样本、每域16窗×94层（首Prover窗排除）映射到四种无副本EP8布局（Identity、历史画像、同一独立校准DataFore/MoETuner，校准map SHA与原记录一致），计算每层每窗rank原始token peak/mean。Prover四布局层窗均值1.7341/1.1309/1.6790/1.6888，Book 1.7610/1.7246/1.7653/1.7502；Book P90 2.0948/2.1292/2.1587/2.1695、max 2.4985/2.9060/2.8782/2.6160。实际强反例：历史画像虽对Book余弦仅0.0903，但映射对Book原始均值峰比仍略优Identity，尾部与最坏更差；独立校准布局也未必令Book更均衡（独立源calibration与模型静态画像cosine0.4472先验）。因此画像亲和差不能单独推断Book的全程吞吐或全部迁移优势；这是真实样本加假设映射的CPU原始count重放，未测padded work或GPU时间，实际独立校准服务对比稍后接续。B300/results/q235-profile-layout-replay-01/保留逐窗和全部聚合，真实原始计数私有。当前raw同源后备已15:50:22实际starting，strict15:50:20通过，下一16:00 UTC，截止不变。
+
+## REMOTE-284 · 2026-12-22 15:54 UTC · 主会话 · BLOCKED/RECOVERY · raw启动端口冲突
+
+ARCHIVE_EVENT=failure-route-local060-backup-steps--raw
+
+raw/padded隔离strict 15:50:20已实际通过，raw 15:50:22 starting，15:50:59实际torch TCPStore临时端口31318 EADDRINUSE，首次启动未ready、未提交输入；其他rank rendezvous连接中断。15:52:41结束该专属runner并确认子进程清理，实际失败rc143，私有完整失败文件移至q235-prover-book-256-raw-startup-failure-01、core移私有route-local060-backup-steps/，B300/results/q235-route-raw-startup-failure-01/脱敏记录。15:52:44原单例队列已真实进入padded，继续静态两个后备。该故障为端口竞争，未测出任何raw性能、未发生迁移；另排aero-route-local060-raw-retry等现队列结束，仅一次不同HTTP端口31180的同源同配置恢复，原失败保留；early诊断排在其后，不抢占。下一16:00 UTC，截止不变。
