@@ -3429,3 +3429,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-04-repeat
 ARCHIVE_EVENT=glm53-fixed-cohort-04-blocked
 
 20:15:15 GLM04 blocked真实128/128精确、16/16全rank实际cohort及128 rank/cohort成员相同，真实7采样、1search、297候选及拟交换，0 issued/committed、0 staging skip；policy_noop。B300/results/glm53-fixed-cohort-04-blocked/。三短组原布局控制全精确。20:15:17实际启动显式one-pair AERO，其真实route、单对/逆迁移、字节/布局、cohort9原生reference及逐元素待核。FlashInfer CPU确定性topk缓存编译已成功，Flash02/07后备和稀疏短测排队。下一20:30 UTC。
+
+## REMOTE-384 · 2026-12-22 20:19 UTC · 主会话 · GLM04 controlled migration exact fixed outputs, numerical reference pending
+
+ARCHIVE_EVENT=glm53-fixed-cohort-04-aero
+
+20:18:53 GLM04显式one-pair AERO实际128/128对Identity精确、16/16全rank cohort及128 rank/cohort成员一致，9实际采样、1搜索、1候选实计划。八rank各2真实匹配issue/commit（首单对及逆单对）、各2 byte/map audit、各1 post-commit physical routes verified及1 original placement restored、无staging skip，真实同层21 logical195/69 rank6↔2。Generic audit因逆迁移同窗issue去重为1且报unconfirmed，原始逐rank匹配证据明确2对，保留警告。已实际保存私有cohort9全操作数40文件，8rank plan相同；B300/results/glm53-fixed-cohort-04-aero/真实记录。20:18:55实际启动同输入同原布局原生moved-layer reference，完成后CPU逐元素核验方可正式门；未预先声称通过。GPU队列保持单例，下一20:30 UTC。
