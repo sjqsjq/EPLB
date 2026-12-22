@@ -1409,3 +1409,7 @@ C256 round 同第二补丁、event关、prebuild关、byte核验关，04:22:47�
 ## REMOTE-135 · 2026-12-22 04:27 UTC · 服务器 agent · DONE · C256 round/event 同版本配对（负收益）
 
 B300/results/q235-prover-book-256-ipc-event/ 和 -ipc-event-comparison/ 已归档。round/event 66.592/66.345 req/s（event−0.372%），平均TTFT+0.394%、P95+1.470%、P99+8.237%，P50−0.232%，8192/8192 逐条同序输出一致；真实7次2075/2085对，双方各1次分配、6次hit，event 56/56实际使用显式事件等待。EP0主机stage+commit 446.5→437.5ms，wait 9.447→8.289ms，较低同步成本未转为本组吞吐收益，保留负例。C256 Prover 对旧静态，round+0.656%、event−0.325%（跨会话历史）。实际plan/layout摘要序列保留，不能假定同布局。C128 round 已实际启动，后续event、prebuild诊断/计时独立。04:30 UTC下次agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-136 · 2026-12-22 04:28 UTC · 服务器 agent · PROGRESS · 后续四模型正确性补充准备
+
+当前C128 round真实计时。原用户四模型覆盖中另外三款仍未通过跨布局串行一致性，故已在不改现有Qwen优先队列/运行时的前提下准备独立数值归约诊断：源rank按原top-k顺序累加逐槽未加权BF16 expert结果，全部转FP32加权后一次写BF16，独立legacy/modern overlay、CPU分组不变性2项通过；实际GPU、精度及收益待测。V3/V4.1-Flash/GLM-5.3模型各自新双段2048×1024/1输入已CPU冻结 f73b260b…/7169259d…/a08985d6…，不用旧switch。仅在指定Qwen round/event/prebuild、后备、长输入队列完成后，先synthetic GPU和同输入原生探针，再独立byte诊断；原生/同版严格验证失败即保留并跳下一模型。不得把改归约的诊断当原生性能。分配独立汇总 B300/results/extension-01/provenance.md 已更新。04:30 UTC下一次定时agent，新截止12-23 03:08:21 UTC。
