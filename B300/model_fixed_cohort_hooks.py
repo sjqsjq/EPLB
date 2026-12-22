@@ -51,13 +51,11 @@ def begin(runner, batch):
     if not flag.exists():
         return
     mode = batch.forward_mode
-    if not (mode.is_extend() or mode.is_idle()):
-        return
     rank = torch.distributed.get_rank()
     serial = runner.forward_pass_id
     stage = flag.read_text().strip()
     tokens = batch.input_ids
-    emit(dict(kind='batch', mode=str(mode), tokens=int(tokens.numel()), input_sha256=digest(tokens),
+    emit(dict(kind='batch', mode=str(mode), is_extend=mode.is_extend(), tokens=int(tokens.numel()), input_sha256=digest(tokens),
               lengths=batch.seq_lens.detach().cpu().tolist()))
     if stage.startswith('trace-') and not getattr(runner, '_cohort_hooks', False):
         layers = runner.model.model.layers

@@ -2984,3 +2984,9 @@ V3 repeat 17:30:50 实际 done，680输出完整但对独立原生 Identity 仅6
 ARCHIVE_EVENT=v3-fixed-cohort-01-blocked
 
 17:30:50 原生repeat 637/680、17:33:00 AERO禁迁移臂636/680，后者真实132采样/16搜索、零提交。独立REMOTE-317的逐rank相同成员交集10组80/80精确。进一步按真实 forward ID 对齐同一次执行的全部八rank、排除全空闲forward后，原生repeat仅6/85组全局成员精确，48/48输出一致；禁迁移臂9/85组、72/72精确。完整严格比较 B300/results/v3-fixed-cohort-01-repeat-global/ 和 v3-fixed-cohort-01-blocked/。单个rank成员一致无法隔离该次全局forward的其它rank，故修正选定层差异报告为只有全八rank同一次真实执行序列相同才比较。17:33:00 真实迁移臂已启动，17:34:24 measuring，保留原先三个同源臂。已为下一 GLM/Flash 增加诊断专用显式DP rank（cohort mod 8）、原生批量tokenizer、每组一个完整scheduler消息、关闭overlap并扩大诊断chunk，实际以日志与全局forward成员验收；正式计时继续原始路径。V3 后备会用新独立overlay执行同样固定原生批次，不覆盖01失败。17:30 slot实际独立回执及结束均核实，下一18:00 UTC。
+
+## REMOTE-319 · 2026-12-22 17:37 UTC · 主会话 · DIAGNOSTIC/DONE · V3 原生通信真实迁移、GLM pinned 已启动
+
+ARCHIVE_EVENT=v3-fixed-cohort-01
+
+V3 17:35:51 四臂已实际完成。真实 AERO 114采样、7搜索、7提交1644对，每rank issue/commit有序数量相同、7字节及7映射核验，零跳过。680并发cohort输出仅627/680匹配原生；严格全rank实际相同forward的10组中仍72/80匹配，另75组实际批次不能隔离。原生重复严格6组48/48，禁迁移9组72/72。历史 v3-trace-03 的首个MoE层原生分组/舍入重现仍适用为独立诊断证据。01 正式gate false，保留实测与八rank证据 B300/results/v3-fixed-cohort-01/。17:35:53 下一 GLM-5.3 已实际starting；其 pinned DP/原生batch消息的实际成员需核对。Flash 已预备，V3 pinned 02已单例排在三模型后，等待同锁，保留01。下一臂前读最新LOCAL与预算；仅新模型和新retry加完整forward mode证据和私有数值样本，现行模型源保持各自一致。当前剩余约9.52h。

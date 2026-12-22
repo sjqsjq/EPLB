@@ -4,6 +4,7 @@ from collections import defaultdict
 import csv
 import fcntl
 import json
+import importlib.metadata
 import os
 import math
 from pathlib import Path
@@ -20,6 +21,7 @@ import engine
 import modern
 import modern_pilot
 from v3_dual_canonical import probes
+from models import check_model
 import run
 from workload import digest
 
@@ -250,7 +252,7 @@ def traces(path):
             if row['kind'] == 'batch':
                 entry=(row['mode'], row['tokens'], row['input_sha256'], tuple(row['lengths']))
                 batches[key].append(entry)
-                global_batches[(row['cohort'],row['forward'])][rank]=entry
+                global_batches[(row['cohort'],row['forward'])][rank]=entry+(row.get('is_extend',row['mode']=='1'),)
             elif row['kind'] == 'route':
                 routes[key+(row['forward'],row['layer'])] = (row['route_sha256'],row['weight_sha256'],row['physical_sha256'])
             else:
@@ -258,7 +260,7 @@ def traces(path):
     global_membership=defaultdict(list); forward_ids=defaultdict(list)
     for (cohort,fid),ranks in sorted(global_batches.items()):
         # An all-idle event does not contain a prefill cohort. Preserve every rank in nonempty global events.
-        if any(entry[1] for entry in ranks.values()):
+        if any(entry[1] and entry[-1] for entry in ranks.values()):
             global_membership[cohort].append(tuple(ranks.get(rank) for rank in range(8)))
             forward_ids[cohort].append(fid)
     return batches, routes, layers, global_membership, forward_ids
@@ -266,7 +268,7 @@ def traces(path):
 
 def report(folder, out, only_arm=None):
     out.mkdir(parents=True, exist_ok=True)
-    base = folder/'identity'; rows = []; trace_rows = []
+    base = folder/'identity'; rows = []; trace_rows = []; rank_rows=[]
     for arm in ARMS:
         if only_arm is not None and arm != only_arm:
             continue
@@ -303,7 +305,20 @@ def report(folder, out, only_arm=None):
         expected_by_index={r['index']:r for r in ref}
         exact_members=[r for r in data if f"trace-{r['cohort']}" in equal_cohorts or f"batch-{r['cohort']}" in equal_cohorts]
         exact_matching=sum((r['input_sha256'],r['output_sha256'])==(expected_by_index[r['index']]['input_sha256'],expected_by_index[r['index']]['output_sha256']) for r in exact_members if r['index'] in expected_by_index)
-        atomic_count=sum('[B300_COHORT_ATOMIC]' in line for line in (path/'server.log').open(errors='replace')) if (path/'server.log').exists() else 0
+        atomic_count=0; rank_evidence={rank:[[],[],0,0] for rank in range(8)}
+        if (path/'server.log').exists():
+            for line in (path/'server.log').open(errors='replace'):
+                atomic_count+=int('[B300_COHORT_ATOMIC]' in line)
+                if match:=engine._RANK.search(line):
+                    evidence=rank_evidence[int(match[1])]
+                    if issue:=engine._ISSUE.search(line):evidence[0].append(int(issue[2]))
+                    if commit:=engine._COMMIT.search(line):evidence[1].append(int(commit[1]))
+                    evidence[2]+=int('IPC byte audit passed' in line)
+                    evidence[3]+=int('published mapping audit passed' in line)
+            for rank,(issues,commits,byte,map_count) in rank_evidence.items():
+                rank_rows.append(dict(arm=arm,rank=rank,issued_transactions=len(issues),committed_transactions=len(commits),
+                                      issued_pairs=sum(issues),committed_pairs=sum(commits),ordered_counts_equal=issues==commits,
+                                      byte_audits=byte,map_audits=map_count))
         rows.append(dict(arm=arm, complete=complete, outputs=len(data), matching_identity=counts, atomic_batches=atomic_count,
                          identical_rank_cohort_membership=same, observed_rank_cohort_membership=len(keys),
                          identical_global_cohorts=len(equal_cohorts), observed_global_cohorts=len(gt.keys()|gb.keys()),
@@ -311,7 +326,9 @@ def report(folder, out, only_arm=None):
                          commits=audit.get('commits'), committed_pairs=audit.get('committed_pairs'),
                          sampled_forwards=audit.get('sampled_forwards'), searches=audit.get('searches'),
                          issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips')))
-    write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows)
+    write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows); write_csv(out/'migration-ranks.csv',rank_rows)
+    if (folder/'manifest.json').exists():
+        shutil.copyfile(folder/'manifest.json',out/'manifest.json')
     if (folder/'cohorts.json').exists():
         shutil.copyfile(folder/'cohorts.json',out/'cohorts.json')
     if (folder/'prior_disagreement.csv').exists():
@@ -416,7 +433,7 @@ def formal(args, folder, private, end):
     streams=prepare_formal(args.root,private,args.model)
     for domain in ('prover','book'):
         for arm in ('identity','aero','eplb'):
-            if end-time.time()<8100:return
+            if end-time.time()<8100 or not current_local(private,args.expected_local):return
             try:
                 formal_arm(args,folder,domain,arm,streams/f'{domain}-4096-1024-1.jsonl',end)
             except Exception as exc:
@@ -425,6 +442,14 @@ def formal(args, folder, private, end):
                 if arm=='identity':break
             finally:
                 formal_report(folder)
+
+
+def current_local(private, expected):
+    """Read before a new service arm; never interrupt an arm already measuring."""
+    subprocess.run([sys.executable,str(private/'hourly.py'),'--once'],cwd=run.ROOT,check=True,timeout=60)
+    text=subprocess.check_output(['git','show','origin/B300:B300/COMMUNICATION.md'],cwd=run.ROOT,text=True)
+    latest=[line for line in text.splitlines() if line.startswith('## LOCAL-')][-1]
+    return latest.startswith(f'## {expected} ')
 
 
 def alarm_timeout(*_):
@@ -440,15 +465,35 @@ def execute(args):
     if args.pinned:
         if args.model=='v3':
             target=private/'v3-fixed-cohort-pinned-runtime-02'
-            if not target.exists():shutil.copytree(runtime,target,ignore=shutil.ignore_patterns('__pycache__'))
+            if not target.exists():
+                shutil.copytree(runtime,target,ignore=shutil.ignore_patterns('__pycache__'))
+                shutil.copyfile(run.HERE/'model_fixed_cohort_hooks.py',target/'sglang/srt/managers/pb_oeplb/cohort_trace.py')
             runtime=target
         install_atomic_cohorts(runtime,args.model)
     stream=private/f'{args.model}-dual-input-01/prover_book-2048-1024-1.jsonl'
+    info=check_model((args.root/'models'/args.model).resolve(),args.model)
+    package=runtime/'sglang/srt'
+    files=('model_executor/model_runner.py','layers/moe/topk.py','managers/data_parallel_controller.py','managers/pb_oeplb/cohort_trace.py')
+    manifest=dict(model_id=args.model,model_revision=info['revision'],index_sha256=info['index_sha256'],
+                  runtime_version=importlib.metadata.version('sglang'),pinned_dp=args.pinned,
+                  driver_sha256=run.sha(run.HERE/'model_fixed_cohort.py'),workload_sha256=client.prepare(stream)[1]['workload_sha256'],
+                  runtime_source_sha256={name:run.sha(package/name) for name in files},ep=8)
+    if (folder/'manifest.json').exists():
+        old=run.read(folder/'manifest.json')
+        if any(old[k]!=manifest[k] for k in ('model_revision','index_sha256','runtime_source_sha256','workload_sha256','pinned_dp')):
+            raise ValueError('Resume would alter fixed cohort configuration')
+    else:run.write(folder/'manifest.json',manifest)
     with (private/'.campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         for arm in ARMS:
-            if end-time.time()<8100:
+            if end-time.time()<8100 or not current_local(private,args.expected_local):
+                run.event(folder,'handoff',trial=arm)
                 break
+            if (folder/arm/'done.json').exists():
+                continue
+            if (folder/arm).exists():
+                run.event(folder,'preserved_failure',trial=arm)
+                continue
             try:
                 signal.signal(signal.SIGALRM,alarm_timeout)
                 signal.alarm(600)
@@ -470,7 +515,7 @@ def execute(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02'),default='01');parser.add_argument('--pinned',action='store_true')
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063')
     args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
     elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-{args.session}',args.out,args.arm)
