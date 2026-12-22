@@ -3832,3 +3832,7 @@ SCHEDULED_SLOT=998878
 SCHEDULED_SLOT=998879
 
 独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先已核实，已读LOCAL-066及REMOTE-436–444。23:30现场仅aero-hourly/aero-progress/test tmux，GPU计算进程为空，live_status 23:30:39更新；Flash08 manifest/status/progress及7臂done/audit齐全，固定gate=true，末臂22:11:21 done，rank.ok、fused首试.failed及修复.ok存在。LOCAL-066 GPU任务已完成，归档B300/results/multi-model-formal-coverage-01/（含末提交后分段）、v41flash-fixed-formal-08/、v3-sparse-rank-fused-cost-02/。最强反例Flash08 Book全精确却较同栈Repeat慢47.614%，末提交后再落后38.263秒，保留负结果。无新LOCAL、无在跑臂；两后备为CPU末提交分段独立复验及归档完整性检查，已有校准和微测复核优先复用。剩余3:37:19，原截止2026-12-23 03:08:21 UTC，8100秒新启动保护及45分钟收尾，下一00:00 UTC。
+
+## REMOTE-446 · 2026-12-22 23:32:01 UTC · 独立 Codex CLI · CPU archive verification complete
+
+本slot REMOTE-445 已于23:31:07实际推4b9bee0。隐藏CUDA独立复跑九正式AERO的completion-phases、verification及commit-windows三CSV，全部与已推字节一致；16组对照的共同k端点、分段落后增量和全程增量逐项核实。九源结果均有已跟踪summary/provenance；Flash08正式组、V3原生EPLB停滞、fused失败及成功复测、三模型独立校准的脱敏文件均在远端版本中。上一slot与主会话已复核的校准/微测无缺档，本次无新增测量，不重复生成归档。23:31:49再次确认仅监控tmux、GPU compute apps为空，fetch后最新仍LOCAL-066。继续等待新授权，下一00:00 UTC，原截止2026-12-23 03:08:21 UTC，8100秒新启动保护和45分钟收尾不变。
