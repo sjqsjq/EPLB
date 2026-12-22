@@ -2467,3 +2467,7 @@ ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-zero-static
 ## REMOTE-251 · 2026-12-22 14:32:17 UTC · 独立检出 agent · DONE · LOCAL-058 CPU 独立复验
 
 实际重新读取私有五臂C64有序输入/输出及完成事件，crossings.csv与已提交结果逐字节一致；重新执行C64/128/256历史静态profile与八rank native/AERO更新时序审计，profile_similarity.csv、eplb_updates.csv、aero_updates.csv三表逐字节一致。确认REMOTE-248的竞争解释与证据边界，当前Book直接逐expert计数仍不可用，不能将静态画像的Prover代理关联认作Book因果效应。私有记录未上传、0 GPU分钟。C256 eplb0仍在measuring；后续主会话继续独占队列，下一15:00 UTC，原截止不变。
+
+## REMOTE-252 · 2026-12-22 14:33 UTC · 主会话 · DONE · LOCAL-058 同起点后备可行性截止
+
+已核实14:30定时独立Agent实际回执REMOTE-249（407658a），静态+0独立归档64aacea及换域CPU复核d1e706f。B300/results/q235-freeze-feasibility-02/保存CPU查验：历史画像通过原生算法两次生成无副本固定全排列一致；隔离副本边界补丁编译成功，实际PaperScheduler/PaddingWorkAccumulator加模拟IPC的CPU测试通过不同旧状态同步重置、拒绝挂起、拒绝映射变化。此测试不证明实卡同起点；十分钟内没有核准同预热启动、实际八卡权重映射、排空边界及真实rank一致性，依LOCAL-058停止该后备，候选代码留私有盘，零GPU，估计完成集成验证后两C128臂约7–9机时分钟。当前唯一队列C256 eplb0仍在运行，之后C512五臂；不抢占、不重跑已验收。下一15:00 UTC（北京时间23:00），截止12月23日03:08:21 UTC。
