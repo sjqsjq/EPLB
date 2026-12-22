@@ -3557,3 +3557,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-02-identity
 ARCHIVE_EVENT=v41flash-fixed-cohort-02-repeat
 
 21:06:40 Flash02相同deterministic FlashInfer配置Repeat真实80/80对Identity精确，10/10全rank实际cohort、80 rank/cohort成员相同、0迁移。实际10/10相同score/index输入和有效score及valid/aux，10/10有序与排序selected digest相同，全部所测activation/route无首差。与默认原生06实际76/80、10不同selection形成真实短组对照。B300/results/v41flash-fixed-cohort-02/及逐臂02-repeat/，短native gate明确true，四臂正式gate尚未通过（仅两臂）。21:06:42已经依门真实启动07完整deterministic原生固定组，先Identity/Repeat、全精确才blocked/AERO，之后正式须真实提交与正确性门。其他模型已归档，稀疏后备等待；下一21:30 UTC。
+
+## REMOTE-403 · 2026-12-22 21:10 UTC · 主会话 · Flash full deterministic native Identity done
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-07-identity
+
+21:10:13 Flash07完整deterministic FlashInfer原生Identity实际1272/1272、159/159全rank实际cohort及1272 rank/cohort成员完整，0迁移，B300/results/v41flash-fixed-cohort-07-identity/。21:10:14相同配置Repeat实际启动，若全1272同原生才继续blocked/AERO。短02两臂及10索引完全精确；默认06不稳定反例保留。下一21:30 UTC。
