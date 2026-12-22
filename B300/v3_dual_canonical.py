@@ -1,0 +1,183 @@
+"""Independent V3 two-domain correctness diagnostic for source-ordered expert summation."""
+import argparse
+import csv
+import fcntl
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+
+if __package__:
+    from . import run,export,engine,client,qwen_extended,qwen_extended_variant
+else:
+    import run,export,engine,client,qwen_extended,qwen_extended_variant
+
+MODES=('native','audit','timed')
+COUNT=2048
+
+
+def prepare(private,model):
+    folder=private/'v3-dual-input-01';folder.mkdir(exist_ok=True)
+    job=run.Trial('pilot',8,COUNT,1024,1,128,1,'prover_book','identity','v3')
+    path=folder/job.stream
+    checksum=path.with_suffix('.sha256')
+    if not path.exists():
+        with path.with_suffix('.metadata.json').open('x') as f:
+            subprocess.run([sys.executable,str(run.HERE/'workload.py'),'--model',str(model),
+                '--scenario','prover_book','--count',str(COUNT),'--input-len','1024','--output-len','1',
+                '--out',str(path)],stdout=f,check=True,timeout=900)
+        checksum.write_text(run.sha(path))
+    if checksum.read_text().strip()!=run.sha(path):raise ValueError('V3 dual stream checksum changed')
+    _,meta=client.prepare(path)
+    if (meta['scenario'],meta['count'],meta['input_len'],meta['output_len'])!=('prover_book',COUNT,1024,1):
+        raise ValueError('Wrong V3 dual-stream input')
+    return path,meta
+
+
+def probes(folder):
+    rows=[]
+    for stage in ('probes_before','probes_after'):
+        path=folder/(stage+'.jsonl')
+        if not path.is_file(): return None
+        rows.append([(r['index'],r['input_sha256'],r['output_sha256']) for l in path.open()
+                     if 'error' not in (r:=json.loads(l))])
+    return rows if all(len(r)==4 for r in rows) else None
+
+
+def verify_audit(folder):
+    records=[]
+    for method in ('identity','repeat','aero'):
+        path=folder/'runs'/f'pilot-prover_book-01-{method}'
+        item=export.read_run(path/'done.json');records.append(item)
+    if any(export.compare(item,records[0])['probe_mismatches'] for item in records[1:]):
+        raise ValueError('Canonical serial agreement failed')
+    if any(export.compare(item,records[0])['matching_requests']!=COUNT for item in records[1:]):
+        raise ValueError('Canonical concurrent output agreement failed')
+    aero=records[-1][0]
+    if (aero['commits']<=0 or aero['staging_skips'] or aero['issued_pairs']!=aero['committed_pairs']
+            or aero['issued_plans']!=aero['commits']):
+        raise ValueError('Canonical AERO did not complete all actual migrations')
+
+
+def launch(args):
+    private=(args.root/'private').resolve()
+    old=private/'q235-prover-book-01'
+    end=qwen_extended.check_extension(args,run.read(private/'q235-prefill-01/manifest.json'),run.read(old/'manifest.json'))
+    args.model=(args.root/'models/v3').resolve();args.model_id='v3';args.baselines='identity'
+    args.preflight=args.preflight or private/'v3.strict.json'
+    os.environ['B300_STATIC_PROFILE']=str(run.HERE/'profiles/logical_count_235b.json')
+    canonical=args.mode!='native'
+    flags=dict(AERO_CANONICAL_MOE_SUM='1' if canonical else '0',
+               AERO_VERIFY_MIGRATION_BYTES='1' if args.mode=='audit' else '0',B300_STAGING_MIB='6144')
+    os.environ.update(flags)
+    path,info=prepare(private,args.model)
+    if args.prepare_only:
+        print('V3 dual stream verified',info['workload_sha256']);return
+    folder=private/f'v3-dual-canonical-{args.mode}-01'
+    if folder.is_symlink() or folder.resolve().parent!=private:raise ValueError('Invalid diagnostic output directory')
+    if args.mode=='timed':
+        verify_audit(private/'v3-dual-canonical-audit-01')
+        native=probes(private/'v3-dual-canonical-native-01/runs/pilot-prover_book-01-identity')
+        canonical_probes=probes(private/'v3-dual-canonical-audit-01/runs/pilot-prover_book-01-identity')
+        if native is None or native!=canonical_probes:raise ValueError('Canonical/native serial mismatch; timed experiment withheld')
+    with (private/'.campaign.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        folder.mkdir(exist_ok=True);(folder/'inputs').mkdir(exist_ok=True)
+        stream=folder/'inputs'/path.name
+        if not stream.exists():
+            # Copy files, rather than modifying the shared frozen stream.
+            import shutil
+            for ext in ('.jsonl','.sha256','.metadata.json'):
+                shutil.copyfile(path.with_suffix(ext),stream.with_suffix(ext))
+        if run.sha(stream)!=run.sha(path):raise ValueError('Changed diagnostic stream')
+        import sglang
+        package=Path(sglang.__file__).resolve().parent/'srt/layers/moe'
+        source={str(f.relative_to(package)):run.sha(f) for f in (
+                package/'moe_runner/deep_gemm.py',package/'token_dispatcher/deepep.py')}
+        if canonical:
+            helper=package/'canonical_moe_reduce.py';source[helper.name]=run.sha(helper)
+            if 'AERO_CANONICAL_MOE_SUM' not in (package/'moe_runner/deep_gemm.py').read_text():
+                raise ValueError('Canonical path missing from isolated runtime')
+        config=dict(mode=args.mode,flags=flags,source_sha256=source,workload_sha256=info['workload_sha256'],end=end)
+        config_path=folder/'diagnostic.json'
+        if config_path.exists() and run.read(config_path)!=config:raise ValueError('Changed diagnostic configuration')
+        if not config_path.exists():run.write(config_path,config)
+        manifest=run.session(args,folder)
+        failures=[]
+        for method in (('identity',) if not canonical else ('identity','repeat','aero')):
+            job=run.Trial('pilot',8,COUNT,1024,1,128,1,'prover_book',method,'v3')
+            arm=folder/'runs'/job.key;done=arm/'done.json'
+            if not done.is_file():
+                if arm.exists():raise FileExistsError('Preserve earlier partial arm')
+                if end-time.time()<8100:raise InterruptedError('Preserve allocation reserve')
+                run.event(folder,'starting',trial=job.key,mode=args.mode)
+                try:
+                    run.run_one(args,folder,job,manifest)
+                except Exception as exc:
+                    failures.append(method)
+                    if (arm/'server.log').is_file():run.write(arm/'failure-audit.json',engine.audit(arm/'server.log','aero' if method=='aero' else 'identity'))
+                    run.event(folder,'failed',trial=job.key,error=type(exc).__name__)
+                    if method=='identity':break
+                    continue
+            item=export.read_run(done);row=item[0]
+            if row['workload_sha256']!=info['workload_sha256']:raise ValueError('Diagnostic input mismatch')
+            if canonical:
+                log=(arm/'server.log').read_text(errors='replace')
+                ranks={rank:sum('[AERO-CANONICAL]' in line and
+                    (marker:=engine._RANK.search(line)) is not None and int(marker[1])==rank
+                    for line in log.splitlines()) for rank in range(8)}
+                if any(n<58 for n in ranks.values()):raise ValueError('Canonical path coverage missing on a rank')
+                if args.mode=='audit' and method=='aero':
+                    qwen_extended_variant.audit_bytes(arm,row['commits'])
+            run.event(folder,'checked',trial=job.key,commits=row['commits'],requests=row['requests'],mode=args.mode)
+        if failures:raise RuntimeError('Retain failed diagnostic arms: '+str(failures))
+        if canonical:verify_audit(folder)
+
+
+def report(folder,out,native):
+    config=run.read(folder/'diagnostic.json');mode=config['mode'];out.mkdir(parents=True,exist_ok=False)
+    paired_valid=False
+    if mode!='native':
+        try:
+            verify_audit(folder)
+            paired_valid=True
+        except (ValueError,FileNotFoundError,TypeError):
+            pass
+    rows=[];reference=probes(native/'runs/pilot-prover_book-01-identity') if native else None
+    identity=probes(folder/'runs/pilot-prover_book-01-identity')
+    for path in sorted((folder/'runs').glob('pilot-prover_book-01-*')):
+        if not path.is_dir():continue
+        done=path/'done.json';summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {}
+        audit=run.read(path/'audit.json') if (path/'audit.json').exists() else run.read(path/'failure-audit.json') if (path/'failure-audit.json').exists() else {}
+        serial=probes(path);marker=0
+        if (path/'server.log').exists():
+            with (path/'server.log').open(errors='replace') as f:marker=sum('[AERO-CANONICAL]' in l for l in f)
+        rows.append(dict(mode=mode,method=path.name.rsplit('-',1)[-1],valid=done.is_file(),paired_valid=paired_valid,completed=summary.get('completed'),
+            errors=summary.get('errors'),probes_match=summary.get('probes_match'),
+            serial_before_native_matches=sum(a==b for a,b in zip(serial[0],reference[0])) if serial and reference else '',
+            serial_before_identity_matches=sum(a==b for a,b in zip(serial[0],identity[0])) if serial and identity else '',
+            commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_outcome=audit.get('migration_outcome'),
+            canonical_path_log_count=marker,requests_per_s=summary.get('requests_per_s') if mode=='timed' and done.is_file() and paired_valid else ''))
+    if not rows:raise ValueError('No diagnostic arms to report')
+    with (out/'summary.csv').open('x',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
+    (out/'provenance.md').write_text(f'''# V3 dual-domain {mode} diagnostic
+
+Frozen {COUNT}×1024/1, 1024 Prover completely drained then 1024 BookCorpus, one server and continuous clock. This is a new diagnostic, not the old four-stage pilot. Flags `{config['flags']}`, pinned source hashes `{config['source_sha256']}`. Canonical mode transports one unweighted top-k slot at a time and sums at the source in original slot order, retaining one BF16 cast after accumulation. It is an experimental modified reduction backend; native comparison and within-backend serial/output checks must independently pass. Evidence from failed probes/arms is retained, no timing claim from diagnostic or invalid groups. Raw logs and operands stay private.
+''')
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--until',required=True)
+    p.add_argument('--confirmed',action='store_true',required=True);p.add_argument('--mode',choices=MODES,required=True)
+    p.add_argument('--preflight',type=Path);p.add_argument('--port',type=int,default=31080);p.add_argument('--prepare-only',action='store_true')
+    p.add_argument('--report-out',type=Path)
+    args=p.parse_args();args.root=args.root.resolve();os.umask(0o077)
+    signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
+    if args.report_out:
+        private=args.root/'private';native=private/'v3-dual-canonical-native-01'
+        report(private/f'v3-dual-canonical-{args.mode}-01',args.report_out,native if native.exists() else None)
+    else:launch(args)
