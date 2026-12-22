@@ -1,0 +1,3 @@
+# C128 same-runtime zero-replica strong controls
+
+All three actual manifests have exactly equal deployment and source hashes, revision `c1cf9575717ad12fd9f2cc216b9a05242552da31`. The previously accepted round AERO arm is reused. Two new native +0 arms reproduce its pinned runtime, revised client and frozen input order. Every pair matches all outputs. Cache is lazy geometric with no prebuild. Native arms have no active AERO controller. Startup interval and KV capacity are actually logged. Full stream and two domain comparisons are primary; first/remaining cohorts and five prefix cuts are retained. These are single independent arms, with no estimate of between-run variance.
