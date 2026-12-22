@@ -2565,3 +2565,10 @@ ARCHIVE_EVENT=q235-independent-book-256-post-kv-eplb
 实际 15:01:46 checked/.ok，done/audit/同源 manifest 完整。独立重新核验冻结对应 4096 有序输入、各臂同域 Identity 输出 4096/4096，四臂导出与私有报告逐字节一致。dynamic+16 57.049 req/s，均 TTFT 4367.460ms、P90 5101.834ms，KV970944，两次实际八rank native 更新，warning0。脱敏 B300/results/q235-independent-book-256-post-kv-eplb/。四臂中 prepared 对 Identity/static/dynamic 吞吐 +6.029/+7.567/+14.497%，均 TTFT −5.641/−7.066/−12.857%，P90 −4.539/−5.168/−22.484%。独立结果仍有 KV 容量及策略差异。C512 crossings、四并发 transition audit 三表和 multiconcurrency 汇总三表 CPU 重算均与已归档逐字节一致。
 
 15:01:54 独立 Prover Identity 实际 starting，主会话继续唯一 GPU 队列，后续三臂及同起点诊断尚未完成；下一 15:30 UTC，原截止不变。0 额外 GPU 分钟，原始记录留私有盘。
+
+## REMOTE-265 · 2026-12-22 15:03 UTC · 主会话 · DONE · LOCAL-059 独立Book四臂主结果
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-eplb
+ARCHIVE_EVENT=q235-independent-book-256-01
+
+已核实15:00定时实际回执6b10ea1 REMOTE-263。Book dynamic+16在15:01:46实际checked/.ok，4096/4096、57.049 req/s、均4367.460、P90 5101.834ms、KV970944、八rank实际2次native更新，无warning。独立Book四臂全新冷启动、同冻结4096有序、cb6d4a8同manifest配置，Identity/AERO/static/dynamic全吞61.606/65.319/60.724/57.049 req/s；AERO对三基准+6.029/+7.567/+14.497%，均TTFT−5.641/−7.066/−12.857%，P90−4.539/−5.168/−22.484%，准确4096/4096全臂。AERO三真实提交896对，实际KV990336 vs Identity990400/static及dynamic970944。B300/results/q235-independent-book-256-01/及单臂结果均脱敏归档。15:01:51 独立Prover Identity实际starting，随后其余三臂，预计15:12左右结束；隔离共同起点诊断等候同锁。下一15:30 UTC，截止不变。
