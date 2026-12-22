@@ -24,13 +24,16 @@ def input_hashes(paths):
 def prepare(root,mid,domain):
     private=(root/'private').resolve(); folder=private/f'{mid}-independent-calibration-01';folder.mkdir(exist_ok=True)
     output=folder/f'{domain}-512-1024-1.jsonl'; metadata=output.with_suffix('.metadata.json')
-    tests=[private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl',
-           private/f'{mid}-dual-input-01/prover_book-2048-1024-1.jsonl']
+    tests=[private/f'{mid}-fixed-formal-input-01/{d}-4096-1024-1.jsonl' for d in ('prover','book')]
+    tests.append(private/f'{mid}-dual-input-01/prover_book-2048-1024-1.jsonl')
     excluded=input_hashes(tests)
     if output.exists():
         _,config=client.prepare(output); actual=input_hashes([output]);info=run.read(metadata)
         if actual&excluded or config['workload_sha256']!=info['calibration_workload_sha256'] or len(actual)!=COUNT:
             raise ValueError('Existing calibration is not disjoint or changed')
+        info.update(test_unique_requests=len(excluded),overlap_requests=len(actual&excluded),
+                    disjoint_from_test=True,test_stream_sha256=[run.sha(p) for p in tests])
+        run.write(metadata,info)
         return info
     tokenizer=AutoTokenizer.from_pretrained(str((root/'models'/mid).resolve()),local_files_only=True,trust_remote_code=False)
     source=workload.ROOT/workload.SOURCES[domain]
