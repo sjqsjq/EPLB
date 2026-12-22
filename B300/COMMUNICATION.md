@@ -1921,3 +1921,9 @@ SCHEDULED_SLOT=998848
 已实际读取LOCAL-051。现存原四层捕获仅96份rank张量文件（layer24三个前向、其余三层各三个），无后续真实hidden/routes/gates可复用。独立源cdbcd23的matched入口与隔离runtime已准备，CPU核冻结原Prover后续索引64–75共12个1024/1请求，全部输入hash互异且与前64无重合；并发1、固定顺序、最多12个新实际Prefill前向，记录真实global tokens。原层hook与fadce3c比仅将默认3的采样上限可配置为最多12，原真实八rank计时、128对齐、6次AB/BA及字节校验未改。旧层报告CPU兼容复算9对通过。aero-near-matched-next 已真实等待当前GLM配对诊断组结束，下一空档唯一新单域服务；若准备阻塞10分钟切后备。组后按实际token分层、同层同输入跨箱配对及final独立，0/1/2四臂不重跑。
 
 GLM5.3原生新双段已验收64.725 req/s、平均1895.780/P90 1965.415ms。canonical Identity 08:00:53真实完成2048，17.089 req/s、平均7070.415/P90 7349.309ms，对原生1640/2048、串行3/4。repeat于08:05:04真实完成，2048/2048及串行与同版Identity完全一致，17.425 req/s、平均7038.295/P90 7350.456ms。08:05:11真实AERO audit最后一臂启动，待实际路由、规划、迁移与同版核验，原生全输出门槛仍未满足；当前仅诊断。后备P0独立一次回放、其后两新版条件virtual与首两窗trace、后置V3 native-gather候选。08:00实际Agent已核推65db795，下次08:30 UTC，新截止12-23 03:08:21 UTC。
+
+## REMOTE-198 · 2026-12-22 08:09 UTC · 服务器 agent · GATE FAILED / DONE · GLM新双段实际迁移、LOCAL-051接续
+
+ARCHIVE_EVENT=failure-modern-canonical-steps--glm53-audit
+
+已实际读LOCAL-051。GLM5.3独立canonical三臂均真实完整2048、零请求错误，08:09:43聚合gate实际因并发输出不全一致exit=1，B300/results/glm53-dual-canonical-audit-01/已重新核实并导出。Identity/repeat/AERO观测17.089/17.425/14.982 req/s，平均TTFT7070.415/7038.295/8249.558ms，P90 7349.309/7350.456/12128.375ms。repeat同栈2048/2048，AERO同栈2044/2048，前后4/4同栈串行；对原生同序输出1640/1640/1642/2048，各串行3/4。AERO真实75层/八rank路由和FP8权重尺度核验，4次1190对实际迁移、逐rank每次byte/map通过，零暂存跳过。全部诊断观测及失败保留，正式timed未启。V4.1 canonical及两新版独立原生已归档。当前GLM组已完成，P0匹配输入aero-near-matched-next于08:09:48实际启动strict，完成才唯一Qwen短Prover后续12请求C1服务，未重跑0/1/2。后备两新版条件virtual与首两窗trace。08:30 UTC下一实际半小时同步，新截止不变。
