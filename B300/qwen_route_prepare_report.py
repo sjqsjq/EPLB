@@ -38,9 +38,30 @@ def prepare_rows(path):
     return rows
 
 
+def first_sample_clock(folder, arm):
+    with (folder / 'finish_samples.csv').open() as fp:
+        finishes = list(csv.DictReader(fp))
+    with (folder / 'window_phases.csv').open() as fp:
+        phases = list(csv.DictReader(fp))
+    rows = []
+    for rank in range(8):
+        for window in (1, 2):
+            samples = [r for r in finishes if int(r['rank']) == rank and int(r['window']) == window]
+            intervals = [r for r in phases if int(r['rank']) == rank and int(r['window']) == window]
+            pb.check([int(r['forward']) for r in samples] == list(range(16*(window-1)+1,16*window+1)), 'Sampling clock advanced or duplicated')
+            pb.check(all(float(r['entry_ms']) <= float(r['begin_ms']) <= float(r['end_ms']) for r in samples), 'Invalid sample timing')
+            pb.check(len({r['op'] for r in intervals}) == len(intervals) and all(float(a['end_ms']) <= float(b['start_ms']) for a,b in zip(intervals,intervals[1:])), 'Duplicate or overlapping window phases')
+            rows.append(dict(arm=arm,rank=rank,window=window,first_forward=samples[0]['forward'],last_forward=samples[-1]['forward'],
+                             sealed_before_client=sum(int(r['sealed']) for r in samples if float(r['end_ms'])<=0),
+                             sealed_during_client=sum(int(r['sealed']) for r in samples if float(r['entry_ms'])>=0),
+                             sealed_crossing_client_start=sum(int(r['sealed']) for r in samples if float(r['entry_ms'])<0<float(r['end_ms'])),
+                             phase_count=len(intervals)))
+    return rows
+
+
 def compare(control, prepared, out):
     baseline, baseline_events, baseline_info, baseline_manifest = None, None, None, None
-    summaries, preparations = [], []
+    summaries, preparations, sampling = [], [], []
     for folder, name in ((control, 'control'), (prepared, 'prepared')):
         info = run.read(folder / 'variant.json')
         manifest = run.read(folder / 'manifest.json')
@@ -66,6 +87,8 @@ def compare(control, prepared, out):
             pb.check(all(r['rows'] == 8 and r['elements'] == 96264 and r['backend'] == 'nccl' and r['group'] == 'world' and r['members'] == '0,1,2,3,4,5,6,7' for r in probe), 'Startup probe differs from original observed route SUM')
             preparations.extend(probe)
         trace.report(folder, out / name)
+        sampling.extend(first_sample_clock(out / name, name))
+        first_window = next(r for r in (dict(zip(variant.export.WINDOW_FIELDS, values)) for values in variant.export.window_rows(path,row)) if r['window'] == 1)
         with (out / name / 'route_chunks.csv').open() as fp:
             chunks = [r for r in csv.DictReader(fp) if r['chunk'] == '1']
         with (out / name / 'client_gap.csv').open() as fp:
@@ -79,7 +102,7 @@ def compare(control, prepared, out):
                               first768_mean_ttft_ms=statistics.mean(first), first768_p90_ttft_ms=first[math.ceil(.9*len(first))-1],
                               first768_max_completion_gap_ms=gap, startup_s=start_s,
                               min_kv_pool_tokens=kv['min_kv_pool_tokens'], max_kv_pool_tokens=kv['max_kv_pool_tokens'],
-                              real_first_rows=chunks[0]['count'], real_first_elements=chunks[0]['elements'],
+                              planner_first_window_samples=first_window['samples'], real_first_rows=chunks[0]['count'], real_first_elements=chunks[0]['elements'],
                               real_first_group=chunks[0]['group'], real_first_backend=chunks[0]['backend'],
                               real_first_shape_matches_probe=all(r['elements'] == '96264' and r['count'] == '8' and r['group'] == 'world' and r['backend'] == 'nccl' and r['members'] == '0,1,2,3,4,5,6,7' for r in chunks),
                               real_first_collective_host_min_ms=min(float(r['collective_host_ms']) for r in chunks),
@@ -88,12 +111,13 @@ def compare(control, prepared, out):
                               exact_same_source_outputs=8192))
     pb.save(out / 'summary.csv', list(summaries[0]), summaries)
     pb.save(out / 'startup_prepare.csv', list(preparations[0]), preparations)
+    pb.save(out / 'sampling_clock.csv', list(sampling[0]), sampling)
     (out / 'provenance.md').write_text(
         '# Startup route SUM diagnostic pair\n\n'
         'Both arms use one identical traced source, frozen dual-domain input order, and explicit per-commit byte and map audit. '
         'Only startup preparation differs. Before real routing the prepared arm reduces the existing zero buffer slice twice, '
         'with the observed eight-row NCCL world SUM shape; a startup-only zero readback validates the probe. '
-        'The raw and padded route accumulators and sampling counters remain untouched by preparation. '
+        'The startup probe logs zero message and totals before any sampled forward; the first two windows independently verify controller forward numbers 1–32 on all ranks in both arms, with sealed rows separated before, during and crossing client start. The raw and padded route accumulators and sampling counters remain untouched by preparation. The observed actual batch and eligible sample counts may vary. '
         'Startup-to-measurement and logged KV capacity are separate from client measurements. '
         'Per-rank host durations can include queueing and collective initialization or waits; they do not measure GPU idle time. '
         'Both arms are instrumented diagnostics with byte audits enabled; their rates are not formal timed comparisons. '
