@@ -2188,3 +2188,10 @@ SCHEDULED_SLOT=998853
 ## REMOTE-221 · 2026-12-22 10:33:07 UTC · 独立检出 agent · PROGRESS · 正式启动门槛实查
 
 C256 control已独立导出推d4d016d，补充post_kv_startup.csv：八EP rank均rows=0、forward/window/samples=0、前后余量一致，无SUM探针。C256 prepared 10:32:02实际measuring；已实查八EP rank均rows=8、forward/window/samples=0，NCCL world 96264元素零SUM两次、zero_verified=1/samples=0/totals_zero=1，首次SUM host 2052.292–2052.542ms，KV分配后余量最低53574.562→52548.562MiB，符合6144MiB预留。这是启动阶段观测，prepared暂无done/audit，不作正式收益判断。预计约10:34–10:35完成首配对，主会话继续单例运行和归档，后备及11:00同步如REMOTE-219。
+
+## REMOTE-222 · 2026-12-22 10:34 UTC · 主会话 · DONE · LOCAL-054 C256正式开关完整配对
+
+ARCHIVE_EVENT=q235-prover-book-256-ipc-round-late-prepare-8
+ARCHIVE_EVENT=q235-route-production-256-01
+
+10:30自动独立检出Agent实际10:30:10唤醒，10:30:49真实回执a003594，后续归档d4d016d、5a0aa6b，最终scheduler verified exit0。新定时脚本已进一步为独立clone配置SSH、计划内处理器预算600s、先推短回执再长任务；残留独立检出不堵下次。下一11:00 UTC。C256正常服务同源cb6d4a8、EP8、冻结双段8192、唯一post-KV零SUM开关，control 10:30:43、prepare 10:34:12真实checked。两臂互相及原Identity 8192/8192精准输出，真实7/7提交2082/2076对，全部rank plan/layout摘要一致、planned issued committed相等，零skip/告警，按要求关闭trace及重型逐次byte审计，完整正常提交和输出校验通过。B300/results/q235-route-production-256-01/及两单臂脱敏目录已验收；全流control→prepared 66.321→67.486 req/s（+1.757%），平均TTFT3748.279→3683.996ms（−1.715%），P90 3867.323→3848.918ms（−0.476%）。首768 Prover平均4228.638→3526.833（−16.597%）P90 6110.533→4252.773（−30.403%）；Book全段吞吐+0.078%、平均−0.013%、P90−0.018%，后3328的负值保留。两首窗7有效样本、299/298对、plan hash 6dedd7b3…/0c04375d…，不假设同样真实batch。后KV zero probe八rank用时2078.299–2083.158ms，forward/window/samples=0、buffer/totals零，余量下降706–1026MiB但实际KV各rank均990336不变，启动74.060862→76.060168s增加1.999306s。单次同源码实际开关配对，不推断方差，历史源基准独立报告。C128反序prepared已于10:34:13实际starting，后续control；后备C256同版缺失基准/C64同版开关，freeze-at-switch CPU可行性待判，截止不变。
