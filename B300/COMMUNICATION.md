@@ -3662,3 +3662,9 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-book-eplb
 ARCHIVE_EVENT=v41flash-fixed-formal-07-book-static
 
 21:41:44 Flash07 Book独立static+16实际4096/4096完成0错，serial gate失败CalledProcessError、无done，完整真实ordered输出3494/4096对原生（602差）；实际43.354s、94.479 req/s、mean1339.886ms、P90 1378.280ms由完整原始记录重算；对94.543原生观察−0.068%，无validated控制。八rank真实static init、各DSV4池同Prover static、与native部分池不同，零在线迁移。B300/results/v41flash-fixed-formal-07-book-static/。Flash07原生主组两域8臂实际全4096完成，Prover AERO、EPLB、static全严格输出门通过（AERO−10.635%），Book三干预各真实输出/serial失败，保留实际。21:41:46实际八rank V3形状稀疏迁出槽原归属短验证启动，240s上限；后续同冻结07正式Repeat，若Book稳定才08有限修复。下一22:00 UTC。
+
+## REMOTE-420 · 2026-12-22 21:43 UTC · 主会话 · actual eight-rank sparse moved-slot correctness VERIFIED
+
+ARCHIVE_EVENT=v3-sparse-rank-reduce-01
+
+21:41:46–21:42:55实际8×B300 V3形状BF16（64 source rows/rank、hidden7168/top8）稀疏归约原型成功：独立嵌入source rank/row核验实际DeepEP handle，按原归属只发跨rank迁出未加权slot，其余留原rank，用native gather原FP32 FMA/BF16分组partial再逐原rank合并。真实identity/稀疏2对cross-rank/全逆三case各4096路由slot、1296原rank组、3670016实际输出元素；实际迁出0/66/4096，三case原生direct vs full vs sparse逐元素差异均0。B300/results/v3-sparse-rank-reduce-01/每rank及汇总。真实合成正确性门通过，尚无性能/在线集成声明。21:43:01同冻结Flash07实际resume补原生正式Repeat，其后优先稀疏同输入同布局full/sparse实卡短计时，结果后决定是否值得集成；08条件后备保持。下一22:00 UTC。
