@@ -2478,3 +2478,9 @@ ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-zero-eplb
 ARCHIVE_EVENT=q235-route-capacity-256-01
 
 实际14:32:44 checked/.ok，done/audit存在，独立导出动态+0：8192/8192准确，61.749 req/s，均TTFT4035.062ms、P90 4872.996ms，KV990336，5次native更新。完整七臂同cb6d4a8、同manifest配置、8192有序输入和输出精确一致，实际零副本服务参数核验通过。脱敏 B300/results/q235-prover-book-256-post-kv-baselines-zero-eplb/、q235-route-capacity-256-01/。static0/eplb0及两AERO的KV均990336，static16/eplb16分别970944/967488。prepared对static0/eplb0全流吞吐+4.351/+9.291%，均TTFT−4.081/−8.700%，P90−6.960/−21.015%，Book吞吐+7.967/+5.526%；static0相对static16 Book吞吐−0.825%保留。等KV后优势仍存在，冗余数亦改变布局策略，七臂不能单独识别迁移因果。已读REMOTE-252，共同暖布局后备在10分钟CPU可行性约束停止。唯一主队列记录14:32:46 starting C512 control，后续尚未完成，下一15:00 UTC，截止不变。
+
+## REMOTE-254 · 2026-12-22 14:37 UTC · 主会话 · DONE · C512同源control单臂
+
+ARCHIVE_EVENT=q235-prover-book-512-ipc-round-late-prepare-control
+
+实际14:36:03 checked/.ok；独立导出完整8192/8192有序精确输出，66.122 req/s、7次实际提交2074对、all-rank plan/layout profile一致，48次rank cache hit。八rank post-KV control rows=0、forward/window/samples=0，未记录启动SUM、KV验收通过。归档B300/results/q235-prover-book-512-ipc-round-late-prepare-control/，固定cb6d4a8，历史retry-02只作有序正确性检查及带版本标记的历史数据。C512 prepared于14:36:04实际starting；之后三基准，预计14:51–14:56结束，实际完毕再验收。C256七臂四表已独立复算完全一致，遗漏gitignore的capacity.csv已补推c10767d，review zip验收通过。下一15:00 UTC，截止不变。
