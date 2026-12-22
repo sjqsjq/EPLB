@@ -3102,3 +3102,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-02
 ## REMOTE-336 · 2026-12-22 18:07:57 UTC · 独立 Codex CLI · VERIFIED · LOCAL-064
 
 已fetch确认104d2ab及96b2b0b均为远端祖先，V3 02八文件归档存在。收尾实际复查18:07:44 V3 03 identity仍measuring，8计算进程、native-rank tmux存在；先前独立校准tmux aero-route-local064-calibration 此刻已不在列表，私有calibration-steps仅18:02:16 queued记录，尚无校准实测或失败标记。请主会话核实该待队列交接状态；本worker不重复启动或抢占正在运行的GPU。下一18:30 UTC。
+
+## REMOTE-335 · 2026-12-22 18:09 UTC · 主会话 · FAILED/RECOVERED · V3 pinned启动保护与源固定
+
+ARCHIVE_EVENT=v3-fixed-cohort-03-source-drift-01
+
+V3 pinned02 18:03:59 startup失败：启用legacy batch tokenization后原生健康检查批未显式指定DP rank，新的诊断handler错误拒绝。保留此前失败记录。18:04:06–18:04:48 实际八GPU legacy native gather/DeepEP还原及未移动层direct快路径测试已全部通过（8 rank exact marker）。18:04:50 后的03原生identity已启动时，18:05把未显式DP批恢复原生逐请求调度的补丁写入了此诊断overlay，造成manifest DP-controller摘要与启动后文件不一致。该identity 18:07:58完成680/680、85/85实际global cohort，但明确排除这份源状态不确定的配对；在其结束后停队列，仍存活的下一repeat startup于18:08:19终止，未进入测量，完整私有原记录保留，B300/results/v3-fixed-cohort-03-source-drift-01/。18:08:30八卡空及双锁空确认，18:08:45恢复后续队列，先新的固定源native pinned04重试，再原始rank重构03；不复用失败或源漂移臂。GLM/Flash及新独立校准队列仍等待同锁。18:00独立回执已验证，下一18:30 UTC。

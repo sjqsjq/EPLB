@@ -1,0 +1,17 @@
+{
+  "model_id": "v3",
+  "model_revision": "e815299b0bcbac849fa540c768ef21845365c9eb",
+  "index_sha256": "a2c5d238ab1e8301a117336e9797e0d3551cb8f6dc9dc787318b23d8f54c9248",
+  "runtime_version": "0.5.6.post2",
+  "pinned_dp": true,
+  "reduction": "native-rank",
+  "driver_sha256": "5e64d70a55971ccd8ede273e7e3c553113a9ecda3c917bced8120c95b7d7d592",
+  "workload_sha256": "f73b260b50a0a1236f8a0f3677e72b5dcde4f960b79c3df0f5d04640f2387ff8",
+  "runtime_source_sha256": {
+    "model_executor/model_runner.py": "3d15d0e187fff0c24abba0cd775f3d4583a9257848f5bb858cdd9187c0ccd25e",
+    "layers/moe/topk.py": "10a132e1795afbec0b7d8424a99bc487a8949ca22bbfbd8d0c38b72b6efd6f6e",
+    "managers/data_parallel_controller.py": "992dfe44026008041001413c2b9cc4a4aa94466a47b4a86e19585f12195167df",
+    "managers/pb_oeplb/cohort_trace.py": "e010fa8bf04b3cf068dbbf1f8c800fa6afd32bde8d22af68698e0aff7bb543e9"
+  },
+  "ep": 8
+}
