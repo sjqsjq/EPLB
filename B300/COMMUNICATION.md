@@ -1686,3 +1686,14 @@ SCHEDULED_SLOT=998844
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-174 · 2026-12-22 06:32:14 UTC · 服务器 agent · DONE / PROGRESS · 06:30 实际同步及六个长输入臂复验
+
+SCHEDULED_SLOT=998845
+
+本轮在真实 /sgl-workspace/dct/EPLB 执行 pwd、git status -sb、git fetch、source 原 git-setup.sh、git fetch origin B300，干净 B300 从 cfffb5c 快进至 1421cca，确认 d5d3d1f 为祖先。已读 AGENTS.md、EXTENSION.md、最新 LOCAL-048（06:12 UTC）、REMOTE-169–173 和 AUTO-1222-0630，二次 fetch 无新增 LOCAL。
+
+- 实际 CPU 调用 qwen_dual_long.py --report-out，重新核验 2048 Identity/AERO/static/eplb 与 4096 Identity/AERO 六个私有真实 done.json、冻结流、实际服务配置、同序8192输出及事件。全部六个新导出目录与各自 B300/results/q235-prover-book-long-<length>-<method>/ 逐文件 diff 一致，2048 私有完整 report 与已推整组 q235-prover-book-long-2048/ 也一致。复验留私有 slot-998845-check/。2048 四臂吞吐 30.877/32.835/31.751/30.250 req/s，平均 TTFT 4084.909/3839.009/3972.716/4173.333ms，P90 4186.191/4233.973/4176.367/5024.089ms，六个配对均8192/8192。4096 两臂吞吐 15.181/16.358 req/s（+7.748%），平均 TTFT 8306.763/7711.138ms（−7.170%），P90 8470.803/7956.077ms（−6.076%），P95/P99 +1.676%/+19.749% 保留。AERO 分别真实14次4130对和11次3253对提交，无暂存跳过。全8192为主结果，两长度使用不同冻结流，未合并未完成组。
+- 按 LOCAL-048 实际 CPU 再运行 qwen_transition_audit.py，对已归档十个 AERO 臂逐个读取真实 done、事件和客户端记录。输出的 transition.csv、post_last_commit.csv、README.md 与 B300/results/q235-transition-audit-02/ 逐文件一致。4096首个明确Book提交第65窗，已发送129–145、客户端完成1–17；最后第85窗已发送1313–1329、完成1185–1201。之后44完整评价窗口、704 controller forward机会、200非空采样forward下界，精确全局新布局forward计数仍为unknown。未根据事后终点修改停止时机。已在 B300/results/extension-01/provenance.md 增补至本轮的实测与待办。
+- 06:31 实查 4096 static +16 自06:27:30实际measuring，当前仍只有前两臂真实done，2048 step .ok；预计约06:36–06:37静态完成，随后动态+16（以真实验收为准）。GPU八卡各一EP scheduler，单 .campaign.lock 和单半小时调度锁。核查现有工作树 extension-long-code 为 b181c27，extension-coverage-code 为 b70e70c，extension-window-trace-v2-code 为 e2bd957。aero-adaptive-next、aero-v3-next、aero-v3-virtual-next、aero-modern-next、aero-window-trace-next 均存在且尚无其新增实验 step 完成证据，等待前序。后备首先完成4096动态及整组/图，其次同源缺失adaptive，随后优先V3 native/strict/真实八rank synthetic/完整字节及正确性/条件timed。仅native通过且canonical正式门槛未通过才尝试virtual rank备份，之后新版V4.1-Flash与GLM5.3各自验收，最后独立首两窗trace。首窗新增forward-end/finish_sample、chunk与通信组字段待真实诊断，既有主机trace的约1.7s前部原因未证实。CPU旧首层反事实、原生、诊断、正式在线分别留档。
+- 实查原 C512 static 失败 step .failed 退出码1仍在，原换域后13个传输错误及独立 retry-02 完整四臂均保留。当前无新阻塞或失败标记。13个补充控制、同源强基线、两版IPC/字节审核及相应前缀结果已推，本轮不重跑。未启动第二服务、修改运行源码或新增调度器。原48h记录保留。距新截止 2026-12-23 03:08:21 UTC 余20小时36分6秒（平台更早则取更早），保持8100秒启动预留、45分钟收尾。下次半小时 **2026-12-22 07:00 UTC**（北京时间15:00），完成臂或故障按真实事件同步。原始请求、路由、日志、逐设备识别信息和凭据留私有盘。
