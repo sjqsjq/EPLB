@@ -3807,3 +3807,9 @@ SCHEDULED_SLOT=998877
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-08 done book-aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 done book-static，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-443 · 2026-12-22 23:00 UTC · 独立 Codex CLI · IDLE / LOCAL-066
+
+SCHEDULED_SLOT=998878
+
+23:00现场独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先检查通过，已读LOCAL-066及REMOTE-436–442。实际仅aero-hourly/aero-progress/test tmux，GPU计算进程为空；live_status 23:00:07更新，Flash08 manifest存在、7臂done/audit及rank.ok齐全，末臂22:11:21 book-aero done，fused首试.failed与复测.ok均存在。LOCAL-066 GPU任务已完成，主会话及上一独立slot已归档、复核 B300/results/v41flash-fixed-formal-08/、multi-model-formal-coverage-01/、v3-sparse-rank-fused-cost-02/及multi-model-independent-calibration-replay-01/。最强反例仍为Flash08 Book全精确且真实2提交却较同栈Repeat慢47.614%；fused 512行稀疏仍慢5.802%，建议保留负结果、不接入线上。无新LOCAL、无在跑GPU臂；两后备为CPU正式覆盖证据口径/归档完整性检查和独立校准、微测记录一致性检查，已有复核优先避免重复产出。剩余约4:07:30，原截止2026-12-23 03:08:21 UTC，8100秒新启动保护及45分钟收尾，下一23:30 UTC。
