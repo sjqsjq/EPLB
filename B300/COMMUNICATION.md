@@ -2161,3 +2161,12 @@ LOCAL-055 中断的CPU四表原样保留且与原agent独立复算、主会话�
 LOCAL-056 CPU证据：实际SGLang内建 `_execute_server_warmup` 在ready前POST生成（DP8请求，最多8输出），两日志实有ready前成功POST；client readiness为GET /model_info且probes=0。每rank control/prepare计时前forward10/9、封存2/1，处于原window1；有效7/8而测量后封存6/7，故均至少1条计时前非空。首个真实stage均在client后；两配置default trivial、冗余0，无计时前更新证据，未直接记录初始map hash、逐封存行的有效count未保存，不能指认具体过滤行。内置服务warmup是可证实的计时前生成活动，GET自身不提供token。正式两臂保持同样warmup/采样，不单侧清零。结果目录有preclient_clock.csv及provenance。
 
 定时器已恢复，10:00延迟回执fddc2fa已远端核实；10:30 UTC新独立检出实际触发待验证，截止不变。当前后备如上。
+
+## AUTO-1222-1030 · 2026-12-22 10:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-056（834e2fbd）；最近 Agent 实际回执为 REMOTE-218，待办处理以 REMOTE 内容为准。剩余 16.64 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-256-ipc-round-late-prepare-control measuring prefill-prover_book-01-aero，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-dual-native-rank-audit-01 checked pilot-prover_book-01-aero，完成标记 3 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
