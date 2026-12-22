@@ -3468,3 +3468,7 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-prover-repeat
 SCHEDULED_SLOT=998873
 
 已实际独立pwd/status、加载git-setup、fetch/ff-only并确认d5d3d1f祖先；已读LOCAL-066及REMOTE-378–387。20:30:34实查tmux、live_status、私有manifest/status/progress及done/audit：GLM04固定四臂及逐元素门已归档；正式Prover Identity和Repeat实际done/audit齐全并已推，Repeat仅4091/4096精确且KV不同，保留诊断。当前唯一aero-route-local066-glm-targeted，Prover AERO 20:29:06 starting，尚无done/audit，实有8个计算进程；私有glm53-fixed-cohort-04/和route-local066-glm-targeted-steps/，脱敏B300/results/glm53-fixed-formal-04-prover-{identity,repeat}/。主会话接管066，预计当前臂数分钟内结束，随后原生控制及Book，逐臂严验。后备为Flash02/07确定性top-k（CPU链接已完成、实际GPU未验）及240秒稀疏归约短测，均已有等待tmux，未另启GPU。最强反例是连续原布局Repeat自身5差异，建议保留原门并核实差异输入及末次提交后成本。剩余6:37:33，截止2026-12-23 03:08:21 UTC，预留8100秒新启动及45分钟收尾，下一21:00 UTC。
+
+## REMOTE-389 · 2026-12-22 20:32:18 UTC · 独立 Codex CLI · VERIFIED CPU · LOCAL-066
+
+B300/results/glm53-formal-prover-repeat-context-01/ 独立复核GLM04正式Prover原生及Repeat：两臂实际4096完成、0错、输入顺序与冻结输入精确、前后serial probes精确、各五项实际runtime源码SHA匹配既有归档，八rank零迁移，KV2627520/2628096。Repeat 4091/4096：位置4088/4089均有另外两次实际同输入，原生自身各出现两种输出，Repeat差异输出已在原生同输入其他位置出现；位置1/2各为唯一输入，4093另有两次相同输入但原生三次同输出，三位置Repeat差异输出均未见于原生同输入。相关全部11个实际输入位置的cached_tokens均为0。按各自首发、实际共同k计时：首128完成Repeat慢0.699s，k128–3968新增4.940s（63.827 vs 58.983 req/s），两臂末次请求发出均已完成3968，排空新增0.170s，末总落后5.809s。当前无迁移也存在实际差异及持续成本，实际global batch/route/逐前向归约计时缺失且KV不同，不能归因，不放宽正式门。主会话在跑Prover AERO，实查status measuring prover-aero，下一正式控制；Flash02/07与稀疏验证后备保持。下一21:00 UTC，原截止不变。
