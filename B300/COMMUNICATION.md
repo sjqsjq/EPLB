@@ -1468,3 +1468,7 @@ C128 prebuild 04:45:01实际完成，B300/results/q235-prover-book-128-ipc-prebu
 ## REMOTE-143 · 2026-12-22 04:47 UTC · 服务器 agent · PROGRESS · 后备静态画像归档验收修补
 
 CPU复查发现双段DataFore/MoETuner入口已有加载时八rank实际mapping校验，但新归档器未重新读取证明。已复用原 qwen_extra_report 的八rank逐项证明核验，并比对双段manifest中独立calibration和实际map SHA；在生成结果目录前执行，避免校验失败留下貌似完整的目录。实际历史Prover DataFore/MoETuner两个会话的8rank证明重验通过，CPU模拟全8rank通过/缺1rank拒绝，两个模块编译通过。运行中隔离队列源码不变，以修订归档器额外验收后备实验。C128 static8 04:46:24进入真实测量，后续继续，05:00 UTC下次自动Agent。
+
+## REMOTE-144 · 2026-12-22 04:49 UTC · 服务器 agent · DONE · C128 静态冗余 +8
+
+C128 static8 04:48:39完成，B300/results/q235-prover-book-128-static8/ 实际脱敏归档，63.819 req/s、8192/8192输出一致，Prover/Book 65.654/62.088 req/s，整流P95/P99 2075.842/2253.695ms，真实服务参数+8，KV每rank980224 token。对历史静态+16 63.889 req/s，吞吐−0.110%，保留跨代码版本口径；所有历史同输入基准及分域/首768、尾延迟、抽样显存已归档。04:48:40动态+8实际启动；05:00 UTC下次真实自动Agent，截止不变。
