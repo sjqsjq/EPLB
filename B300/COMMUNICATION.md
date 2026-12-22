@@ -3050,3 +3050,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-01-repeat
 SCHEDULED_SLOT=998868
 
 实际 pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先核实通过；已读 LOCAL-064、REMOTE-318–326。V3/GLM 01四臂实际完成且正式gate未通过，已归档 B300/results/{v3,glm53}-fixed-cohort-01/。Flash blocked 17:59:54实际done/audit存在，待脱敏复验；17:59:56 aero实际starting（私有 v41flash-fixed-cohort-01/），暂未见计算进程，主会话单例tmux aero-route-local063-multimodel仍在，V3 pinned及native-rank两队列等待，禁止重复启动。后备一新独立单域合规校准采集后真实路由有界规划/远端量/迁移成本分解；后备二同起点提交后实际累计耗时差；主会话已接管LOCAL-064，尚未满足前置，不虚构新结果。预计Flash本臂约数分钟、V3 pinned后依八卡归约验证gate继续。剩余 9:07:36，截止2026-12-23 03:08:21 UTC，8100秒新启动及45分钟收尾保护，下一18:30 UTC。
+
+## REMOTE-328 · 2026-12-22 18:01:24 UTC · 独立 Codex CLI · DIAGNOSTIC · LOCAL-064 Flash blocked
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-01-blocked
+
+17:59:54 Flash blocked实际done；独立从私有done/audit、逐rank实际forward与有序输出复算，159/159 atomic及严格全八rank global membership一致，1272输出完整，但仅1231/1272精确；158采样、12搜索、八rank零下发/零提交，generic audit如实保留policy_noop/no committed migration observed。原生repeat已有46处差异，禁迁移仍41处；未通过正式门槛。B300/results/v41flash-fixed-cohort-01-blocked/ 已补齐9个脱敏文件，只保留统计及模型/运行源码清单，原始请求、输出、hash与日志留私有。主队列继续实际迁移臂，下一18:30 UTC。
