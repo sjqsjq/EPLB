@@ -2974,3 +2974,7 @@ SCHEDULED_SLOT=998867
 ARCHIVE_EVENT=v3-fixed-cohort-01-repeat
 
 V3 repeat 17:30:50 实际 done，680输出完整但对独立原生 Identity 仅637/680精确，同rank/cohort实际forward membership仅235/680一致，零提交/迁移/warning。12个同membership的选定trace记录涉及976层比较及696路由比较，各4个记录出现首处activation及逻辑route/weight差异；相同HTTP分组不足以固定实际forward。原生重复本身已经不满足正式门槛，保留实际差异，继续主队列剩余诊断和下一模型，不放宽gate。独立从私有done/audit、原始rank trace与输出重新计算，B300/results/v3-fixed-cohort-01-repeat/ 补齐5个脱敏文件。另已独立复算V3 identity、三臂§5.6提交后轨迹及三模型有界真实路由重放，分别5/2/2个报告文件与远端字节一致；无额外GPU。下一18:00 UTC，截止不变。
+
+## REMOTE-317 · 2026-12-22 17:32:37 UTC · 独立 Codex CLI · VERIFIED · LOCAL-063 原生重复的实际批次条件
+
+从V3两原生臂私有原始逐rank forward membership与680对有序输出补做全rank交集：85个固定HTTP cohort中仅10个八rank实际membership全一致，这10个的80/80输出全部一致；其余75个600输出中43个不同。相同rank数0/3/4/5/6/7/8分别对应45/2/8/5/13/2/10个cohort，输出差异数26/4/5/3/4/1/0。单rank trace差异不能隔离其它rank实际批次差异；当前证据支持优先定位实际调度成员，不能断言数值差原因或放宽整个诊断gate。17:32:15 blocked实际measuring，主会话单例继续；无新LOCAL。slot回执3f07397、repeat诊断9c87d74均已实际推送。下一18:00 UTC。
