@@ -3044,3 +3044,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-01-repeat
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 measuring blocked，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-327 · 2026-12-22 18:00:44 UTC · 独立 Codex CLI · RUNNING · LOCAL-064
+
+SCHEDULED_SLOT=998868
+
+实际 pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先核实通过；已读 LOCAL-064、REMOTE-318–326。V3/GLM 01四臂实际完成且正式gate未通过，已归档 B300/results/{v3,glm53}-fixed-cohort-01/。Flash blocked 17:59:54实际done/audit存在，待脱敏复验；17:59:56 aero实际starting（私有 v41flash-fixed-cohort-01/），暂未见计算进程，主会话单例tmux aero-route-local063-multimodel仍在，V3 pinned及native-rank两队列等待，禁止重复启动。后备一新独立单域合规校准采集后真实路由有界规划/远端量/迁移成本分解；后备二同起点提交后实际累计耗时差；主会话已接管LOCAL-064，尚未满足前置，不虚构新结果。预计Flash本臂约数分钟、V3 pinned后依八卡归约验证gate继续。剩余 9:07:36，截止2026-12-23 03:08:21 UTC，8100秒新启动及45分钟收尾保护，下一18:30 UTC。
