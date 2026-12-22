@@ -61,6 +61,15 @@ def verify():
     print('Observations: savings, digitized hotspot shares and correlation-table bounds OK.')
 
     source = rows('support/s54_transcribed_blocks')
+    original = rows('support/original/s54_transcribed_blocks')
+    # The author corrected only these four transcriptions on 2026-12-22.
+    # Reconstruct the expected table from the archived, hash-checked source.
+    corrected = {f'G3_PROV_PF_b{i}' for i in range(1, 5)}
+    assert sum(r['label'] in corrected for r in original) == 4
+    for row in original:
+        if row['label'] in corrected:
+            row['ttft_ms'] = str(D(row['ttft_ms']) - D('300.00'))
+    assert source == original, 'Unexpected change to the author-corrected 5.4 table'
     changes = []
     for r in rows('s54_recording'):
         task = {'Prover': 'PROV', 'ARC-C': 'ARC'}[r['task']]
@@ -74,12 +83,14 @@ def verify():
             check(reduction(avg('PF', field), avg('ALL', field)), r[col + '_reduction_pct'])
         for field in ('total_s', 'tpot_ms'):
             assert all(D(data['PF', b][field]) < D(data['ALL', b][field]) for b in '1234')
+        # Figure 11 records signed change, unlike the positive reduction columns.
+        check(-reduction(avg('PF', 'ttft_ms'), avg('ALL', 'ttft_ms')), r['mean_ttft_change_pct'])
         changes.append(-reduction(avg('PF', 'tps'), avg('ALL', 'tps')))
     bounds = [r['reported_value'] for r in rows('headline') if r['scope'] == 'phase recording']
     assert len(bounds) == len(changes) == 2
     for v, expected in zip(sorted(changes), bounds):
         check(v, expected)
-    print('5.4: PF vs ALL, eight pairs and abstract throughput range OK. No plotted offsets used.')
+    print('5.4: four author corrections, signed TTFT changes, eight pairs and throughput range OK.')
 
     fixed = {(r['snapshot'], r['rule']): r for r in rows('support/s55_fixed_input_cost_quality')}
     gains = {(r['reported_gpu_padded_row_imbalance_ratio'], r['comparator']): r['aero_gain_pct']

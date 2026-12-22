@@ -9,7 +9,7 @@
 | 摘要、引言 | [headline.csv](headline.csv) | 区分最高值、范围、均值及比较对象。§5.2 和 §5.3 未列逐场景数值，不能从最高增幅还原各场景结果 |
 | 观察一、二、四 | [observations.csv](observations.csv) | 区分示意例、计时和热度。观察二按七个区间列均值，末步单列，不能当成第八个互斥区间 |
 | 观察三 | [prefill_decode.csv](prefill_decode.csv) | 论文表中七项任务，每项 94 层 |
-| §5.4 | [s54_recording.csv](s54_recording.csv) | PF 对 ALL，每个任务四个配对块。降幅按正数表示 |
+| §5.4 | [s54_recording.csv](s54_recording.csv) | PF 对 ALL，每个任务四个配对块。各 `*_reduction_pct` 列用正数表示降幅，图 11 的 `mean_ttft_change_pct` 用负数表示延迟降低 |
 | §5.5 | [s55_planner.csv](s55_planner.csv) | 四组固定输入与两档 Prover 负载分列。服务实验的 CPU 时间跨两档汇总 |
 | §5.6 | [s56_adaptive.csv](s56_adaptive.csv) · [s56_occupancy.csv](s56_occupancy.csv) | 吞吐量按每策略七次保留结果计算。状态分布按单独的 2,048 次前向统计 |
 
@@ -18,7 +18,8 @@
 [配套表](support/)保留已有图表的来源和筛选标记。汇总值可以据此核对。没有逐次记录的指标只记录论文所列汇总值，空白不表示零。
 
 - 观察二使用新版七区间表。83 是全部相邻布局比较数，未提供各区间样本数。观察四的 GPU 热点序列来自图像数字化，文件名含 `digitized`。
-- §5.4 的逐次表由已有记录转录。ARC 对应 ARC-C，PROV 对应 Prover。正文没有给出 TTFT 数值。原图的 Prover PF TTFT 有每点 −0.30 秒的绘图偏移，详见[原图处理记录](support/s54_figure_offset.json)。计算用转录表中的未平移计时，不能把绘图值当作测量值。
+- §5.4 使用[更正后的逐次表](support/s54_transcribed_blocks.csv)。ARC 对应 ARC-C，PROV 对应 Prover。2026-12-22 作者确认，Prover 的 PF 组 b1–b4 在转录时每行的 `ttft_ms` 均多录了 300 ms。仅这四项已各减 300 ms，其他数值保持不变。[最初的转录表](support/original/s54_transcribed_blocks.csv)及其来源校验值保留。更正依据为作者确认，未重新运行实验或独立核验服务器原始 TSV。
+- 图 11(b) 的 PF 计时依次为 1842.93、1861.66、1911.96、2187.08 ms。按四块等权取均值，PF 为 1950.9075 ms，ALL 为 2244.655 ms。`100 × (PF 均值 / ALL 均值 − 1)` 四舍五入至一位小数为 **−13.1%**。旧版曾在[绘图时逐点减去 0.30 秒](support/s54_figure_offset.json)，该文件仅保留历史处理记录。直接使用更正表绘图，不能再次扣减。
 - §5.5 的固定输入表用 `ratio_origin` 区分归档值和作者更正值。服务实验仅有作者提供的汇总表。按最终更正，近均衡组相对 Max-delta 和 BI 的增幅分别为 3.17% 和 1.34%，较高偏斜组分别为 1.20% 和 0.67%。
 - §5.6 的[逐次展示表](support/s56_all_displayed_runs.csv)保留全部 24 行和原有状态。吞吐按每种策略各自的 `retained` 行计算。AERO 未纳入 b4，两项固定策略未纳入 b5，故这七次不构成七个完整配对块。表中没有逐次排除的技术原因。状态统计使用[八次启动汇总表](support/s56_state_occupancy.csv)，与吞吐样本分开。
 
