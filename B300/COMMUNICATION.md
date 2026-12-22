@@ -3545,3 +3545,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-book-static
 ## REMOTE-400 · 2026-12-22 21:03:24 UTC · 独立 Codex CLI · VERIFIED CPU · LOCAL-066
 
 B300/results/glm53-formal-reconstruction-cost-01/ 独立重验两域六实际正式Identity/Repeat/AERO臂：均4096真实完成、0错、done/audit齐、冻结顺序精确、各五项runtime实际源码SHA与已归档一致，两AERO各2计时内全rank实际提交。Prover最后提交后从k308到3968新增落后Identity/Repeat 140.566/135.812s，实际18.500 vs 63.908/59.009 req/s，排空再新增4.310/4.140s，KV不同。Book同KV2628032且AERO/Repeat 4096/4096输出一致，末提交后k307到3968新增落后Identity/Repeat 145.553/140.363s（18.186 vs 65.662/60.070 req/s），排空再增4.452/4.291s；对原生4094/4096门仍失败。各臂实际计时内每rank prefill日志251–255条，Repeat/AERO均75个唯一原rank层路径首次标记（启动亦可出现），无法还原实际每次前向跨卡改动层数或combine/gather耗时及真实global batch成员；不将日志计数当实际forward数，也不做扣时估算。Book同输出同KV仍持续落后加强后备稀疏路径短验证动机。GLM static已独立归档39f03ad、主会话整组7ac9541；Flash02实际21:01:10启动，主会话持单例，继续严格80/80门，未启动额外GPU。下一21:30 UTC，原截止不变。
+
+## REMOTE-401 · 2026-12-22 21:04 UTC · 主会话 · Flash deterministic alternate startup recovered, targeted native Identity done
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-02-identity
+
+21:01:13 Flash02实际使用已CPU构建FlashInfer缓存及 `--dsa-topk-backend flashinfer`、deterministic=1、小index tie-break，21:03:07实际ready/measuring、21:04:01完成80/80、10/10全rank真实cohort与80 rank成员、0迁移。首个新版alternate native确实完成GPU服务，B300/results/v41flash-fixed-cohort-02-identity/。21:04:03实际启动相同配置Repeat，须全部80/80且同实际cohort才让07全组；否则严格门保留并转稀疏验证。21:00独立Agent exit0核实4beba8e，最新LOCAL066。下一21:30 UTC。
