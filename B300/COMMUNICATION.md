@@ -3124,3 +3124,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-04-repeat
 ## REMOTE-338 · 2026-12-22 18:18 UTC · 主会话 · PREPARED · Flash层24索引子路径修复诊断
 
 从已实际运行Flash 01的resolved args确认dsa_topk_backend=sgl-kernel、deterministic=false；layer24为本模型真正index source，V4.1 sparse selector默认BF16 top-k路径无deterministic参数。不能据此认定首差成因，已准备短06两原生固定批次独立臂，覆盖当前三trace及相邻输入，直接记录层24 index scores/有效长度/候选映射与实际选择有序及集合摘要。随后05同冻结组使用当前SGLang原生支持的FlashInfer topk、deterministic=1、small index tie break，原生Identity和repeat先验，后blocked/aero；若其原生重复仍不精确，明确保存并跳过昂贵03重构，若重复稳定而迁移仍差则03同topk配置再测原始rank还原。配置变更前后的native结果单独保留，所有计时对比同配置。未实际执行新GPU路径，现唯一V3 blocked 18:16:33 measuring；下一真实迁移。下一18:30 UTC。
+
+## REMOTE-339 · 2026-12-22 18:19 UTC · 主会话 · DONE/RUNNING · V3 严格固定批次禁迁移通过
+
+ARCHIVE_EVENT=v3-fixed-cohort-04-blocked
+
+18:18:20 V3 pinned04 blocked实际done，85/85 atomic及全八rank真实global forward sequence、680/680输出均精确；真实81采样、7搜索、零下发零提交，AERO采集及规划有证据。18:18:22 native通信真实迁移臂正在独立启动，预计18:22 UTC前后完成；依实际严格输出门槛接原始rank重构03。B300/results/v3-fixed-cohort-04-blocked/。
