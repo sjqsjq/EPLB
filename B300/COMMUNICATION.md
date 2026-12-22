@@ -3271,3 +3271,9 @@ ARCHIVE_EVENT=v3-fixed-formal-03-prover-eplb
 ARCHIVE_EVENT=v3-independent-calibration-01
 
 19:05:09 Prover、19:05:17 Book真实独立原生校准验收：两域各512/512完成、0错、512独立输入，分别8个rank实际recorder dump、33全局prefill forward、524288真实输入token，与两正式域+此前双段测试完整输入hash交集均0，底层语料复用明确保留。B300/results/v3-independent-calibration-01/源/模型hash、两profile metadata及32/100/300实际路线离线规划已归档。Prover holdout token峰和代理降低10.356/18.577/27.180%，远端expert assignments净变+1471/+5126/+4572；Book holdout降低5.747/11.393/17.772%，净变+9319/+16272/+25972。计划checkpoint逻辑payload 2.819/8.810/26.431 GB，仅离线规划字节，未测实际搬运时长、无在线迁移。19:05:22已实际启动Prover static+16，继Book各臂，后接GLM/Flash。剩余约8小时；下一19:30 UTC。
+
+## REMOTE-360 · 2026-12-22 19:08 UTC · 主会话 · V3 Prover static+16 DIAGNOSTIC
+
+ARCHIVE_EVENT=v3-fixed-formal-03-prover-static
+
+19:07:53实际完成原生static+16、4096/4096完成0错误、两阶段serial probes精确，但仅4062/4096对Identity精确，34处差异已归档。真实54.386s、75.313 req/s、mean1675.335ms、P90 1711.159ms；观察吞吐对75.137原生+0.234%，严格输出门失败，无validated control速率。8rank均有真实静态初始化记录，KV每rank1644800（原生1767296），使用已独立真实Prover校准profile，零在线迁移。B300/results/v3-fixed-formal-03-prover-static/保留容量与差异位置。19:07:56已实际启动Book Identity，随后Repeat/AERO/static（相同未修动态EPLB保留推迟）。后备GLM/Flash及240s合成八rank微测，下一19:30 UTC。
