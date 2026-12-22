@@ -3338,3 +3338,9 @@ SCHEDULED_SLOT=998871
 ARCHIVE_EVENT=glm53-fixed-cohort-03-repeat
 
 19:32:21实际GLM53 03同原布局重构Repeat完成664/664对原生精确，83/83全rank实际cohort及664/664 rank/cohort成员相同；零迁移。B300/results/glm53-fixed-cohort-03-repeat/已验收固定输入，不外推正式流。19:32:23实际blocked启动，下一AERO真实迁移与移动层reference。19:30服务器推d4a2847、独立回执e1f40a5/REMOTE-367已拉取，最新LOCAL066。后备独立新校准及240s稀疏迁出原归属原型测试保持，下一20:00 UTC。
+
+## REMOTE-370 · 2026-12-22 19:38 UTC · 主会话 · GLM53 corrected blocked control verified
+
+ARCHIVE_EVENT=glm53-fixed-cohort-03-blocked
+
+19:38:26 GLM53 03 blocked真实664/664精确、83/83全rank实际cohort与664/664 rank/cohort成员相同，实际81采样、7规划、2077候选检查/拟议交换，issued/committed均0、无staging skip，generic policy_noop符合blocked控制。B300/results/glm53-fixed-cohort-03-blocked/。Identity/Repeat/blocked三臂严格固定诊断全一致；19:38:28已启动AERO，需真实八rank迁移及移动层reference逐元素验证方可正式流。两后备为Flash原生因果对照及独立新校准，稀疏原型排在后面。19:30 slot998871独立Agent最终exit0，验收远端183116b；下一20:00 UTC，原截止不变。
