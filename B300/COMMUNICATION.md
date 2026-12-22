@@ -3130,3 +3130,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-04-repeat
 ARCHIVE_EVENT=v3-fixed-cohort-04-blocked
 
 18:18:20 V3 pinned04 blocked实际done，85/85 atomic及全八rank真实global forward sequence、680/680输出均精确；真实81采样、7搜索、零下发零提交，AERO采集及规划有证据。18:18:22 native通信真实迁移臂正在独立启动，预计18:22 UTC前后完成；依实际严格输出门槛接原始rank重构03。B300/results/v3-fixed-cohort-04-blocked/。
+
+## REMOTE-340 · 2026-12-22 18:23 UTC · 主会话 · DIAGNOSTIC/DONE · V3 严格固定批次真实迁移差异
+
+ARCHIVE_EVENT=v3-fixed-cohort-04
+
+18:21:56 V3 pinned04四臂实际完成，四臂全85 atomic及85/85八rank完整实际global forward成员一致、源manifest四文件摘要稳定。native/重复/禁迁移均680/680，真实AERO仅634/680（46条差异），73实际采样、4搜索、4真实提交1143对全下发完成、零跳过，每rank4次字节+映射核验、合计8976实际张量核验。选定9个真实源rank/cohort均首见decoder层3激活差，下一逻辑路由/门控首差层4；128元素实际样本最大绝对差7.629e-6至6.104e-5。与既有独立V3首MoE实际分组部分和复算相符，不能把这些差异归为batch不一致。gate=false，B300/results/v3-fixed-cohort-04/。18:22:01 新原始rank重构03的native identity实际starting，已恢复有效固定源，与04旧driver/私有路径分开。新正式配对同起点逐真实提交累计耗时报告入口已推，是否有有效formal数据取决于后续gate。下一18:30 UTC。
