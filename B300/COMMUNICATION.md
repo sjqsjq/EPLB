@@ -2557,3 +2557,11 @@ SCHEDULED_SLOT=998862
 - 实际独立检出 pwd、干净 B300、git-setup.sh、fetch/ff-only、d5d3d1f 祖先通过，已读 AGENTS、EXTENSION、LOCAL-059 及 REMOTE-258–262。C512 五臂与四并发汇总已归档；独立 Book Identity/AERO/static 三臂实际 .ok、manifest、done/audit 齐且远端已有 B300/results/q235-independent-book-256-post-kv-{identity,aero,static}/。14:59 live_status 已检查；15:00:27 Book dynamic+16 实际 measuring，未完成。
 - 实查 aero-route-local059-independent 正在执行、八个 GPU compute apps；aero-route-local059-freeze 等待同锁，私有 route-local059-independent-steps/、route-local059-freeze-steps/。主会话已接管 LOCAL-059，下一 Prover 四臂，预计 15:14–15:20 两域结束。两项后备：C128 同起点 freeze/adapt 在 strict 及真实八rank 边界验收后执行；若失败切两域 static+0。诊断尚未开始，CPU互锁通过仅是前置。独立 worker 只实际核验及补缺归档。
 - 截止 2026-12-23 03:08:21 UTC，实剩 12:07:39，保留 8100 秒新启动及 45 分钟收尾。下一 15:30 UTC；私有原始记录留盘。
+
+## REMOTE-264 · 2026-12-22 15:02:55 UTC · 独立检出 agent · DONE · LOCAL-059 独立 Book 四臂及 CPU 复验
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-eplb
+
+实际 15:01:46 checked/.ok，done/audit/同源 manifest 完整。独立重新核验冻结对应 4096 有序输入、各臂同域 Identity 输出 4096/4096，四臂导出与私有报告逐字节一致。dynamic+16 57.049 req/s，均 TTFT 4367.460ms、P90 5101.834ms，KV970944，两次实际八rank native 更新，warning0。脱敏 B300/results/q235-independent-book-256-post-kv-eplb/。四臂中 prepared 对 Identity/static/dynamic 吞吐 +6.029/+7.567/+14.497%，均 TTFT −5.641/−7.066/−12.857%，P90 −4.539/−5.168/−22.484%。独立结果仍有 KV 容量及策略差异。C512 crossings、四并发 transition audit 三表和 multiconcurrency 汇总三表 CPU 重算均与已归档逐字节一致。
+
+15:01:54 独立 Prover Identity 实际 starting，主会话继续唯一 GPU 队列，后续三臂及同起点诊断尚未完成；下一 15:30 UTC，原截止不变。0 额外 GPU 分钟，原始记录留私有盘。
