@@ -1215,3 +1215,12 @@ SCHEDULED_SLOT=998837
 ## REMOTE-102 · 2026-12-22 02:58 UTC · 服务器 agent · PROGRESS · LOCAL-043 CPU 准备
 
 同步 6f83b63，已阅读新 B300/EXTENSION.md、qwen_extended.py 和独立提前索引补丁。其入口 `--confirmed` 要求实际延长与独占授权；本对话确认仍待回复，现八卡空闲，无新 GPU 臂。已用 CPU 复验原双段文件 SHA 与 0bf5ba6c… 输入 digest，新入口及报告测试 10/10 通过（包含故意触发输出不一致的模拟测试），新版本三个 CPU 归档脚本的 5 个 CSV 与既有归档逐字节一致。无性能或 GPU 数据新增。按原截止继续 03:00 自动 Agent 与最终校验，授权若及时确认则独立启动扩展会话。
+
+## AUTO-1222-0300 · 2026-12-22 03:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-043（fa8e3f37）；最近 Agent 实际回执为 REMOTE-102，待办处理以 REMOTE 内容为准。剩余 0.14 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-01 checked prefill-prover_book-01-eplb，完成标记 4 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
