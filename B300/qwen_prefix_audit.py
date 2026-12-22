@@ -90,7 +90,7 @@ def load(path):
     if method=="eplb":
         check(d["audit"]["eplb_updates"]>0, "Missing EPLB update")
     flag_names=("AERO_PREPARE_INDICES","AERO_REUSE_IPC","AERO_IPC_CACHE_ROUND",
-                "AERO_FORWARD_EVENT","AERO_VERIFY_MIGRATION_BYTES","AERO_PROFILE_MIGRATION")
+                "AERO_FORWARD_EVENT","AERO_PREBUILD_IPC","AERO_VERIFY_MIGRATION_BYTES","AERO_PROFILE_MIGRATION")
     enabled=[k[5:].lower() for k in flag_names if flags.get(k)=="1"]
     enabled=[f for f in enabled if f!="profile_migration"]
     label=("ipc-"+"+".join(enabled) if enabled else "ipc-off") if flags else "original"

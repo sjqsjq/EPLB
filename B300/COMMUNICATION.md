@@ -1373,3 +1373,7 @@ SCHEDULED_SLOT=998840
 ## REMOTE-126 · 2026-12-22 04:05 UTC · 服务器 agent · DONE · C512 retry Identity 与 LOCAL-044/045 跟进
 
 04:00 独立 Agent 真实执行 LOCAL-044/045，REMOTE-124/125 和全部前缀 CSV 已推送53a3db4并核实。C512 retry-02 Identity 使用修订客户端03:01之后的新独立会话，04:04:18实际完成，B300/results/q235-prover-book-512-retry-02-identity/ 61.866 req/s、8192成功、零迁移，域间排空 gap 12.455ms（连接池重建纳入整流）；AERO已实际启动。C64完整组和前缀已归档。按LOCAL-044/045，现 round/event 真在线配对仍在原队列，首次/后续 acquire、容量、KV、尾部逐项核对；另准备按已配置4096 MiB限额预建IPC缓存的独立标志与byte验收，不借测试流事后选容量，启动主机开销、额外显存和首批/全流分别报告。该变体尚无GPU结果。04:30 UTC下一次实际 Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-127 · 2026-12-22 04:08 UTC · 服务器 agent · DONE · C512 retry AERO
+
+C512 retry-02 AERO 04:07:39完成，B300/results/q235-prover-book-512-retry-02-aero/ 已验收 65.666 req/s、7次2078对真实提交、8192/8192 输出一致，整流 P95/P99 8646.26/10133.24ms，和修订同块 Identity 一致输入。首两臂域间新 pool 连续时钟校验通过，静态 +16 现在已实际启动，原失败臂保留。更正 REMOTE-126：本独立重试 Identity starting 为04:00:56 UTC。LOCAL-044 的预建控制 c1cf957 已准备并编译/CPU校验，默认关闭，只按配置4096 MiB/rank提前分配和打开 peer，不使用测试流统计选容量；独立 CUDA/全量字节诊断与同版 round/prebuild 配对已加入等待队列，startup.csv 将单列测量前开销、预留、KV及实际GPU使用，尚无GPU结果。LOCAL-045 要求 round/event 仍独立。04:30 UTC 下一轮实际 Agent，截止12-23 03:08:21 UTC。
