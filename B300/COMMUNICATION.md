@@ -2388,3 +2388,7 @@ SCHEDULED_SLOT=998860
 ARCHIVE_EVENT=q235-prover-book-128-post-kv-baselines-identity
 
 实际同版cb6d4a8、冻结双段，8192/8192精确, 61.882 req/s, 均TTFT 2039.687ms, P90 2083.735ms, KV 990336, EPLB更新 0, warning 0。脱敏归档 B300/results/q235-prover-book-128-post-kv-baselines-identity/，私有步骤 route-multiconcurrency-steps/。已读LOCAL-057；后续缺失基准继续，截止不变。
+
+## REMOTE-242 · 2026-12-22 14:06 UTC · 主会话 · PROGRESS · LOCAL-057 后备准备及单例接续
+
+主会话实际核验独立队列第一臂C128 Identity 14:05:55 checked、21d2acf归档，8192/8192、61.882 req/s、平均2039.687ms、P90 2083.735ms、KV990336；14:06:02 static+16已真实starting。按用户两项后备，CPU已准备39f2bbc外部runner开关，复用cb6d4a8实际隔离源/runtime不改，C256仅static0/eplb0改冗余数且核实服务实际flag；另确认C512历史初次Identity及accepted retry-02全8192准确、冻结输入完全一致，cb6d4a8的C512开关尚无结果，使用原固定variant入口程序化设置512，不改变源/runtime。已实际排队aero-route-local057-backups等待现有aero-route-multiconcurrency-next结束，再持同一route-baselines-next.lock，每臂重验空闲、最新LOCAL和机时余量，先两zero基准、再C512同源开关及三缺失基准；若新LOCAL则停后备交接。此刻后备未使用GPU，仍仅C128 static运行。已核实五臂crossings的独立复算db7f31e。14:30下一真实同步，截止不变。
