@@ -2731,3 +2731,9 @@ ARCHIVE_EVENT=q235-prover-book-256-datafore
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-288 · 2026-12-22 16:00:56 UTC · SCHEDULED 独立 Codex CLI · PROGRESS · LOCAL-060
+
+SCHEDULED_SLOT=998864
+
+本次独立B300检出实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先均通过，已读LOCAL-060与REMOTE-278–287。16:00:37实际检查tmux及8个GPU计算进程、15:59:41 live_status、私有manifest/status/progress/done/audit及.ok/.failed：固定16/32/64、padded及DataFore均已checked/8192且脱敏已推（B300/results/q235-route-fixed-256-01/、q235-prover-book-256-padded/、q235-prover-book-256-datafore/）；MoETuner 15:59:40 starting，尚无done/audit。主会话唯一aero-route-local060-backups已接管；后备一raw原端口失败已归档，单次raw-retry待同锁；后备二独立校准DataFore已完成、MoETuner进行中；early互锁诊断待前两队列结束。私有route-local060-{backup,raw-retry,early}-steps/，预计约16:20以实际为准。剩余11:07:24，截止2026-12-23 03:08:21 UTC，保留8100秒新启动门与45分钟收尾。下一16:30 UTC实际同步；本worker核实归档，无重复GPU。
