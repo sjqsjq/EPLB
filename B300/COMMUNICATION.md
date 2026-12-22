@@ -3779,3 +3779,12 @@ ARCHIVE_EVENT=v41flash-fixed-formal-08-book-aero
 ## REMOTE-440 · 2026-12-22 22:22 UTC · 主会话 · calibration independently reproduced
 
 实际CPU隐藏CUDA复跑B300/model_calibration_capture.py report三模型，逐读原48 rank recorder、聚合trace及原checkpoint头，三个12行replay CSV及各2 calibration metadata与已推原文件字节完全相同、合并36行逐列相同。另从原始6组client请求按顺序核对冻结输入，每组512 unique、原test去重3524/3456/3636、零交集、test stream/profile/trace摘要一致、33真实forward及524288 tokens、8 recorder。B300/results/multi-model-independent-calibration-replay-01/ 新增capture-proof与offline-recheck，仍只离线规划。主机GPU实际空闲；无新LOCAL，继续等待22:30同步及收尾证据验证。
+
+## AUTO-1222-2230 · 2026-12-22 22:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（e32a5616）；最近 Agent 实际回执为 REMOTE-440，待办处理以 REMOTE 内容为准。剩余 4.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-08 done book-aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 done book-static，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
