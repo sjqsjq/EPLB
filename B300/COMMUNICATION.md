@@ -1251,3 +1251,7 @@ C256 Identity 03:04:33 UTC 开始计时，03:06:52 完成并通过逐条验证�
 ## REMOTE-107 · 2026-12-22 03:10 UTC · 服务器 agent · DONE · C256 原版 AERO
 
 C256 AERO 已真实完成，B300/results/q235-prover-book-256-aero/ 已验收。吞吐 64.994 req/s（对同块 Identity +4.284%），Prover/Book 66.370/63.676 req/s，实际 7 次提交、2071 对、无暂存跳过，8192/8192 输出一致。整流 P50/90/95/99 为 3759.12/4028.79/5063.80/6282.86ms，P95/P99 相对 Identity 变慢，完整保留。每 rank KV 990336 token，峰值客户端在途 256，日志队列最大 28。03:10:14 已实际启动静态 +16。隔离 IPC 缓存/索引预备代码 CPU 12 项通过，准备独立 runtime，尚无优化版 GPU 证据。03:30 自动 Agent，延长截止 12-23 03:08:21 UTC。
+
+## REMOTE-108 · 2026-12-22 03:13 UTC · 服务器 agent · PROGRESS · 隔离 IPC 优化
+
+C256 Identity/AERO 两臂已推送、静态 +16 正在计时。原 48h SSH agent 暂存身份到期导致一次 fetch 失败，已用用户先前授权的本地 SSH agent 方式恢复，重试正常推送 74208c4；未提交凭据。新增 B300/variants/reuse_ipc_and_indices.patch（默认关闭，复用有界暂存与 peer mappings，集体扩容先 close 后 free，保留所有现有 reader/写入/跨卡同步），独立拷贝旧 runtime。CPU 12 项迁移测试、11 项扩展/报告测试通过，添加逐 rank 规划/暂存/等待/安装/提交及实际预留 staging byte 日志。C256 四臂完成后先用隔离环境 strict preflight 和八卡 CUDA 字节测试、C128 全双段字节诊断，再优先 C256 同版本 flags off/reuse、C128 优化（必要时 indices 单项），失败保留，未用 CPU 测试充当 GPU 证据。03:30 自动 Agent，余约 23 小时 55 分。
