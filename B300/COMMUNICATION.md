@@ -2617,3 +2617,7 @@ ARCHIVE_EVENT=q235-independent-prover-256-post-kv-static0
 ARCHIVE_EVENT=q235-independent-prover-256-capacity-01
 
 15:16:47实际checked/.ok，4096/4096、66.905 req/s、均3708.068、P90 3787.700ms，KV990336、零冗余实际生效、无更新/warning。AERO对static0同KV吞吐+2.028%、均−1.898%、P90−0.578%；static0相对static16吞吐+1.468%；独立Book+0为AERO+6.327%，保留实际容量不同。B300/results/q235-independent-prover-256-post-kv-static0/、q235-independent-prover-256-capacity-01/。两后备于15:16:47实际结束。修正隔离队列等待tmux前缀自匹配问题，15:17已改精确session名并重启等待者，此时未启动诊断服务。仅一次修正预检和首次实际诊断配对，最新LOCAL-059。下一15:30 UTC，截止不变。
+
+## REMOTE-273 · 2026-12-22 15:19 UTC · 主会话 · RUNNING · 修正隔离预检实际通过
+
+15:18:12修正隔离strict preflight实际通过，原失败保留，复用已验收native sgl_kernel；15:18:14首次实际aero-route-local059-freeze-recovered单例freeze starting、confirm-prover_book-01-aero，真实部署私有q235-book-boundary-128-freeze-01/，预检route-local059-freeze-steps/preflight-recovered.json。仍未声称Book同起点或诊断结果。实际freeze门及8192输出通过才启动adapt，预计两臂至15:28–15:32（实测为准），否则停止，两个独立static+0后备均已完成。最新LOCAL-059，下一15:30 UTC，截止不变。
