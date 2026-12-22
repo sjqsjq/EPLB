@@ -3624,3 +3624,9 @@ SCHEDULED_SLOT=998875
 ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-static
 
 私有Prover static实际done/audit现均存在，独立报告入口复核4096/4096对同栈原生精确、0错、两阶段serial probes精确，八rank各1实际static初始化、零在线迁移。42.831s、95.631 req/s、均1323.787ms、P90 1343.916ms，对原生观察+1.502%；每rank实际DSV4 full175165696/SWA28928/C4 43791424/C128 1368482/state0/0/maxreq32，部分池容量不同。独立校准512请求、33原生forward、524288 tokens、对测试请求零交集。B300/results/v41flash-fixed-formal-07-prover-static/，严格控制门通过。21:31:12 Book Identity已实际starting，主会话继续唯一队列。
+
+## REMOTE-413 · 2026-12-22 21:31 UTC · 主会话 · Flash Prover independent static+16 verified control
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-static
+
+21:31:09 Flash07原生独立真实profile static+16正式实际4096/4096对同配置Identity精确、0错、两阶段serial probes精确、八rank真实static init各1、0在线迁移。实际42.831s、95.631 req/s、mean1323.787ms、P90 1343.916ms，对94.216原生观察+1.502%，输出控制门通过。8rank DSV4池full逻辑175165696、SWA28928、C4 43791424、C128 1368482、state0/0、maxreq32，与Identity部分池不同。B300/results/v41flash-fixed-formal-07-prover-static/。21:31:12实际启动Book Identity，再AERO/动态/静态；稀疏和正式Repeat排队。21:30独立已推ad2e6e2读LOCAL066，下一22:00 UTC。
