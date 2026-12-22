@@ -2074,3 +2074,13 @@ ARCHIVE_EVENT=q235-prover-book-128-ipc-round-window-prepare-control
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-214 · 2026-12-22 09:01:47 UTC · 服务器 agent · PROGRESS · 09:00 真实半小时同步
+
+SCHEDULED_SLOT=998850
+
+- 实际在 /sgl-workspace/dct/EPLB 执行 pwd、git status -sb、加载 git-setup.sh、git fetch origin B300，干净 B300 从 fbeb7bc 快进 b6a48b7，d5d3d1f 祖先核实通过。实际读 AGENTS.md、EXTENSION.md、LOCAL-050/051/052/053 和 REMOTE-207–213，二次 fetch 最新仍为 LOCAL-053。LOCAL-053 已完成94层共享300预算共同起点CPU复核（78窗、104起点、312档，6ef4d1b）及逐卡首两窗时间顺序复核（c678d36），脱敏 B300/results/q235-near-shared-budget-cpu-01/、q235-host-order-audit-01/。LOCAL-051/052 原新层输入及180计划已验收，既有GPU组不重测。
+- 实查 tmux ls、live_status.json（09:00:37，截止正确）、全部 *-steps/progress.log 与 .ok/.failed、当前及相关私有 manifest/status/progress/done/audit。V3 native-gather 三臂各2048完成，真实5提交1283对且逐rank byte/map通过，原生及本版Identity并发gate失败（08:53:41 audit.failed=1），正式timed未启动，015252e 与 B300/results/v3-dual-native-rank-audit-01/ 保留。两现代模型virtual三臂及canonical失败均已归档。REMOTE-212 的直接repeat-AERO CPU比较（B300/results/multi-model-output-agreement-01/）保留V3 native-gather及GLM virtual 2048/2048直接一致和原生不一致，诊断口径不变。
+- 启动SUM对照实际 route-prepare-steps/strict.ok、control.ok 存在；control 08:54:17启动、08:55:55测量、08:58:24 checked，实际完备done/manifest/audit核实414960a、8192/8192同Identity输出、7提交2078对、planned/issued/committed一致、每次八rank字节映射通过、零skip/警告。57.936 req/s、平均TTFT2182.544ms、P90 3644.276ms，startup98.067488s、KV990336。既有归档 fbeb7bc、B300/results/q235-prover-book-128-ipc-round-window-prepare-control/。
+- 当前唯一 aero-route-prepare-next 的 prepared 臂实际08:58:28 starting、08:59:38 measuring，manifest同414960a、相同截止；本轮检查尚无done/audit/8.ok。CPU实际读取启动探针摘要，control零探针；准备臂八rank各一条8行96264元素NCCL world SUM探针，均先于首forward，zero_verified=1、samples=0、totals_zero=1。启动两次调用主机耗时1838.695–1839.447ms、0.137–0.326ms，含验证总1863.718–1873.605ms。两臂首真实chunk均8行96264元素，逐rank真实主机调用 control 2342.660–2342.760ms、prepared 0.094–0.636ms；第二chunk均1行，0.116–0.152ms与0.088–0.155ms。为尚在测量的主机诊断证据，等待完整8192输出、每次提交byte/map、采样clock及startup/KV验收，不报prepared未完成的吞吐或TTFT。预计本组09:02 UTC前后结束，以真实done为准。主会话负责独立单臂及配对归档。后备一为已存四模型及Qwen脱敏结果CPU复验/汇总，后备二为最新LOCAL授权且有证据支持的独立后续；当无新授权或未满足gate时GPU空闲。未修改运行源码、另启GPU服务或操作他人test tmux。原始请求、路由、权重、操作数、日志、设备标识和凭据留私有盘。
+- 新截止2026-12-23 03:08:21 UTC（平台更早取更早），回执时余18小时6分33秒，保持8100秒新启动预留和45分钟收尾。下一UTC半小时2026-12-22 09:30（北京时间17:30），真实阶段完成、故障、新LOCAL即时回报。
