@@ -43,7 +43,7 @@ def patch(package):
     text=replace_once(text,anchor,'''                if __import__('os').getenv("AERO_VIRTUAL_RANK_SUM") == "1":
                     from sglang.srt.layers.moe.virtual_rank_reduce import combine_virtual_slots
                     if not getattr(self, "_virtual_reported", False):
-                        logger.info("[AERO-VIRTUAL-RANK] active original logical rank rounding")
+                        logger.info("[AERO-VIRTUAL-RANK] layer=%d active original logical rank rounding", self._virtual_layer_id)
                         self._virtual_reported = True
                     return combine_virtual_slots(buffer,self.handle,x,weights,self._virtual_groups,
                         DeepEPConfig.get_instance().normal_combine_config,self.async_finish,self.group.size())

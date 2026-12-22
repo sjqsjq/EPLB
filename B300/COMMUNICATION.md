@@ -1667,3 +1667,7 @@ SCHEDULED_SLOT=998844
 已实际CPU复验9个已完成且真实迁移的不同并发/IPC/2048臂，B300/results/q235-transition-audit-01/。所有HTTP/client秒级墙钟对齐，八rank实际提交计数重验。1024原C128及round在第17窗首个明确Book提交区间，Book已发送145–193、客户端完成17–65；2048第33窗首提交Book已发送129–145、完成1–17。1024 round最后第20窗Book已发送529–593、完成401–465；后有13个完整evaluation窗口，208个controller forward机会、88个真实非空采样forward的保守下界，EP0明确计时截止前228条prefill batch日志。2048最后第66窗Book已发送4096/4096，实际完成4033–4065，EP0仅3条确认在client结束前、4条含秒边界可能的prefill batch日志；未有完整后续窗口，不推断实际全局forward数。所有臂实际最终布局forward精确计数无完整逐forward/布局记录，标unknown，按rank日志及窗口下界单列，不利用事后终点停止。4096 AERO实际完成后补同长度独立CPU记录。
 
 已在拟复用的首窗trace补齐LOCAL-048明确要求：前两真实窗口on_forward_pass_end入口、finish_route_sample实际起止、seal与chunk前后长度、PaddingWorkAccumulator首次两个真实非空chunk聚合开始结束和实际all_reduce主机调用区间、message元素数/实际backend/world或custom及逻辑group成员rank，和weight audit/readback/规划的单调时钟对齐。没有新增GPU fence或关闭任何正确性验证；原05:43已测trace和运行中长输入不改。将在尚等待modern后运行的独立trace队列更新隔离副本。已读LOCAL-048；当前4096 AERO 06:17:40真实测量，后备静态+16/动态+16及唯一adaptive、V3和新版环境。06:30 UTC下一实际Agent，新截止不变。
+
+## REMOTE-172 · 2026-12-22 06:25 UTC · 服务器 agent · PROGRESS · V3正确性备份验收入口
+
+按LOCAL-048优先V3实际迁移，原源slot canonical与新virtual rank方式均提供独立mode、source hash和会话归档。virtual rank使用已验证首层原逻辑rank舍入，只有原生同一冻结流参考已有真实验收且canonical未通过完整正式门槛，才尝试新独立virtual synthetic/全模型字节诊断，原生、本版串行和并发全部输出、全层各rank及实际迁移均通过才计时。新增CPU模拟8rank 58层virtual实际日志齐全通过、缺1层拒绝；现代模型依据实际40/75 routed layer geometry加强各rank路径覆盖检查。所有GPU结果待前序；本轮只改待运行独立入口和脱敏验收，不改变当前4096 AERO服务或已完成结果。06:30 UTC下一次实际Agent，新截止不变。

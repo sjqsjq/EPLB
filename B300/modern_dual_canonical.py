@@ -12,10 +12,10 @@ import time
 
 if __package__:
     from . import modern,modern_pilot,models,run,client,engine,qwen_extended,qwen_extended_variant
-    from .v3_dual_canonical import probes, measured_agreement, measurement_fields
+    from .v3_dual_canonical import probes, measured_agreement, measurement_fields, verify_reduction_logs
 else:
     import modern,modern_pilot,models,run,client,engine,qwen_extended,qwen_extended_variant
-    from v3_dual_canonical import probes, measured_agreement, measurement_fields
+    from v3_dual_canonical import probes, measured_agreement, measurement_fields, verify_reduction_logs
 
 MODES=('native','audit','timed')
 COUNT=2048
@@ -61,21 +61,24 @@ def launch(args):
     stream,info=prepare(private,mid,model)
     if args.prepare_only:
         print(mid,'new frozen dual stream',info['workload_sha256']);return
-    folder=private/f'{mid}-dual-canonical-{mode}-01';canonical=mode!='native'
+    reduction='virtual' if args.virtual_rank else 'canonical'
+    folder=private/f'{mid}-dual-{reduction}-{mode}-01';canonical=mode!='native'
     source=(args.overlay if canonical else args.root/'runtime/modern-aero').resolve()
     package=source/'sglang/srt'
     files=list((package/'managers/pb_oeplb').glob('*.py'))+[package/name for name in (
         'model_executor/model_runner.py','layers/moe/topk.py','layers/moe/token_dispatcher/deepep.py',
         'layers/moe/moe_runner/deep_gemm.py')]
     if canonical:files.append(package/'layers/moe/canonical_moe_reduce.py')
+    if args.virtual_rank:
+        files.extend(package/'layers/moe'/name for name in ('virtual_rank_reduce.py','fused_moe_triton/layer.py'))
     hashes={str(f.relative_to(package)):run.sha(f) for f in files}
     if mode=='timed':
-        previous=private/f'{mid}-dual-canonical-audit-01';gate(previous)
+        previous=private/f'{mid}-dual-{reduction}-audit-01';gate(previous)
         native=private/f'{mid}-dual-canonical-native-01'
         if probes(previous/'identity')!=probes(native/'identity') or probes(native/'identity') is None:
             raise ValueError('Canonical/native serial disagreement; withhold timing')
     command=modern_pilot.command(mid,model,args.port)
-    config=dict(mode=mode,canonical=canonical,index=index,source_sha256=hashes,argv=command,
+    config=dict(mode=mode,canonical=canonical,virtual_rank=args.virtual_rank,index=index,source_sha256=hashes,argv=command,
                 workload_sha256=info['workload_sha256'],end=end,client_sha256=run.sha(run.HERE/'client.py'))
     with (private/'.campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -92,6 +95,7 @@ def launch(args):
             if end-time.time()<8100 or (folder/'STOP').exists():raise InterruptedError('Preserve closeout reserve or operator stop')
             env=modern_pilot.flags(arm,mid)
             env.update(AERO_CANONICAL_MOE_SUM=str(int(canonical)),
+                       AERO_VIRTUAL_RANK_SUM=str(int(args.virtual_rank)),
                        AERO_VERIFY_MIGRATION_BYTES=str(int(mode=='audit' and arm=='aero')))
             dest.mkdir();run.write(dest/'launch.json',dict(argv=command,env=env,code_sha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=run.ROOT,text=True).strip()))
             run.event(folder,'starting',trial=arm,mode=mode)
@@ -111,9 +115,8 @@ def launch(args):
                     if proc.poll() is not None:raise ValueError('Server exited')
                     modern_pilot.validate(folder,arm)
                     if canonical:
-                        text=(dest/'server.log').read_text(errors='replace')
-                        ranks={int(m[1]) for l in text.splitlines() if '[AERO-CANONICAL]' in l and (m:=engine._RANK.search(l))}
-                        if ranks!=set(range(8)):raise ValueError('Canonical path missing on a rank')
+                        spec=models.MODELS[mid]
+                        verify_reduction_logs(dest,range(spec.dense_layers,spec.layers),args.virtual_rank)
                         if mode=='audit' and arm=='aero':
                             qwen_extended_variant.audit_bytes(dest,run.read(dest/'audit.json')['commits'])
                     run.write(dest/'done.json',dict(arm=arm,scope=mode))
@@ -134,6 +137,9 @@ def report(folder,out,native):
     if mode!='native':
         try:
             gate(folder)
+            spec=models.MODELS[folder.name.split('-dual-',1)[0]]
+            for arm in ('identity','repeat','aero'):
+                verify_reduction_logs(folder/arm,range(spec.dense_layers,spec.layers),cfg.get('virtual_rank',False))
             if mode == 'audit':
                 qwen_extended_variant.audit_bytes(folder/'aero',run.read(folder/'aero/audit.json')['commits'])
             paired=True
@@ -159,9 +165,11 @@ def report(folder,out,native):
     out.mkdir(parents=True,exist_ok=False)
     with (out/'summary.csv').open('x',newline='') as fp:
         w=DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
+    reduction=('Original logical rank grouping applies FP32 fused weighted accumulation, BF16 rounding per virtual rank, and rank-ordered final sum.'
+               if cfg.get('virtual_rank') else 'Canonical mode transports per-slot unweighted expert results and accumulates source-ordered FP32 with one BF16 final rounding.')
     (out/'provenance.md').write_text(f'''# Modern {folder.name} diagnostic
 
-Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Source hashes `{cfg['source_sha256']}`. Canonical mode transports per-slot unweighted expert results and accumulates source-ordered FP32 with one BF16 final rounding. The modified numerical path is tested against its own Identity and earlier native same-input probes; actual byte and map audits required in diagnostic arm. Complete measured rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw requests, operands and logs stay private.
+Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Source hashes `{cfg['source_sha256']}`. {reduction} The modified numerical path is tested against its own Identity and earlier native same-input probes; actual byte and map audits required in diagnostic arm. Complete measured rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw requests, operands and logs stay private.
 ''')
 
 
@@ -171,9 +179,12 @@ if __name__=='__main__':
     p.add_argument('--model-id',choices=modern.NEW,required=True);p.add_argument('--mode',choices=MODES,required=True)
     p.add_argument('--overlay',type=Path);p.add_argument('--port',type=int,default=31083)
     p.add_argument('--prepare-only',action='store_true');p.add_argument('--report-out',type=Path)
+    p.add_argument('--virtual-rank',action='store_true')
     args=p.parse_args();args.root=args.root.resolve();os.umask(0o077)
+    if args.virtual_rank and args.mode=='native':p.error('Reuse the native canonical reference for the virtual rank mode')
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.report_out:
         private=args.root/'private';native=private/f'{args.model_id}-dual-canonical-native-01'
-        report(private/f'{args.model_id}-dual-canonical-{args.mode}-01',args.report_out,native if native.exists() else None)
+        reduction='virtual' if args.virtual_rank else 'canonical'
+        report(private/f'{args.model_id}-dual-{reduction}-{args.mode}-01',args.report_out,native if native.exists() else None)
     else:launch(args)
