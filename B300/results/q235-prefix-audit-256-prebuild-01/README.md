@@ -1,0 +1,14 @@
+# Prefix sensitivity of a drained Prover to BookCorpus trial
+
+All timestamps are seconds from the start of the original client clock. Request indices are zero-based.
+main.csv removes only k initial Prover submissions and retains all BookCorpus requests and the inter-domain drain.
+At k=0 throughput uses the exact client duration. For k>0 it uses retained submissions from their first send through their last completion.
+domains.csv applies k independently to each domain. Domain rates use first send through last completion. Do not add the two rates or their durations.
+The latency cohort is always the retained submission suffix. TTFT percentiles use nearest rank.
+Dropped requests still running at the first retained send are counted. Removing rows cannot undo their effects on the GPU, planner or queue.
+completion_rate_req_s uses the kth completion within the scope and its final completion, with n-k events remaining by rank. At k=0 it uses the untrimmed rate.
+This second measurement includes requests already in flight and may involve different request IDs across trials.
+Ties at the cutoff have an additional strictly-later rate. Empty rate fields indicate a zero time span.
+checks.csv reports whole-stream agreement against a matching Identity at the same concurrency. Include its session to enable verification.
+Rows with missing_identity are descriptive only. Byte-audit trials and any output mismatches appear in diagnostics.csv only.
+Code and patch revisions stay separate. These are slices of existing runs and do not constitute independent replications.
