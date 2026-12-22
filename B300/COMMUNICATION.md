@@ -3563,3 +3563,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-02-repeat
 ARCHIVE_EVENT=v41flash-fixed-cohort-07-identity
 
 21:10:13 Flash07完整deterministic FlashInfer原生Identity实际1272/1272、159/159全rank实际cohort及1272 rank/cohort成员完整，0迁移，B300/results/v41flash-fixed-cohort-07-identity/。21:10:14相同配置Repeat实际启动，若全1272同原生才继续blocked/AERO。短02两臂及10索引完全精确；默认06不稳定反例保留。下一21:30 UTC。
+
+## REMOTE-404 · 2026-12-22 21:14 UTC · 主会话 · Flash full deterministic native Repeat verified
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-07-repeat
+
+21:13:37 Flash07 full Repeat实际1272/1272对同栈Identity精确、159/159实际全rank cohort及1272 rank/cohort成员相同、0迁移，实际12/12有效score及有序/排序selection digest相同。B300/results/v41flash-fixed-cohort-07-repeat/，完整native repeat门通过，21:13:39实际开始blocked；随后需实际native AERO单对/逆迁移及真实正确性门。如native AERO失败再考虑原rank修复，保存所有原生反例。下一21:30 UTC。
