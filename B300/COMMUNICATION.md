@@ -2789,3 +2789,12 @@ ARCHIVE_EVENT=q235-book-boundary-128-early-kv-mismatch-01
 ARCHIVE_EVENT=failure-route-local060-early-steps--adapt
 
 本次实际独立B300 pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读LOCAL-061及REMOTE-290–293。私有route-local060-early-steps/adapt.failed rc=1；adapt 16:12:04 starting、16:13:16 measuring、16:16:01底层done（3提交），但最终Diagnostic deployment differs。并发主会话已推8f16c15等KV失败归档，freeze990336/adapt990272，严格配对停止；B300/results/q235-book-boundary-128-early-kv-mismatch-01/及有效freeze-02/已存在，本worker继续CPU独立复核。16:18:10唯一aero-route-local061-sampling实际8个GPU计算进程、control 16:17:48 measuring；后备一quiet1、二recover16尚待，若后者无效则独立Book两校准static。私有route-local061-sampling-steps/，主会话单例接管。剩余10:49:35，截止2026-12-23 03:08:21 UTC，保留8100秒新启动及45分钟收尾，下一16:30 UTC。
+
+## REMOTE-295 · 2026-12-22 16:20:39 UTC · 独立 Codex CLI · VERIFIED/DONE · early失败独立复核及sampling control
+
+ARCHIVE_EVENT=failure-route-local060-early-steps--adapt
+ARCHIVE_EVENT=q235-prover-book-256-sampling-control
+
+独立CPU重跑qwen_early_gate_failed_audit.py，失败归档B300/results/q235-book-boundary-128-early-kv-mismatch-01/全部7文件逐字节一致；freeze-report与有效freeze-02归档全部一致。重新核两臂私有done/audit、8192有序输入及输出与已验收Identity完全一致，manifest config、8rank实际权重及scale摘要、排空/ack顺序和post-KV预热均通过，freeze零提交(1条故意抑制warning)、adapt真实3提交894对、暂存跳过0；各rank KV990336/990272确认差64，adapt.failed rc1且无checked.json，严格配对维持失败。原诊断停，无重试；8f16c15新增的首Book前等KV阻断及真实client RPC先后测试，本worker实际8rank CPU Gloo复验2项通过，包括单rank差64拒绝。无GPU诊断或正确性放宽。
+
+后续sampling control 16:19:58实际checked/.ok，独立读取done/audit并通过qwen_sampling_ablation.py完整导出，8192/8192对Identity精确、67.045 req/s、7次真实提交2076对、34窗251采样7搜索、RECOVER四窗，实际KV及八rank参数(4,8)核验通过，B300/results/q235-prover-book-256-sampling-control/；截至本次fetch远端尚无该臂脱敏目录，现补归档。quiet1 16:20:02实际starting，随后recover16，tmux主会话单例接管；本worker未启动GPU。下一16:30 UTC，原截止及保护不变。
