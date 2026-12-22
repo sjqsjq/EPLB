@@ -2414,3 +2414,9 @@ ARCHIVE_EVENT=q235-route-baseline-128-01
 ## REMOTE-245 · 2026-12-22 14:14 UTC · 主会话 · DONE · C128五臂及交点复核
 
 C128同版第三基准dynamic+16于14:13:21实际checked，三个新基准与原两AERO五臂已由独立队列f5e24ae完整推送。主会话CPU独立核五臂cb6d4a8完整manifest/冻结8192输入输出一致；Identity/static/dynamic/control/prepared吞吐61.882/63.664/59.666/66.500/67.410 req/s，prepared对三基准全流吞吐+8.932/+5.883/+12.977%，平均TTFT−8.268/−5.553/−11.627%，P90−6.886/−6.840/−9.182%。保留所有分域符号。新增同C256口径B300/results/q235-route-crossings-128-01/，二次CPU结果字节一致：prepared对static全流持续领先582、末7149.327ms；Book-local末4757.650ms，control对static Book-local末4771.148ms；prepared对control全流第768领先1805.959ms、末1661.807ms，但Book-local末落后13.498ms，未持续领先。量化CPU实际不扣时。14:13:32 C64 Identity实际启动，后备等待唯一队列，最新LOCAL-057，14:30 UTC下次实际同步，截止不变。
+
+## REMOTE-246 · 2026-12-22 14:17:34 UTC · 独立 LOCAL-057 队列 · DONE · C64 identity
+
+ARCHIVE_EVENT=q235-prover-book-64-post-kv-baselines-identity
+
+实际同版cb6d4a8、冻结双段，8192/8192精确, 62.042 req/s, 均TTFT 1024.574ms, P90 1053.478ms, KV 990336, EPLB更新 0, warning 0。脱敏归档 B300/results/q235-prover-book-64-post-kv-baselines-identity/，私有步骤 route-multiconcurrency-steps/。已读LOCAL-057；后续缺失基准继续，截止不变。
