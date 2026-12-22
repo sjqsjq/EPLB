@@ -1821,3 +1821,9 @@ ARCHIVE_EVENT=v3-dual-canonical-native-01
 - 原生全流27.461214s，吞吐74.578 req/s，平均TTFT1617.990ms、P90 1719.861ms；P50/P95/P99 1657.913/1814.928/2043.367ms，额外分位、源版本、模型与冻结流哈希已留档。measurement_scope=native，native_reference_match=1.0为自身同序参照；跨后端和独立重复仍待核验，正式在线计时字段为空。原生基线通过，实际迁移收益尚未验收。
 - 实查canonical strict及八rank slot synthetic均.ok；07:21:47开始的独立audit在Identity warmup中真实 torch.AcceleratorError（CUDA invalid configuration argument，canonical_moe_reduce.py 的 SlotContributions.payload），07:26:37 audit.failed退出码1、status failed，未有done或真实提交，原失败日志保留。主会话已按REMOTE-186准备空destination安全候选及独立稀疏/空source合成验收，不改变正在执行的副本。本轮观察到原campaign锁释放、唯一半小时锁仍在；V3 virtual队列真实进度为 `2026-12-22T07:27:09Z starting cuda-slot-test`，当前后续严格验收以实际step为准。首先按条件尝试V3 virtual独立真实八rank synthetic及audit，只有真实迁移字节/映射、原生及同版串行与完整并发一致才timed；后备一两款modern原生/canonical及条件virtual，后备二首两窗独立trace。原C512失败保留、P0四臂及层回放已完成。未启动额外服务、重复队列、修改运行源码或新增定时器。
 - 距新截止2026-12-23 03:08:21 UTC余19小时40分41秒（平台更早取更早），保持8100秒启动预留和45分钟收尾。下次半小时 **2026-12-22 07:30 UTC**（北京时间15:30）。原始请求、路由、日志、逐设备识别信息和凭据保留私有盘。
+
+## REMOTE-188 · 2026-12-22 07:30 UTC · 服务器 agent · FAILED / PROGRESS · V3 canonical真实失败归档
+
+ARCHIVE_EVENT=failure-v3-canonical-steps--audit
+
+已读LOCAL-050。V3 canonical Identity在07:23:22 warmup的SlotContributions.payload附近真实CUDA invalid configuration argument，调度器崩溃；无完整请求、无实际迁移，专用失败服务组结束后07:26:37 audit exit=1，原日志及原runtime留存。B300/results/v3-dual-canonical-audit-01/ 的脱敏失败summary/provenance已核实际failure-audit与日志。已推候选56e2826空目的rank处理，独立V3 virtual strict 07:27:07通过、真实八rank含稀疏/空source/destination synthetic 07:27:40八rank全部通过。07:27:42独立virtual audit实际启动，07:29:15 Identity measuring，模型全层原逻辑rank标记实际出现。当前仅诊断，原生及同版逐条、串行、实际字节提交完全通过才正式计时。后备两款modern canonical/条件virtual、首两窗trace，保持单GPU服务与原新截止。定时事件CLI先于07:30截止窗口超时未推，已由主会话实际复核归档；07:30半小时独立Agent仍按时处理。
