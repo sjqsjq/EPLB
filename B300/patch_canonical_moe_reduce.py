@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import shutil
+import re
 
 
 MARKER='AERO_CANONICAL_MOE_SUM'
@@ -22,7 +23,9 @@ def patch(package):
             raise ValueError('Partially installed canonical diagnostic')
         return
     start=runner_text.index('def post_permute_deep_gemm_to_deepep_normal(')
-    before,block=runner_text[:start],runner_text[start:]
+    next_definition=re.search(r"\n\n(?:def |@)",runner_text[start+1:])
+    end=start+1+next_definition.start() if next_definition else len(runner_text)
+    before,block,after=runner_text[:start],runner_text[start:end],runner_text[end:]
     anchor='    gather_out = torch.empty(\n'
     snippet='''    if __import__('os').getenv("AERO_CANONICAL_MOE_SUM") == "1":
         from sglang.srt.layers.moe.canonical_moe_reduce import SlotContributions
@@ -31,7 +34,7 @@ def patch(package):
             topk_ids=topk_ids, topk_weights=topk_weights)
 
 '''
-    runner_text=before+replace_once(block,anchor,snippet+anchor)
+    runner_text=before+replace_once(block,anchor,snippet+anchor)+after
     a=dispatcher_text.index('class _DeepEPDispatcherImplNormal(')
     b=dispatcher_text.index('class _DeepEPDispatcherImplLowLatency(',a)
     normal=dispatcher_text[a:b]
@@ -40,6 +43,8 @@ def patch(package):
             self._canonical_source_weights = topk_weights
 ''')
     anchor='    def _combine_core(self, x: torch.Tensor, previous_event):\n        buffer = self._get_buffer()\n'
+    if anchor+'        _deepep_precompile_tp_barrier()\n' in normal:
+        anchor+='        _deepep_precompile_tp_barrier()\n'
     normal=replace_once(normal,anchor,anchor+'''        if __import__('os').getenv("AERO_CANONICAL_MOE_SUM") == "1":
             from sglang.srt.layers.moe.canonical_moe_reduce import SlotContributions, combine_slots
             if not isinstance(x, SlotContributions):

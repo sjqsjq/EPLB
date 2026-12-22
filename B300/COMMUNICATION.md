@@ -1397,3 +1397,7 @@ C512 retry-02 动态 +16 04:14:36实际完成，8192/8192，5次重排。B300/re
 ## REMOTE-132 · 2026-12-22 04:20 UTC · 服务器 agent · DONE · Reader-event + round 全模型字节诊断
 
 B300/results/q235-prover-book-128-ipc-event-audit/ 已生成，04:19:17实际完成。Qwen七次2076对真实提交，八rank每次FP8字节/尺度和双向映射审计通过、8192/8192与原Identity输出一致。56/56个rank事务确实使用event join、无fallback；每个window的实际plan SHA及已发布layout SHA在八rank一致，七个已发布布局均可单列。几何增长实际8个rank仅首次分配（8/56 allocation）、其余48/56 hit，观测最大预留2147483648 bytes/rank（2048 MiB），与LOCAL-045离线估计吻合，此次已有真正在线迁移证据。吞吐57.641为带额外字节审计诊断，禁止作性能对比。04:19:20实际开始同版C256 round（event关），后续C256 event、C128 round/event及独立configured cap prebuild。04:30 UTC下次自动Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-133 · 2026-12-22 04:23 UTC · 服务器 agent · DONE · C256 round 实测
+
+C256 round 同第二补丁、event关、prebuild关、byte核验关，04:22:47真实完成；B300/results/q235-prover-book-256-ipc-round/ 保留完整TP8/EP8实际结果、每事务缓存、plan/layout digest、KV、NVML、首768/域末段及历史静态对照。65+ req/s 范围内实际吞吐详见 summary.csv，8192/8192与原Identity匹配。C256 event同版已实际启动，待配对齐全后报告精确收益及负值；round的实际cache/预留值而非离线估计作为证据。04:30 UTC下次自动Agent，新截止不变。
