@@ -19,7 +19,7 @@ def report(folder, out, method, concurrency, *, identity_folder=None, early_coho
     verify(path, row, concurrency=concurrency)
     events = pb.timings(path, row)
     identity = export.read_run(identity_path / 'done.json')
-    pb.verify_service(identity_path, identity[0], concurrency=concurrency)
+    verify(identity_path, identity[0], concurrency=concurrency)
     ref_events = pb.timings(identity_path, identity[0])
     pb.check(all(a[3] == b[3] for a, b in zip(events, ref_events)), 'Input order disagrees with Identity')
     cross_revision = row["code_sha"] != identity[0]["code_sha"]
@@ -65,7 +65,7 @@ def report(folder, out, method, concurrency, *, identity_folder=None, early_coho
         f'# Qwen dual-domain C{concurrency} · {method}', '',
         'One completed arm, independent process. Paired group remains in progress until all four arms are validated.',
         f'Model revision `{row["model_revision"]}`; measured code `{row["code_sha"]}`; frozen input `{row["workload_sha256"]}`.',
-        'EP8, 8192 requests, 1024 input / 1 output token, fully drained Prover→BookCorpus boundary; matching input order.',
+        f'EP8, 8192 requests, {row["input_len"]} input / 1 output token, fully drained Prover→BookCorpus boundary; matching input order.',
         f'Exact single-token agreement against Identity: {comparison["matching_requests"]}/8192.',
         f'Identity reference revision `{identity[0]["code_sha"]}`.',
         'Cross-revision agreement is a correctness check; the timed variant pair uses the same patched code.' if cross_revision else 'Matched deployment and measured revision.',
