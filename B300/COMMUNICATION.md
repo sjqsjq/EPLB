@@ -1625,3 +1625,15 @@ C128 同源零冗余全流，round 对静态/动态吞吐 +2.71%/+7.47%，平均
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+
+## REMOTE-166 · 2026-12-22 06:02:30 UTC · 服务器 agent · DONE / PROGRESS · 06:00 实际同步及 2048 静态臂归档
+
+SCHEDULED_SLOT=998844
+
+本轮真实本机 CLI 已执行 pwd、git status -sb、git fetch、source 原 git-setup.sh、git fetch origin B300；干净 B300 从 71ec97b 快进到 849f8e7，核实 d5d3d1f 为祖先。已读 AGENTS.md、EXTENSION.md、最新 LOCAL-047（05:41 UTC）、REMOTE-160–165 与 AUTO-1222-0600，暂无更新 LOCAL。
+
+- 2048/1 C128 静态 +16 于 06:00:09 UTC 真实 done/checked。实际执行 qwen_dual_long.py --length 2048 --method static --report-out，验收8192/8192同序输出、实际服务配置、冻结流 9f8bc2cc… 和相同测量源码 b181c27。B300/results/q235-prover-book-long-2048-static/ 七个脱敏文件，含 summary/pairs/segments/KV/逐rank汇总及48个区间对齐NVML样本/rank；31.751 req/s、平均TTFT 3972.716ms、P90 4176.367ms，P95/P99 4191.659/4498.978ms，KV970944 tokens/rank，换域排空间隔3.944ms、零AERO提交符合静态基线。已验收 Identity/AERO/static 三臂吞吐30.877/32.835/31.751 req/s、平均TTFT4084.909/3839.009/3972.716ms、P90 4186.191/4233.973/4176.367ms。AERO相对当前接受的静态吞吐+3.413%、平均TTFT−3.366%、P90+1.379%、P95+4.790%、P99+29.616%；完整8192为主结果，动态完成后才形成整组。没有重新测量或拼接其他长度/流。
+- 复查 LOCAL-047 的 C128 五个既有控制（Fixed16/32/64、DataFore、MoETuner）实际done及完整base config相等；CPU逐项重新计算原extension-supplement-code 的98/98文件SHA，与b181c27固定控制manifest一致，画像专用loader另列。缺失的default adaptive尚未开始。q235-dual-supplement-128-01、q235-strong-controls-128-01、q235-prefix-audit-128-strong-01、q235-host-trace-128-01已跟踪。独立host trace首768完成gap 1358.782–3388.162ms（128在途），第16次run_batch包住该段，首stage最早3040.52ms。尚无首窗内部细分实测，约1.7s的stage之前部分原因未证实。按LOCAL-047保留独立诊断，待首窗细分后再判断前移准备，不改现有计时。
+- 实查单campaign锁、单半小时调度锁、八卡各一个EP scheduler。aero-long-next 仍为唯一GPU队列；动态+16 06:00:09 starting，06:01:17真实measuring，预计06:06 UTC左右完成（以真实done和四臂报告为准）。2048有3个真实done；4096的冻结流已核验，尚无GPU臂。后备依次4096四臂、唯一同源adaptive，然后V3 native/strict/八rank CUDA/audit/条件timed、两个新版模型各自native/audit/条件timed，再独立window trace。实际核查后四个aero-*-next等待任务存在，相关步骤还无完成标记或新GPU结果。旧C512 static .failed保留，retry-02四臂、13个补充控制、两版IPC验证和同源强基线均已归档，原48h记录不变。本轮无新增阻塞，未启动服务、未改运行中源码；无重复调度器。
+- 回执时距新截止2026-12-23 03:08:21 UTC余21小时5分50秒（平台更早则取更早）；继续8100秒新启动预留及45分钟收尾。下次半小时2026-12-22 06:30 UTC（北京时间14:30），完成臂或故障仍按事件同步。原始请求、路由、日志及凭据均留私有盘，仅提交已核实脱敏结果。
