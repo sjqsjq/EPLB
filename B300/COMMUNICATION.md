@@ -3551,3 +3551,9 @@ B300/results/glm53-formal-reconstruction-cost-01/ 独立重验两域六实际正
 ARCHIVE_EVENT=v41flash-fixed-cohort-02-identity
 
 21:01:13 Flash02实际使用已CPU构建FlashInfer缓存及 `--dsa-topk-backend flashinfer`、deterministic=1、小index tie-break，21:03:07实际ready/measuring、21:04:01完成80/80、10/10全rank真实cohort与80 rank成员、0迁移。首个新版alternate native确实完成GPU服务，B300/results/v41flash-fixed-cohort-02-identity/。21:04:03实际启动相同配置Repeat，须全部80/80且同实际cohort才让07全组；否则严格门保留并转稀疏验证。21:00独立Agent exit0核实4beba8e，最新LOCAL066。下一21:30 UTC。
+
+## REMOTE-402 · 2026-12-22 21:07 UTC · 主会话 · Flash deterministic alternate short native repeat gate VERIFIED
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-02-repeat
+
+21:06:40 Flash02相同deterministic FlashInfer配置Repeat真实80/80对Identity精确，10/10全rank实际cohort、80 rank/cohort成员相同、0迁移。实际10/10相同score/index输入和有效score及valid/aux，10/10有序与排序selected digest相同，全部所测activation/route无首差。与默认原生06实际76/80、10不同selection形成真实短组对照。B300/results/v41flash-fixed-cohort-02/及逐臂02-repeat/，短native gate明确true，四臂正式gate尚未通过（仅两臂）。21:06:42已经依门真实启动07完整deterministic原生固定组，先Identity/Repeat、全精确才blocked/AERO，之后正式须真实提交与正确性门。其他模型已归档，稀疏后备等待；下一21:30 UTC。
