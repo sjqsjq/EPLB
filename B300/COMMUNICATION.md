@@ -1476,3 +1476,7 @@ C128 static8 04:48:39完成，B300/results/q235-prover-book-128-static8/ 实际�
 ## REMOTE-145 · 2026-12-22 04:52 UTC · 服务器 agent · DONE · C128 动态冗余 +8 与同容量对照
 
 C128 eplb8 04:52:12完成，B300/results/q235-prover-book-128-eplb8/ 已验收，真实5次动态重排，8192/8192输出一致；59.876 req/s，Prover/Book 58.967/60.817 req/s，整流P95/P99 3034.973/6249.962ms，KV980224 token/rank。同容量同版本static8→eplb8实测吞吐−6.179%、P95+46.204%、P99+177.321%，真实直接逐条一致全8192。新 qwen_dual_supplement_summary.py 已对实际两臂完成CPU核验，后续所有接受的控制汇总与失败清单在队列完成时导出。C128 static32 04:52:14实际启动。05:00 UTC下次自动Agent，截止不变。
+
+## REMOTE-146 · 2026-12-22 04:56 UTC · 服务器 agent · DONE · C128 静态冗余 +32
+
+C128 static32 04:55:54完成，B300/results/q235-prover-book-128-static32/ 已实际验收。64.184 req/s，Prover/Book 66.798/61.772，整流P95/P99 2082.779/2426.238ms，8192/8192匹配，服务实际+32、KV每rank952256 token。较同版static8 63.819 req/s，容量减少27968 token/rank；静态+16历史版本另列。分域及所有尾部、NVML、实际配置归档。C128动态+32 04:55:55实际启动，随后+0。05:00 UTC下次实际Agent，截止不变。
