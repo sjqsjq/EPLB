@@ -7,6 +7,7 @@ import json
 import math
 import os
 import time
+import traceback
 from pathlib import Path
 
 import deep_ep
@@ -37,7 +38,11 @@ def exchange(destination, tensors, world, fused=False):
         dist.all_to_all_single(output,packed,recv_counts,send_counts)
         result=[];offset=0
         for tensor,width in zip(tensors,widths):
-            part=output[:,offset:offset+width].contiguous().view(tensor.dtype)
+            # A singleton slice can keep the packed row stride even after
+            # contiguous(), which is invalid for a dtype reinterpretation.
+            part = output.new_empty((sum(recv_counts), width))
+            part.copy_(output[:, offset:offset+width])
+            part = part.view(tensor.dtype)
             result.append(part.reshape(sum(recv_counts),*tensor.shape[1:]))
             offset+=width
         return result
@@ -216,7 +221,12 @@ def main():
                 print(name, 'moved=',sum(r['moved_slots'] for r in all_ranks),'sparse mismatches=',sum(r['sparse_native_mismatches'] for r in all_ranks),flush=True)
             dist.barrier()
         if not exact:raise ValueError('Sparse or full reconstruction did not exactly match native output')
-    finally:
+    except BaseException:
+        # Report rank-local errors before any collective cleanup that could
+        # block ranks which have already diverged. torchrun stops peers.
+        traceback.print_exc()
+        raise
+    else:
         buffer.destroy();dist.destroy_process_group()
 
 

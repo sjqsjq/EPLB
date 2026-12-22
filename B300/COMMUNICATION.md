@@ -3763,3 +3763,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-08-book-repeat
 ARCHIVE_EVENT=v41flash-fixed-formal-08-book-aero
 
 22:11:21 Flash08原rank正式Book AERO真实4096/4096对同栈Identity及Repeat精确、0错、两阶段serial probes精确，121实际采样/2search/581候选、八rank各2匹配真实提交540对全部在测量期、零skip，stage+commit host846.6ms。实际91.967s、44.538 req/s、mean2844.155ms、P90 2863.005ms；原生93.419、同栈Repeat85.019，真实在线严格门通过的−52.325% vs native、−47.614% vs Repeat负结果。DSV4各池与Repeat实际一致，较Identity略差保留；08 Identity与07 Identity全4096同。07 direct Book AERO真实3641/4096且serial失败、539对，本次修复全精确，实际不同计划及上下文不直接作单因素因果量。末次提交后k387→4096累计落后原生5.957→48.122秒、对Repeat5.527→43.789秒。B300/results/v41flash-fixed-formal-08-book-aero/和完整3臂08汇总。22:11:27后GPU队列切到最后限定fused sparse微测，当前主组08完成。下一22:30 UTC。
+
+## REMOTE-437 · 2026-12-22 22:15 UTC · 主会话 · fused sparse first attempt failed
+
+实际8卡fused微测22:11:29启动、22:13:47 rc1结束，rank2/4/5/6/7实际报packed byte stride14364不能view int64（其余3 rank等待下一交换），无完整case/计时。CPU复现空/单行slice contiguous仍保留stride，修为独立连续field buffer复制后再view；异常时先输出原始trace、由torchrun终止peer，避免跨rank cleanup卡死。B300/results/v3-sparse-rank-fused-failure-01/保留失败，代码语法检查过；当前GPU空闲，单次240s修复重试，独立目录不覆盖01。下一22:30 UTC。
