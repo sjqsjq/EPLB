@@ -2712,3 +2712,7 @@ raw/padded隔离strict 15:50:20已实际通过，raw 15:50:22 starting，15:50:5
 ARCHIVE_EVENT=q235-prover-book-256-padded
 
 15:56:05实际checked/.ok，8192/8192精确，67.409 req/s、7次真实提交，实际rank0–7 padded metric flag/同预热post-KV/plan/layout逐rank核验，warning0。B300/results/q235-prover-book-256-padded/，与稍后raw重试统一同隔离源/runtime（实际source hashes记于私有manifest），不与原cb6d4a8不同source overlay混作严格raw/padded组。15:56:09 datafore独立画像静态后备已实际starting；随后MoETuner、单次raw端口恢复、early诊断，预估16:20前后（以实际为准）。下一16:00 UTC，截止不变。
+
+## REMOTE-286 · 2026-12-22 15:58 UTC · 主会话 · DONE · 固定对照未搜索窗原因进一步CPU核验
+
+复查cb6d4a8实际PaperScheduler.evaluate，headroom阈值0.05/8=0.00625，QUIET或低headroom均足以抑制计划。Prepared实测27个无search counter窗口全部非空样本：17窗同时QUIET+低headroom、5窗仅QUIET、5窗TRACK+低headroom；无须假设隐藏eligibility原因才能解释未搜索。原4臂时长、全部pair/schedule/commit timing与独立重算逐字节一致；q235-route-fixed-256-01/windows.csv补实际headroom及充分门条件标签，不推断唯一因果。固定32/16/8个评价窗均实际发出并提交，暂存跳过0。下一16:00 UTC，截止不变。

@@ -42,8 +42,12 @@ def report(private,results,out,group):
             elif w in issued: reason='issued_without_verified_commit'
             elif not r['samples']: reason='no_nonempty_sample'
             elif r['steps'] or r['checks']: reason='below_issue_threshold' if r['planned_pairs']<8 else 'unissued_plan'
+            elif r['next_state']=='QUIET':
+                reason='quiet_and_low_headroom' if r['headroom'] < 0.05/8 else 'quiet'
+            elif r['next_state']!='FIXED' and r['headroom'] < 0.05/8:
+                reason='low_headroom'
             else: reason='no_search_counter_scheduler_or_eligibility_gate'
-            windows.append(dict(arm=arm,window=w,samples=r['samples'],state=r['next_state'],checks=r['checks'],steps=r['steps'],planned_pairs=r['planned_pairs'],reason=reason))
+            windows.append(dict(arm=arm,window=w,samples=r['samples'],state=r['next_state'],headroom=r['headroom'],checks=r['checks'],steps=r['steps'],planned_pairs=r['planned_pairs'],reason=reason))
         origin=run.read(path/'summary.json')['start_unix_ns']/1e9;book=events[arm][4096][0]
         ranks={r:[] for r in range(8)}
         for line in (path/'server.log').open(errors='replace'):
@@ -75,7 +79,7 @@ def report(private,results,out,group):
     out.mkdir(parents=True,exist_ok=False)
     for name,rows in (('summary.csv',summaries),('pairs.csv',pairs),('schedule.csv',schedules),('windows.csv',windows),('commit_timing.csv',commits)):
         if rows:save(out/name,list(rows[0]),rows)
-    (out/'provenance.md').write_text(f'LOCAL-060 {group} C256 comparison. Same source and deployment manifests within group, identical frozen 8192 ordered inputs and exact outputs. All AERO arms use verified post-KV preparation and actual migration plan/commit evidence; calibrated static arms use the same base service with independently calibrated verified placement-specific loader overlay. Direct service timings and actual checks, plans, commits, and skipped windows retained. A no-search window does not reveal a unique scheduler versus eligibility cause in the existing log. Complete commit timing uses actual last rank log timestamp, with one-second bounds relative to the true client and Book starts. No time-subtracted performance estimates; one independent run per policy.\n')
+    (out/'provenance.md').write_text(f'LOCAL-060 {group} C256 comparison. Same source and deployment manifests within group, identical frozen 8192 ordered inputs and exact outputs. All AERO arms use verified post-KV preparation and actual migration plan/commit evidence; calibrated static arms use the same base service with independently calibrated verified placement-specific loader overlay. Direct service timings and actual checks, plans, commits, and skipped windows retained. For adaptive no-search windows, logged QUIET state and normalized headroom below the source threshold 0.05/8 establish sufficient scheduling gates; remaining no-search windows retain an unknown scheduler/eligibility cause. Complete commit timing uses actual last rank log timestamp, with one-second bounds relative to the true client and Book starts. No time-subtracted performance estimates; one independent run per policy.\n')
 
 
 if __name__=='__main__':
