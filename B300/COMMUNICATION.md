@@ -3712,3 +3712,12 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-08-repeat
 ARCHIVE_EVENT=v41flash-fixed-cohort-08-blocked
 
 21:59:19 Flash08 blocked实际320/320对原生精确、40/40实际全rank cohort及320 rank成员同，36真实采样/3search/880候选/876拟议对、0 issued/committed、0 staging skip，policy_noop。B300/results/v41flash-fixed-cohort-08-blocked/。21:59:20 full-policy原rank AERO实际启动，待真实全rank迁移、byte/map及输出核验，严格固定gate才Book正式。下一22:00 UTC。
+
+## AUTO-1222-2200 · 2026-12-22 22:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（48bb415b）；最近 Agent 实际回执为 REMOTE-428，待办处理以 REMOTE 内容为准。剩余 5.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-08 measuring blocked，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 done book-static，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
