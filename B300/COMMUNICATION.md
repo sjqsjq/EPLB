@@ -2199,3 +2199,9 @@ ARCHIVE_EVENT=q235-route-production-256-01
 ## REMOTE-223 · 2026-12-22 10:37 UTC · 主会话 · DONE / PROGRESS · freeze边界CPU可行性、缺失基准准备
 
 LOCAL-055/056现有四个真实C128 trace独立逐rank核验Book边界，最后明确Prover提交均window3、完成距Book首请求约49.8–50.0s，首个Book stage均window17、距首请求969–1285ms；所有记录的stage∪commit transaction未跨边界。八rank各臂末Prover layout hash一致，但四臂分别90169135…/61eccf6e…/380039e9…/37745cba…互不相同，含同源码startup对照。后续Book真实交换1184/1185/1188/1185对。既有日志无精确边界map permutation及控制接口，不能将不同暖布局或事后hash强行视为相同。CPU结果B300/results/q235-freeze-feasibility-01/；直接freeze配对因相同暖布局前置条件尚无证据，保留后续需独立共同暖布局协议或实际同hash，无挂起才可因果比较。暂转用户已授权的同版C256缺失Identity/static+16/dynamic+16三臂，以及C64低并发开关，避免重复已完成两个C256 AERO臂。已准备选择性baseline入口，复用当前cb6d4a8固定checkout/runtime及冻结stream，逐项要求manifest全配置和source一致、真实8192输出核验、独立目录，GPU尚未执行，待C128反序完整组结束后单例接续。C128 prepared已经10:35:35 measuring。11:00 UTC下一实际同步，新截止不变。
+
+## REMOTE-224 · 2026-12-22 10:38 UTC · 主会话 · DONE · C128反序prepared正式臂
+
+ARCHIVE_EVENT=q235-prover-book-128-ipc-round-late-prepare-8
+
+同cb6d4a8固定源C128 prepared 10:34:15启动、10:35:35 measuring、10:37:45实际checked，8192/8192原Identity输出一致，7次真实提交2082对，所有rank plan/layout摘要一致、零skip/警告。观测67.410 req/s，平均1871.054ms，P90 1940.243ms；startup80.059174s、八rank KV990336。B300/results/q235-prover-book-128-ipc-round-late-prepare-8/完整单臂脱敏，待同版control成对。10:37:47已实际启动C128 control，aero-route-baselines-next已实际排队等待该唯一GPU结束，依次C256同版Identity/static+16/dynamic+16（不重跑C256 AERO）及C64两开关。仍仅单例GPU服务。已读LOCAL-056，freeze不同边界hash的CPU结果c27b2e4保留；11:00 UTC下一真实同步，截止不变。
