@@ -122,13 +122,20 @@ def install_atomic_cohorts(runtime, mid):
     path=runtime/'sglang/srt/managers/data_parallel_controller.py'
     source=path.read_text()
     if 'B300_COHORT_ATOMIC' in source:
+        # Prior legacy warmup batches without an explicit rank must keep native per-request dispatch.
+        if mid=='v3' and "raise ValueError('Diagnostic cohort requires a single explicit DP rank')" in source:
+            source=source.replace("            raise ValueError('Diagnostic cohort requires a single explicit DP rank')\n",
+                                  '            for req in batch_req:\n                self.dispatching_with_trace(req)\n            return\n')
+            compile(source,str(path),'exec');path.write_text(source)
         return
     if mid=='v3':
         anchor='    def init_dispatcher(self):\n'
         method="""    def dispatch_atomic_cohort(self, batch_req):
         ranks = {req.data_parallel_rank for req in batch_req}
         if len(ranks) != 1 or None in ranks:
-            raise ValueError('Diagnostic cohort requires a single explicit DP rank')
+            for req in batch_req:
+                self.dispatching_with_trace(req)
+            return
         rank = ranks.pop()
         if not 0 <= rank < len(self.workers):
             raise ValueError('Diagnostic DP rank is out of range')
@@ -557,6 +564,10 @@ def add_previous_mismatch_traces(private, mid, config):
 
 def execute(args):
     private=(args.root/'private').resolve(); end=run.deadline(args.until)
+    if args.model=='v3' and args.session=='03' and not (private/'v3-fixed-cohort-04/gate.json').exists():
+        retry=argparse.Namespace(**vars(args));retry.session='04';retry.reduction='native'
+        execute(retry)
+        if not current_local(private,args.expected_local):return
     folder=private/f'{args.model}-fixed-cohort-{args.session}'
     folder.mkdir(exist_ok=True)
     config_path=folder/'cohorts.json'
@@ -575,7 +586,7 @@ def execute(args):
         runtime=patch_runtime(args.root,private,args.model)
     if args.pinned:
         if args.model=='v3' and args.reduction=='native':
-            target=private/'v3-fixed-cohort-pinned-runtime-02'
+            target=private/f'v3-fixed-cohort-pinned-runtime-{args.session}'
             if not target.exists():
                 shutil.copytree(runtime,target,ignore=shutil.ignore_patterns('__pycache__'))
                 shutil.copyfile(run.HERE/'model_fixed_cohort_hooks.py',target/'sglang/srt/managers/pb_oeplb/cohort_trace.py')
@@ -626,7 +637,7 @@ def execute(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal','prepare-rank'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03','04'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
     args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
     elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-{args.session}',args.out,args.arm)
