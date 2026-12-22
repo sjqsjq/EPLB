@@ -3656,3 +3656,9 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-book-aero
 ARCHIVE_EVENT=v41flash-fixed-formal-07-book-eplb
 
 21:39:08 Book原生EPLB+16实际4096/4096完成0错、八rank各2真实完整且计时内rebalance，serial gate失败CalledProcessError、无done。完整ordered实际3579/4096对Identity（517差），从真实记录重算43.990s、93.113 req/s、mean1360.470ms、P90 1519.996ms，对94.543原生观察−1.513%，无validated control。DSV4池同Prover native dynamic、不同Identity部分容量。B300/results/v41flash-fixed-formal-07-book-eplb/真实逐rank更新、probe与差异。21:39:11最后Book独立static实际起。另已排条件08修复及稀疏/07正式Repeat，保持GPU单例。下一22:00 UTC。
+
+## REMOTE-419 · 2026-12-22 21:42 UTC · 主会话 · Flash Book static+16 diagnostic / sparse actual test started
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-book-static
+
+21:41:44 Flash07 Book独立static+16实际4096/4096完成0错，serial gate失败CalledProcessError、无done，完整真实ordered输出3494/4096对原生（602差）；实际43.354s、94.479 req/s、mean1339.886ms、P90 1378.280ms由完整原始记录重算；对94.543原生观察−0.068%，无validated控制。八rank真实static init、各DSV4池同Prover static、与native部分池不同，零在线迁移。B300/results/v41flash-fixed-formal-07-book-static/。Flash07原生主组两域8臂实际全4096完成，Prover AERO、EPLB、static全严格输出门通过（AERO−10.635%），Book三干预各真实输出/serial失败，保留实际。21:41:46实际八rank V3形状稀疏迁出槽原归属短验证启动，240s上限；后续同冻结07正式Repeat，若Book稳定才08有限修复。下一22:00 UTC。
