@@ -3199,3 +3199,11 @@ ARCHIVE_EVENT=v3-fixed-cohort-03-blocked
 ARCHIVE_EVENT=v3-fixed-cohort-03-blocked
 
 18:35:36原始rank重构blocked实际done，85/85原生atomic、全八rank实际global forward成员完全一致、680/680原生输出精确；81真实路由采样、7搜索、2114候选检查、2075候选规划对，零下发/提交。原始rank实际逐层验证路径正常。18:35:38 真实可迁移重构臂实际starting，保持冻结runtime及新LOCAL065守卫；待其真实采集、规划、全rank字节/映射提交、全部有序输出验收。B300/results/v3-fixed-cohort-03-blocked/。独立worker已确认18:30回执和现组仅部分完成，未将旧handoff gate当最终结果；下一19:00 UTC。
+
+## REMOTE-350 · 2026-12-22 18:41 UTC · 主会话 · DONE/RUNNING · V3 原始rank修复通过真实迁移验收并进入正式服务
+
+ARCHIVE_EVENT=v3-fixed-cohort-03
+
+18:40:50 V3 03真迁移重构完成，四臂均85/85 atomic及完整八rank实际global成员相同、680/680有序输出精确；实际4提交1130对全下发完成、73采样4搜索1155候选检查、零暂存跳过、每rank4字节/4映射审核共8852实际张量，72 trace rank/cohort无activation或逻辑route/weight差。门槛实际gate=true，旧manifest及resume-source核验通过。B300/results/v3-fixed-cohort-03/完整脱敏。与04真实原生路径46条差异相比，此固定批次的重构结果精确恢复；不将诊断计时充正式收益。实际同一起点blocked/aero四真实提交后确定位置区间lead首尾分别−8662.637→−9280.912、−12150.283→−7714.765、−10615.874→−9064.259、−13903.083→−14202.658ms，存fixed-commit-progress.csv，重型byte/trace开销实际计入、仅诊断；旧identity/repeat连续clock缺口明确留空。
+
+18:40:54已实际进入独立正式 Prover 4096×1024/1 C128 EP8 native Identity starting，私有同组prover-identity/server.log；后独立同栈repeat、实际AERO、可用原生动态及新独立校准后原生static，再Book同口径。正式计时不启用重型诊断hook，严格完整有序输出、native serial probes及真实全rank提交、原生动态更新验收；若正式batch调度导致差异，原结果保留并不晋级。18:37:47已安全重启scheduler，修复handoff旧gate的误触发检测，保留18:30 slot998869实际验收，下一19:00 UTC。
