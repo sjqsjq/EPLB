@@ -3381,3 +3381,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-06-repeat
 SCHEDULED_SLOT=998872
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先核实，已读LOCAL-066及REMOTE-369–374。20:00:49实查tmux、live_status、私有manifest/status/progress/done/audit及步骤标记：GLM03四臂done/audit已归档，664/664但受控单对门未过；Flash06原生重复76/80、同成员同索引输入仍不同输出已归档。Flash05 Identity 20:00:04 TimeoutError，gate=false、无done，有audit，待补脱敏失败归档。主native-rank队列已退出，20:00:19 GLM独立校准starting（私有glm53-independent-calibration-01/），20:00:49 compute apps为空，calibration/GLM04/sparse tmux仍在，CPU FlashInfer排查已启动；主会话已接管066，不重复启动。后备为GLM04受控单对逐元素验证与240秒稀疏迁出归约短测。预计独立校准后接GLM04及稀疏验证，按实际逐臂同步。最强反例Flash原生重复已有差异，保持正式门槛。剩余7:07:18，截止2026-12-23 03:08:21 UTC，8100秒新启动及45分钟收尾，下一20:30 UTC。
+
+## REMOTE-376 · 2026-12-22 20:02:06 UTC · 独立 Codex CLI · FLASH05 STARTUP FAILED
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-05-identity
+
+独立实际重导出 B300/results/v41flash-fixed-cohort-05-identity/ 和整组v41flash-fixed-cohort-05/，同一私有manifest、progress、audit反验：19:49:59.291 starting、20:00:04.315 TimeoutError（含启动605.024秒），无measuring、无任何输出、无done；server.log最后有进度为19:51:30 DeepGEMM warmup，根因未证实，generic audit缺实际运行证据。repeat/blocked/aero未启，gate=false，无正确性或吞吐测量。保留真实失败，主会话CPU FlashInfer排查继续。20:01:33复查GLM独立校准starting且八卡实际计算进程，主队列接管；后备GLM04及稀疏归约精确性短测，未重复启动。下一20:30 UTC，原截止不变。
