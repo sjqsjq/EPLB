@@ -3354,3 +3354,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-03-blocked
 ARCHIVE_EVENT=glm53-fixed-cohort-03-aero
 
 19:44:31 GLM03实际全4臂各664/664对原生精确、83/83全rank实际cohort及664 rank/cohort成员一致；AERO 73实际采样、4搜索、1193候选检查、4实际全rank提交1184对、每rank匹配4 IPC字节及4 map audit，合计9304真实张量字节校验记录，零暂存skip，48 trace rank/cohort无所测首差。B300/results/glm53-fixed-cohort-03-aero/及整组glm53-fixed-cohort-03/。与此前native迁移662/664构成实际固定批次修复结果，但03全策略控制源偏差未产生单对移动层计划/原生reference，实际gate.json passed=false，未启正式连续流，不能当线上吞吐。GLM04已修独立短诊断排在Flash+校准后。19:44:38真实进入Flash，先06实际原生10 cohort因果对照，再05确定性native FlashInfer；若重复不稳定则保留真实记录并跳过03。下一20:00 UTC。
+
+## REMOTE-373 · 2026-12-22 19:47 UTC · 主会话 · Flash06 targeted native Identity done
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-06-identity
+
+19:47:23 Flash06默认原生top-k针对10实际历史cohort完成80/80，10/10全rank真实cohort、80 rank/cohort成员齐全，0实际迁移。B300/results/v41flash-fixed-cohort-06-identity/实际索引层候选/顺序证据及native reference，当前自身精确不证明repeat稳定。19:47:24真实Repeat启动，随后05 deterministic FlashInfer原生对照。GLM03实际全4组精确但受控移动层gate关，GLM04独立短诊断等待Flash及校准，稀疏原型在后。下一20:00 UTC。
