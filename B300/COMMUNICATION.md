@@ -3435,3 +3435,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-04-blocked
 ARCHIVE_EVENT=glm53-fixed-cohort-04-aero
 
 20:18:53 GLM04显式one-pair AERO实际128/128对Identity精确、16/16全rank cohort及128 rank/cohort成员一致，9实际采样、1搜索、1候选实计划。八rank各2真实匹配issue/commit（首单对及逆单对）、各2 byte/map audit、各1 post-commit physical routes verified及1 original placement restored、无staging skip，真实同层21 logical195/69 rank6↔2。Generic audit因逆迁移同窗issue去重为1且报unconfirmed，原始逐rank匹配证据明确2对，保留警告。已实际保存私有cohort9全操作数40文件，8rank plan相同；B300/results/glm53-fixed-cohort-04-aero/真实记录。20:18:55实际启动同输入同原布局原生moved-layer reference，完成后CPU逐元素核验方可正式门；未预先声称通过。GPU队列保持单例，下一20:30 UTC。
+
+## REMOTE-385 · 2026-12-22 20:22 UTC · 主会话 · GLM04 controlled moved-layer exact reconstruction VERIFIED, formal started
+
+ARCHIVE_EVENT=glm53-fixed-cohort-04
+
+20:21:57实际独立原生reference完成，128/128对原生Identity，CPU真实操作数逐元素报告及固定gate实际passed=true。layer21真实同cohort9、source rank1、8192 token、单对195/69实际slot69命中4198，逻辑路由映射一致；源hidden50331648、logical/weights各65536、实际unweighted expert slots402653184及transported slots402653184元素均0差；原生原布局和移动后原生各自rank sum均精确。关键直接反例：相同操作数，移动后原生rank合并相对原归属50331648中7705000元素差（最大0.000244140625），恢复原rank归约50331648/50331648逐元素精确，八原rank partial分别全部精确且无outside非零，实际重构rank sum精确。128/128固定四臂与reference、实际单对及逆迁移/numerical门均通过。原先差异index74/78本次五臂top2 gap一致2.125/1.125、输出精确；未外推正式流。B300/results/glm53-fixed-cohort-04/脱敏数值证据。20:22:06正式单域Prover Identity实际启动，继续4096配对及真正在线提交核验。Flash deterministic CPU模块已完成，仍等待GLM正式队列后有限复验；稀疏后备保持。下一20:30 UTC。
