@@ -3405,3 +3405,9 @@ ARCHIVE_EVENT=glm53-independent-calibration-01
 ARCHIVE_EVENT=v41flash-independent-calibration-01
 
 20:04:47 Prover、20:04:54 Book Flash原生独立各512/512、0错、512独立输入，与测试完整请求hash交集0；各8实际rank dump、33全局forward、524288实际prefill token。B300/results/v41flash-independent-calibration-01/离线32/100/300 holdout峰代理降低Prover13.525/22.427/30.456%、Book12.688/21.998/29.137%；远端assignment变化Prover+726/+1461/+5395、Book−1063/+3971/−4387，checkpoint计划payload1.203/3.760/11.280GB。三模型六profile全部真实原生采集完成，汇总B300/results/multi-model-independent-calibration-replay-01/实际六组、36条fit/holdout预算记录，皆非在线迁移/搬运实测。20:05:07切入已独立修复的GLM04短单对诊断，20:05:09实际Identity starting，其后Flash CPU编译成功时有限retry，最后稀疏原型，保持单例。下一20:30 UTC。
+
+## REMOTE-380 · 2026-12-22 20:08 UTC · 主会话 · GLM04 targeted controlled reference native Identity done
+
+ARCHIVE_EVENT=glm53-fixed-cohort-04-identity
+
+20:08:14实际隔离GLM04 16个Prover固定cohort0–15原生Identity完整128/128、16/16全rank cohort及128 rank/cohort成员，0迁移，原生对照已归档B300/results/glm53-fixed-cohort-04-identity/。20:08:16实际Repeat启动，待blocked、显式one-pair AERO和cohort9独立原生操作数reference，严格实际两次单对/route-hit/restore及数值一致性。06个独立原生校准已全推e91a53b。CPU FlashInfer build仍实际ptxas，GPU与其独立，备用Flash02后7严格gate、稀疏短测。下一20:30 UTC。
