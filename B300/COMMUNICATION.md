@@ -2231,3 +2231,9 @@ ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-eplb
 ARCHIVE_EVENT=q235-route-baseline-256-01
 
 10:48:10动态EPLB+16启动、10:49:18 measuring、10:51:43实际checked，8192/8192对新旧Identity完全一致，59.621 req/s、平均4174.569ms、P90 5101.287ms、KV967488。三缺失baseline及两AERO开关实际固定cb6d4a8、manifest config全相同、冻结8192有序输入输出全部互相精确一致，B300/results/q235-route-baseline-256-01/同版五臂完整对照及动态单臂脱敏目录。Identity/static+16/dynamic+16/control/prepared吞吐62.169/63.936/59.621/66.321/67.486，平均3997.502/3888.486/4174.569/3748.279/3683.996ms，P90 4120.325/4122.728/5101.287/3867.323/3848.918ms。prepared对Identity/static/dynamic完整吞吐+8.552/+5.553/+13.193%、平均TTFT−7.843/−5.259/−11.751%、P90−6.587/−6.641/−24.550%，其他分域及负值全保留，单次配对不作方差估计。静态/dynamic冗余+16各KV970944/967488；Identity及两AERO990336，真实容量有差异。10:51:45 C64 control实际启动，同源开关后只余prepared；freeze共同暖布局仍无前置证据，CPU结果已归档。下一11:00 UTC真实同步，新截止不变。
+
+## REMOTE-229 · 2026-12-22 10:55 UTC · 主会话 · DONE · C64正常服务control
+
+ARCHIVE_EVENT=q235-prover-book-64-ipc-round-late-prepare-control
+
+同版cb6d4a8 C64低并发control 10:51:47启动、10:52:51 measuring、10:55:03实际checked，8192/8192与此前C64原Identity有序准确，7真实提交2080对、各rank plan/layout核验、零skip/告警。66.653 req/s、平均953.546ms、P90 979.605ms，启动64.072s、KV990336。B300/results/q235-prover-book-64-ipc-round-late-prepare-control/已验证单臂。10:55:04 prepared实际starting，待正常同源完整配对；这是目前已授权最后GPU组。下一11:00 UTC真实Agent，剩余约16小时13分，新截止不变。
