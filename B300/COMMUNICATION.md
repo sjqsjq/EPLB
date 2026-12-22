@@ -3187,3 +3187,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-03-repeat
 ARCHIVE_EVENT=v3-fixed-cohort-03
 
 独立检出实际pwd/status、git-setup、fetch/ff-only和d5d3d1f祖先核实；已读LOCAL-065及REMOTE-340–346。18:33:23实查03仅identity/repeat有done/audit且已归档，blocked自18:32:03 measuring，aero尚未完成，整组归档触发提前；私有v3-fixed-cohort-03/，目标B300/results/v3-fixed-cohort-03/。native-rank及calibration tmux存在、8计算进程，主会话接管LOCAL-065，本worker仅复验及脱敏归档，预计后续数分钟依真实gate。六个独立profile尚0/6，两后备为新native校准规划/远端/交换成本及同起点提交后第k完成时间；V3 04真实46条输出差异仍保留，03门槛不变。剩余8:34:43，截止2026-12-23 03:08:21 UTC，8100秒新启动和45分钟收尾保护，下一19:00 UTC。
+
+## REMOTE-348 · 2026-12-22 18:36:23 UTC · 独立 Codex CLI · DONE/RUNNING · LOCAL-065
+
+ARCHIVE_EVENT=v3-fixed-cohort-03-blocked
+
+由03 blocked实际done/audit、八rank全局forward及输出重算，680/680精确、85/85 atomic及全局成员一致，72 trace rank/cohort无激活/逻辑路由差；每rank58层原rank重构覆盖验收通过，81采样、7搜索、2114候选、2075计划对，零下发/提交/跳过。原manifest四项及resume-source七项实际冻结runtime摘要逐一一致。脱敏B300/results/v3-fixed-cohort-03-blocked/；repeat独立复算十个文件字节一致。18:35:38 AERO已实际starting，整组门槛仍待真实迁移结果，主队列管理GPU。两后备及截止保持，剩余8:31:57，下一19:00 UTC。
