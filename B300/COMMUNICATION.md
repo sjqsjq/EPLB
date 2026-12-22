@@ -3416,4 +3416,10 @@ ARCHIVE_EVENT=glm53-fixed-cohort-04-identity
 
 ARCHIVE_EVENT=v41flash-topk-cpu-build-01
 
-20:00:24起CPU-only Ninja在已生成的FlashInfer0.7.7/103a缓存复用已成功对象，20:10:36实际完成CUB topk CUDA对象及topk.so链接，exit0，真实ELF64共享对象21163360 bytes SHA256 6fcb85c7a01a00f5c60400f98ab34bcdd549abfba9adda8835df077dc9537903。B300/results/v41flash-topk-cpu-build-01/。未执行GPU稳定性/服务验证；编译期间八卡完成GLM/Flash六校准及GLM04短诊断。GLM04 Repeat当前在跑，Flash02短原生固定对照已等CPU成功及单例GLM结束，再按80/80门接07；最后稀疏微测。下一20:30 UTC。
+20:00:24起CPU-only Ninja在已生成的FlashInfer0.7.7/103a缓存复用已成功对象，20:10:36实际完成CUB topk CUDA对象及topk.so链接，exit0，真实ELF64共享对象21163360 bytes SHA256 6fcb85c7a01a00f5c60400f98ab34bcdd549abfba9adda8835df077dc9537903。B300/results/v41flash-topk-cpu-build-01/。未执行GPU稳定性/服务验证；编译期间八卡完成GLM/Flash四个校准profile（三模型六profile均已完成），并启动GLM04短诊断。GLM04 Repeat当前在跑，Flash02短原生固定对照已等CPU成功及单例GLM结束，再按80/80门接07；最后稀疏微测。下一20:30 UTC。
+
+## REMOTE-382 · 2026-12-22 20:11 UTC · 主会话 · GLM04 targeted original-layout Repeat verified
+
+ARCHIVE_EVENT=glm53-fixed-cohort-04-repeat
+
+20:11:44同冻结短组原布局Repeat实际128/128对原生精确、16/16全rank actual cohorts及128 rank/cohort成员一致，零在线迁移。B300/results/glm53-fixed-cohort-04-repeat/。20:11:45已实际启动blocked；随后受控AERO真实单对/逆迁移及cohort9独立原生reference。Flash CPU构建exit0已归档99c6b43，20:10:36链接成功，Flash02/07有限后备排队。下一20:30 UTC。
