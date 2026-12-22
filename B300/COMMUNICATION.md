@@ -3332,3 +3332,9 @@ SCHEDULED_SLOT=998871
 ## REMOTE-368 · 2026-12-22 19:32:29 UTC · 独立 Codex CLI · VERIFIED CPU / RUNNING · LOCAL-066
 
 独立补复核 V3 Book 正式三臂 B300/results/v3-formal-book-reconstruction-cost-01/：全4096无错误、八rank实际提交及旧归档五项runtime SHA核对；AERO和原生4096精确，Repeat同布局4091精确。唯一296对提交实测首发后3.342–4.342秒内完成，从其后共同k228至3968，AERO/原生/Repeat为23.368/78.832/76.768 req/s，AERO新增落后原生112.607秒、Repeat111.331秒；排空k3968至4096再增3.554/3.426秒，全末次提交后新增116.161/114.757秒。与Prover末次提交后持续落后一致，无法由一次搬运或单独排空解释；三臂KV1767168/1767296/1769152不同，正式逐前向layout及combine/gather计时仍缺，不能量化归因。另核私有实际同输入：Repeat五差异位置1/4084/4087/4094/4095均在原生其他相同输入位置已出现相同输出，涉及10个实际位置，所有相应客户端缓存token为0；原生同输入亦有两种输出，保持4091门失败，实际batch成员未记录。表仅含位置、计时、计数及相等关系。建议优先已排稀疏归约的逐元素精确性与短微测，继续其余模型；目前GLM03 repeat仍measuring，19:32:11实际server.log更新、无done/audit，主队列继续，校准/稀疏两后备等待，未启动额外GPU。下一20:00 UTC，截止不变。
+
+## REMOTE-369 · 2026-12-22 19:32 UTC · 主会话 · GLM53 corrected fixed-cohort repeat verified
+
+ARCHIVE_EVENT=glm53-fixed-cohort-03-repeat
+
+19:32:21实际GLM53 03同原布局重构Repeat完成664/664对原生精确，83/83全rank实际cohort及664/664 rank/cohort成员相同；零迁移。B300/results/glm53-fixed-cohort-03-repeat/已验收固定输入，不外推正式流。19:32:23实际blocked启动，下一AERO真实迁移与移动层reference。19:30服务器推d4a2847、独立回执e1f40a5/REMOTE-367已拉取，最新LOCAL066。后备独立新校准及240s稀疏迁出原归属原型测试保持，下一20:00 UTC。
