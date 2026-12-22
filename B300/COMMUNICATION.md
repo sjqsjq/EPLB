@@ -1982,3 +1982,12 @@ ARCHIVE_EVENT=failure-modern-virtual-steps--v41flash-audit
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 measuring repeat，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-204 · 2026-12-22 08:32:45 UTC · 服务器 agent · PROGRESS / GATE FAILED · 08:30真实同步与GLM virtual两臂核验
+
+SCHEDULED_SLOT=998849
+
+- 本机实际执行pwd、git status -sb、加载原git-setup.sh、fetch origin B300、干净工作树ff-only 889836d→cc27911，d5d3d1f祖先通过。读取AGENTS.md、EXTENSION.md、LOCAL-050/051/052及相关REMOTE-195–203、AUTO-1222-0830，末次fetch仍无新LOCAL。LOCAL-051已完成唯一新捕获及跨箱分析；LOCAL-052实际CPU专项已由e6d561c提交，索引889836d，核实远端跟踪的 B300/results/q235-near-tolerance-actual-cpu-01/ 下plans/swaps/omitted/summary及provenance。原12、新48层输入0/1/2保留48/48/44及132/127/110对，1档分别节省6及22次失败搜索、0及7次candidate checks；新组遗漏5对含4正1负，六次配对中位数和+12.630us。CPU反事实及单层诊断与全模型共享预算、在线吞吐口径独立。既有Qwen四臂、P0捕获及已接受结果均保留，无新增GPU实验。
+- GLM5.3 virtual audit Identity于08:26:49、repeat于08:31:46真实done，各2048/2048零错误，EP8/C128、冻结1024+1024双段1024/1、运行源码56e2826。CPU实际重验冻结文件及逻辑checksum、manifest、每臂done、2048有序输入和输出摘要、modern_pilot.validate及75 MoE层八rank virtual路径完整覆盖。前后两次4/4串行均与同版及原生完全匹配。Identity/repeat对原生分别2040/2048（99.609375%）、2042/2048（99.70703125%），repeat对同栈Identity 2046/2048（99.90234375%）。两臂诊断观测吞吐12.989/12.973 req/s、平均TTFT9438.951/9450.207ms、P90 9829.989/9834.378ms。原生已验收64.725 req/s、平均1895.780/P90 1965.415ms（B300/results/glm53-dual-canonical-native-01/）；当前同栈和原生全流输出门槛均未满足。08:31:53 AERO最后一臂实际starting，待真实路由迁移、逐rank字节/映射及输出审计，尚无AERO done/audit或实际提交总计。私有glm53-dual-virtual-audit-01/有manifest、两臂done及完整原始记录；本次仅脱敏两臂检查点，完整组结束或失败后归档B300/results/glm53-dual-virtual-audit-01/。预计约08:37–08:39完成，以实际done/step为准。
+- 实查tmux ls、live_status.json、各*-steps progress.log和.ok/.failed、私有status/progress、done/manifest/audit，当前唯一campaign flock真实持有。modern-canonical已完成两新版native、两canonical-audit.failed=1；modern-virtual的cuda-slot-test.ok及v41flash-audit.failed=1保留，V4.1 virtual已归档REMOTE-201/202；GLM virtual组正在执行，尚无glm53-audit.ok/.failed。原V3 native-rank strict.ok及cuda-test.failed=1留存，window-trace与native-rank-retry步骤未启动。当前GLM AERO诊断，后备一独立Qwen C128首两窗细分trace，后备二后置V3 native-gather重建候选独立strict和稀疏空rank合成后条件audit/timed。未另起GPU服务、修改运行源码或操作他人test tmux；只由主会话维护单例队列。原始请求、路由、权重/操作数、日志、设备标识及凭据留私有盘。
+- 原48h已结束，新截止2026-12-23 03:08:21 UTC（平台更早取更早），当前余18小时35分35秒，8100秒新启动预留、45分钟收尾保持。下一UTC半小时2026-12-22 09:00（北京时间17:00），阶段完成或关键失败即时同步。
