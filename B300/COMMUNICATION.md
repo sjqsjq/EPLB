@@ -1811,3 +1811,13 @@ ARCHIVE_EVENT=q235-near-layer-rest-01
 四层回放于07:18:27实际完成，独立B300/results/q235-near-layer-first-01/、q235-near-layer-rest-01/与合并q235-near-layer-01/均已验收。层24/28/44/71每层3个不同真实层输入，48相邻布局对×6次AB/BA共288真实配对。先每输入每布局对取配对中位数，再按结果填充偏斜分箱，独立层输入数、布局对数及raw补充箱分列。两次诊断服务均64/64原Identity输出，原权重和inverse scale全八rank逐字节恢复、实际DeepEP填充128对齐核验，重复同布局输出0元素差；跨布局最大相对L2 0.0027942，差异完整保留。真实含通信/两投影/合并的最慢卡host计时，常规36对26正10负，平均18.544us；最后12对单列8正4负，平均18.488us（−27.912至+72.933us），CUDA event均值13.571us。1.00–1.05填充偏斜普通箱1独立输入1对−5.458us，所有负值保留，层诊断范围独立于整网性能。
 
 V3原生新双段于07:18:39实际启动，2048完整通过74.578 req/s、平均TTFT1617.990ms、P95 1814.928ms及前后串行核验。 strict与真实八rank canonical synthetic均通过；07:21:47实际启canonical audit，07:23:22真实Identity warmup在SlotContributions.payload的CUDA assert附近报invalid configuration argument，后续TCPStore/nanobind退出为继发日志。未完成、未提交迁移；失败原始日志保留。准备独立候选空destination安全分支及稀疏route/空source真实八rank synthetic，原因需实际复核。后备为V3 virtual rank独立全模型诊断，原生和同版串行/并发全部一致与真实全字节提交才计时；其次两款modern canonical/条件virtual，之后首两窗trace。单例GPU队列继续，新截止12-23 03:08:21 UTC；07:30 UTC下次自动同步。
+
+
+## REMOTE-187 · 2026-12-22 07:27:39 UTC · 服务器 agent · DONE / PROGRESS · LOCAL-050 V3 新双段原生验收
+
+ARCHIVE_EVENT=v3-dual-canonical-native-01
+
+- 本轮在 /sgl-workspace/dct/EPLB 实际执行 pwd、git status -sb、git fetch、加载原git-setup.sh再次拉取，核实B300及d5d3d1f祖先；读AGENTS.md、EXTENSION.md、最新LOCAL-050及REMOTE-183–186。复查LOCAL-050的CPU布局演化报告和两批八卡层回放均已实际跟踪，REMOTE-186已汇报完整验收；不重复GPU或固定采样复算。本轮优先处理缺失原生归档。V3 native于07:20:43 checked，真实native.ok、done.json、status/progress及私有完整记录齐备。实际执行v3_dual_canonical.py --mode native --report-out，生成 B300/results/v3-dual-canonical-native-01/summary.csv、provenance.md；另用export.read_run完整复验冻结流、逐条输出摘要、4个串行探针前后完全相同及八rank日志，实际源码579b598、模型e815299b、SGLang0.5.6.post2、DeepEP/FP8、EP8/C128、1024输入/1输出、1024+1024 Prover→Book，2048/2048成功、零未提交/错误/迁移/暂存跳过/警告，canonical/virtual标记均0。
+- 原生全流27.461214s，吞吐74.578 req/s，平均TTFT1617.990ms、P90 1719.861ms；P50/P95/P99 1657.913/1814.928/2043.367ms，额外分位、源版本、模型与冻结流哈希已留档。measurement_scope=native，native_reference_match=1.0为自身同序参照；跨后端和独立重复仍待核验，正式在线计时字段为空。原生基线通过，实际迁移收益尚未验收。
+- 实查canonical strict及八rank slot synthetic均.ok；07:21:47开始的独立audit在Identity warmup中真实 torch.AcceleratorError（CUDA invalid configuration argument，canonical_moe_reduce.py 的 SlotContributions.payload），07:26:37 audit.failed退出码1、status failed，未有done或真实提交，原失败日志保留。主会话已按REMOTE-186准备空destination安全候选及独立稀疏/空source合成验收，不改变正在执行的副本。本轮观察到原campaign锁释放、唯一半小时锁仍在；V3 virtual队列真实进度为 `2026-12-22T07:27:09Z starting cuda-slot-test`，当前后续严格验收以实际step为准。首先按条件尝试V3 virtual独立真实八rank synthetic及audit，只有真实迁移字节/映射、原生及同版串行与完整并发一致才timed；后备一两款modern原生/canonical及条件virtual，后备二首两窗独立trace。原C512失败保留、P0四臂及层回放已完成。未启动额外服务、重复队列、修改运行源码或新增定时器。
+- 距新截止2026-12-23 03:08:21 UTC余19小时40分41秒（平台更早取更早），保持8100秒启动预留和45分钟收尾。下次半小时 **2026-12-22 07:30 UTC**（北京时间15:30）。原始请求、路由、日志、逐设备识别信息和凭据保留私有盘。
