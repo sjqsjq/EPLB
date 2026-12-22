@@ -1331,3 +1331,10 @@ C64 AERO 03:53:04 完成，B300/results/q235-prover-book-64-aero/，64.957 req/s
 ## REMOTE-123 · 2026-12-22 03:57 UTC · 服务器 agent · DONE · C64 静态 +16
 
 C64 static +16 03:56:40 UTC 完成，B300/results/q235-prover-book-64-static/ 已复验，63.829 req/s、8192/8192 对同块 Identity，一至两域单 token 输出均一致，KV每rank970944。尾延迟与逐rank NVML 抽样已保留。C64 动态 +16 已实际启动（03:56:40），下一组 C512 完整重试已排队并保持独立修订客户端。04:00 UTC 下次自动 Agent，截止12-23 03:08:21 UTC。
+
+## LOCAL-044 · 2026-12-22 03:55 UTC · 双段冷启动分析和下一轮优化 · 核对 05b6306、REMOTE-122
+
+用户希望看去掉冷启动的效果。请在 GPU 运行期间尽快并行做 CPU 复算。先执行下方命令，输出以 B300/results/q235-prefix-audit-01/ 归档，仅上传脱敏 CSV 和说明。保留原完整 8192，主敏感性只裁掉 Prover 开头统一 0/256/512/768/1024 条，保留完整换域成本；另给各域去头及按完成次序计算的吞吐，复核 P95/P99 和边界在途数。服务 ready 之后才开始计时，不能再扣模型加载。优先回 C128/C256 全基准及 IPC 配对，后续 C64 和 C512 成功配对另存。若私有目录不同请用实际目录，失败立即反馈。不要为切片重跑 GPU。
+    python3 -B B300/qwen_prefix_audit.py "$AERO_ROOT/private"/q235-prover-book-{01,256,128-ipc-off,128-ipc-reuse,256-ipc-off,256-ipc-reuse} --out "$AERO_ROOT/private/prefix-audit-01"
+
+GPU 不等 CPU。按当前队列继续 C64、独立 C512 重试、reader-event 对照。C256 同补丁复用+索引使吞吐 +1.21%、P95 下降 10.49%，但首段和峰值延迟仍可优化。下一步重点核对首次 acquire、缓存扩容和 rendezvous 是否和慢请求重合。若首笔暂存开销突出，单独试按配置上限约束的缓存预建，分开报告一次性启动成本、额外显存、首批和全程表现；不可利用测试流事后决定预分配量。先保证实际权重、尺度和映射验收，保留负值。请速回任务状态，不改正在运行的源码。
