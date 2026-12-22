@@ -1,4 +1,4 @@
-"""Install native original-rank gather/dispatch/combine in a separate virtual overlay."""
+"""Install native original-rank gather and rank sum in a separate virtual overlay."""
 import argparse
 from pathlib import Path
 import shutil
@@ -30,9 +30,8 @@ def patch(source,package):
                         from sglang.srt.layers.moe.native_rank_reduce import combine_native_rank
                         result,event = combine_native_rank(buffer,self.handle,x,weights,self._native_logical_ids,
                             self.group.rank(),self.group.size(),self.num_local_experts,
-                            DeepEPConfig.get_instance().normal_dispatch_config,
                             DeepEPConfig.get_instance().normal_combine_config,
-                            normal_expert_alignment(),self.async_finish,self.group,self._native_verify)
+                            self.async_finish,self.group,self._native_verify)
                         if not getattr(self,"_native_rank_reported",False):
                             logger.info("[AERO-NATIVE-RANK] layer=%d native original-rank reconstruction active verify=%d",self._virtual_layer_id,self._native_verify)
                             self._native_rank_reported=True

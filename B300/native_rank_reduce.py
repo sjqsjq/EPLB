@@ -1,4 +1,4 @@
-"""Reconstruct original ownership groups using the native gather and DeepEP combine."""
+"""Reconstruct original ownership groups with native gather and rank-ordered sums."""
 import torch
 import torch.distributed as dist
 
@@ -32,7 +32,7 @@ def native_partial(experts,ids,weights,index):
 
 
 def combine_native_rank(buffer,physical_handle,contributions,weights,logical,group_rank,world,slots,
-                        dispatch_config,combine_config,alignment,async_finish,group,verify_native=False):
+                        combine_config,async_finish,group,verify_native=False,debug=False):
     if weights.shape!=logical.shape or contributions.experts.dtype!=torch.bfloat16:
         raise ValueError('Original rank reconstruction requires matching BF16 contributions and source routes')
     if not weights.shape[0]:
@@ -44,46 +44,42 @@ def combine_native_rank(buffer,physical_handle,contributions,weights,logical,gro
     else:
         weights=weights.contiguous()
         logical=logical.contiguous()
+    def phase(name):
+        if debug:
+            torch.cuda.synchronize(weights.device)
+            print(f"Native reconstruction rank={group_rank} completed {name}, source_rows={weights.shape[0]}, "
+                  f"logical_pointer_present={bool(logical.data_ptr())}, weight_pointer_present={bool(weights.data_ptr())}",flush=True)
+    phase('route preparation')
     reference=None
     if verify_native:
         if contributions.local_weights is None:raise ValueError('Missing native local route weights')
         previous=native_partial(contributions.experts,contributions.local_ids,contributions.local_weights,contributions.output_index)
         reference,_=bare_combine(buffer,physical_handle,previous,combine_config,async_finish)
         reference=reference.clone()
+        phase('native reference combine')
     # Return the real unweighted expert slots to their source, as in the
     # independently verified virtual-rank diagnostic.
     experts=[]
     for slot in range(weights.shape[1]):
-        result,_=bare_combine(buffer,physical_handle,contributions.payload(slot),combine_config,async_finish)
+        result,event=bare_combine(buffer,physical_handle,contributions.payload(slot),combine_config,async_finish)
         experts.append(result)
+        phase(f'actual slot {slot} combine')
     n,k=weights.shape;hidden=contributions.experts.shape[1]
     flat=torch.stack(experts,dim=1).reshape(n*k,hidden).contiguous()
     index=torch.arange(n*k,device=weights.device,dtype=torch.int32).reshape(n,k)
     groups=torch.where(logical>=0,logical//slots,-1)
-    # Rebuild the actual native communication handle in the original logical
-    # ownership. The cached dispatch preserves the matching destination row
-    # order. Each receiving rank retains only its own BF16 partial.
-    previous=buffer.capture() if async_finish else None
-    per_rank,per_rdma,per_expert,in_rank,event=buffer.get_dispatch_layout(logical,world*slots,
-        previous_event=previous,async_finish=async_finish,allocate_on_comm_stream=previous is not None)
-    wait(event,async_finish)
-    original_handle=None;local_partial=None
+    # The intranode DeepEP combine kernel enumerates source ranks in
+    # increasing rank order, accumulates BF16 partials in FP32, then casts
+    # once to BF16. Reuse the exact native local gather kernel and that
+    # same rank order at the source; no second dispatch is necessary.
+    result=torch.zeros((n,hidden),device=weights.device,dtype=torch.float32)
     for rank in range(world):
         ids=torch.where(groups==rank,0,-1).to(torch.int64)
         partial=native_partial(flat,ids,weights,index)
-        previous=buffer.capture() if async_finish else None
-        if rank==0:
-            recv,_,_,_,original_handle,event=buffer.dispatch(partial,topk_idx=logical,topk_weights=weights,
-                num_tokens_per_rank=per_rank,num_tokens_per_rdma_rank=per_rdma,num_tokens_per_expert=per_expert,
-                is_token_in_rank=in_rank,expert_alignment=alignment,config=dispatch_config,previous_event=previous,
-                async_finish=async_finish,allocate_on_comm_stream=previous is not None)
-        else:
-            recv,_,_,_,_,event=buffer.dispatch(partial,handle=original_handle,expert_alignment=alignment,config=dispatch_config,
-                previous_event=previous,async_finish=async_finish,allocate_on_comm_stream=previous is not None)
-        wait(event,async_finish)
-        if rank==group_rank:local_partial=recv
-    if original_handle is None or local_partial is None:raise ValueError('Missing original logical rank partial')
-    result,event=bare_combine(buffer,original_handle,local_partial,combine_config,async_finish)
+        result.add_(partial.float())
+        phase(f'native gather of original rank {rank}')
+    result=result.to(torch.bfloat16)
+    phase('source original-rank sum')
     if reference is not None:
         local=torch.tensor([int((result!=reference).sum()),result.numel()],device=result.device,dtype=torch.int64)
         dist.all_reduce(local,group=group)

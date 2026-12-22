@@ -23,12 +23,14 @@ def case(buffer,rank,world,permutation,serial,sparse,verify):
     received,ids,local_weights,_,handle,event=buffer.dispatch(x,topk_idx=physical,topk_weights=weights,
         num_tokens_per_rank=per_rank,num_tokens_per_rdma_rank=per_rdma,num_tokens_per_expert=per_expert,
         is_token_in_rank=in_rank,config=dc)
+    torch.cuda.synchronize(x.device)
+    print(f"Initial dispatch rank={rank} completed: rows={n}, serial={serial}, sparse={sparse}, verify={verify}",flush=True)
     selected=permutation.argsort()[(ids.clamp_min(0)+2*rank).long()]
     expert_out=(received[:,None,:].float()+selected[:,:,None]/32).to(torch.bfloat16).reshape(-1,hidden).contiguous()
     index=torch.arange(ids.numel(),device='cuda',dtype=torch.int32).reshape(ids.shape)
     contribution=SlotContributions(expert_out,ids,index,local_weights)
     result,_=combine_native_rank(buffer,handle,contribution,weights,logical.contiguous(),rank,world,2,
-                                dc,cc,1,True,dist.group.WORLD,verify)
+                                cc,True,dist.group.WORLD,verify,debug=True)
     return result
 
 
