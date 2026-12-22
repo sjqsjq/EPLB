@@ -3502,3 +3502,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-book-identity
 ARCHIVE_EVENT=glm53-fixed-formal-04-book-repeat
 
 20:48:27 同栈原布局Book Repeat实际4096/4096完成0错、两阶段serial probes精确，但4094/4096对原生，2差异；8rank与Identity同KV2628032、0迁移，故即使容量一致仍有实际正式重复不一致反例。实测69.566s、58.879 req/s、mean2150.931ms、P90 2192.277ms，诊断无validated控制。B300/results/glm53-fixed-formal-04-book-repeat/。随后Book AERO实际启动，继续全4096和实际定时提交验证。Flash后备与稀疏计划保持，下一21:00 UTC。
+
+## REMOTE-395 · 2026-12-22 20:54 UTC · 主会话 · GLM Book formal AERO diagnostic, native-repeat context counterexample
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-book-aero
+
+20:54:27 GLM Book AERO真实4096/4096完成0错、serial probes精确、121实际采样/2search/587候选、八rank各2真实匹配提交587对全计时内、零skip，stage+commit累计415.2ms。实际226.138s、18.113 req/s、mean6991.854ms、P90 7099.659ms，对原生65.285观察−72.256%，但4094/4096对native严格门失败，无validated线上速率。三正式臂每rank同实际KV2628032。最强实际反例：AERO和原布局无迁移Repeat 4096/4096逐项完全相同，两者对native差异均在index3及4084，其中index3 AERO实际1.023s完成早于第一提交最早3.261s；迁移不可能造成该条已完成输出差异，实际批次成员仍缺。末次真实提交后k307→4096落后原生13.392→163.398秒，持续多归约成本。B300/results/glm53-fixed-formal-04-book-aero/完整证据及同输入上下文。20:54:30真实Book原生dynamic EPLB启动，随后static；Flash02已具CPU依赖，待GLM组结束；稀疏后备在后。下一21:00 UTC。
