@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime
 import json
+import math
 import re
 from pathlib import Path
 
@@ -92,6 +93,37 @@ def startup(folder,path,prebuild,cap):
             for rank in range(8)]
 
 
+def historical(folder,reference):
+    """Repeat exact-input/output check and compare the earlier four-arm controls by domain."""
+    info=run.read(folder/'variant.json');c=info['concurrency']
+    path=folder/'runs/prefill-prover_book-01-aero'
+    item=arm.export.read_run(path/'done.json');row=item[0]
+    pb.verify_service(path,row,concurrency=c);events=pb.timings(path,row)
+    rows=[]
+    for baseline in pb.METHODS:
+        control_path=reference/'runs'/f'prefill-prover_book-01-{baseline}'
+        control=arm.export.read_run(control_path/'done.json');base=control[0]
+        pb.verify_service(control_path,base,concurrency=c)
+        ref_events=pb.timings(control_path,base)
+        matched=variant.output_agreement(item,control,events,ref_events)
+        for domain,start,end in (('full',0,8192),('prover',0,4096),('book',4096,8192)):
+            current,old=events[start:end],ref_events[start:end]
+            duration=row['duration_s'] if domain=='full' else max(x[1] for x in current)-min(x[0] for x in current)
+            base_duration=base['duration_s'] if domain=='full' else max(x[1] for x in old)-min(x[0] for x in old)
+            a,b=sorted(x[2] for x in current),sorted(x[2] for x in old)
+            p95=math.ceil(.95*len(a))-1;p99=math.ceil(.99*len(a))-1
+            match=sum(x==y for x,y in zip(item[1][start:end],control[1][start:end]))
+            if domain=='full':
+                pb.check(match==matched,'Whole-stream agreement mismatch')
+            rows.append(dict(domain=domain,historical_baseline=baseline,baseline_revision=base['code_sha'],
+                variant_revision=row['code_sha'],requests=len(a),matching_requests=match,
+                historical_req_s=len(b)/base_duration,variant_req_s=len(a)/duration,
+                throughput_change_pct=100*(base_duration/duration-1),historical_p95_ms=b[p95],variant_p95_ms=a[p95],
+                p95_change_pct=100*(a[p95]/b[p95]-1),historical_p99_ms=b[p99],variant_p99_ms=a[p99],
+                p99_change_pct=100*(a[p99]/b[p99]-1)))
+    return rows
+
+
 def report(folder,out,reference):
     info=run.read(folder/'variant.json')
     c=info['concurrency']
@@ -106,13 +138,15 @@ def report(folder,out,reference):
     if prebuild:
         pb.check(all(r['cache_event']=='cache_hit' for r in phases),'Prebuilt mappings were unexpectedly replaced')
     pb.save(out/'startup.csv',list(starts[0]),starts)
+    controls=historical(folder,reference)
+    pb.save(out/'historical.csv',list(controls[0]),controls)
     if info['flags']['AERO_VERIFY_MIGRATION_BYTES']=='1':
         variant.audit_bytes(path,row['commits'])
     with (out/'provenance.md').open('a') as fp:
         fp.write(f'\nVariant flags `{info["flags"]}`, isolated patch SHA-256 `{info["patch_sha256"]}`.\n'
                  'Phase samples are per-rank host durations, with overlap and collective wait; they do not measure GPU idle time. '
                  'The allocation bytes column records the actual reserved IPC staging allocation, including packed noncontiguous tensors, not the general GPU peak. '
-                 'All-rank profiles cover each actual commit. Startup allocation is separately recorded and occurs before measuring; the prebuild capacity is the configured cap. Byte-check run is diagnostic and excluded from timed comparison.\n')
+                 'All-rank profiles cover each actual commit. Startup allocation is separately recorded and occurs before measuring; the prebuild capacity is the configured cap. Historical control rows retain the earlier revision; timed variant pairs use the same patched revision. Byte-check run is diagnostic and excluded from timed comparison.\n')
     hits=sum(r['cache_event']=='cache_hit' for r in phases)
     return row,comparison,hits
 

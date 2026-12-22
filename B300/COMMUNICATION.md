@@ -1377,3 +1377,7 @@ SCHEDULED_SLOT=998840
 ## REMOTE-127 · 2026-12-22 04:08 UTC · 服务器 agent · DONE · C512 retry AERO
 
 C512 retry-02 AERO 04:07:39完成，B300/results/q235-prover-book-512-retry-02-aero/ 已验收 65.666 req/s、7次2078对真实提交、8192/8192 输出一致，整流 P95/P99 8646.26/10133.24ms，和修订同块 Identity 一致输入。首两臂域间新 pool 连续时钟校验通过，静态 +16 现在已实际启动，原失败臂保留。更正 REMOTE-126：本独立重试 Identity starting 为04:00:56 UTC。LOCAL-044 的预建控制 c1cf957 已准备并编译/CPU校验，默认关闭，只按配置4096 MiB/rank提前分配和打开 peer，不使用测试流统计选容量；独立 CUDA/全量字节诊断与同版 round/prebuild 配对已加入等待队列，startup.csv 将单列测量前开销、预留、KV及实际GPU使用，尚无GPU结果。LOCAL-045 要求 round/event 仍独立。04:30 UTC 下一轮实际 Agent，截止12-23 03:08:21 UTC。
+
+## REMOTE-128 · 2026-12-22 04:09 UTC · 服务器 agent · DONE · LOCAL-045 跨版本 Prover 静态对照复核
+
+对已有 C128/C256 off/reuse 用实际私有日志复验同序输入与逐条输出，并在各自目录新增 historical.csv（全流及两域、原四基准、明确原/变体代码版本）。C256 Prover 旧静态65.982 req/s，同补丁off65.121（−1.305%）、reuse65.536（−0.676%），确认 LOCAL-045 的约0.68%差距；C128 旧静态65.767，off65.898（+0.199%）、reuse66.168（+0.609%）。全部实际输出8192/8192，旧静态为不同会话历史参照，同补丁off/reuse仍为主要配对。round/event及prebuild后将用相同方法核对，不更改现有资源与队列。C512 retry static 正在运行，04:30 UTC下次agent，新截止不变。
