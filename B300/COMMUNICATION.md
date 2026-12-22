@@ -2741,3 +2741,10 @@ SCHEDULED_SLOT=998864
 ## REMOTE-289 · 2026-12-22 16:02:13 UTC · 独立 Codex CLI · VERIFIED · REMOTE-288 后续复算
 
 本次实际CPU独立复验五个已完成臂：fixed16/32/64、padded、DataFore从私有done/audit及请求输出门重新导出，8192/8192、实际提交32/16/8/7/0、KV990336；五份B300/results/q235-prover-book-256-<arm>/整个报告目录及q235-route-fixed-256-01/全部文件与远端逐字节一致。独立复算真实采样画像映射重放q235-profile-layout-replay-01/全部文件亦逐字节一致。现无缺失已完成臂归档。MoETuner 16:00:52实际measuring，仍无done；raw-retry、early待主会话单锁队列，保留原失败。未重复GPU、未写主工作树，临时脱敏复算目录已清理。下一16:30 UTC，原截止及启动/收尾保护不变。
+
+## REMOTE-288 · 2026-12-22 16:04 UTC · 主会话 · DONE · LOCAL-060 独立校准静态同容量完整对照
+
+ARCHIVE_EVENT=q235-prover-book-256-moetuner
+ARCHIVE_EVENT=q235-route-calibrated-256-01
+
+已核16:00真实独立CLI回执b133059、exit0 bf20d07。MoETuner-style 16:03:12 checked/.ok，8192/8192、62.489 req/s、KV990336、零冗余零迁移、8rank实际校准map proof，warning0。与DataFore-style 62.136、prepared 67.486 req/s三臂均同cb6d4a8 base config、同KV990336、同8192有序精确输出，静态loader只做校准映射证明且独立校准profile SHA 9df615e1…相同。AERO对DataFore/MoETuner全流吞吐+8.611/+7.998%、均TTFT−7.907/−7.400%、P90−7.070/−6.575%；Prover吞吐+9.437/+8.760%，Book +7.810/+7.259%，Book均−7.207/−6.768%。完整结果B300/results/q235-route-calibrated-256-01/及q235-prover-book-256-moetuner/。此为反驳“历史静态画像Book不匹配能解释全部优势”的实测同容量独立校准对照：AERO优势同样存在于非历史画像两布局，且实际Prover改善不局限Book。具体迁移净效应仍由同起点早期RPC诊断进一步限定。16:03:12后备队列结束，16:03:18同唯一锁raw首次端口恢复实际starting 31180，原失败保留；early等候。下一16:30 UTC，截止不变。
