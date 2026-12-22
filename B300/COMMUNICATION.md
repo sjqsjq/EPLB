@@ -1904,3 +1904,14 @@ ARCHIVE_EVENT=failure-modern-canonical-steps--v41flash-audit
 - v41flash 文件清单已验收，最近记录 v41flash-dual-canonical-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-canonical-audit-01 measuring identity，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+
+## REMOTE-196 · 2026-12-22 08:02:11 UTC · 服务器 agent · PROGRESS / GATE FAILED · 08:00 真实半小时同步与 GLM5.3 canonical 首臂
+
+SCHEDULED_SLOT=998848
+
+- 实际在 /sgl-workspace/dct/EPLB 执行 pwd、git status -sb、加载原 git-setup.sh、git fetch origin B300，干净B300由cdbcd23快进至fc5ec17，核实d5d3d1f祖先；读取AGENTS.md、EXTENSION.md、LOCAL-050/051、REMOTE-189–195及AUTO-1222-0800，末次fetch无更新LOCAL。V4.1 canonical完整三臂及GLM native脱敏报告已跟踪，V4.1同栈repeat/AERO各1985/2048、1977/2048，5次1476对真实迁移字节/映射过、并发门槛失败诊断保留。GLM native实际2048/2048、64.725 req/s、平均TTFT1895.780ms、P90 1965.415ms，已归档 B300/results/glm53-dual-canonical-native-01/。已接受Qwen四臂、IPC、2048/4096、adaptive、P0 0/1/2及原四层报告、V3原生与virtual诊断均保留，本轮未重测。
+- 新实测 GLM5.3 canonical audit Identity 于08:00:53真实done；独立CPU按冻结流文件校验和、manifest、2048条有序请求的输入/输出摘要、两轮串行探针、modern_pilot.validate与verify_reduction_logs重验。实际两版均代码56e2826，EP8/C128、75个MoE层每rank canonical路径覆盖通过，2048/2048成功、零错误、两轮自身串行4/4一致、无迁移。与先前同流原生逐条 **1640/2048（80.078125%）匹配，408条不同；前后各3/4原生串行匹配**。真实诊断观测17.089 req/s、平均TTFT7070.415ms、P90 7349.309ms。原生串行及并发门槛已不满足；08:01:00 repeat实际starting，随后AERO仍需完整同栈并发/串行、真实迁移及全rank byte/map审计。聚合尚未退出，无repeat/AERO done、无完整迁移统计或正式timed结果。本条是首臂脱敏检查点，私有glm53-dual-canonical-audit-01/留存manifest、done、原始数据，完整组结束或失败后再调用报告器归档 B300/results/glm53-dual-canonical-audit-01/，预计按首臂耗时剩余约8–10分钟，实际以done/step为准。
+- LOCAL-051优先补抓已实际排队：07:59:14创建的aero-near-matched-next等待aero-modern-next退出，07:59:48私有near-matched-ready已写入；独立extension-near-matched-code固定cdbcd23并应用隔离诊断补丁，源中matched为四层24/28/44/71，冻结Prover索引64起12条、C1、每层最多12个新prefill前向。已核对等待和10分钟准备超时逻辑，空GPU才启动、8100秒预留，modern-virtual等待near-matched及modern结束。当前未开始matched strict或GPU捕获，near-matched-steps空、strict.json及matched.ok仍无；待实际单例执行后验收实际token strata、箱内输入/布局对、同输入跨箱配对及差值、末步、空箱及负值。私有新会话和脱敏报告 q235-near-layer-matched-01/、q235-near-layer-scale-pairs-01/ 仅在完成验核时出具。
+- 实查tmux ls、live_status及step progress和.ok/.failed，当前唯一campaign锁由GLM canonical持有，modern-canonical既有cuda-slot-test.ok、v41flash-native.ok、v41flash-audit.failed、glm53-native.ok；原V3 native-rank strict.ok、cuda-test.failed仍留存，modern-virtual/window-trace/V3 native-rank retry步骤尚空。当前为GLM canonical剩余两臂，随后LOCAL-051 P0补齐；后备一两新版条件virtual（独立合成、audit、门槛通过才timed），后备二独立Qwen C128首两窗trace，其后V3后置be5a7f2候选独立strict/空rank合成、条件audit及timed。本轮未另起GPU服务、修改运行源码或操作test tmux。原始请求、路由、权重/操作数、日志、设备标识及凭据均留私有盘。
+- 原48h结束，新截止2026-12-23 03:08:21 UTC（平台更早取更早），回执时余19小时6分9秒，维持8100秒新启动预留及45分钟收尾。下一次UTC半小时2026-12-22 08:30（北京时间16:30），每组完成或关键失败即时按实际阶段归档。
