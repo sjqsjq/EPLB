@@ -12,10 +12,10 @@ import time
 
 if __package__:
     from . import modern,modern_pilot,models,run,client,engine,qwen_extended,qwen_extended_variant
-    from .v3_dual_canonical import probes
+    from .v3_dual_canonical import probes, measured_agreement, measurement_fields
 else:
     import modern,modern_pilot,models,run,client,engine,qwen_extended,qwen_extended_variant
-    from v3_dual_canonical import probes
+    from v3_dual_canonical import probes, measured_agreement, measurement_fields
 
 MODES=('native','audit','timed')
 COUNT=2048
@@ -132,8 +132,13 @@ def report(folder,out,native):
     cfg=run.read(folder/'manifest.json');mode=cfg['mode'];reference=probes(native/'identity') if native else None
     internal=probes(folder/'identity');paired=False
     if mode!='native':
-        try:gate(folder);paired=True
+        try:
+            gate(folder)
+            if mode == 'audit':
+                qwen_extended_variant.audit_bytes(folder/'aero',run.read(folder/'aero/audit.json')['commits'])
+            paired=True
         except (FileNotFoundError,ValueError,TypeError):pass
+    native_exact = reference is not None and reference == internal
     rows=[]
     for arm in ('identity','repeat','aero'):
         path=folder/arm
@@ -143,10 +148,12 @@ def report(folder,out,native):
         serial=probes(path)
         rows.append(dict(mode=mode,method=arm,valid=(path/'done.json').exists(),paired_valid=paired,
             completed=summary.get('completed'),errors=summary.get('errors'),probes_match=summary.get('probes_match'),
-            same_stack_reference_match=summary.get('reference_match_rate'),native_serial_matches=sum(a==b for a,b in zip(serial[0],reference[0])) if serial and reference else '',
+            same_stack_reference_match=measured_agreement(path,folder/'identity'),native_serial_matches=sum(a==b for a,b in zip(serial[0],reference[0])) if serial and reference else '',
+            native_reference_match=measured_agreement(path,native/'identity' if native else None),
+            serial_native_exact=serial is not None and serial == reference,
             own_serial_matches=sum(a==b for a,b in zip(serial[0],internal[0])) if serial and internal else '',
             commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_outcome=audit.get('migration_outcome'),
-            requests_per_s=summary.get('requests_per_s') if mode=='timed' and paired else ''))
+            **measurement_fields(summary,mode,(path/'done.json').exists(),paired,native_exact)))
     if not rows:raise ValueError('No diagnostic arms')
     from csv import DictWriter
     out.mkdir(parents=True,exist_ok=False)
@@ -154,7 +161,7 @@ def report(folder,out,native):
         w=DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
     (out/'provenance.md').write_text(f'''# Modern {folder.name} diagnostic
 
-Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Source hashes `{cfg['source_sha256']}`. Canonical mode transports per-slot unweighted expert results and accumulates source-ordered FP32 with one BF16 final rounding. The modified numerical path is tested against its own Identity and earlier native same-input probes; actual byte and map audits required in diagnostic arm. Preserve failures and actual migrations. Diagnostic or invalid arms carry no formal serving performance claims. Raw requests, operands and logs stay private.
+Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Source hashes `{cfg['source_sha256']}`. Canonical mode transports per-slot unweighted expert results and accumulates source-ordered FP32 with one BF16 final rounding. The modified numerical path is tested against its own Identity and earlier native same-input probes; actual byte and map audits required in diagnostic arm. Complete measured rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw requests, operands and logs stay private.
 ''')
 
 

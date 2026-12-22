@@ -47,6 +47,35 @@ def probes(folder):
     return rows if all(len(r)==4 for r in rows) else None
 
 
+def measured_agreement(folder, reference):
+    if reference is None:
+        return None
+    def read(path):
+        file = path / 'requests.jsonl'
+        if not file.is_file():
+            return []
+        with file.open() as stream:
+            return [r for line in stream if 'error' not in (r := json.loads(line))]
+    rows, expected = read(folder), read(reference)
+    if len(rows) != COUNT or len(expected) != COUNT:
+        return None
+    return client.agreement(rows, expected)
+
+
+def measurement_fields(summary, mode, valid, paired, native_exact):
+    complete = summary.get('completed') == COUNT and summary.get('errors') == 0
+    formal = mode == 'timed' and valid and paired and native_exact
+    scope = 'diagnostic'
+    if mode == 'native' and valid:
+        scope = 'native'
+    elif formal:
+        scope = 'online_timed'
+    return dict(measurement_scope=scope, observed_requests_per_s=summary.get('requests_per_s') if complete else '',
+                observed_mean_ttft_ms=summary.get('mean_ttft_ms') if complete else '',
+                observed_p95_ttft_ms=summary.get('p95_ttft_ms') if complete else '',
+                requests_per_s=summary.get('requests_per_s') if formal else '')
+
+
 def verify_audit(folder):
     records=[]
     for method in ('identity','repeat','aero'):
@@ -143,11 +172,17 @@ def report(folder,out,native):
     if mode!='native':
         try:
             verify_audit(folder)
+            if mode == 'audit':
+                aero_path = folder / 'runs/pilot-prover_book-01-aero'
+                qwen_extended_variant.audit_bytes(aero_path, export.read_run(aero_path/'done.json')[0]['commits'])
             paired_valid=True
         except (ValueError,FileNotFoundError,TypeError):
             pass
-    rows=[];reference=probes(native/'runs/pilot-prover_book-01-identity') if native else None
-    identity=probes(folder/'runs/pilot-prover_book-01-identity')
+    native_path = native/'runs/pilot-prover_book-01-identity' if native else None
+    identity_path = folder/'runs/pilot-prover_book-01-identity'
+    rows=[];reference=probes(native_path) if native_path else None
+    identity=probes(identity_path)
+    native_exact = reference is not None and reference == identity
     for path in sorted((folder/'runs').glob('pilot-prover_book-01-*')):
         if not path.is_dir():continue
         done=path/'done.json';summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {}
@@ -159,14 +194,17 @@ def report(folder,out,native):
             errors=summary.get('errors'),probes_match=summary.get('probes_match'),
             serial_before_native_matches=sum(a==b for a,b in zip(serial[0],reference[0])) if serial and reference else '',
             serial_before_identity_matches=sum(a==b for a,b in zip(serial[0],identity[0])) if serial and identity else '',
+            serial_native_exact=serial is not None and serial == reference,
+            same_stack_reference_match=measured_agreement(path,identity_path),
+            native_reference_match=measured_agreement(path,native_path),
             commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_outcome=audit.get('migration_outcome'),
-            canonical_path_log_count=marker,requests_per_s=summary.get('requests_per_s') if mode=='timed' and done.is_file() and paired_valid else ''))
+            canonical_path_log_count=marker,**measurement_fields(summary,mode,done.is_file(),paired_valid,native_exact)))
     if not rows:raise ValueError('No diagnostic arms to report')
     with (out/'summary.csv').open('x',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
     (out/'provenance.md').write_text(f'''# V3 dual-domain {mode} diagnostic
 
-Frozen {COUNT}×1024/1, 1024 Prover completely drained then 1024 BookCorpus, one server and continuous clock. This is a new diagnostic, not the old four-stage pilot. Flags `{config['flags']}`, pinned source hashes `{config['source_sha256']}`. Canonical mode transports one unweighted top-k slot at a time and sums at the source in original slot order, retaining one BF16 cast after accumulation. It is an experimental modified reduction backend; native comparison and within-backend serial/output checks must independently pass. Evidence from failed probes/arms is retained, no timing claim from diagnostic or invalid groups. Raw logs and operands stay private.
+Frozen {COUNT}×1024/1, 1024 Prover completely drained then 1024 BookCorpus, one server and continuous clock. This is a new dual-domain diagnostic. Flags `{config['flags']}`, pinned source hashes `{config['source_sha256']}`. Canonical mode transports one unweighted top-k slot at a time and sums at the source in original slot order, retaining one BF16 cast after accumulation. It is an experimental modified reduction backend; native comparison and within-backend serial/output checks must independently pass. Complete measured request rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw logs and operands stay private.
 ''')
 
 
