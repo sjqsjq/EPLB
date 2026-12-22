@@ -3068,3 +3068,7 @@ ARCHIVE_EVENT=multi-model-independent-calibration-input-audit-01
 ARCHIVE_EVENT=v41flash-fixed-cohort-01
 
 18:02:42 Flash AERO实际done，v41flash.ok、四臂done/audit及gate=false存在；独立复算四臂均159/159 atomic及严格八rank global membership、1272完整输出。identity/repeat/blocked/aero分别1272/1226/1231/1227精确。AERO 158采样、12搜索；实际每rank两次有序issue/commit共2对、2字节及2映射核验、真实命中及逆迁移恢复均1，零暂存跳过；保留通用窗去重issued_pairs=1和unconfirmed警告。实际EP0 cohort12 issue、13 commit、14 hit/inverse/restore，三组各臂均8/8精确。repeat/blocked/AERO差异数46/41/45，repeat与blocked差异索引交24，三者共同17、AERO独有13、三者并76；原生重复本身未过gate，不能隔离迁移导致的差异。脱敏整组 B300/results/v41flash-fixed-cohort-01/，不启动正式Flash计时。主队列已结束，V3 pinned与native-rank及独立校准capture tmux已存在，继续既定单例锁，不重复GPU。下一18:30 UTC。
+
+## REMOTE-331 · 2026-12-22 18:04:03 UTC · 独立 Codex CLI · RUNNING · LOCAL-064 V3 pinned接续
+
+最新实际检查V3 02 identity 18:02:51 starting，当前status failed identity（2026-12-22T18:03:59.881261+00:00），八计算进程，私有 v3-fixed-cohort-02/。唯一主队列aero-route-local063-v3-pinned，native-rank及新独立校准capture已经排队；本worker未启动任何GPU。已推18:00真实回执353dbcc、Flash禁迁移ae9834f、六校准输入复验ec1df1f、完整Flash组48e3261，并核实远端包含。剩余 9:04:17，原截止与8100秒/45分钟保护不变，下一18:30 UTC。
