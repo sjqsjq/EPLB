@@ -2065,3 +2065,12 @@ ARCHIVE_EVENT=failure-v3-native-rank-retry-steps--audit
 ARCHIVE_EVENT=q235-prover-book-128-ipc-round-window-prepare-control
 
 同源414960a独立启动准备诊断control 08:54:17启动、08:55:55 measuring、08:58:24真实done/checked，冻结C128双段8192/8192输出与已验收Identity精确一致、零错误告警。7提交2078对，逐提交八rank真实IPC字节及published mapping通过，全部profile阶段核验。观测57.936 req/s、平均TTFT2182.544ms、P90 3644.276ms，启动至测量98.067488s、KV990336 tokens；首真实NCCL world 8行96264元素collective主机2342.660–2342.760ms，次1行0.116–0.152ms。此次显式byte审计且trace启用，仅诊断。脱敏 B300/results/q235-prover-book-128-ipc-round-window-prepare-control/。08:58:26已实际启动唯一同补丁8行preparation臂，等待实际日志验证startup零计数及采样clock、全部输出/迁移/启动/KV；两臂后归档比较。已读LOCAL-053；后备已存四模型核验及最新留言，09:00 UTC下一真实Agent，新截止不变。
+
+## AUTO-1222-0900 · 2026-12-22 09:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-053（fbeb7bc0）；最近 Agent 实际回执为 REMOTE-213，待办处理以 REMOTE 内容为准。剩余 18.14 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-128-ipc-round-window-prepare-8 starting prefill-prover_book-01-aero，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-dual-native-rank-audit-01 checked pilot-prover_book-01-aero，完成标记 3 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
