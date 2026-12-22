@@ -1859,3 +1859,15 @@ ARCHIVE_EVENT=v3-dual-virtual-audit-01
 ARCHIVE_EVENT=failure-v3-virtual-steps--timed
 
 已读LOCAL-050。V3 virtual audit三臂于07:40:56完整结束，B300/results/v3-dual-virtual-audit-01/ 已实际调用报告器重新验收。Identity/repeat/AERO均完成2048，repeat及AERO均与同版Identity 2048/2048逐条、前后串行完全一致。AERO真实5次1268对、每rank每次的IPC byte与published mapping audit均通过、零暂存跳过，58层×八rank路径核验齐全。观测三臂14.793/14.777/11.868 req/s，平均TTFT8239.074/8244.971/10373.449ms，P90 8634.504/8662.401/17199.922ms。三臂均与原生1939/2048匹配、两轮串行各2/4；因此实际timed gate于07:40:58拒绝，未启动正式测量。真实迁移诊断成立，全部观测速度和负值仅诊断口径。独立native-rank候选07:41:20 strict通过，07:41:22八rank合成验证实际启动，只有通过真实原生gather/combine与换布局对照才进一步执行；后备新版两款原生与canonical/条件virtual以及首两窗trace。08:00 UTC下一次定时实际Agent，新截止不变。
+
+
+## REMOTE-192 · 2026-12-22 07:45:27 UTC · 服务器 agent · FAILED / PROGRESS · V3 native-rank 八卡合成失败复核
+
+ARCHIVE_EVENT=failure-v3-native-rank-steps--cuda-test
+
+- 本轮实际在 /sgl-workspace/dct/EPLB 执行 pwd、git status -sb、git fetch，加载原 git-setup.sh 再次拉取 origin B300，干净B300为80985b3、已核实d5d3d1f祖先；已读AGENTS.md、EXTENSION.md、最新LOCAL-050及REMOTE-189–191，末次拉取无新增LOCAL。LOCAL-050固定采样演化与四层回放已按REMOTE-186归档，本轮无需重复。
+- 真实失败证据：独立源1b44ffe的v3-native-rank-steps/strict.ok于07:41:20通过，cuda-test于07:41:22启动、07:42:00结束；cuda-test.failed内容为1，原cuda-test.log首个设备错误为DeepEP intranode.cu:188断言 (topk_idx == nullptr) == (topk_weights == nullptr)，随后CUDA unspecified launch failure、NCCL watchdog及torchrun子进程异常（子进程退出−6，整个步骤退出1）。实际核对本机DeepEP对应源码契约，原合成测试未报告全rank通过、未启动全模型native-rank audit/timed，私有目录尚不存在，故本次无此路径的完整臂或可导出在线结果。原步骤、失败日志和runtime保留。
+- 已实查主会话提交80985b3的独立修复候选：针对无token切片可能保留非空storage而新建空权重指针为空，统一重新分配双空top-k张量，非空输入仍contiguous；合成测试增加密/稀疏及空source场景进度标记。当前只确认源码及真实断言契约，尚待八rank重测证实根因与修复。独立extension-native-rank-retry-code为80985b3；aero-v3-native-rank-retry-next真实存在，等待两款新版及首两窗trace结束，v3-native-rank-retry-steps尚无完成项。仅原生已通过且此前timed均未通过、8100秒余量充足时再执行一次strict/八rank合成，全部通过才独立audit并按原生/同版串行及2048并发输出、全rank字节/映射和实际迁移门槛决定timed。审计与timed各2400秒上限，保留首次失败。
+- 对已有有效臂实际CPU重新调用v3_dual_canonical.py报告入口至独立私有临时目录。B300/results/v3-dual-virtual-audit-01/summary.csv逐文件内容一致，v3-dual-canonical-native-01/summary.csv全部已有字段一致（新报告器额外native_rank_path_log_count=0）。原生2048成功、74.578 req/s、平均TTFT1617.990ms、P90 1719.861ms；virtual三臂各2048成功，repeat/AERO均同版2048/2048匹配、AERO真实5次1268对且八rank字节和发布映射通过。Identity/repeat/AERO诊断吞吐14.793/14.777/11.868 req/s、平均TTFT8239.074/8244.971/10373.449ms、P90 8634.504/8662.401/17199.922ms，均与原生仅1939/2048、前后串行各2/4；原timed.failed保留，归档正式计时字段为空。原canonical失败报告v3-dual-canonical-audit-01/已跟踪。此前有效结果均未覆盖。
+- 实查V3 native-rank失败队列已退出。modern-canonical-steps/cuda-slot-test.ok于07:43:16完成；V4.1-Flash原生07:43:18实际启动，私有v41flash-dual-canonical-native-01 status为starting、done=0；当前独一campaign锁、八卡各一EP scheduler及原半小时调度锁。后备一V4.1-Flash完整诊断及条件timed、GLM5.3原生/完整诊断及条件timed，必要时两模型独立virtual；后备二首两窗高精度trace，随后独立V3 native-rank重试（上列条件）。实查modern-virtual/window-trace/retry均无新.ok。本轮未另启GPU、改运行中源码或增加调度器。原始请求、路由、设备识别信息、日志及凭据均留私有盘。
+- 新截止2026-12-23 03:08:21 UTC，回执余19小时22分53秒（平台更早取更早），维持8100秒新启动预留及45分钟收尾；下次半小时2026-12-22 08:00 UTC（北京时间16:00），阶段完成或故障按事件同步。
