@@ -65,6 +65,17 @@ def patch(package):
     runner.write_text(runner_text);dispatcher.write_text(dispatcher_text)
 
 
+def full_modern_byte_audit(package):
+    hook=package/'srt/managers/pb_oeplb/modern.py'
+    text=hook.read_text()
+    marker='diagnostic = False  # Full policy; byte tracing remains an independent flag.'
+    if marker in text:
+        return
+    text=replace_once(text,'diagnostic = os.getenv("AERO_VERIFY_MIGRATION_BYTES") == "1"',marker)
+    compile(text,str(hook),'exec')
+    hook.write_text(text)
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('package',type=Path)
     args=p.parse_args();patch(args.package)

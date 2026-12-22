@@ -153,3 +153,7 @@ summary.csv 使用与本块 Identity 对比的吞吐变化和 P95 变化，P95 �
 python3 B300/modern_combine.py --root "$AERO_ROOT" --until "$END_UTC" \
   --model-id "$id" --session "$id-combine-01" --layout "$id-layout-01"
 ```
+
+## 追加机时：独立 source-ordered combine 诊断
+
+可在独立 SGLang 1.0.1 AERO overlay 副本应用 `patch_canonical_moe_reduce.py <copied-sglang-package> --full-modern-byte-audit`。预留原版 overlay。该控制逐 top-k 位置通过真实 normal DeepEP combine 返回未加权专家 BF16 值，在源 rank 以原路由门控及固定顺序累加 FP32 后写回 BF16，从而避免按 EP rank 部分和舍入差异。默认关闭。model-specific legacy/modern 运行环境仍独立；先用相同 pinned runtime 的八 rank CUDA synthetic test，再执行 `modern_dual_canonical.py --model-id <v41flash/glm53> --mode native` 和独立 `--mode audit --overlay <copied-overlay>`，使用各模型各自新冻结双段2048×1024/1、C128、完全排空，不使用旧四段。全策略字节审计在独立副本中保持开启且禁用单对回滚。只有逐rank实际提交、字节、映射、同版重复/并发及原生串行一致性全部通过，才尝试 `--mode timed`。否则原始 native 与真实路由回放继续保留，新增失败单列。该数值归约变体不同于原生后端，不能用其诊断时间直接声称原生加速。
