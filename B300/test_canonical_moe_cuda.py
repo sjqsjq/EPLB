@@ -12,11 +12,13 @@ else:
     from virtual_rank_reduce import virtual_groups,original_rank_sum,combine_virtual_slots
 
 
-def case(buffer,rank,world,permutation,*,virtual=False,serial=False):
+def case(buffer,rank,world,permutation,*,virtual=False,serial=False,sparse=False):
     n,hidden,topk=16 if not serial or rank==0 else 0,128,4; experts=2*world
     base=torch.arange(n*hidden,device='cuda',dtype=torch.float32).reshape(n,hidden)%23/32
     x=(base+rank/16).to(torch.bfloat16)
     logical=(torch.arange(n,device='cuda')[:,None]+torch.arange(topk,device='cuda')*3+rank)%experts
+    if sparse:
+        logical=torch.arange(topk,device='cuda')[None,:].expand(n,topk)
     weights=torch.softmax(torch.arange(n*topk,device='cuda',dtype=torch.float32).reshape(n,topk)%5,dim=1)
     physical=permutation[logical]
     layout=buffer.get_dispatch_layout(physical,experts)
@@ -54,9 +56,9 @@ if __name__=='__main__':
     buffer=deep_ep.Buffer(dist.group.WORLD,512*1024**2,0,explicitly_destroy=True)
     try:
         virtual=os.environ.get('AERO_VIRTUAL_RANK_SUM')=='1'
-        for serial in (False,True) if virtual else (False,):
-            first=case(buffer,rank,world,torch.arange(2*world,device='cuda'),virtual=virtual,serial=serial)
-            second=case(buffer,rank,world,torch.arange(2*world-1,-1,-1,device='cuda'),virtual=virtual,serial=serial)
+        for serial,sparse in ((False,False),(True,False),(False,True),(True,True)):
+            first=case(buffer,rank,world,torch.arange(2*world,device='cuda'),virtual=virtual,serial=serial,sparse=sparse)
+            second=case(buffer,rank,world,torch.arange(2*world-1,-1,-1,device='cuda'),virtual=virtual,serial=serial,sparse=sparse)
             torch.testing.assert_close(first,second,rtol=0,atol=0)
         print(f'canonical normal DeepEP layout invariant rank {rank}',flush=True)
         dist.barrier()

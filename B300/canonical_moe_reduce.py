@@ -10,6 +10,13 @@ class SlotContributions(NamedTuple):
     output_index: torch.Tensor
 
     def payload(self, slot):
+        # A normal DeepEP destination may receive zero routed rows even when
+        # another rank owns all source tokens. No gather or reduction kernel
+        # is needed for its empty payload, but the collective still runs.
+        if self.local_ids.shape[0] == 0:
+            if self.output_index.shape != self.local_ids.shape:
+                raise ValueError('Empty destination index shape mismatch')
+            return self.experts.new_zeros((0,self.experts.shape[1]))
         valid=self.local_ids[:,slot]>=0
         index=self.output_index[:,slot].long()
         torch._assert_async(torch.all(~valid|((index>=0)&(index<self.experts.shape[0]))),
