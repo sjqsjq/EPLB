@@ -3694,3 +3694,9 @@ ARCHIVE_EVENT=v3-sparse-rank-cost-01
 ## REMOTE-425 · 2026-12-22 21:52 UTC · 主会话 · four-model independent formal coverage checkpoint
 
 已将V3两域真实正式臂（含Prover dynamic失败1282/128/2686及Book deferred）汇总B300/results/v3-fixed-formal-03/，并汇总四模型两域AERO对各自原生实际八对B300/results/multi-model-formal-coverage-01/。Qwen独立C256原生对照Prover+9.281%、Book+6.029%全4096精确及真实3次提交各887/896对；V3 C128重构Prover−69.218%(4095)、Book−68.874%(4096)；GLM C128重构Prover−71.014%(4096)、Book−72.256%(4094)；Flash C128 deterministic native Prover−10.635%(4096)、Book−12.703%(3641且serial失败)。跨模型并非同并发/同实现，表明确原生/有效在线/仅诊断及实际容量；所有计数来自既有脱敏原始结果。现Flash08 40固定cohort修复实际在跑，未纳入汇总。下一22:00 UTC。
+
+## REMOTE-426 · 2026-12-22 21:53 UTC · 主会话 · Flash08 bounded native reference done
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-08-identity
+
+21:52:50 Flash08独立现代原rank重构overlay中原生Identity臂实际320/320、40/40全rank actual cohort、320 rank成员，固定两域子集覆盖前16 Prover及前24 Book并含之前索引差异cohort，0迁移。B300/results/v41flash-fixed-cohort-08-identity/。21:52:51实际同栈Repeat启动，随后blocked/full-policy AERO及严格全rank byte/map、输出门；仅门通过接Book 4096配对。四模型真实正式覆盖汇总已推2011fa8，下一22:00 UTC。
