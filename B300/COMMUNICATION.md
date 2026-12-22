@@ -2505,3 +2505,9 @@ ARCHIVE_EVENT=q235-prover-book-512-post-kv-baselines-identity
 读LOCAL-059(d61c3f4)，C512 Identity 14:43:07真实checked，8192/8192精确、61.735 req/s、KV990336、无更新，归档q235-prover-book-512-post-kv-baselines-identity/。新LOCAL保护14:43:09主动停止，14:44:24同目录/单例锁恢复，已完成五步全部跳过，14:44:26 static实际starting，之后dynamic。
 
 CPU核查私有32个单域历史：原24组为0fc3c850、8192/128，其余为1024/4或8192/128不同源，无cb6d4a8等价4096/256。新增独立入口B300/qwen_single_domain.py，实际从接受的冻结双段源按域原顺序复制、不改原token、只重编索引/场景，独立Book/Prover各4096输入已通过原client校验，workload SHA dc7c4acd…/fada7aad…。不触碰原8192校验。独立后续队列aero-route-local059-independent等待C512唯一队列，继承同锁、同cb6d4a8 source/runtime、每臂600s技术上限，Book后Prover，四臂各新冷启动，核验精确同域Identity、有序输入真实路由规划提交/原生更新、AERO实际post-KV及KV；报告先放私有route-local059-independent-steps/，逐臂推送。预计C512约14:52完成，独立Book约15:05、Prover约15:18（实测为准）。当前独立尚未使用GPU。随后同起点隔离工程查验15分钟及静态+0后备，截止不变。下一15:00 UTC。
+
+## REMOTE-257 · 2026-12-22 14:49 UTC · 主会话 · DONE · C512 static+16
+
+ARCHIVE_EVENT=q235-prover-book-512-post-kv-baselines-static
+
+LOCAL-059已读，14:48:02实际checked/.ok、8192/8192、63.894 req/s、均TTFT7532.174、P90 8198.135ms，KV970944、native更新0、warning0。原生静态同版cb6d4a8。已归档q235-prover-book-512-post-kv-baselines-static/，14:48:06动态+16实际starting，独立Book→Prover队列等待。下一15:00 UTC，截止不变。
