@@ -91,7 +91,7 @@ def install(params, local, side, device, group):
         raise RuntimeError('near-layer live slot byte audit failed')
 
 
-def measure(experts, hidden, topk, expected, ref, group):
+def measure(experts, hidden, topk, expected, ref, group, repeat_ref=None):
     global _received, _replay
     device = hidden.device
     # Independent input copies and barriers are outside the timed region.
@@ -123,8 +123,12 @@ def measure(experts, hidden, topk, expected, ref, group):
     maxima = reduce_values([wall_us, gpu_us, max_abs], device, group, dist.ReduceOp.MAX)
     sums = reduce_values([int((result != ref).sum()), result.numel(), float(diff.square().sum()),
                           float(ref.float().square().sum())], device, group, dist.ReduceOp.SUM)
-    return dict(wall_us=maxima[0], cuda_us=maxima[1], max_abs=maxima[2],
-                differing=int(sums[0]), elements=int(sums[1]), rel_l2=float(np.sqrt(sums[2]/max(sums[3],1e-30))))
+    repeat_diff = None if repeat_ref is None else int(reduce_values(
+        [int((result != repeat_ref).sum())], device, group, dist.ReduceOp.SUM)[0])
+    metrics = dict(wall_us=maxima[0], cuda_us=maxima[1], max_abs=maxima[2],
+                   differing=int(sums[0]), elements=int(sums[1]), rel_l2=float(np.sqrt(sums[2]/max(sums[3],1e-30))),
+                   same_layout_differing=repeat_diff)
+    return metrics, result.detach().clone() if repeat_ref is None else None
 
 
 def emit(path, row):
@@ -189,14 +193,15 @@ def replay(block, hidden, topk, batch):
             local = exchange(params,op,group)
             # Warm each layout once; then interleave AB/BA. Each repetition
             # is measured independently with the same exact live tensor bytes.
+            warm = {}
             for side in (0,1):
                 install(params,local,side,device,group)
-                measure(block.experts,frozen,pair_routes[side],pair_counts[side],original,group)
+                _, warm[side] = measure(block.experts,frozen,pair_routes[side],pair_counts[side],original,group)
             for rep in range(REPEATS):
                 rows = {}
                 for side in ((0,1) if rep%2==0 else (1,0)):
                     install(params,local,side,device,group)
-                    rows[side] = measure(block.experts,frozen,pair_routes[side],pair_counts[side],original,group)
+                    rows[side], _ = measure(block.experts,frozen,pair_routes[side],pair_counts[side],original,group,warm[side])
                 if rank == 0:
                     before,after = rows[0],rows[1]
                     meta=dict(layer=layer,sample=sample,swap=index+1,total_swaps=len(plan.swaps),

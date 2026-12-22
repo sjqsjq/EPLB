@@ -126,7 +126,9 @@ def report(folder,group,out):
                       median_wall_saving_us=statistics.median(p['wall_saving_us'] for p in rows),
                       median_cuda_saving_us=statistics.median(p['cuda_saving_us'] for p in rows),
                       max_before_differing=max(p['before_differing'] for p in rows),max_after_differing=max(p['after_differing'] for p in rows),
-                      max_before_rel_l2=max(p['before_rel_l2'] for p in rows),max_after_rel_l2=max(p['after_rel_l2'] for p in rows))
+                      max_before_rel_l2=max(p['before_rel_l2'] for p in rows),max_after_rel_l2=max(p['after_rel_l2'] for p in rows),
+                      max_before_same_layout_differing=max(p['before_same_layout_differing'] for p in rows),
+                      max_after_same_layout_differing=max(p['after_same_layout_differing'] for p in rows))
         summary.append(result)
     write(out/'summary.csv',summary)
     bins=[]
@@ -135,7 +137,7 @@ def report(folder,group,out):
         bins.append(dict(resulting_padded_skew=label,pairs=len(rs),mean_median_wall_saving_us=statistics.mean(r['median_wall_saving_us'] for r in rs) if rs else None,
                          mean_median_cuda_saving_us=statistics.mean(r['median_cuda_saving_us'] for r in rs) if rs else None))
     write(out/'bins.csv',bins)
-    (out/'provenance.md').write_text(f"Qwen3-235B-A22B-FP8, source {manifest['code_sha']}, model revision {manifest['config']['index']['revision']}. Actual Identity service EP8 DeepEP normal, both real FP8 projections and combine. Three distinct actual prefill forwards per layer {GROUPS[group]}, original 1024-token fixed Prover inputs. Same frozen hidden states, selected logical experts and gate coefficients; byte-checked weight and inverse-scale swaps, old layout restored and checked on all eight ranks. Per-pair one warmup each, six AB/BA interleaved repetitions, maximum synchronized host wall and CUDA event times across eight ranks; route remap, weight transfer, clone, barrier, padding and output checks outside measured interval. Actual dispatch padded counts checked. Layer output element differences and relative L2 preserved, no assumption of exact equivalence. Diagnostic service {check['matching_reference']}/{check['requests']} tokens match accepted Identity. {len(summary)} adjacent pairs, last step excluded from regular bins and listed separately. Scope is the timed MoE-layer replay diagnostic only. Original tensors, route/gate and output data are private.\n")
+    (out/'provenance.md').write_text(f"Qwen3-235B-A22B-FP8, source {manifest['code_sha']}, model revision {manifest['config']['index']['revision']}. Actual Identity service EP8 DeepEP normal, both real FP8 projections and combine. Three distinct actual prefill forwards per layer {GROUPS[group]}, original 1024-token fixed Prover inputs. Same frozen hidden states, selected logical experts and gate coefficients; byte-checked weight and inverse-scale swaps, old layout restored and checked on all eight ranks. Per-pair one warmup each, six AB/BA interleaved repetitions, maximum synchronized host wall and CUDA event times across eight ranks; route remap, weight transfer, clone, barrier, padding and output checks outside measured interval. Actual dispatch padded counts checked. Layer output element differences, relative L2 and repeated same-layout output differences are preserved. Diagnostic service {check['matching_reference']}/{check['requests']} tokens match accepted Identity. {len(summary)} adjacent pairs, last step excluded from regular bins and listed separately. Scope is the timed MoE-layer replay diagnostic only. Original tensors, route/gate and output data are private.\n")
 
 
 if __name__=='__main__':
