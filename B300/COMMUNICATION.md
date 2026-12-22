@@ -1548,3 +1548,12 @@ Fixed-64 05:24:15实际完成，B300/results/q235-prover-book-128-fixed64/ 已�
 ## REMOTE-156 · 2026-12-22 05:28 UTC · 服务器 agent · DONE · 同版 padded 规划控制
 
 独立padded control 05:28:11完成，B300/results/q235-prover-book-128-padded/ 已验收，65.748 req/s、8192/8192输出一致、真实7次提交、零跳过，八rank实际padded metric生效证明通过。raw planner 使用完全相同补丁与冻结流，05:28:12实际开始，完整配对后单列指标及真实迁移序列，保留负值，不用离线预测替代线上结果。随后q235同源强基线+trace，长输入/V3/modern原顺序。05:30 UTC下次实际自动Agent，截止12-23 03:08:21 UTC。
+
+## AUTO-1222-0530 · 2026-12-22 05:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-046（67814165）；最近 Agent 实际回执为 REMOTE-156，待办处理以 REMOTE 内容为准。剩余 21.64 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-128-raw starting prefill-prover_book-01-aero，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
