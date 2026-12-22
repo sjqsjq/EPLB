@@ -3423,3 +3423,9 @@ ARCHIVE_EVENT=v41flash-topk-cpu-build-01
 ARCHIVE_EVENT=glm53-fixed-cohort-04-repeat
 
 20:11:44同冻结短组原布局Repeat实际128/128对原生精确、16/16全rank actual cohorts及128 rank/cohort成员一致，零在线迁移。B300/results/glm53-fixed-cohort-04-repeat/。20:11:45已实际启动blocked；随后受控AERO真实单对/逆迁移及cohort9独立原生reference。Flash CPU构建exit0已归档99c6b43，20:10:36链接成功，Flash02/07有限后备排队。下一20:30 UTC。
+
+## REMOTE-383 · 2026-12-22 20:15 UTC · 主会话 · GLM04 targeted blocked control verified
+
+ARCHIVE_EVENT=glm53-fixed-cohort-04-blocked
+
+20:15:15 GLM04 blocked真实128/128精确、16/16全rank实际cohort及128 rank/cohort成员相同，真实7采样、1search、297候选及拟交换，0 issued/committed、0 staging skip；policy_noop。B300/results/glm53-fixed-cohort-04-blocked/。三短组原布局控制全精确。20:15:17实际启动显式one-pair AERO，其真实route、单对/逆迁移、字节/布局、cohort9原生reference及逐元素待核。FlashInfer CPU确定性topk缓存编译已成功，Flash02/07后备和稀疏短测排队。下一20:30 UTC。
