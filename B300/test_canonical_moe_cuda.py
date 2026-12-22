@@ -6,12 +6,14 @@ import deep_ep
 
 if __package__:
     from .canonical_moe_reduce import SlotContributions,add_slot,combine_slots
+    from .virtual_rank_reduce import virtual_groups,original_rank_sum,combine_virtual_slots
 else:
     from canonical_moe_reduce import SlotContributions,add_slot,combine_slots
+    from virtual_rank_reduce import virtual_groups,original_rank_sum,combine_virtual_slots
 
 
-def case(buffer,rank,world,permutation):
-    n,hidden,topk=16,128,4; experts=2*world
+def case(buffer,rank,world,permutation,*,virtual=False,serial=False):
+    n,hidden,topk=16 if not serial or rank==0 else 0,128,4; experts=2*world
     base=torch.arange(n*hidden,device='cuda',dtype=torch.float32).reshape(n,hidden)%23/32
     x=(base+rank/16).to(torch.bfloat16)
     logical=(torch.arange(n,device='cuda')[:,None]+torch.arange(topk,device='cuda')*3+rank)%experts
@@ -27,7 +29,15 @@ def case(buffer,rank,world,permutation):
     expert_out=(received[:,None,:].float()+selected[:,:,None]/32).to(torch.bfloat16).reshape(-1,hidden).contiguous()
     indices=torch.arange(local_ids.numel(),device='cuda',dtype=torch.long).reshape(local_ids.shape)
     contributions=SlotContributions(expert_out,local_ids,indices)
-    combined,event=combine_slots(buffer,handle,contributions,weights,deep_ep.Buffer.get_combine_config(world),True)
+    config=deep_ep.Buffer.get_combine_config(world)
+    if virtual:
+        groups=virtual_groups(physical,permutation.argsort(),2)
+        combined,event=combine_virtual_slots(buffer,handle,contributions,weights,groups,config,True,world)
+        source=[(x.float()+logical[:,slot,None].float()/32).to(torch.bfloat16).cpu() for slot in range(topk)]
+        expected=original_rank_sum(source,weights.cpu(),(logical//2).cpu(),world).cuda()
+        torch.testing.assert_close(combined,expected,rtol=0,atol=0)
+        return combined
+    combined,event=combine_slots(buffer,handle,contributions,weights,config,True)
     expected=None
     for slot in range(topk):
         expert=(x.float()+logical[:,slot,None].float()/32).to(torch.bfloat16)
@@ -43,9 +53,11 @@ if __name__=='__main__':
     if world!=8:raise ValueError('Run on eight ranks')
     buffer=deep_ep.Buffer(dist.group.WORLD,512*1024**2,0,explicitly_destroy=True)
     try:
-        first=case(buffer,rank,world,torch.arange(2*world,device='cuda'))
-        second=case(buffer,rank,world,torch.arange(2*world-1,-1,-1,device='cuda'))
-        torch.testing.assert_close(first,second,rtol=0,atol=0)
+        virtual=os.environ.get('AERO_VIRTUAL_RANK_SUM')=='1'
+        for serial in (False,True) if virtual else (False,):
+            first=case(buffer,rank,world,torch.arange(2*world,device='cuda'),virtual=virtual,serial=serial)
+            second=case(buffer,rank,world,torch.arange(2*world-1,-1,-1,device='cuda'),virtual=virtual,serial=serial)
+            torch.testing.assert_close(first,second,rtol=0,atol=0)
         print(f'canonical normal DeepEP layout invariant rank {rank}',flush=True)
         dist.barrier()
     finally:
