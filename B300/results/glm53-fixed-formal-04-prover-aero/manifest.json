@@ -1,0 +1,25 @@
+{
+  "model": "glm53",
+  "model_revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+  "index_sha256": "e0fe7f28c1f853d4824e4d796374e3dacf1fe470988773952c79b063768134bf",
+  "runtime_version": "1.0.1",
+  "domain": "prover",
+  "method": "aero",
+  "ep": 8,
+  "concurrency": 128,
+  "requests": 4096,
+  "input_len": 1024,
+  "output_len": 1,
+  "probes": 4,
+  "workload_sha256": "1f87ddb0b69cb9ce1d63638e6a28f2ac5048913b27ba4b89dab8cb123d90e607",
+  "canonical": "1",
+  "original_rank": "1",
+  "modern_aero": "1",
+  "source_sha256_at_report": {
+    "model_executor/model_runner.py": "f6dd4962fa91c3b011c5bcd3d6ba6dbb8880628670402feb5432f2f7ce3a31e4",
+    "layers/moe/topk.py": "cd3f52765c5cc8e732a8c77497fcde5208345e3a319fb442e0ed162af4aa9789",
+    "layers/moe/moe_runner/deep_gemm.py": "432541bb24b94f1ef96bec90e4474312cb707cade17283fed2d7726ecb92872c",
+    "layers/moe/token_dispatcher/deepep.py": "756bab51bffb662d50b18aa5a4f6fed1a3900ec1feef9ae784b4d4c48bd17be2",
+    "layers/moe/native_rank_reduce.py": "d6a88a2f6690bdae1f95275ba9c23dee54d8c36a521093c0bb1199391ac2beff"
+  }
+}

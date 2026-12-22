@@ -3472,3 +3472,9 @@ SCHEDULED_SLOT=998873
 ## REMOTE-389 · 2026-12-22 20:32:18 UTC · 独立 Codex CLI · VERIFIED CPU · LOCAL-066
 
 B300/results/glm53-formal-prover-repeat-context-01/ 独立复核GLM04正式Prover原生及Repeat：两臂实际4096完成、0错、输入顺序与冻结输入精确、前后serial probes精确、各五项实际runtime源码SHA匹配既有归档，八rank零迁移，KV2627520/2628096。Repeat 4091/4096：位置4088/4089均有另外两次实际同输入，原生自身各出现两种输出，Repeat差异输出已在原生同输入其他位置出现；位置1/2各为唯一输入，4093另有两次相同输入但原生三次同输出，三位置Repeat差异输出均未见于原生同输入。相关全部11个实际输入位置的cached_tokens均为0。按各自首发、实际共同k计时：首128完成Repeat慢0.699s，k128–3968新增4.940s（63.827 vs 58.983 req/s），两臂末次请求发出均已完成3968，排空新增0.170s，末总落后5.809s。当前无迁移也存在实际差异及持续成本，实际global batch/route/逐前向归约计时缺失且KV不同，不能归因，不放宽正式门。主会话在跑Prover AERO，实查status measuring prover-aero，下一正式控制；Flash02/07与稀疏验证后备保持。下一21:00 UTC，原截止不变。
+
+## REMOTE-390 · 2026-12-22 20:35 UTC · 主会话 · GLM Prover ONLINE VERIFIED / NEGATIVE
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-prover-aero
+
+20:35:01 GLM04正式Prover AERO实际4096/4096对原生精确、0错误、两阶段serial probes精确，119真实采样、2规划、593候选、八rank各2实际匹配提交593对，2笔全部明确在测量内、0 staging skip；stage+commit host累计471.3ms。实际223.264s、18.346 req/s、mean6902.212ms、P90 6968.259ms，对63.293原生−71.013%，本轮输出与迁移门通过的在线负结果。实际8rank每rank KV2628032 vs Identity2627520及Repeat2628096，容量差明示；Repeat本身5差异不可当严格控制。末次实际提交后共同k308→4096落后原生13.673→158.549秒，持续成本进一步144.876秒。B300/results/glm53-fixed-formal-04-prover-aero/实际序列/commit轨迹及rank证据。20:35后native EPLB/static再Book，若停滞10分钟换项；后备Flash确定性及稀疏短测保持。20:30独立Agent exit0核实25011f1，下一21:00 UTC。
