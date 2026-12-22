@@ -21,7 +21,7 @@ def write_csv(path,rows):
 
 
 def evidence(path,method):
-    log=path/'server.log';ranks={r:dict(rank=r,issues=[],commits=[],kv=[],static_init=0) for r in range(8)}
+    log=path/'server.log';ranks={r:dict(rank=r,issues=[],commits=[],kv=[],dsv4_pools=[],dsv4_max_requests=[],static_init=0) for r in range(8)}
     if not log.exists():return [],False
     for line in log.open(errors='replace'):
         match=engine._RANK.search(line)
@@ -30,6 +30,8 @@ def evidence(path,method):
         if m:=engine._ISSUE.search(line):e['issues'].append(int(m[2]))
         if m:=engine._COMMIT.search(line):e['commits'].append((int(m[1]),int(m[3])))
         if m:=re.search(r'KV Cache is allocated\..*?#tokens:\s*(\d+)',line):e['kv'].append(int(m[1]))
+        if m:=re.search(r'DSV4 pool sizes: full=(\d+), swa=(\d+), c4=(\d+), c128=(\d+), c4_state=(\d+), c128_state=(\d+)',line):e['dsv4_pools'].append(tuple(map(int,m.groups())))
+        if m:=re.search(r'Initialize DeepSeekV4TokenToKVPool with max_num_reqs=(\d+)',line):e['dsv4_max_requests'].append(int(m[1]))
         e['static_init']+=int('init_expert_location from init_by_eplb' in line)
     rows=[];valid=True
     for rank,e in ranks.items():
@@ -39,7 +41,9 @@ def evidence(path,method):
         if method in ('identity','repeat','static') and (issues or commits):valid=False
         rows.append(dict(rank=rank,issued=len(issues),committed=len(commits),committed_pairs=sum(pairs),
                          ordered_issue_commit_equal=same,kv_tokens=e['kv'][-1] if e['kv'] else '',
-                         kv_allocation_events=len(e['kv']),native_static_initialization_records=e['static_init']))
+                         kv_allocation_events=len(e['kv']),native_static_initialization_records=e['static_init'],
+                         dsv4_pool_events=len(e['dsv4_pools']),dsv4_max_num_reqs=e['dsv4_max_requests'][-1] if e['dsv4_max_requests'] else '',
+                         **dict(zip(('dsv4_full_logical_tokens','dsv4_swa_tokens','dsv4_c4_tokens','dsv4_c128_tokens','dsv4_c4_state','dsv4_c128_state'),e['dsv4_pools'][-1] if e['dsv4_pools'] else ('',)*6))))
     return rows,valid
 
 
@@ -128,7 +132,7 @@ def report(root,mid,session,domain,arm,out):
     if (path/'recovery.json').exists():run.write(out/'recovery.json',run.read(path/'recovery.json'))
     run.write(out/'manifest.json',meta)
     if (path/'static-profile.json').exists():run.write(out/'static-profile.json',run.read(path/'static-profile.json'))
-    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. For a client marked invalid solely by a serial-probe failure but with all 4096 ordered output records, diagnostic request rate and mean are recomputed directly from actual client duration and request TTFT; no done marker or validated metric is synthesized. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks, with at least one full commit definitely within the actual client timing interval. Native EPLB must show an actual complete all-rank rebalance definitely within the client measurement interval; per-rank start and end log seconds and durations are included where present. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
+    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. For a client marked invalid solely by a serial-probe failure but with all 4096 ordered output records, diagnostic request rate and mean are recomputed directly from actual client duration and request TTFT; no done marker or validated metric is synthesized. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks, with at least one full commit definitely within the actual client timing interval. Native EPLB must show an actual complete all-rank rebalance definitely within the client measurement interval; per-rank start and end log seconds and durations are included where present. Rank KV allocations are actual logged capacities where available. DSV4 full logical, sliding-window, compressed C4/C128 and state pools are reported separately from ordinary KV allocations. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
     return row
 
 

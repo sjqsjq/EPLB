@@ -3585,3 +3585,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-07-aero
 ## REMOTE-407 · 2026-12-22 21:22 UTC · 主会话 · formal native Repeat controls queued
 
 Flash07实际固定四臂门通过后，当前已加载formal driver的native路径顺序是两域Identity/AERO/EPLB/static，缺少相同alternate环境的正式Repeat控制。源码补全native与重构路径均五臂，保持当前在跑源/臂不动。独立aero-route-local066-flash-repeat排在Flash主组及稀疏短测完成后，继续同冻结07，仅补缺失Repeat或未启动的主臂，原有done/失败目录保留。目的是核实正式服务自身重复稳定性（此前V3/GLM有实际无迁移差异），并保证主要跨模型覆盖优先。实际尚未运行。下一21:30 UTC。
+
+## REMOTE-408 · 2026-12-22 21:24 UTC · 主会话 · Flash Prover formal Native verified
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-identity
+
+21:23:11 Flash07 deterministic FlashInfer正式Prover native实际4096/4096完成0错、两阶段serial probes精确、0迁移。实际43.474s、94.216 req/s、mean TTFT1343.612ms、P90 1369.349ms。八rank实际DSV4池full逻辑182781440、SWA28928、C4 45695360、C128 1427980、state0/0、max_num_reqs32，已独立导出多池容量字段，不混作普通KV。B300/results/v41flash-fixed-formal-07-prover-identity/。21:23:13正式AERO实际启动，后动态/静态及Book。原生全固定1272及实际单对逆对gate已过；正式仍全输出与真实提交严验。下一21:30 UTC。
