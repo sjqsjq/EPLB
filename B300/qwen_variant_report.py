@@ -65,7 +65,7 @@ def report(folder,out,reference):
     info=run.read(folder/'variant.json')
     c=info['concurrency']
     path=folder/'runs/prefill-prover_book-01-aero'
-    row,comparison,kv,error=arm.report(folder,out,'aero',c,identity_folder=reference)
+    row,comparison,kv,error=arm.report(folder,out,'aero',c,identity_folder=reference,early_cohorts=True)
     events=pb.timeline(path,pb.timings(path,row),row)
     phases,plans=profile(path,row['commits'],info['flags']['AERO_REUSE_IPC']=='1',events)
     pb.save(out/'profile.csv',list(phases[0]),phases)

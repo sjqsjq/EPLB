@@ -10,7 +10,7 @@ else:
     import export, qwen_prover_book_capacity as capacity, qwen_prover_book_report as pb
 
 
-def report(folder, out, method, concurrency, *, identity_folder=None):
+def report(folder, out, method, concurrency, *, identity_folder=None, early_cohorts=False):
     path = folder / 'runs' / f'prefill-prover_book-01-{method}'
     identity_path = (identity_folder or folder) / 'runs' / 'prefill-prover_book-01-identity'
     result = export.read_run(path / 'done.json')
@@ -30,7 +30,11 @@ def report(folder, out, method, concurrency, *, identity_folder=None):
     else:
         comparison = export.compare(result, identity)
     segments = []
-    for domain, start, end in (('full',0,8192), ('prover',0,4096), ('book',4096,8192)):
+    domains=[('full',0,8192), ('prover',0,4096), ('book',4096,8192)]
+    if early_cohorts:
+        domains.extend((('prover_first768',0,768),('prover_remaining3328',768,4096),
+                        ('book_first768',4096,4864),('book_remaining3328',4864,8192)))
+    for domain,start,end in domains:
         cohort=events[start:end]
         values=sorted(r[2] for r in cohort)
         duration=row['duration_s'] if domain == 'full' else max(r[1] for r in cohort)-min(r[0] for r in cohort)
@@ -67,6 +71,7 @@ def report(folder, out, method, concurrency, *, identity_folder=None):
         'Cross-revision agreement is a correctness check; the timed variant pair uses the same patched code.' if cross_revision else 'Matched deployment and measured revision.',
         f'{row["requests_per_s"]:.6f} req/s, {row["commits"]} AERO commits, {row["committed_pairs"]} committed pairs, {row["eplb_updates"]} EPLB updates.',
         'Full throughput uses original duration; domain throughput uses first send to final completion. P50/P90/P95/P99 use nearest rank.',
+        'The first 768/remaining 3328 cohorts are disjoint by send order, but their timing spans may overlap.' if early_cohorts else '',
         'Capacity data are from logged KV allocation and sampled queue metrics; staging cap and logged weight load memory are distinct from measured staging high water and parameter bytes.',
         f'KV audit: {error or "passed"}. Raw logs and request records remain local.',
         'Output mismatches, if present, are retained as diagnostic evidence and invalidate performance claims for that pair.', '',
