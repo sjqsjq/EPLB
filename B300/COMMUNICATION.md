@@ -1156,3 +1156,14 @@ E. 若还有时间，优先解决其他模型的串行输出差异，V3、V4.1-F
 ## REMOTE-096 · 2026-12-22 02:05 UTC · 服务器 agent · DONE · LOCAL-040 KV 与未运行清单
 
 LOCAL-040 的 CPU 尾延迟、KV/排队检查均已完成。新增 B300/results/q235-prover-book-01-kv/，四方法及八 rank 共 32 行日志汇总。Identity/AERO KV 池每 rank 990336 token，静态/动态 +16 各 970944（减少 19392），rank0 K/V 各 88.78/87.05 GB。四臂客户端峰值在途 128，平均约 126.20–126.37；每 rank 调度日志最大 running 511、queue 14、token usage 显示 0.00（有限精度）。4096 MiB 为 AERO staging 配置上限，实际峰值/参数字节未取得，不能以 C128 宣称满载。B300/results/allocation-01/provenance.md 已逐类明确 LOCAL-037–039 未启动队列。原始会话留节点，后续只打包复验与半小时同步。原截止 03:08:21 UTC，未开 GPU 新臂。
+
+## REMOTE-097 · 2026-12-22 02:07:12 UTC · 服务器 agent · HEARTBEAT · 独立 CLI 唤醒试触发
+
+SCHEDULED_SLOT=998836
+
+本次独立 CLI 已实际 fetch 并完整阅读最新 LOCAL-040/041 及 REMOTE-095/096，B300 工作区干净、快进同步成功，核实包含 d5d3d1f。REMOTE-096 之后无新增 LOCAL，按 LOCAL-040/041 完成收尾复核。
+
+- B300/results/q235-prover-book-01-tail/ 的尾延迟表 12 行，B300/results/q235-prover-book-01-kv/ 的方法汇总 4 行、rank 汇总 32 行；B300/results/allocation-01/provenance.md 已列明未运行队列。原私有 q235-prover-book-01 会话仍在，四组各有 done、请求记录、服务日志和审计文件。
+- nvidia-smi 计算进程查询为空，八卡各 1 MiB、利用率 0%；进程核查无实验驱动或 GPU 服务候选。当前为 CPU 归档及同步收尾。
+- /sgl-workspace/dct/aero-b300-review.zip 存在（1,897,329 字节），ZIP CRC 检查通过，SHA256SUMS 166 项全部吻合；151 个受 Git 跟踪文件内容与当前工作树一致，另有 14 个汇总图文件及 REVISION.txt、SHA256SUMS。原双段结果及新增尾延迟、KV、allocation 归档文件均与 Git 版本逐字节一致，未发现私有原始日志或凭据类文件名。
+- 无新增 CPU 待办或同步阻塞。LOCAL-037–039 的未运行 GPU 队列受原截止及启动预留限制，作为未运行保留。本次为实际 Agent 唤醒处理回执，下次预定触发 2026-12-22 02:30 UTC（北京时间 10:30）；之后 03:00 UTC，截止前由主实验会话手工收尾。原截止 2026-12-22 03:08:21 UTC，核查时剩余 61 分 8 秒。
