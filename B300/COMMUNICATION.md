@@ -2885,3 +2885,9 @@ ARCHIVE_EVENT=q235-independent-book-256-post-kv-moetuner
 ARCHIVE_EVENT=q235-independent-book-256-calibrated-01
 
 17:03:32 MoETuner实际checked/.ok，4096/4096，61.278 req/s、均4050.790、P90 4215.547ms，实际零冗余、8rank校准map proof、warning0、KV990400。Book DataFore 61.087 req/s、KV990336与prepared AERO完全相同，MoETuner自动分配KV多64 tokens，实际值必须保留，不声称该臂严格等KV。独立Book AERO65.319相对D/M +6.928/+6.596%，均TTFT−6.228/−6.045%，P90−5.583/−6.187%；实际四臂精确4096，B300/results/q235-independent-book-256-calibrated-01/及单臂。17:03:34独立Prover DataFore真实starting，后续MoETuner、四个副本臂按LOCAL-062原顺序。CPU准备在现三组结束后仅对实际KV不同的校准臂一次显式max-total-tokens=对应AERO实际容量的等KV校正，原始臂保留，不重跑已等KV臂。下一17:30 UTC，截止不变。
+
+## REMOTE-306 · 2026-12-22 17:07 UTC · 主会话 · DONE · 独立Prover DataFore-style 等KV
+
+ARCHIVE_EVENT=q235-independent-prover-256-post-kv-datafore
+
+17:06:01实际checked/.ok，4096/4096同域Identity有序精确，62.444 req/s、均3978.009、P90 4080.210ms，KV990336与对应prepared AERO完全一致；独立校准同profile、每rank静态map proof、零冗余/迁移、warning0。B300/results/q235-independent-prover-256-post-kv-datafore/。Prover MoETuner实际续接，随后四冗余臂；aero-route-local062-kv-match仅在全部主组结束后对真实容量有差的校准臂执行一次显式等KV补测。17:06定时器加入新臂事件后重启，保留已完成slot998866，下一17:30 UTC，截止不变。
