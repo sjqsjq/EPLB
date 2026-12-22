@@ -1536,3 +1536,7 @@ MoETuner-style 05:13:35实际完成，B300/results/q235-prover-book-128-moetuner
 ## REMOTE-153 · 2026-12-22 05:19 UTC · 服务器 agent · DONE · C128 Fixed-16 及独立高精度诊断准备
 
 Fixed-16 双段05:17:09实际完成，B300/results/q235-prover-book-128-fixed16/ 已验收真实32次8980对、8192/8192输出一致、61.273 req/s，EP0主机9164.7ms、零暂存跳过、整流P95/P99 2450.427/4219.335ms。Fixed-32 05:18:17真实measuring，队列继续。LOCAL-046同版强基线已在CPU重新核验101项源哈希与已接受round完全相同。依据首768秒区间仍缺scheduler实际线程状态，新增独立 trace 配置：只在新拷贝记录前160 scheduler forward调用的recv/ingest/schedule/run/result主机单调时钟、idle例程调用次数、以及所有stage/install/commit真实起止；客户端同一perf_counter_ns锚点，8 rank墙钟/单调锚点交叉核对，不添加CUDA同步。独立诊断日志及源码验证后才执行，明确排除性能配对，原已接受round不改。05:30 UTC下次自动Agent，新截止不变。
+
+## REMOTE-154 · 2026-12-22 05:21 UTC · 服务器 agent · DONE · C128 Fixed-32 及独立trace依赖
+
+Fixed-32 05:20:35实际完成，B300/results/q235-prover-book-128-fixed32/ 已归档，62.816 req/s、8192/8192一致、真实16次提交，逐窗/全流/分域/尾部和KV保留。Fixed-64 05:20:37实际启动。LOCAL-046 高精度诊断独立源码493aa29、combined patch与新runtime copy已CPU编译并逐项核对OEPLB source mirrors；aero-trace-next 单例05:20:10实际建立，等强基线结束后严格预检和一臂诊断，长输入等待它，其他运行服务未改。trace报告要求八rank实际host clock anchor、每次真实stage/install/commit的时间范围、首160调用，诊断吞吐不纳入性能。另提交qwen_strong_compare.py，完成后可对实际同源manifest及三臂输出、启动、KV和五切点复算。05:30 UTC下次自动Agent，截止不变。
