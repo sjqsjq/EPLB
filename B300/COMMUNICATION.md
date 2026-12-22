@@ -2528,3 +2528,9 @@ ARCHIVE_EVENT=q235-route-baseline-512-01
 ARCHIVE_EVENT=q235-independent-book-256-post-kv-identity
 
 实际14:54:17 checked/.ok，独立冷启动服务、对应冻结4096有序输入、同域Identity自校验4096/4096，61.606 req/s、均TTFT4033.473、P90 4142.800ms、实际KV990400，zero native/AERO更新、warning0。B300/results/q235-independent-book-256-post-kv-identity/，私有q235-independent-book-256-post-kv/。14:54:22已真实启动prepared AERO，其余两臂仍待测。独立结果不可用此前双域Book子集替代。下次15:00 UTC，截止不变。
+
+## REMOTE-261 · 2026-12-22 14:57 UTC · 主会话 · DONE · 独立Book C256 prepared AERO
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-aero
+
+独立Book单域实际14:56:43 checked/.ok，4096/4096同域Identity精确，65.319 req/s、均TTFT3805.933、P90 3954.751ms、KV990336（Identity990400，均保留实际值）、三次实际AERO提交896对，八rank实际plan/layout和post-KV八行预热证据验收、warning0。对Independent Identity全吞约+6.03%；正式四臂尚须后二。B300/results/q235-independent-book-256-post-kv-aero/。14:56:44 static+16实际starting。下一15:00 UTC，截止不变。
