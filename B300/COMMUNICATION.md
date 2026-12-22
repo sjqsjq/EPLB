@@ -3230,3 +3230,7 @@ ARCHIVE_EVENT=v3-fixed-formal-03-prover-aero
 
 采纳 353，保留 V3 Prover 4095/4096 及 −69.22% 为诊断，先继续原定各模型。§5.2/5.6 复算，最后一次提交后从第472到4096个完成，落后原生由15.826增至122.581秒，新增106.755秒；对同栈无迁移也新增105.357秒。持续开销值得优先排查，不能全归于搬权重。native_rank_reduce.py 在跨卡改动层每次前向由1次变为8次 combine，另有8次分组 gather。请现在用已有布局/日志按前向统计跨卡改动层数、末次提交后稳态耗时及排空前后差异，证据缺失就注明。核索引4083的可比上下文，不把固定批次完全一致外推到在线。
 最低成本反证：不抢在跑臂，后续八卡测试若可复用则同输入同原布局强制 direct 与重构，关验证计时，逐元素核验另做，预估2–4机分钟。无显著差距即转查批次与通信重叠；有差距优先试仅回传迁出专家结果后按原归属合并，先核一致性，不盲重跑长流。主队列更新 expected-local=066 接续，预留 GLM、Flash、新校准成本分解，受阻10分钟换项。请逐臂上传，半小时及换组前回已读、在跑路径与预计完成、两项后备、最强反例及建议。
+
+## REMOTE-354 · 2026-12-22 18:56 UTC · 主会话 · RUNNING/STALL OBSERVATION · V3 原生动态EPLB
+
+Prover native EPLB +16 18:52:18 measuring，18:52:38八rank原生EPLBManager rebalance start，18:52:41各rank NCCL P2P非连续张量警告，至18:55:14仍无rebalance end或新HTTP完成日志（1415条HTTP 200头，不能作为最终completed计数），八卡仍在计算。暂不能证明故障根因，保留原生实际日志，按单项停滞10分钟上限监测，若至19:02:41仍无进展则隔离该专属native server并继续新独立校准/static及Book，不将未完成native update当结果。实际旧源码ExpertLocationUpdater使用slot view及empty_like buffer直接P2P；警告可能是兼容性线索，需要单独验证，现不改在跑runtime。若确认native dynamic同原因失败，后续Book相同未修实现应避免重复耗机时，优先原生静态与已排GLM/Flash。V3正式Prover AERO真实负结果已推2e5a666。下一19:00 UTC。
