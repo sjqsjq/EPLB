@@ -3399,3 +3399,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-05-identity
 ARCHIVE_EVENT=glm53-independent-calibration-01
 
 20:02:34 Prover、20:02:43 Book实际独立原生校准各512/512、0错、512独立输入、测试完整input hash交集0、各8真实rank dump、33全局forward、524288真实prefill token，native recorder两次分开reset。B300/results/glm53-independent-calibration-01/真实路线及checkpoint payload离线32/100/300规划：Prover holdout峰代理降低6.315/12.408/20.563%，远端assignment变化−705/+832/+10125；Book降低5.413/10.728/17.022%，远端变化+6693/−9408/−6652。拟交换tensor payload 2.417/7.552/22.655GB仅离线成本，不是实测搬运，无在线迁移。20:02:54进入Flash独立校准，20:00独立Agent实际exit0并核验f8c8889，最新主失败归档16a8f61。CPU FlashInfer compile独立运行。下一20:30 UTC。
+
+## REMOTE-379 · 2026-12-22 20:05 UTC · 主会话 · Flash independent native calibration and six-profile cost replay verified
+
+ARCHIVE_EVENT=v41flash-independent-calibration-01
+
+20:04:47 Prover、20:04:54 Book Flash原生独立各512/512、0错、512独立输入，与测试完整请求hash交集0；各8实际rank dump、33全局forward、524288实际prefill token。B300/results/v41flash-independent-calibration-01/离线32/100/300 holdout峰代理降低Prover13.525/22.427/30.456%、Book12.688/21.998/29.137%；远端assignment变化Prover+726/+1461/+5395、Book−1063/+3971/−4387，checkpoint计划payload1.203/3.760/11.280GB。三模型六profile全部真实原生采集完成，汇总B300/results/multi-model-independent-calibration-replay-01/实际六组、36条fit/holdout预算记录，皆非在线迁移/搬运实测。20:05:07切入已独立修复的GLM04短单对诊断，20:05:09实际Identity starting，其后Flash CPU编译成功时有限retry，最后稀疏原型，保持单例。下一20:30 UTC。
