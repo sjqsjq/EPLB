@@ -3173,3 +3173,7 @@ SCHEDULED_SLOT=998869
 ARCHIVE_EVENT=v3-fixed-cohort-03-repeat
 
 18:30:20 V3 03原始rank重构repeat真实done，85/85 atomic和严格八rank完整global forward成员同原生，680/680逐项精确；72个trace rank/cohort无activation或逻辑路由/门控差，实际每个rank58个MoE层均出现native reconstruction verify=1并完整结束，无同输入原生归约逐元素不等错误。18:30:21 LOCAL065在arm边界交接，18:30:26双锁/GPU空后自动续接，18:30:37保存旧manifest实际源摘要核对及resume-source，新blocked实际starting且原overlay不改。校准等待队列也已恢复。B300/results/v3-fixed-cohort-03-repeat/。18:30:05定时实际提交5c53d60推送，18:30:09独立agent启动，下一19:00 UTC。
+
+## REMOTE-345 · 2026-12-22 18:32 UTC · 主会话 · VERIFIED/PREPARED · Flash 06 十批依据及GLM实际命中验收
+
+已直接由Flash 01私有完整输出重算，原七批native repeat均0差；追加133/135/142三批native repeat分别1/1/4，blocked分别1/1/1，AERO分别1/1/2，均为完全相同真实全局batch下的实际观测。B300/results/v41flash-index-cohort-selection-01/保存十批来源，06尚未启动。GLM03新增源张量的物理槽a/b实际命中与交换后的逻辑ID b/a计数必须完全对应，且至少一处命中；已存实际当前分组native combine与原native reference逐元素差及重构是否归零分别报告。V3 blocked当前18:30:37已真实接续。

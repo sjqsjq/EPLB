@@ -77,6 +77,8 @@ def compare(folder,out):
     slot_hits=dict(slot_a=int((b['physical']==i).sum()),slot_b=int((b['physical']==j).sum()),
                    logical_a=int((b['logical']==plan['logical_a']).sum()),logical_b=int((b['logical']==plan['logical_b']).sum()))
     if slot_hits['slot_a']+slot_hits['slot_b']==0:raise ValueError('Actual moved slots were not hit by cohort 9')
+    if slot_hits['slot_a']!=slot_hits['logical_b'] or slot_hits['slot_b']!=slot_hits['logical_a']:
+        raise ValueError('Actual moved physical and logical route counts differ')
     comparisons={name:compare_tensor(a[name],b[name]) for name in ('hidden','logical','weights')}
     slots_a,native_a,cpu_a,parts_a=reconstruct(ref,origin,a)
     slots_b,native_b,cpu_b,parts_b=reconstruct(aero,origin,b)
