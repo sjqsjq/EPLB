@@ -4,11 +4,9 @@ import torch
 import torch.distributed as dist
 import deep_ep
 
-from sglang.srt.layers.moe.canonical_moe_reduce import SlotContributions
-from sglang.srt.layers.moe.native_rank_reduce import combine_native_rank
-
-
 def case(buffer,rank,world,permutation,serial,sparse,verify):
+    from sglang.srt.layers.moe.canonical_moe_reduce import SlotContributions
+    from sglang.srt.layers.moe.native_rank_reduce import combine_native_rank
     n,hidden,topk=(16 if not serial or rank==0 else 0),128,4
     total=world*2
     base=torch.arange(n*hidden,device='cuda',dtype=torch.float32).reshape(n,hidden)
