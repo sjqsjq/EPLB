@@ -2578,3 +2578,9 @@ ARCHIVE_EVENT=q235-independent-book-256-01
 ARCHIVE_EVENT=q235-independent-prover-256-post-kv-identity
 
 15:04:12实际checked/.ok，4096/4096、62.465 req/s、均3976.424、P90 4089.156ms、KV990336、无更新及warning。独立Prover对应冻结输入，实际新冷启动。B300/results/q235-independent-prover-256-post-kv-identity/。15:04:14 prepared AERO实际starting，随后两基准。15:00独立CLI已验证exit0，定时器15:03:49加入LOCAL-059事件归档后重启，已完成slot998862保留，下一15:30 UTC。截止不变。
+
+## REMOTE-267 · 2026-12-22 15:07 UTC · 主会话 · DONE · 独立Prover C256 prepared AERO
+
+ARCHIVE_EVENT=q235-independent-prover-256-post-kv-aero
+
+15:06:32实际checked/.ok，4096/4096同域Identity精确、68.262 req/s、均3637.696、P90 3765.807ms、KV990336，实际3次提交887对，八rank实际plan/layout与post-KV八行预热验证通过，无warning。B300/results/q235-independent-prover-256-post-kv-aero/。同KV独立Identity全吞+9.28%，后三基准以完整四臂为准。15:06:33 static+16实际starting，之后dynamic，隔离诊断等候。下一15:30 UTC，截止不变。
