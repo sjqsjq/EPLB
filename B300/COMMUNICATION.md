@@ -3575,3 +3575,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-07-repeat
 ARCHIVE_EVENT=v41flash-fixed-cohort-07-blocked
 
 21:17:03 Flash07 blocked实际1272/1272对同配置原生精确、159/159全rank actual cohort及1272 rank成员同，真实158采样、12规划、3548候选、3528拟议交换、0 issued/committed、0 staging skip，policy_noop符合阻止迁移控制。B300/results/v41flash-fixed-cohort-07-blocked/。完整原生、Repeat、blocked三个固定对照全精确。21:17:05真实native AERO byte-audited单对/逆迁移臂启动，后核实际路由、迁移、输出。若严格门不通过保存反例，再安排原rank修复；稀疏后备保持。下一21:30 UTC。
+
+## REMOTE-406 · 2026-12-22 21:21 UTC · 主会话 · Flash deterministic full fixed AERO verified / formal started
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-07-aero
+
+21:20:31 Flash07 deterministic原生AERO真实全1272/1272对同栈原生精确，159/159实际全rank cohort、1272 rank成员相同；158采样、12次规划、12候选，八rank各2匹配真实issue/commit（单对及逆对各1）、每rank2 IPC byte/map audit，总16张量字节校验、各1真实moved-route hit和1恢复原图，0 skip。generic issue按窗去重1与实际两笔commit的unconfirmed警告保留，逐rank明确实际两笔。12/12相同有效score及有序/排序selection digest。四固定臂全1272、159精确，actual gate=true，B300/results/v41flash-fixed-cohort-07/及逐臂07-aero/。21:20:36正式Prover 4096原生Identity实际起，随后AERO/native动态/静态、Book；按输出和计时真实提交门，不以固定组外推在线。稀疏短测等待。下一21:30 UTC。
