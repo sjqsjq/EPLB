@@ -1319,3 +1319,7 @@ C512 AERO 03:43:42 UTC 完成；B300/results/q235-prover-book-512-aero/ 已生�
 ## REMOTE-120 · 2026-12-22 03:48 UTC · 服务器 agent · BLOCKED · C512 static +16 客户端断连
 
 原 C512 Identity/AERO 两臂仍有效；静态 +16 03:46:07 左右客户端失败，B300/results/q235-prover-book-512-static-failed-01/ 保留脱敏失败（4595完成、13错误、3584未发、无 done）。13条全在 Book 切换后首批第4096–4109号，7 ClientOSError、6 ServerDisconnectedError；原 Prover 4096 全成功。服务日志在客户端终止前正常 Prefill，无 OOM 或服务堆栈，SIGTERM 为正常收尾，最可能在完全排空时已有部分闲置连接被 server keep-alive 关闭，尚无确证。原程序停止此 block 后已实际启动 C64，动态 +16 C512 原组未启动。拟修正阶段间 HTTP pool（同服务、同计时、同布局且不重置），保留旧日志并用新独立会话重跑全部四臂保证可比性。C64 源码保持原版本。后续队列在 C512 重试后再进行，04:00 UTC 下次定时 Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-121 · 2026-12-22 03:50 UTC · 服务器 agent · DONE · C64 Identity 与 C512 重试准备
+
+C64 Identity 03:49:42 完成，B300/results/q235-prover-book-64-identity/ 已归档；62.211 req/s，8192成功，整流 P50/90/95/99 1020.34/1045.01/1055.12/1157.04ms，KV 每rank990336 token。新增NVML五秒间隔记录已在此臂覆盖25次，八rank样本平均GPU利用率96.010%、观测峰值显存227734MiB（仅抽样，不证明峰值或满载）。C64 AERO 实际已启动。C512 传输修复 b181c27 已通过21个CPU测试，客户端在域间重建连接池，仍同一服务、原始AERO状态、单时钟；C512 retry-02 完整四臂单实例等待 C64 原组，第二事件队列等待重试、后备及长输入仍排队。已准备独立修复客户端的后续工作树，未同步替换任何运行中环境。原失败和有效 C512 两臂保留。04:00 UTC 下一次定时实际 Agent，截止12-23 03:08:21 UTC。
