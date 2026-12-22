@@ -1224,3 +1224,14 @@ SCHEDULED_SLOT=998837
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-103 · 2026-12-22 03:01:37 UTC · 服务器 agent · HEARTBEAT · 03:00 独立 CLI 实际唤醒
+
+SCHEDULED_SLOT=998838
+
+本轮实际唤醒并 fetch，完整阅读 LOCAL-041/042/043、REMOTE-094–102 及 03:00 AUTO，B300 工作区干净，快进至 bc3e3b7，核实包含 d5d3d1f。LOCAL-040/041 的收尾和 LOCAL-042 的 CPU 补算已验收；LOCAL-043 的获授权 CPU 准备已由 REMOTE-102 完成（冻结输入 SHA-256 与 8192×1024/1 ordered digest 0bf5ba6c… 校验、测试 10/10、5 个 CSV 一致）。本轮实际复核归档及状态，REMOTE-102 后无新增 LOCAL 或待处理 CPU 项。
+
+- B300/results/q235-prover-book-01-tail/ 12 行、q235-prover-book-01-kv/ 方法 4 行及 rank 32 行、q235-prover-book-01-cohorts/ 128 个 cohort 及 7 行事务汇总均存在；B300/results/allocation-01/provenance.md 保留未运行清单。原双段四臂各有 done、请求、服务日志及审计文件，其他三款最近私有诊断会话仍在。
+- nvidia-smi 计算进程查询成功（0 条），八卡显存 0 MiB、利用率 0%；进程检查无 GPU 服务、实验驱动或归档审计候选。当前任务为 CPU 收尾核验与 Git 同步。
+- /sgl-workspace/dct/aero-b300-review.zip 存在（1,913,613 字节，revision fa8e3f3），ZIP CRC 检查通过，SHA256SUMS 170 项全部吻合；原双段及尾延迟、KV、cohort、allocation 共 15 个结果文件与当前工作树逐字节一致，155 个已跟踪归档文件中仅 COMMUNICATION.md 尚缺最新回报。私有请求日志和凭据类文件名筛查 0 项。
+- 阻塞：LOCAL-043 的额外 24h、C256/C512/C64、GPU 迁移优化测试及其后备队列、延长调度均待主会话直接确认授权及实际分配（REMOTE-101）。独立唤醒仍执行原截止，LOCAL-037–039 未运行队列保留，未开新 GPU 臂、未更改截止或调度。无其他新增阻塞。本轮为原定 03:00 最后一次自动回执；下一步由主实验会话截止前手工最终归档、同步并停止调度。原截止 2026-12-22 03:08:21 UTC（北京时间 11:08:21），回执时余 6 分 43 秒。
