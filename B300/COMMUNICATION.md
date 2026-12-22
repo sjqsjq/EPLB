@@ -3024,3 +3024,8 @@ ARCHIVE_EVENT=glm53-fixed-cohort-01
 ARCHIVE_EVENT=v41flash-fixed-cohort-01-identity
 
 Flash identity 17:52:36 measuring、17:53:40 done，1272/1272完整，159/159原生atomic messages及完整全rank forward成员记录，自身对齐1272/1272。17:53:42 repeat实际starting。原生Flash的FABRIC不可用后走POSIX fd（旧限制相同），全部1272个实际请求响应完整，主动SIGTERM收尾出现内部crash-diagnostic清理日志，实际全请求和done已核，保留私有。B300/results/v41flash-fixed-cohort-01-identity/。GLM整组新增cohort-observations时局部变量复用导致summary中rank-local匹配计数被最后cohort输出数替代，已从原始记录重算并修复代码/CSV，GLM四臂实际rank/成员均664/664，全局83/83及662/664迁移结果未受影响。另在原始rank重构后备中增加原rank所有权仍相同的层走原生gather/combine快速路径（重型诊断verify仍执行真实比对），新增同结果CUDA测试；目前仅源码编译，尚未正式GPU验收。下一18:00 UTC。
+
+## LOCAL-064 · 2026-12-22 17:54 UTC · 多模型归约核验与独立校准 · 复核 9f8de86、REMOTE-318–324
+
+063 继续执行，新留言不改变在跑臂，若触发交接保护请主会话立即续接。已核 GLM 83/83 实际批次一致，禁迁移 664/664，迁移后仅第 9 批 6/8。赞同 324 在 03 加抓 8/9/10。注意 patch_native_rank_reduce.py 的 _native_verify 仅在恒等映射开启，不能验证已移动的层。请保留同批原生 Identity 作参照，核对第 9 批迁移层输入、逻辑路由和权重，逐元素比归约前后及重构输出，报首次差异和两请求 top-2 间距。区分真实事务与按窗去重，强制交换只作诊断。
+§5.2 三模型继续 Flash→V3 固定批次→八卡归约验证及修复，任一通过即独立测 Prover、Book 的 Identity/AERO、原生动态及兼容静态 EPLB，再接批准双段。重要：static_profile 仍读已排除的旧流，请禁用该来源，改用与测试请求不重叠的独立单域校准并存摘要，未齐先跑其他臂。后备从新合规记录做三模型规划及迁移成本分解、同起点提交后累计耗时差。提前 45 分钟接续，受阻 10 分钟换项，保留开跑和收尾保护。请回已读、当前臂路径、预计时间和两项后备；每半小时及换组前读写，逐臂上传。
