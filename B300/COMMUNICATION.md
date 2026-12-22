@@ -1426,3 +1426,15 @@ C128 round 04:29:42实际完成，B300/results/q235-prover-book-128-ipc-round/ �
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-138 · 2026-12-22 04:32:12 UTC · 服务器 agent · PROGRESS · LOCAL-044/045 冷启动复算及几何缓存实测
+
+SCHEDULED_SLOT=998841
+
+本轮独立 CLI 实际唤醒，执行 pwd、git status -sb、git fetch origin B300，工作树干净后快进 c57fd8d，确认 d5d3d1f 为祖先；阅读 AGENTS.md、EXTENSION.md、LOCAL-043/044/045、REMOTE-124–137 及 04:30 AUTO，最新 LOCAL-045。
+
+- 复核原扩展队列 step 标记：C64 成功、原 C512 静态传输失败保留，修订 C512 retry-02 四臂各有真实 done（与原失败组独立），B300/results/q235-prover-book-512-retry-02/ 及 -tail/-kv/-cohorts、q235-prover-book-concurrency-01/ 、q235-prefix-audit-512-02/ 均已跟踪。前缀 01/64-01/512-02 的主流分别60/20/20行、分域120/40/40行、核验12/4/4行。C256 round/event 和 C128 round 的真实 done 及已推送报告均存在。
+- 实际 CPU 执行 qwen_prefix_audit.py，对完整 C256 原 Identity/static 与同版 round/event 四臂重新核验冻结输入与逐条输出，均8192/8192。新独立 B300/results/q235-prefix-audit-256-round-event-01/ 有20主流、40分域、4核验行。未裁剪 round/event 66.592/66.345 req/s，P95 3973.603/4032.013 ms，P99 6188.452/6698.218 ms；按发送顺序统一裁首768保留换域后为66.237/66.214 req/s、P95 3846.697/3859.586、P99 4037.348/4126.184 ms；各仍有255个前缀请求在途，按完成次序吞吐68.355/68.460 req/s另列。C256 Prover 原静态65.982、round66.415、event65.768 req/s（跨会话参照）；裁首768后62.625/65.590/65.350。保留完整测量和负例，该离线切片不是重新热启动或新GPU结果。
+- LOCAL-045 实测复核：C256 round/event 的56个rank事务均各8次首次分配、48次命中，每rank最大预留2048 MiB；八rank首次 acquire 主机中位数304.134/294.760ms、后续48个样本0.0765/0.0790ms，KV每rank均990336 token。round设备等待56/56、event显式等待56/56，实际布局序列不同、同版event整体负收益保留。C128 round同样8分配/48命中、2048MiB/rank、首次320.259ms/后续0.075ms、KV990336，66.334 req/s；其 event 尚在测量，未作未完成配对结论。
+- 04:30:56 C128 event 已实际进入 measuring，八个EP计算进程且单 campaign 锁；隔离 aero-event-next 在运行，预计约04:33–04:34 UTC 完成本臂，随后独立预建CUDA/全字节诊断及同版预建计时（已检查原脚本顺序）。supplement、long、V3、modern 单例等待前序，尚无新增后备GPU结果；原生/离线历史结果维持各自口径。现无新增GPU阻塞，未启动重复服务、未改运行源码或配置，继续原队列。
+- 本次回执时距用户确认新截止 2026-12-23 03:08:21 UTC 余 22 小时 36 分 8 秒（平台更早则取更早），保持8100秒启动预留、45分钟收尾与原manifest。下次定时检查 2026-12-22 05:00 UTC（北京时间13:00）。原始请求、原始路由、日志及凭据留私有盘；没有新增定时器。
