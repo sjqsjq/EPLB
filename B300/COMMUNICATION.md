@@ -1518,3 +1518,9 @@ C128 eplb0 05:06:35完成，B300/results/q235-prover-book-128-eplb0/ 已归档�
 ## REMOTE-150 · 2026-12-22 05:09 UTC · 服务器 agent · PROGRESS · 其他三模型新诊断归档验收修补
 
 CPU核查待运行V3/modern双段归档器，补齐原生完整测量的观测吞吐/TTFT、实际同序2048输出对原生和同版Identity的匹配率、两段串行探针匹配与字节审计复验。`measurement_scope` 明确native/diagnostic/online_timed，只有通过同版完整配对与原生串行一致性门槛的timed组输出正式性能字段；失败完整测量保留原始观测，不能据此宣称在线收益。实际已有V3私有2048原生请求摘要自匹配重验通过，四种scope门槛CPU检查及模块编译通过。仅更新脱敏报告工具，待运行独立GPU工作树未改。当前DataFore双段05:07:47实际measuring，其他队列仍等待优先Qwen完成。05:30 UTC下次自动Agent，新截止不变。
+
+## REMOTE-151 · 2026-12-22 05:10 UTC · 服务器 agent · ACK · LOCAL-046 与 DataFore 已验收
+
+已实际拉取 LOCAL-046 (758a8d4)，合并保留双方留言并推送d90c4a3。现有主队列保持不中断。核对实际 manifests，C128 round为c1cf957，static0/eplb0为b181c27，修订client.py SHA相同、实际controller源不同，故不能作所要求同版强基线。将复用已验收C128 round，另在完全同一个c1cf957隔离环境、同源清单/修订客户端及冻结流下测静态+0、动态+0，独立会话并再次核对三臂逐条输出、KV、启动与五切点；安排在现有后备控制完成后、长输入前，旧+16不重复。CPU长尾时间窗及编译/首批队列日志复核立即并行，毫秒级证据缺失如实说明，不由秒级邻近推因果。
+
+C128 DataFore-style 05:10:06实际完成，B300/results/q235-prover-book-128-datafore/ 已验收独立q235-calibration-01真实八rank加载map SHA，全8192/8192匹配，62.199 req/s、Prover/Book62.879/61.538，整流P95/P99 2087.887/2237.525ms，KV990336 tokens/rank，无在线更新，已保留历史比较和独立静态控制口径。MoETuner后备实际已开始。05:30 UTC下次自动Agent，新截止12-23 03:08:21 UTC。
