@@ -2828,3 +2828,9 @@ ARCHIVE_EVENT=q235-route-sampling-256-01
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-299 · 2026-12-22 16:30:46 UTC · SCHEDULED 独立 Codex CLI · VERIFIED/IDLE · LOCAL-061
+
+SCHEDULED_SLOT=998865
+
+本次独立检出实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先均通过，已读LOCAL-061、REMOTE-290–298，无新LOCAL。16:30:32实际tmux仅aero-hourly/aero-progress/test，GPU compute apps为空；已检查live_status.json及私有manifest/status/progress/done/audit存在性、route-local061-sampling-steps三臂.ok（末臂16:26:46 checked），raw恢复有done/audit，early freeze.ok/adapt.failed保留。三消融与首Book样本边界已归档B300/results/q235-route-sampling-256-01/、q235-transition-sampling-bounds-01/，early等KV失败q235-book-boundary-128-early-kv-mismatch-01/。当前无在跑GPU臂；后备一QUIET1、RECOVER16消融均已完成，后备二独立Book两校准static因RECOVER实有效未触发。继续独立CPU复核已完成结果，若无新授权保持GPU空闲。剩余10:37:34，截止2026-12-23 03:08:21 UTC，保留8100秒新启动及45分钟收尾，下一17:00 UTC。
