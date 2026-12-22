@@ -2706,3 +2706,9 @@ ARCHIVE_EVENT=q235-route-fixed-256-01
 ARCHIVE_EVENT=failure-route-local060-backup-steps--raw
 
 raw/padded隔离strict 15:50:20已实际通过，raw 15:50:22 starting，15:50:59实际torch TCPStore临时端口31318 EADDRINUSE，首次启动未ready、未提交输入；其他rank rendezvous连接中断。15:52:41结束该专属runner并确认子进程清理，实际失败rc143，私有完整失败文件移至q235-prover-book-256-raw-startup-failure-01、core移私有route-local060-backup-steps/，B300/results/q235-route-raw-startup-failure-01/脱敏记录。15:52:44原单例队列已真实进入padded，继续静态两个后备。该故障为端口竞争，未测出任何raw性能、未发生迁移；另排aero-route-local060-raw-retry等现队列结束，仅一次不同HTTP端口31180的同源同配置恢复，原失败保留；early诊断排在其后，不抢占。下一16:00 UTC，截止不变。
+
+## REMOTE-285 · 2026-12-22 15:57 UTC · 主会话 · DONE · C256 padded隔离同源后备
+
+ARCHIVE_EVENT=q235-prover-book-256-padded
+
+15:56:05实际checked/.ok，8192/8192精确，67.409 req/s、7次真实提交，实际rank0–7 padded metric flag/同预热post-KV/plan/layout逐rank核验，warning0。B300/results/q235-prover-book-256-padded/，与稍后raw重试统一同隔离源/runtime（实际source hashes记于私有manifest），不与原cb6d4a8不同source overlay混作严格raw/padded组。15:56:09 datafore独立画像静态后备已实际starting；随后MoETuner、单次raw端口恢复、early诊断，预估16:20前后（以实际为准）。下一16:00 UTC，截止不变。
