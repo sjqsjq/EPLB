@@ -3,6 +3,7 @@ import argparse
 import csv
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -63,7 +64,21 @@ def measured_agreement(folder, reference):
     return client.agreement(rows, expected)
 
 
-def measurement_fields(summary, mode, valid, paired, native_exact):
+def native_agreement(folder, reference):
+    expected=probes(reference)
+    return expected is not None and probes(folder)==expected and measured_agreement(folder,reference)==1
+
+
+def request_p90(folder):
+    file=folder/'requests.jsonl'
+    if not file.is_file():return None
+    with file.open() as stream:rows=[json.loads(line) for line in stream]
+    if len(rows)!=COUNT or any('error' in r or r['ttft_ms'] is None for r in rows):return None
+    values=sorted(r['ttft_ms'] for r in rows)
+    return values[math.ceil(.9*COUNT)-1]
+
+
+def measurement_fields(summary, mode, valid, paired, native_exact, p90=None):
     complete = summary.get('completed') == COUNT and summary.get('errors') == 0
     formal = mode == 'timed' and valid and paired and native_exact
     scope = 'diagnostic'
@@ -73,8 +88,10 @@ def measurement_fields(summary, mode, valid, paired, native_exact):
         scope = 'online_timed'
     return dict(measurement_scope=scope, observed_requests_per_s=summary.get('requests_per_s') if complete else '',
                 observed_mean_ttft_ms=summary.get('mean_ttft_ms') if complete else '',
+                observed_p90_ttft_ms=p90 if complete else '',
                 observed_p95_ttft_ms=summary.get('p95_ttft_ms') if complete else '',
-                requests_per_s=summary.get('requests_per_s') if formal else '')
+                requests_per_s=summary.get('requests_per_s') if formal else '',
+                mean_ttft_ms=summary.get('mean_ttft_ms') if formal else '',p90_ttft_ms=p90 if formal else '')
 
 
 def verify_reduction_logs(path, layers, virtual=False):
@@ -129,9 +146,9 @@ def launch(args):
     if folder.is_symlink() or folder.resolve().parent!=private:raise ValueError('Invalid diagnostic output directory')
     if args.mode=='timed':
         verify_audit(private/f'v3-dual-{reduction}-audit-01')
-        native=probes(private/'v3-dual-canonical-native-01/runs/pilot-prover_book-01-identity')
-        canonical_probes=probes(private/f'v3-dual-{reduction}-audit-01/runs/pilot-prover_book-01-identity')
-        if native is None or native!=canonical_probes:raise ValueError('Canonical/native serial mismatch; timed experiment withheld')
+        native=private/'v3-dual-canonical-native-01/runs/pilot-prover_book-01-identity'
+        prior=private/f'v3-dual-{reduction}-audit-01/runs/pilot-prover_book-01-identity'
+        if not native_agreement(prior,native):raise ValueError('Canonical/native serial or full-stream mismatch; timed experiment withheld')
     with (private/'.campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         folder.mkdir(exist_ok=True);(folder/'inputs').mkdir(exist_ok=True)
@@ -185,6 +202,8 @@ def launch(args):
             run.event(folder,'checked',trial=job.key,commits=row['commits'],requests=row['requests'],mode=args.mode)
         if failures:raise RuntimeError('Retain failed diagnostic arms: '+str(failures))
         if canonical:verify_audit(folder)
+        if args.mode=='timed' and not native_agreement(folder/'runs/pilot-prover_book-01-identity',native):
+            raise ValueError('Timed canonical/native output mismatch; retain diagnostic observations')
 
 
 def report(folder,out,native):
@@ -206,7 +225,7 @@ def report(folder,out,native):
     identity_path = folder/'runs/pilot-prover_book-01-identity'
     rows=[];reference=probes(native_path) if native_path else None
     identity=probes(identity_path)
-    native_exact = reference is not None and reference == identity
+    native_exact = native_path is not None and native_agreement(identity_path,native_path)
     for path in sorted((folder/'runs').glob('pilot-prover_book-01-*')):
         if not path.is_dir():continue
         done=path/'done.json';summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {}
@@ -225,7 +244,7 @@ def report(folder,out,native):
             native_reference_match=measured_agreement(path,native_path),
             commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_outcome=audit.get('migration_outcome'),
             canonical_path_log_count=marker,virtual_rank_path_log_count=virtual_marker,
-            **measurement_fields(summary,mode,done.is_file(),paired_valid,native_exact)))
+            **measurement_fields(summary,mode,done.is_file(),paired_valid,native_exact,request_p90(path))))
     if not rows:raise ValueError('No diagnostic arms to report')
     with (out/'summary.csv').open('x',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
@@ -234,7 +253,7 @@ def report(folder,out,native):
                  'Canonical mode transports one unweighted top-k slot at a time and sums at the source in original slot order, retaining one BF16 cast after accumulation.')
     (out/'provenance.md').write_text(f'''# V3 dual-domain {mode} diagnostic
 
-Frozen {COUNT}×1024/1, 1024 Prover completely drained then 1024 BookCorpus, one server and continuous clock. This is a new dual-domain diagnostic. Flags `{config['flags']}`, pinned source hashes `{config['source_sha256']}`. {reduction} The modified numerical backend requires independent native and within-backend serial/output checks. Complete measured request rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw logs and operands stay private.
+Frozen {COUNT}×1024/1, 1024 Prover completely drained then 1024 BookCorpus, one server and continuous clock. This is a new dual-domain diagnostic. Flags `{config['flags']}`, pinned source hashes `{config['source_sha256']}`. {reduction} The modified numerical backend requires full native and within-backend serial and concurrent-output checks. Complete measured request rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw logs and operands stay private.
 ''')
 
 

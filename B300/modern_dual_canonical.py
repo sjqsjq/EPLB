@@ -12,10 +12,10 @@ import time
 
 if __package__:
     from . import modern,modern_pilot,models,run,client,engine,qwen_extended,qwen_extended_variant
-    from .v3_dual_canonical import probes, measured_agreement, measurement_fields, verify_reduction_logs
+    from .v3_dual_canonical import probes, measured_agreement, measurement_fields, verify_reduction_logs, native_agreement, request_p90
 else:
     import modern,modern_pilot,models,run,client,engine,qwen_extended,qwen_extended_variant
-    from v3_dual_canonical import probes, measured_agreement, measurement_fields, verify_reduction_logs
+    from v3_dual_canonical import probes, measured_agreement, measurement_fields, verify_reduction_logs, native_agreement, request_p90
 
 MODES=('native','audit','timed')
 COUNT=2048
@@ -75,8 +75,8 @@ def launch(args):
     if mode=='timed':
         previous=private/f'{mid}-dual-{reduction}-audit-01';gate(previous)
         native=private/f'{mid}-dual-canonical-native-01'
-        if probes(previous/'identity')!=probes(native/'identity') or probes(native/'identity') is None:
-            raise ValueError('Canonical/native serial disagreement; withhold timing')
+        if not native_agreement(previous/'identity',native/'identity'):
+            raise ValueError('Canonical/native serial or full-stream disagreement; withhold timing')
     command=modern_pilot.command(mid,model,args.port)
     config=dict(mode=mode,canonical=canonical,virtual_rank=args.virtual_rank,index=index,source_sha256=hashes,argv=command,
                 workload_sha256=info['workload_sha256'],end=end,client_sha256=run.sha(run.HERE/'client.py'))
@@ -129,6 +129,8 @@ def launch(args):
             if arm=='identity' and arm in failures:break
         if failures:raise RuntimeError('Modern diagnostic failed arms: '+str(failures))
         if canonical:gate(folder)
+        if mode=='timed' and not native_agreement(folder/'identity',native/'identity'):
+            raise ValueError('Timed canonical/native output mismatch; retain diagnostic observations')
 
 
 def report(folder,out,native):
@@ -144,7 +146,7 @@ def report(folder,out,native):
                 qwen_extended_variant.audit_bytes(folder/'aero',run.read(folder/'aero/audit.json')['commits'])
             paired=True
         except (FileNotFoundError,ValueError,TypeError):pass
-    native_exact = reference is not None and reference == internal
+    native_exact = native is not None and native_agreement(folder/'identity',native/'identity')
     rows=[]
     for arm in ('identity','repeat','aero'):
         path=folder/arm
@@ -159,7 +161,7 @@ def report(folder,out,native):
             serial_native_exact=serial is not None and serial == reference,
             own_serial_matches=sum(a==b for a,b in zip(serial[0],internal[0])) if serial and internal else '',
             commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_outcome=audit.get('migration_outcome'),
-            **measurement_fields(summary,mode,(path/'done.json').exists(),paired,native_exact)))
+            **measurement_fields(summary,mode,(path/'done.json').exists(),paired,native_exact,request_p90(path))))
     if not rows:raise ValueError('No diagnostic arms')
     from csv import DictWriter
     out.mkdir(parents=True,exist_ok=False)
@@ -169,7 +171,7 @@ def report(folder,out,native):
                if cfg.get('virtual_rank') else 'Canonical mode transports per-slot unweighted expert results and accumulates source-ordered FP32 with one BF16 final rounding.')
     (out/'provenance.md').write_text(f'''# Modern {folder.name} diagnostic
 
-Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Source hashes `{cfg['source_sha256']}`. {reduction} The modified numerical path is tested against its own Identity and earlier native same-input probes; actual byte and map audits required in diagnostic arm. Complete measured rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw requests, operands and logs stay private.
+Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Source hashes `{cfg['source_sha256']}`. {reduction} The modified numerical path is tested against its own Identity and earlier native same-input serial probes and all concurrent outputs; actual byte and map audits required in diagnostic arm. Complete measured rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw requests, operands and logs stay private.
 ''')
 
 
