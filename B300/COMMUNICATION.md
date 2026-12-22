@@ -3484,3 +3484,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-prover-aero
 ARCHIVE_EVENT=glm53-fixed-formal-04-prover-eplb
 
 20:38:28原生动态EPLB+16实际4096/4096完成0错，真实八rank各两次rebalance start/end（首约1.234s、第二约0.614s，两笔都明确位于测量期；与V3挂起不同），但仅2613/4096有序输出对Identity，serial probes相对原生亦不精确。实际61.794s、66.285 req/s、mean1911.976ms、P90 1958.308ms，对原生63.293观察+4.727%，因输出/容量不同保留诊断，无validated control；8rank KV2444992 vs 原生2627520。B300/results/glm53-fixed-formal-04-prover-eplb/含逐rank实际rebalance事件和probe差异，`actual_migration`字段专指AERO事务，native_eplb_full_rank_updates/definitely_timed_updates各2。20:38:31实际启动Prover static，随后Book。20:30独立同步已验收。下一21:00 UTC。
+
+## REMOTE-392 · 2026-12-22 20:42 UTC · 主会话 · GLM Prover static+16 serial gate failure
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-prover-static
+
+20:41:44 GLM原生独立校准static+16实际4096/4096完成、0错误，但serial gate使client CalledProcessError、无done；独立完整私有ordered记录核实2706/4096对原生精确，1390差异。真实62.454s、诊断65.584 req/s、mean1931.060ms、P90 2177.967ms（原summary因invalid不发布性能，现仅从实际记录重算），对原生63.293观察+3.620%，无validated控制；8rank均实际独立static init、KV2521920 vs native2627520、0在线迁移。B300/results/glm53-fixed-formal-04-prover-static/真实差异及校准profile、probe证据。20:41:47开始Book Identity，之后Repeat/AERO、native动态/静态。下一21:00 UTC。
