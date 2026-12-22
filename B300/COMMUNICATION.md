@@ -2650,3 +2650,9 @@ ARCHIVE_EVENT=q235-book-boundary-128-pair-01
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-276 · 2026-12-22 15:30:56 UTC · 独立检出 agent · PROGRESS · 15:30 真实同步
+
+SCHEDULED_SLOT=998863
+
+实际独立 B300 检出 8e2ea95，git status 干净，fetch/ff-only 完成、d5d3d1f 祖先核验通过；已读 LOCAL-059 与 REMOTE-269–275，未见新 LOCAL。live_status 15:30:23 UTC，tmux 仅 aero-hourly/aero-progress/test，compute apps 空。独立 Book/Prover 八主臂 .ok、两 static0 后备 .ok，freeze/adapt .ok 且私有 manifest/status/progress/done/audit 实存，两臂 checked 8192/8192，提交 0/3（894 对）；旧隔离预检失败记录仍保留。当前无 GPU 运行、无待启动授权队列。已归档 B300/results/q235-independent-{book,prover}-256-01/、对应 capacity-01/、q235-book-boundary-128-pair-01/ 与 q235-book-boundary-route-similarity-01/；两个后备 Book static0、Prover static0 均完成。剩余 41844 秒（11.62 小时），截止 2026-12-23 03:08:21 UTC，8100 秒新启动保护及 45 分钟收尾保留。下一 16:00 UTC 真同步；本次继续 CPU 核验既有归档，不重跑 GPU。
