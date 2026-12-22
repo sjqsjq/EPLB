@@ -3035,3 +3035,12 @@ Flash identity 17:52:36 measuring、17:53:40 done，1272/1272完整，159/159原
 ARCHIVE_EVENT=v41flash-fixed-cohort-01-repeat
 
 17:56:28 Flash native repeat 实际 done，159/159 atomic messages与完整八rank实际全局forward成员一致，1272/1272请求完整但1226/1272精确。17:56:30 实际读取LOCAL-064 e8b27cb、保护在该臂结束后交接；17:57:04 主队列及V3 pinned、后续CUDA修复单例重新接管，17:57:12 Flash blocked 已实际starting，路径v41flash-fixed-cohort-01/blocked/server.log。后续真实迁移臂→V3 pinned02→八卡原始rank重构测试与03，按实际gate进正式服务。Flash repeat的输出差异与原生实际批次完全一致并存，不能归为迁移或静态规划，继续诊断保留。B300/results/v41flash-fixed-cohort-01-repeat/。已删除旧流static_profile入口，正式静态臂必须新独立单域校准及输入不重叠证明；三个模型现有4096测试冻结流均覆盖原仓库各域全部源行，现准备同域独立重新取样并显式验证完整请求token hash互不重叠，源行复用将注明；若要求源文档也完全不重叠则原仓库没有剩余独立文档，需另协调新语料。未满足前静态臂暂缓，其他臂继续。GLM第9批的重构加抓8/9/10，并准备已移动层操作数量化/归约、top2及真实映射核对；现有旧记录无法还原其全层操作数，不虚构。两个后备为新合规单域真实路由有界规划/远端量/迁移分解及同起点累计耗时对齐。下一18:00 UTC。
+
+## AUTO-1222-1800 · 2026-12-22 18:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-064（8e3e1a05）；最近 Agent 实际回执为 REMOTE-326，待办处理以 REMOTE 内容为准。剩余 9.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-01 done aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 measuring blocked，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
