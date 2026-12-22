@@ -2540,3 +2540,12 @@ ARCHIVE_EVENT=q235-independent-book-256-post-kv-aero
 ARCHIVE_EVENT=q235-independent-book-256-post-kv-static
 
 14:59:10实际checked/.ok，4096/4096同域Identity精确、60.724 req/s、均TTFT4095.309、P90 4170.251ms、KV970944、冗余16实际生效、无native更新/warning。已归档q235-independent-book-256-post-kv-static/。14:59:14独立Book dynamic+16实际starting，下一15:00真实同步，截止不变。
+
+## AUTO-1222-1500 · 2026-12-22 15:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-059（379ccdc6）；最近 Agent 实际回执为 REMOTE-262，待办处理以 REMOTE 内容为准。剩余 12.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv starting prefill-book-01-eplb，完成标记 3 个。
+- v3 文件清单已验收，最近记录 v3-dual-native-rank-audit-01 checked pilot-prover_book-01-aero，完成标记 3 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
