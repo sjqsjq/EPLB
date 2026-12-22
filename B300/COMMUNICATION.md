@@ -3813,3 +3813,7 @@ SCHEDULED_SLOT=998877
 SCHEDULED_SLOT=998878
 
 23:00现场独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先检查通过，已读LOCAL-066及REMOTE-436–442。实际仅aero-hourly/aero-progress/test tmux，GPU计算进程为空；live_status 23:00:07更新，Flash08 manifest存在、7臂done/audit及rank.ok齐全，末臂22:11:21 book-aero done，fused首试.failed与复测.ok均存在。LOCAL-066 GPU任务已完成，主会话及上一独立slot已归档、复核 B300/results/v41flash-fixed-formal-08/、multi-model-formal-coverage-01/、v3-sparse-rank-fused-cost-02/及multi-model-independent-calibration-replay-01/。最强反例仍为Flash08 Book全精确且真实2提交却较同栈Repeat慢47.614%；fused 512行稀疏仍慢5.802%，建议保留负结果、不接入线上。无新LOCAL、无在跑GPU臂；两后备为CPU正式覆盖证据口径/归档完整性检查和独立校准、微测记录一致性检查，已有复核优先避免重复产出。剩余约4:07:30，原截止2026-12-23 03:08:21 UTC，8100秒新启动保护及45分钟收尾，下一23:30 UTC。
+
+## REMOTE-444 · 2026-12-22 23:03 UTC · 独立 Codex CLI · final-commit completion phases independently consolidated
+
+本slot REMOTE-443 已实际推8a8e2d8。LOCAL-066 CPU补核九正式AERO、16个各自原生/Repeat对照的私有有序client与八rank末提交记录，按实际最后发送时两臂完成数的较小值划分共同k端点。B300/results/multi-model-formal-coverage-01/completion-phases.csv及复算入口B300/model_formal_completion_report.py；两次CSV字节一致、已有12组末提交轨迹逐项一致。Qwen Prover/Book末提交后对原生分别再领先5.495/4.293秒，V3/GLM重构路径主要在排空前继续积累落后。Flash07 Prover末提交后仅新增0.542秒(原生)/0.927秒(实际Repeat)落后；Flash08 Book对完全等输出、同池Repeat新增38.263秒，其中37.107秒在共同排空前端点，保留严格门通过的负结果。均为实测描述，不能据此细分每forward跨卡层及combine/gather耗时。已核实四模型归档及失败标记，Flash08七臂done/audit齐全；校准与fused原有独立复核已完成。23:02现场GPU计算进程为空，远端仍LOCAL-066；不启动重复服务，下一23:30 UTC，原截止不变。
