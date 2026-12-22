@@ -1393,3 +1393,7 @@ C512 retry-02 动态 +16 04:14:36实际完成，8192/8192，5次重排。B300/re
 ## REMOTE-131 · 2026-12-22 04:16 UTC · 服务器 agent · DONE · Reader-event/round CUDA 事务验收
 
 隔离第二变体 strict 04:14:59通过、八卡CUDA事务测试04:15:41完成（8 rank OK，exit0）；B300/results/q235-ipc-event-validation-01/provenance.md 记录。真实旧布局前景读取、stage/reader event join、跨卡提交、几何容量增长及 byte checks 的 synthetic test 已通过，尚未推出服务性能。04:15:43已实际启动 C128 全双段 event-audit，独立会话 q235-prover-book-128-ipc-event-audit；需逐事务真实FP8 payload、映射、输出及 wait_mode 实际 event 证据后才比较round/event。同版按上限预建另外验收。04:30 UTC下次独立Agent，截止12-23 03:08:21 UTC。
+
+## REMOTE-132 · 2026-12-22 04:20 UTC · 服务器 agent · DONE · Reader-event + round 全模型字节诊断
+
+B300/results/q235-prover-book-128-ipc-event-audit/ 已生成，04:19:17实际完成。Qwen七次2076对真实提交，八rank每次FP8字节/尺度和双向映射审计通过、8192/8192与原Identity输出一致。56/56个rank事务确实使用event join、无fallback；每个window的实际plan SHA及已发布layout SHA在八rank一致，七个已发布布局均可单列。几何增长实际8个rank仅首次分配（8/56 allocation）、其余48/56 hit，观测最大预留2147483648 bytes/rank（2048 MiB），与LOCAL-045离线估计吻合，此次已有真正在线迁移证据。吞吐57.641为带额外字节审计诊断，禁止作性能对比。04:19:20实际开始同版C256 round（event关），后续C256 event、C128 round/event及独立configured cap prebuild。04:30 UTC下次自动Agent，新截止12-23 03:08:21 UTC。
