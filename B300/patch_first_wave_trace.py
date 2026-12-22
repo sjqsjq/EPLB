@@ -109,8 +109,59 @@ def patch(code, package):
     anchor='        self._clear_loads()\n'
     window=replace_once(window,anchor,'        phase("search")\n'+anchor)
     text=text[:begin]+window+text[end:]
+    begin=text.index('    def on_forward_pass_end(')
+    end=text.index('    def _evaluate_aero_window(',begin)
+    forward=text[begin:end]
+    anchor='        if not self._forward_started:\n'
+    forward=replace_once(forward,anchor,'''        trace_end = os.getenv("AERO_WINDOW_PHASE_TRACE") == "1" and self.window_count < 2
+        if trace_end:
+            forward_end_entry = time.perf_counter_ns()
+'''+anchor)
+    anchor='        self._finish_route_sample()\n'
+    forward=replace_once(forward,anchor,'''        if trace_end:
+            finish_begin = time.perf_counter_ns()
+            chunk_before = self._padding_work._count
+            sample_sealed = self._seal_sample
+'''+anchor+'''        if trace_end:
+            logger.info("[AERO-FORWARD-END] window=%d forward=%d entry_ns=%d begin_ns=%d end_ns=%d chunk_before=%d chunk_after=%d sealed=%d",
+                        self.window_count+1,self._forward_id+1,forward_end_entry,finish_begin,time.perf_counter_ns(),
+                        chunk_before,self._padding_work._count,int(sample_sealed))
+''')
+    text=text[:begin]+forward+text[end:]
     compile(text,str(controller),'exec'); controller.write_text(text)
-    for file in (swap, controller):
+    padding=source/'padding_work.py';text=padding.read_text()
+    text=replace_once(text,'import math\n','import math\nimport logging\nimport os\nimport time\n')
+    begin=text.index('    def _reduce_chunk(');end=text.index('    def flush_counts(',begin)
+    chunk=text[begin:end]
+    anchor='        message = self._buffer[:self._count]\n'
+    chunk=replace_once(chunk,anchor,'''        trace_chunk = os.getenv("AERO_WINDOW_PHASE_TRACE") == "1" and getattr(self,"_trace_chunks",0) < 2
+        if trace_chunk:
+            self._trace_chunks = getattr(self,"_trace_chunks",0)+1
+            chunk_begin = time.perf_counter_ns()
+            count = self._count
+            collective_begin = collective_end = 0
+            backend,group_kind,members = "none","none",[]
+'''+anchor)
+    anchor='            dist.all_reduce(message, group=self._group)\n'
+    chunk=replace_once(chunk,anchor,'''            if trace_chunk:
+                group = self._group if self._group is not None else dist.group.WORLD
+                backend = dist.get_backend(group)
+                group_kind = "world" if group is dist.group.WORLD else "custom"
+                members = dist.get_process_group_ranks(group)
+                collective_begin = time.perf_counter_ns()
+'''+anchor+'''            if trace_chunk:
+                collective_end = time.perf_counter_ns()
+''')
+    anchor='        self._count = 0\n'
+    chunk=replace_once(chunk,anchor,anchor+'''        if trace_chunk:
+            logging.getLogger(__name__).info(
+                "[AERO-ROUTE-CHUNK] chunk=%d count=%d elements=%d begin_ns=%d end_ns=%d collective_begin_ns=%d collective_end_ns=%d backend=%s group=%s members=%s",
+                self._trace_chunks,count,message.numel(),chunk_begin,time.perf_counter_ns(),collective_begin,collective_end,
+                backend,group_kind,",".join(map(str,members)) or "-")
+''')
+    text=text[:begin]+chunk+text[end:]
+    compile(text,str(padding),'exec');padding.write_text(text)
+    for file in (swap, controller, padding):
         shutil.copyfile(file,package/'srt/managers/pb_oeplb'/file.name)
 
     client=code/'B300/client.py'; text=client.read_text()

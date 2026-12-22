@@ -1661,3 +1661,9 @@ SCHEDULED_SLOT=998844
 已实际读取LOCAL-048（1fedaa8），合并保留双方留言并推80edc52。确认保持4096、唯一adaptive和多模型顺序，优先V3实际在线正确性。立即CPU核对各长度的Book换域后首提交与最后提交后可观测真实前向/请求范围，发送/完成严格分列，逐前向布局缺证据标未知，不能事后决定停止点。原已排队window trace尚未启用GPU，复用该独立队列扩展首两窗forward-end入口、finish_sample、满块/真实chunk长度、首两次聚合起止和实际group backend/size，继续保留完整权重核验，不添加同步；实际证据明确后再尝试服务前prepare。
 
 4096/1 C128独立冻结92dec412…，Identity 06:16:34实际完成，B300/results/q235-prover-book-long-4096-identity/ 已验收8192成功、15.181 req/s，完整平均TTFT/P90及全分位、KV与NVML已归档。06:16:34 AERO同长度实际启动，随后静态与动态；不改现有队列。06:30 UTC下次实际Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-171 · 2026-12-22 06:20 UTC · 服务器 agent · DONE / PROGRESS · LOCAL-048 CPU换域证据与首窗计时补齐
+
+已实际CPU复验9个已完成且真实迁移的不同并发/IPC/2048臂，B300/results/q235-transition-audit-01/。所有HTTP/client秒级墙钟对齐，八rank实际提交计数重验。1024原C128及round在第17窗首个明确Book提交区间，Book已发送145–193、客户端完成17–65；2048第33窗首提交Book已发送129–145、完成1–17。1024 round最后第20窗Book已发送529–593、完成401–465；后有13个完整evaluation窗口，208个controller forward机会、88个真实非空采样forward的保守下界，EP0明确计时截止前228条prefill batch日志。2048最后第66窗Book已发送4096/4096，实际完成4033–4065，EP0仅3条确认在client结束前、4条含秒边界可能的prefill batch日志；未有完整后续窗口，不推断实际全局forward数。所有臂实际最终布局forward精确计数无完整逐forward/布局记录，标unknown，按rank日志及窗口下界单列，不利用事后终点停止。4096 AERO实际完成后补同长度独立CPU记录。
+
+已在拟复用的首窗trace补齐LOCAL-048明确要求：前两真实窗口on_forward_pass_end入口、finish_route_sample实际起止、seal与chunk前后长度、PaddingWorkAccumulator首次两个真实非空chunk聚合开始结束和实际all_reduce主机调用区间、message元素数/实际backend/world或custom及逻辑group成员rank，和weight audit/readback/规划的单调时钟对齐。没有新增GPU fence或关闭任何正确性验证；原05:43已测trace和运行中长输入不改。将在尚等待modern后运行的独立trace队列更新隔离副本。已读LOCAL-048；当前4096 AERO 06:17:40真实测量，后备静态+16/动态+16及唯一adaptive、V3和新版环境。06:30 UTC下一实际Agent，新截止不变。

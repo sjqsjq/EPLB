@@ -1,0 +1,5 @@
+# Two-domain transition evidence
+
+Actual eight-rank service and per-request output records are checked. The first definite BookCorpus commit has a server second interval entirely after the first Book submission; a boundary-straddling possible commit, if present, is separately listed. Counts are lower and upper bounds at the server second interval endpoints. Sent and client-completed counts are distinct, with both total and Book-only progress. They do not establish GPU scheduling order or service-side completion time.
+
+After the last commit, later complete controller windows wholly within measurement provide lower bounds on controller forward opportunities and nonempty sampled forwards. The first post-publication evaluation is excluded because its window may contain an old-layout forward. Per-rank prefill-batch log counts after its own last commit are separately observable. They are not summed across DP ranks, and omit other forward kinds. Logs lack exact global forward/placement identifiers, so the exact number of forwards using the final layout is unknown. No run is truncated or adjusted using the eventual endpoint.

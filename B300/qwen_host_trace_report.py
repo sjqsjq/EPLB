@@ -13,6 +13,8 @@ CLOCK = re.compile(r'\[AERO-HOST-CLOCK\] perf_ns=(\d+) wall_ns=(\d+)')
 SCHED = re.compile(r'\[AERO-SCHED-TRACE\] op=(\w+) forward=(\d+) begin_ns=(\d+) end_ns=(\d+) queue=(\d+) idle_calls=(\d+)')
 MIGRATE = re.compile(r'\[AERO-MIGRATION-TRACE\] op=(\w+) begin_ns=(\d+) end_ns=(\d+)')
 WINDOW = re.compile(r'\[AERO-WINDOW-TRACE\] window=(\d+) op=(\w+) begin_ns=(\d+) end_ns=(\d+)')
+FINISH = re.compile(r'\[AERO-FORWARD-END\] window=(\d+) forward=(\d+) entry_ns=(\d+) begin_ns=(\d+) end_ns=(\d+) chunk_before=(\d+) chunk_after=(\d+) sealed=(\d+)')
+CHUNK = re.compile(r'\[AERO-ROUTE-CHUNK\] chunk=(\d+) count=(\d+) elements=(\d+) begin_ns=(\d+) end_ns=(\d+) collective_begin_ns=(\d+) collective_end_ns=(\d+) backend=(\w+) group=(\w+) members=([\d,-]+)')
 
 
 def report(folder,out):
@@ -28,7 +30,9 @@ def report(folder,out):
     boundary = max(e[1] for e in events[:768])*1000
     completions = sorted(e[1]*1000 for e in events if e[1]*1000 <= boundary)
     gap,lo,hi = max((b-a,a,b) for a,b in zip(completions,completions[1:]))
-    rows, clocks = [], {}
+    rows, clocks, finishes, chunks = [], {}, [], []
+    def relative(value):
+        return (int(value)-origin)/1e6
     with (path/'server.log').open(errors='replace') as log:
         for line in log:
             rank = pb.engine._RANK.search(line)
@@ -38,6 +42,20 @@ def report(folder,out):
             if m := CLOCK.search(line):
                 pb.check(rank not in clocks,'Duplicate host clock anchor')
                 clocks[rank] = int(m[2])-int(m[1])-wall_offset
+                continue
+            if m := FINISH.search(line):
+                window,forward,entry,begin,end,before,after,sealed=m.groups()
+                finishes.append(dict(rank=rank,window=window,forward=forward,entry_ms=relative(entry),
+                    begin_ms=relative(begin),end_ms=relative(end),duration_ms=relative(end)-relative(begin),
+                    chunk_before=before,chunk_after=after,sealed=sealed))
+                continue
+            if m := CHUNK.search(line):
+                chunk,count,elements,begin,end,collective_begin,collective_end,backend,group,members=m.groups()
+                chunks.append(dict(rank=rank,chunk=chunk,count=count,elements=elements,begin_ms=relative(begin),
+                    end_ms=relative(end),duration_ms=relative(end)-relative(begin),backend=backend,group=group,members=members,
+                    collective_start_ms=relative(collective_begin) if int(collective_begin) else None,
+                    collective_end_ms=relative(collective_end) if int(collective_end) else None,
+                    collective_host_ms=(int(collective_end)-int(collective_begin))/1e6 if int(collective_begin) else None))
                 continue
             if m := SCHED.search(line):
                 op,forward,begin,end,queue,idle = m.groups(); window=None
@@ -63,6 +81,8 @@ def report(folder,out):
         if config['flags'].get('AERO_WINDOW_PHASE_TRACE')=='1':
             for op in ('route_flush','metadata_readback','logical_readback','headroom_policy','search','clear_counts'):
                 pb.check(len(groups[(rank,'window_'+op)])==2,'Missing first two window phase intervals')
+            pb.check({r['window'] for r in finishes if r['rank']==rank}=={'1','2'},'Missing forward-end sample traces')
+            pb.check([r['chunk'] for r in chunks if r['rank']==rank]==['1','2'],'Missing first two actual aggregate chunks')
     rank_rows=[]
     for (rank,op), records in groups.items():
         first = [r for r in records if r['start_ms']<=boundary and r['end_ms']>=0]
@@ -87,6 +107,10 @@ def report(folder,out):
     window_rows=[r for r in rows if r['window'] is not None]
     if window_rows:
         pb.save(out/'window_phases.csv',list(window_rows[0]),window_rows)
+    if finishes:
+        pb.save(out/'finish_samples.csv',list(finishes[0]),finishes)
+    if chunks:
+        pb.save(out/'route_chunks.csv',list(chunks[0]),chunks)
     pb.save(out/'rank_summary.csv',list(rank_rows[0]),rank_rows)
     if forward_gaps:
         pb.save(out/'forward_gaps.csv',list(forward_gaps[0]),forward_gaps)
