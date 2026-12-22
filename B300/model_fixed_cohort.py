@@ -5,6 +5,7 @@ import csv
 import fcntl
 import json
 import os
+import math
 from pathlib import Path
 import shutil
 import signal
@@ -18,7 +19,7 @@ import dual_output_agreement_audit as agreement
 import engine
 import modern
 import modern_pilot
-import models
+from v3_dual_canonical import probes
 import run
 from workload import digest
 
@@ -241,6 +242,114 @@ def report(folder, out):
     return rows
 
 
+def diagnostic_gate(folder, rows, config):
+    if len(rows) != len(ARMS):
+        return False
+    expected = len(config['cohorts'])*8
+    if any(not r['complete'] or r['outputs'] != expected or r['matching_identity'] != expected
+           or r['identical_rank_cohort_membership'] != r['observed_rank_cohort_membership']
+           or r['observed_rank_cohort_membership'] != len(config['cohorts'])*8 for r in rows):
+        return False
+    if any(r['commits'] for r in rows[:-1]) or not rows[-1]['commits']:
+        return False
+    # Every rank must have matching real issue/commit sequences and matching byte/map audits.
+    log = (folder/'aero/server.log').read_text(errors='replace')
+    for rank in range(8):
+        lines = [line for line in log.splitlines() if (m:=engine._RANK.search(line)) and int(m[1])==rank]
+        issued = [int(m[2]) for line in lines if (m:=engine._ISSUE.search(line))]
+        committed = [int(m[1]) for line in lines if (m:=engine._COMMIT.search(line))]
+        if (not issued or issued != committed or sum('IPC byte audit passed' in line for line in lines)!=len(committed)
+                or sum('published mapping audit passed' in line for line in lines)!=len(committed)):
+            return False
+    return True
+
+
+def prepare_formal(root, private, mid):
+    folder = private/f'{mid}-fixed-formal-input-01';folder.mkdir(exist_ok=True)
+    for domain in ('prover','book'):
+        path=folder/f'{domain}-4096-1024-1.jsonl'; checksum=path.with_suffix('.sha256')
+        if not path.exists():
+            with path.with_suffix('.metadata.json').open('w') as log:
+                subprocess.run([sys.executable,str(run.HERE/'workload.py'),'--model',str((root/'models'/mid).resolve()),
+                                '--scenario',domain,'--count','4096','--input-len','1024','--output-len','1','--out',str(path)],
+                               stdout=log,check=True,timeout=600)
+            checksum.write_text(run.sha(path))
+        if not checksum.exists() or checksum.read_text().strip()!=run.sha(path):
+            raise ValueError('Frozen official input checksum mismatch')
+        client.prepare(path)
+    return folder
+
+
+def formal_arm(args, folder, domain, arm, stream, end):
+    dest=folder/f'{domain}-{arm}';dest.mkdir()
+    private=(args.root/'private').resolve()
+    runtime=private/'v3-native-gather-runtime/python' if args.model=='v3' else args.root/'runtime/modern-aero'
+    model,cmd,flags=server_args(args.root,args.model,arm,args.port,False,runtime)
+    if args.model!='v3' and arm=='eplb':
+        cmd += ['--enable-eplb','--ep-num-redundant-experts','16','--eplb-rebalance-num-iterations','100',
+                '--expert-distribution-recorder-buffer-size','32']
+    run.write(dest/'launch.json',dict(argv=cmd,flags=flags,workload_sha256=client.prepare(stream)[1]['workload_sha256']))
+    run.event(folder,'starting',trial=f'{domain}-{arm}')
+    url=f'http://127.0.0.1:{args.port}'
+    with (dest/'server.log').open('wb') as log:
+        proc=subprocess.Popen(cmd,env=dict(os.environ,**flags),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+        try:
+            limit=min(end-2700,time.time()+600)
+            if args.model=='v3':run.ready(proc,url,model,dest/'server.log',limit)
+            else:modern.ready(proc,url,model,limit,dest/'server.log')
+            run.event(folder,'measuring',trial=f'{domain}-{arm}')
+            cmd=[sys.executable,str(run.HERE/'client.py'),'--requests',str(stream),'--url',url,
+                 '--concurrency','128','--probes','4','--out',str(dest)]
+            if arm!='identity':cmd+=['--reference',str(folder/f'{domain}-identity')]
+            with (dest/'client.log').open('w') as fp:
+                subprocess.run(cmd,stdout=fp,stderr=subprocess.STDOUT,check=True,timeout=min(1200,end-2700-time.time()))
+        finally:
+            run.stop(proc)
+            run.write(dest/'audit.json',engine.audit(dest/'server.log',arm))
+    run.write(dest/'done.json',dict(completed=True))
+    run.event(folder,'done',trial=f'{domain}-{arm}')
+
+
+def formal_report(folder):
+    rows=[]
+    for domain in ('prover','book'):
+        for arm in ('identity','aero','eplb'):
+            path=folder/f'{domain}-{arm}'
+            if not path.exists():continue
+            summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {}
+            audit=run.read(path/'audit.json') if (path/'audit.json').exists() else {}
+            completed=(path/'done.json').exists() and summary.get('valid') and summary.get('completed')==4096
+            exact=bool(completed and (arm=='identity' or (summary.get('reference_match_rate')==1 and probes(path)==probes(folder/f'{domain}-identity') and probes(path) is not None)))
+            migration=bool(audit.get('commits',0)>0 and audit.get('issued_pairs')==audit.get('committed_pairs') and not audit.get('staging_skips'))
+            paired=exact and (arm!='aero' or migration)
+            requests=sorted(r['ttft_ms'] for r in map(json.loads,(path/'requests.jsonl').open()) if 'error' not in r) if completed else []
+            rows.append(dict(domain=domain,arm=arm,completed=summary.get('completed'),exact=exact,actual_migration=migration,
+                             observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),
+                             observed_p90_ttft_ms=requests[math.ceil(.9*len(requests))-1] if requests else '',
+                             validated_requests_per_s=summary.get('requests_per_s') if paired else '',
+                             commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),eplb_updates=audit.get('eplb_updates')))
+    write_csv(folder/'formal-summary.csv',rows)
+
+
+def formal(args, folder, private, end):
+    streams=prepare_formal(args.root,private,args.model)
+    for domain in ('prover','book'):
+        for arm in ('identity','aero','eplb'):
+            if end-time.time()<8100:return
+            try:
+                formal_arm(args,folder,domain,arm,streams/f'{domain}-4096-1024-1.jsonl',end)
+            except Exception as exc:
+                run.event(folder,'failed',trial=f'{domain}-{arm}',error=type(exc).__name__)
+                print(domain,arm,type(exc).__name__,str(exc),flush=True)
+                if arm=='identity':break
+            finally:
+                formal_report(folder)
+
+
+def alarm_timeout(*_):
+    raise TimeoutError("Fixed-cohort arm time limit")
+
+
 def execute(args):
     private=(args.root/'private').resolve(); end=run.deadline(args.until)
     folder=private/f'{args.model}-fixed-cohort-01'
@@ -254,20 +363,29 @@ def execute(args):
             if end-time.time()<8100:
                 break
             try:
+                signal.signal(signal.SIGALRM,alarm_timeout)
+                signal.alarm(600)
                 one_arm(args,folder,runtime,arm,config,stream,end)
             except Exception as exc:
                 run.event(folder,'failed',trial=arm,error=type(exc).__name__)
                 print(arm,type(exc).__name__,str(exc),flush=True)
                 if arm=='identity':
                     break
-    report(folder,folder/'report')
+            finally:
+                signal.alarm(0)
+        rows=report(folder,folder/'report')
+        passed=diagnostic_gate(folder,rows,config)
+        run.write(folder/'gate.json',dict(passed=passed))
+        if passed:
+            formal(args,folder,private,end)
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report'))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
     parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path)
     args=parser.parse_args();os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
     elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-01',args.out)
+    elif args.action=='prepare-formal':prepare_formal(args.root,(args.root/'private').resolve(),args.model)
     else:execute(args)
