@@ -1,0 +1,91 @@
+diff --git a/OEPLB/src/config.py b/OEPLB/src/config.py
+index 29e6fb5..9564703 100644
+--- a/OEPLB/src/config.py
++++ b/OEPLB/src/config.py
+@@ -113,6 +113,7 @@ class PBOEPLBConfig:
+     # Explicitly opt in to a single B300 control. The entire config is
+     # compared across EP workers before collecting routes or moving weights.
+     experiment_variant: str = ""
++    raw_planner: bool = False
+ 
+     def __post_init__(self):
+         if self.experiment_variant:
+@@ -122,6 +123,8 @@ class PBOEPLBConfig:
+                 raise ValueError("Unknown AERO_EXPERIMENT_VARIANT or AERO disabled")
+             self.regular_window = windows[self.experiment_variant]
+         if not self.enable_aero:
++            if self.raw_planner:
++                raise ValueError("Raw planner control requires AERO")
+             return
+         if self.experiment_variant == "all16":
+             self.always_record = True
+@@ -142,6 +145,7 @@ class PBOEPLBConfig:
+             enabled=getattr(server_args, 'enable_pb_oeplb', False),
+             enable_aero=getattr(server_args, 'enable_aero', False),
+             experiment_variant=os.environ.get('AERO_EXPERIMENT_VARIANT', ''),
++            raw_planner=os.environ.get('AERO_RAW_PLANNER') == '1',
+             regular_window=int(os.environ.get('AERO_REGULAR_WINDOW', 16)),
+             recovery_window=int(os.environ.get('AERO_RECOVERY_WINDOW', 8)),
+             padding_mode=(getattr(server_args, "pb_oeplb_padding_mode", None)
+diff --git a/OEPLB/src/controller.py b/OEPLB/src/controller.py
+index 2ab6cd3..c5d88a7 100644
+--- a/OEPLB/src/controller.py
++++ b/OEPLB/src/controller.py
+@@ -149,6 +149,9 @@ class PBOEPLBController:
+             self._padded_load = torch.zeros_like(self.load)
+         logger.info("[PB-OEPLB] planner work metric: %s (mode=%s, alignment=%s)",
+                     source, cfg.padding_mode, tile_size)
++        if cfg.enable_aero:
++            logger.info("[AERO-PLANNER-CONTROL] metric=%s collection=padded threshold_block=%s",
++                        "raw" if cfg.raw_planner else "padded", 1 if cfg.raw_planner else tile_size)
+         if cfg.async_migration:
+             args = model_runner.server_args
+             # These modes can change expert ownership, split one forward across
+@@ -572,7 +575,12 @@ class PBOEPLBController:
+         mapping = self._meta.physical_to_logical_map_cpu.numpy()
+         logical = raw.new_empty(raw.shape, device='cpu')
+         logical.scatter_(1, self._meta.physical_to_logical_map_cpu.long(), raw.cpu())
+-        work = padded.cpu().numpy()
++        # Keep the actual raw/padded recorder and window boundaries identical.
++        # The control only chooses the workload metric and its unit for planning.
++        raw_planner = getattr(self.cfg, "raw_planner", False) is True
++        work = (raw if raw_planner else padded).cpu().numpy()
++        if raw_planner:
++            blocks = 1
+         if getattr(self, "_deepseek_v3", False) and samples:
+             totals = logical.sum(dim=1)
+             if (totals[:3].any() or work[:3].any() or totals[3] <= 0
+diff --git a/OEPLB/tests/test_padding_integration.py b/OEPLB/tests/test_padding_integration.py
+index 2bf30e1..0f7282c 100644
+--- a/OEPLB/tests/test_padding_integration.py
++++ b/OEPLB/tests/test_padding_integration.py
+@@ -178,6 +178,29 @@ class PaddingIntegrationTest(unittest.TestCase):
+             torch.multiprocessing.spawn(exercise_distributed_planner,
+                                         args=((Path(tmp) / "rendezvous").as_uri(),), nprocs=2)
+ 
++    def test_aero_raw_metric_preserves_padded_window_collection(self):
++        with self.assertRaisesRegex(ValueError, 'requires AERO'):
++            PBOEPLBConfig(raw_planner=True)
++        raw=torch.tensor([[5,1,0,0]])
++        padded=torch.tensor([[8,4,0,0]])
++        for enabled,expected,block in ((False,padded,4),(True,raw,1)):
++            ctrl=object.__new__(PBOEPLBController)
++            ctrl.cfg=PBOEPLBConfig(enable_aero=True,raw_planner=enabled)
++            ctrl.window_count=0;ctrl.ep_size=2;ctrl._rank=1
++            ctrl._meta=SimpleNamespace(physical_to_logical_map_cpu=torch.arange(4)[None,:])
++            ctrl._load_snapshot=lambda:(raw,padded)
++            ctrl._padding_work=SimpleNamespace(take_window_metadata=lambda:(1,4))
++            ctrl._aero=SimpleNamespace(evaluate=Mock(return_value=SimpleNamespace(should_plan=True)),sample_interval=1)
++            ctrl.async_executor=SimpleNamespace(busy=False)
++            ctrl._clear_loads=Mock()
++            stats=SimpleNamespace(normalized=0.5,eligible=torch.tensor([True]))
++            with patch('src.controller.compute_headroom',return_value=stats) as headroom,                     patch('src.controller.build_swap_plan',return_value=None) as planner:
++                ctrl._evaluate_aero_window()
++            self.assertEqual(headroom.call_args.args[0].tolist(),expected.tolist())
++            self.assertEqual(headroom.call_args.args[2],block)
++            self.assertEqual(planner.call_args.args[0].tolist(),expected.tolist())
++            self.assertEqual(planner.call_args.args[3],block)
++
+     def test_mixed_prefill_prefix_and_dynamic_tiles(self):
+         ctrl = make_controller(0, 1, "dynamic")
+         self.assertTrue(run_forward(ctrl, "mixed", [0, 0, -1, 5, 5, 5], valid=5,

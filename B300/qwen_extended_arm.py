@@ -10,13 +10,13 @@ else:
     import export, qwen_prover_book_capacity as capacity, qwen_prover_book_report as pb
 
 
-def report(folder, out, method, concurrency, *, identity_folder=None, early_cohorts=False):
+def report(folder, out, method, concurrency, *, identity_folder=None, early_cohorts=False, verify=pb.verify_service):
     path = folder / 'runs' / f'prefill-prover_book-01-{method}'
     identity_path = (identity_folder or folder) / 'runs' / 'prefill-prover_book-01-identity'
     result = export.read_run(path / 'done.json')
     row = result[0]
     pb.check(row['method'] == method, 'Method and directory disagree')
-    pb.verify_service(path, row, concurrency=concurrency)
+    verify(path, row, concurrency=concurrency)
     events = pb.timings(path, row)
     identity = export.read_run(identity_path / 'done.json')
     pb.verify_service(identity_path, identity[0], concurrency=concurrency)
@@ -44,11 +44,11 @@ def report(folder, out, method, concurrency, *, identity_folder=None, early_coho
             matching_requests=sum(a==b for a,b in zip(result[1][start:end],identity[1][start:end]))))
     kv, ranks, error = None, [], None
     try:
-        kv,ranks=capacity.read_arm(path,method,concurrency=concurrency)
+        kv,ranks=capacity.read_arm(path,method,concurrency=concurrency,verify=verify)
     except ValueError as exc:
         error=str(exc)
     windows=list(dict(zip(export.WINDOW_FIELDS,w)) for w in export.window_rows(path,row))
-    trace=pb.timeline(path,events,row) if method=='aero' else []
+    trace=pb.timeline(path,events,row) if row['commits'] else []
     out.mkdir(parents=True,exist_ok=False)
     pb.save(out/'summary.csv',export.SUMMARY+('drain_gap_ms',),[row])
     pb.save(out/'segments.csv',list(segments[0]),segments)

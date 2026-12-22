@@ -17,10 +17,10 @@ SCHED = re.compile(r"max_total_num_tokens=(\d+), chunked_prefill_size=(\d+), max
 PRESSURE = re.compile(r"Prefill batch, .*?token usage: ([0-9.]+), #running-req: (\d+), #queue-req: (\d+)")
 
 
-def read_arm(path, method, *, concurrency=128):
+def read_arm(path, method, *, concurrency=128, verify=pb.verify_service):
     row, _, _ = export.read_run(path/"done.json")
     pb.check(row["method"] == method, "Method differs from the directory")
-    pb.verify_service(path,row,concurrency=concurrency)
+    verify(path,row,concurrency=concurrency)
     events=pb.timings(path,row)
     meta=run.read(path/"summary.json")
     start=meta["start_unix_ns"]/1e9
