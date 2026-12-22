@@ -81,6 +81,7 @@ def report(root,mid,session,domain,arm,out):
              actual_commits=audit.get('commits'),actual_pairs=audit.get('committed_pairs'),actual_stage_commit_host_ms=audit.get('host_ms'),
              native_eplb_updates=audit.get('eplb_updates'),generic_warnings='; '.join(audit.get('warnings',[])))
     out.mkdir(parents=True,exist_ok=True);write_csv(out/'summary.csv',[row]);write_csv(out/'rank-evidence.csv',ranks)
+    if (path/'recovery.json').exists():run.write(out/'recovery.json',run.read(path/'recovery.json'))
     run.write(out/'manifest.json',meta)
     if (path/'static-profile.json').exists():run.write(out/'static-profile.json',run.read(path/'static-profile.json'))
     (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks. Native EPLB must show real updates. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')

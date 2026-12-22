@@ -3213,3 +3213,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-03
 ARCHIVE_EVENT=v3-fixed-formal-03-prover-identity
 
 18:42:14 measuring、18:43:18实际done。冻结独立4096×1024/1 C128 EP8，4096完整、4前后serial probes精确、零错误/零迁移，真实计时54.514s，75.137 req/s，mean TTFT1679.002ms，P90 1710.851ms，八rank实际KV1767296。新独立形式化审核已核完整有序请求、真实源/模型及各rank容量，B300/results/v3-fixed-formal-03-prover-identity/。18:43:21同栈原始rank repeat正式starting，随后实际AERO，需核全4096对原生及两阶段探针、真实提交。此前固定诊断通过不预先判正式性能。下一19:00 UTC。
+
+## REMOTE-352 · 2026-12-22 18:48 UTC · 主会话 · RECOVERED/RUNNING · V3 Prover正式repeat精确及后处理修复
+
+ARCHIVE_EVENT=v3-fixed-formal-03-prover-repeat
+
+18:45:58正式repeat已实际测完后，旧driver最后engine.audit误传repeat（不接受此method）抛ValueError，原失败progress及日志保留。独立recover_model_formal_repeat.py核实原client退出summary与私有完整输出digest逐项一致、冻结4096输入全、零错误、服务真实SIGTERM/graceful退出、原生identity路径active且零迁移和零EPLB更新；4096/4096对native、两阶段4条serial probes均精确。只恢复测完后的audit/done标记并保存明确recovery.json，不重跑或伪造服务。正式记录72.888 req/s、56.196s、mean TTFT1731.098ms、P90 1769.012ms，比原生75.137低约2.99%，保留真实结果。B300/results/v3-fixed-formal-03-prover-repeat/。源码已修复repeat审计映射，当前已加载driver不改；若Book同样后处理失误依完整证据恢复。18:46:01正式Prover AERO真实starting，18:47:29 measuring，待4096及真实提交严验。下一19:00 UTC。

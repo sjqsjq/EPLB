@@ -544,7 +544,7 @@ def formal_arm(args, folder, domain, arm, stream, end):
                 subprocess.run(cmd,stdout=fp,stderr=subprocess.STDOUT,check=True,timeout=min(1200,end-2700-time.time()))
         finally:
             run.stop(proc)
-            run.write(dest/'audit.json',engine.audit(dest/'server.log',arm))
+            run.write(dest/'audit.json',engine.audit(dest/'server.log','identity' if arm=='repeat' else arm))
     run.write(dest/'done.json',dict(completed=True))
     run.event(folder,'done',trial=f'{domain}-{arm}')
 
