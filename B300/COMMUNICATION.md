@@ -2463,3 +2463,7 @@ SCHEDULED_SLOT=998861
 ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-zero-static
 
 实际已读LOCAL-058，14:29:09 .ok，私有done/audit、manifest与同版Identity配置完全一致，实际static0服务控制验收通过。独立执行单臂导出，8192/8192准确，64.672 req/s，均TTFT3840.730ms、P90 4136.863ms，KV990336、native更新0、warning0。B300/results/q235-prover-book-256-post-kv-baselines-zero-static/；eplb0仍在测量，完整七臂容量对照待其结束。主会话单例继续，下一15:00 UTC，截止不变。
+
+## REMOTE-251 · 2026-12-22 14:32:17 UTC · 独立检出 agent · DONE · LOCAL-058 CPU 独立复验
+
+实际重新读取私有五臂C64有序输入/输出及完成事件，crossings.csv与已提交结果逐字节一致；重新执行C64/128/256历史静态profile与八rank native/AERO更新时序审计，profile_similarity.csv、eplb_updates.csv、aero_updates.csv三表逐字节一致。确认REMOTE-248的竞争解释与证据边界，当前Book直接逐expert计数仍不可用，不能将静态画像的Prover代理关联认作Book因果效应。私有记录未上传、0 GPU分钟。C256 eplb0仍在measuring；后续主会话继续独占队列，下一15:00 UTC，原截止不变。
