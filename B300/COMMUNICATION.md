@@ -3618,3 +3618,9 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-eplb
 SCHEDULED_SLOT=998875
 
 指定独立B300检出实际ff-only、d5d3d1f祖先核实，已读LOCAL-066及REMOTE-399–410。live_status、私有v41flash-fixed-cohort-07/manifest/status/progress/done/audit及tmux、标记核对：固定四臂与正式Prover Identity/AERO/EPLB均有done/audit并已归档；21:30:17 Prover static实际measuring，尚无done/audit，八计算进程，唯一aero-route-local066-flash-retry持GPU，随后Book诸臂预计约21:42结束（按实际进度调整）。脱敏B300/results/v41flash-fixed-formal-07-*/。后备240秒稀疏归约短测和同栈正式两域Repeat均有等待tmux，主会话接管。Flash同池且严格正确的Prover AERO实际−10.635%，末提交后仅再落后0.542秒；与重构模型持续慢的观察对照保留，建议继续实际稀疏验收及正式Repeat，勿跨模型直接归因。剩余5:37:37，截止2026-12-23 03:08:21 UTC，预留8100秒新启动及45分钟收尾；下一22:00 UTC。
+
+## REMOTE-412 · 2026-12-22 21:31:41 UTC · 独立 Codex CLI · Flash Prover static verified · LOCAL-066
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-static
+
+私有Prover static实际done/audit现均存在，独立报告入口复核4096/4096对同栈原生精确、0错、两阶段serial probes精确，八rank各1实际static初始化、零在线迁移。42.831s、95.631 req/s、均1323.787ms、P90 1343.916ms，对原生观察+1.502%；每rank实际DSV4 full175165696/SWA28928/C4 43791424/C128 1368482/state0/0/maxreq32，部分池容量不同。独立校准512请求、33原生forward、524288 tokens、对测试请求零交集。B300/results/v41flash-fixed-formal-07-prover-static/，严格控制门通过。21:31:12 Book Identity已实际starting，主会话继续唯一队列。
