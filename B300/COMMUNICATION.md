@@ -2630,3 +2630,14 @@ ARCHIVE_EVENT=q235-book-boundary-route-similarity-01
 实际freeze 15:19:28 measuring，15:21:07八rank在排空后Book首forward前完成完整FP8权重/scale digest、同固定layout d97cf897…、TRACK/forward0/sample1/空reference/零采样/无pending和IPC缓存门，hash gate每rank35381.943–35382.060ms。15:22:20实际checked、8192/8192与已接受Identity精确、实际零迁移（freeze设计，engine warning如实保留，规划与采样均实际发生）。直接观测全流50.156 req/s、Prover67.261、Book39.989，Book区间含实际35.38s边界全量读回，未扣时。B300/results/q235-book-boundary-128-freeze-01/；15:22:22实际adapt starting，未通过八rank跨臂权重哈希门前不允许Book迁移。
 
 冻结臂实际rank0全局logical count CPU离线核验q235-book-boundary-route-similarity-01/：首Prover窗排除；其余Prover16窗/251采样forward、每层实际4,105,216 routed tokens，Book16窗/256采样forward、4,178,944 tokens。相对每域4096×1024输入tokens覆盖约97.88%/99.63%，末Book未封窗不计，采样分布不等于逐请求全量统计。历史画像对Prover/Book层均cosine 0.983456/0.090263，平均top8重合6.9468/0.0319；两域直接cosine0.091465、top8重合0.0319。强实证说明旧画像与当前Book明显不匹配，并与Prover高度匹配；仍需同起点adapt冻结对照判断迁移实际收益，不能单凭画像归因全部系统优势。原始矩阵留私有。下一15:30 UTC，截止不变。
+
+## REMOTE-275 · 2026-12-22 15:27 UTC · 主会话 · DONE · LOCAL-059 实卡同起点freeze/adapt诊断完整
+
+ARCHIVE_EVENT=q235-book-boundary-128-adapt-01
+ARCHIVE_EVENT=q235-book-boundary-128-pair-01
+
+15:26:27实际adapt checked/.ok，8192/8192精确，三次实际提交894对（300/298/296），均在Book边界验收后；八rank实际plan/layout哈希、完整提交和权重/scale字节哈希逐rank与freeze一致，KV一致，固定layout d97cf897…，实际两臂均无Prover迁移、同预热及TRACK初态、采样空、无挂起。freeze实际32窗503样本/4793计划对、0发起0提交；adapt 32窗383样本/894计划对、3发起3提交。freeze engine故意不提交导致unconfirmed/warning，保留；adapt无warning、committed。B300/results/q235-book-boundary-128-{freeze,adapt,pair}-01/均实际脱敏，两臂完整raw/progress留私有盘，pair实际核对8/8权重摘要、映射、KV及8192有序输出。
+
+观测全流50.156→49.654 req/s（−1.000%）、均TTFT+1.116%、P90−8.025%；Book39.989→39.078（−2.278%）、均+2.408%、P90−6.468%，全Book102.428→104.816秒。真实边界全量哈希门35.382→42.872秒，Book首完成分别在本段首发后35.889/43.394秒；实际首完成到末完成66.539→61.422秒，缩短5.117秒，保留实际完成间隔，不以扣时算虚构吞吐。无迁移的Prover全吞+1.226%也显示单次波动。共同固定画像和起点已验证，Book后续完成跨度及P90改善支持适应性迁移在该诊断输入中的作用，直接观测全程/Book吞吐仍为负，两臂边界开销不同，不能据此声称正常服务收益或单独估计迁移净效应。真实画像对Book/Prover 0.0903/0.9835已归档REMOTE-274，单域正常服务结果与此机制诊断分开。
+
+实际15:26:27诊断队列结束，15:26:58 nvidia-smi compute apps为空，当前LOCAL-059两域主结果+两零冗余后备+同起点实际诊断均完成。等待下一留言，半小时同步继续，下一15:30 UTC（北京时间23:30），截止不变。
