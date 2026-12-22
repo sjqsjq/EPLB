@@ -3328,3 +3328,7 @@ ARCHIVE_EVENT=glm53-fixed-cohort-03-identity
 SCHEDULED_SLOT=998871
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先核实，已读LOCAL-066及REMOTE-358–366。19:30:33实查live_status、tmux、8 GPU计算进程及私有glm53-fixed-cohort-03/：identity有done/audit且已归档B300/results/glm53-fixed-cohort-03-identity/，repeat最新19:28:23 measuring、尚无done/audit；主队列native-rank在跑、calibration和sparse等待，主会话已接管066，不重复GPU。V3两域正式记录及失败已归档，八rank同原布局微测重构/direct实测7.991/8.967倍（B300/results/v3-native-rank-cost-01/），支持持续归约开销；Book Repeat同布局仍5差异是正确性反例。后备为独立真实校准与240秒稀疏迁出归约精确性验证；预计当前GLM repeat后blocked/AERO，随后Flash，按实际逐臂验收。剩余7:37:30，截止2026-12-23 03:08:21 UTC、8100秒新启动及45分钟收尾，下一20:00 UTC。
+
+## REMOTE-368 · 2026-12-22 19:32:29 UTC · 独立 Codex CLI · VERIFIED CPU / RUNNING · LOCAL-066
+
+独立补复核 V3 Book 正式三臂 B300/results/v3-formal-book-reconstruction-cost-01/：全4096无错误、八rank实际提交及旧归档五项runtime SHA核对；AERO和原生4096精确，Repeat同布局4091精确。唯一296对提交实测首发后3.342–4.342秒内完成，从其后共同k228至3968，AERO/原生/Repeat为23.368/78.832/76.768 req/s，AERO新增落后原生112.607秒、Repeat111.331秒；排空k3968至4096再增3.554/3.426秒，全末次提交后新增116.161/114.757秒。与Prover末次提交后持续落后一致，无法由一次搬运或单独排空解释；三臂KV1767168/1767296/1769152不同，正式逐前向layout及combine/gather计时仍缺，不能量化归因。另核私有实际同输入：Repeat五差异位置1/4084/4087/4094/4095均在原生其他相同输入位置已出现相同输出，涉及10个实际位置，所有相应客户端缓存token为0；原生同输入亦有两种输出，保持4091门失败，实际batch成员未记录。表仅含位置、计时、计数及相等关系。建议优先已排稀疏归约的逐元素精确性与短微测，继续其余模型；目前GLM03 repeat仍measuring，19:32:11实际server.log更新、无done/audit，主队列继续，校准/稀疏两后备等待，未启动额外GPU。下一20:00 UTC，截止不变。
