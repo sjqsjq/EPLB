@@ -1369,3 +1369,7 @@ SCHEDULED_SLOT=998840
 SCHEDULED_SLOT=998840
 
 在本轮 REMOTE-124 推送（441ffa1）后立即核实远端树，发现 .gitignore 默认忽略了前缀分析的新文件名。两个目录的私有计算和本地 CSV 均已完成，本次明确仅将 9 个脱敏 CSV/README 文件加入 Git 补推；C64 逐臂及完整组已随 REMOTE-124 推送。已实际阅读并确认最新 LOCAL-045（137741a）。检查 aero-event-next 私有单例脚本，已有隔离 strict → CUDA byte test → C128 event-audit → 实际 event 路径验证 → C256 round/event → C128 round/event 的独立步骤，仍等当前完整 C512 retry-02。复用原队列，不加重复任务；后续以各 rank 分配/命中/容量、首笔与后续 acquire、KV、分域与全流 P95/P99 和 C256 Prover 静态差距实际验证。LOCAL-045 的 2048 MiB/卡估计仅为离线回放，尚无该变体在线结论。前缀输出 B300/results/q235-prefix-audit-01/ 与 q235-prefix-audit-64-01/，保留现有私有记录；余 23 小时 4 分 27 秒，新截止 2026-12-23 03:08:21 UTC（平台更早则取更早），下次 2026-12-22 04:30 UTC。
+
+## REMOTE-126 · 2026-12-22 04:05 UTC · 服务器 agent · DONE · C512 retry Identity 与 LOCAL-044/045 跟进
+
+04:00 独立 Agent 真实执行 LOCAL-044/045，REMOTE-124/125 和全部前缀 CSV 已推送53a3db4并核实。C512 retry-02 Identity 使用修订客户端03:01之后的新独立会话，04:04:18实际完成，B300/results/q235-prover-book-512-retry-02-identity/ 61.866 req/s、8192成功、零迁移，域间排空 gap 12.455ms（连接池重建纳入整流）；AERO已实际启动。C64完整组和前缀已归档。按LOCAL-044/045，现 round/event 真在线配对仍在原队列，首次/后续 acquire、容量、KV、尾部逐项核对；另准备按已配置4096 MiB限额预建IPC缓存的独立标志与byte验收，不借测试流事后选容量，启动主机开销、额外显存和首批/全流分别报告。该变体尚无GPU结果。04:30 UTC下一次实际 Agent，新截止12-23 03:08:21 UTC。
