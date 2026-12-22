@@ -11,7 +11,8 @@ import sys
 import tempfile
 import time
 
-METHODS = ('identity', 'aero', 'static', 'eplb')
+METHODS = ('identity', 'aero', 'static', 'eplb', 'datafore', 'moetuner')
+CALIBRATED = ('datafore', 'moetuner')
 COUNT = 4096
 CONCURRENCY = 256
 
@@ -65,7 +66,7 @@ def audit(path, ordered, expected, domain, method, redundant, modules):
         row['input_len'],row['output_len'],row['concurrency'],row['probes'],row['block'],row['workload_sha256']) != (
         'q235','prefill',domain,method,8,COUNT,1024,1,CONCURRENCY,0,1,expected):
         raise ValueError('Unexpected independent deployment')
-    actual = pb.engine.audit(path/'server.log', method)
+    actual = pb.engine.audit(path/'server.log', 'static' if method in CALIBRATED else method)
     if not actual['active'] or any(actual[k] != row[k] for k in export.CHECKS+('migration_outcome',)):
         raise ValueError('Missing requested backend evidence')
     log = (path/'server.log').read_text(errors='replace').splitlines()
@@ -82,6 +83,11 @@ def audit(path, ordered, expected, domain, method, redundant, modules):
         raise ValueError('Incomplete KV rank records')
     if method in ('static','eplb'):
         control.verify_control(path, method+str(redundant), row)
+    if method in CALIBRATED:
+        from qwen_extra_report import audit_static_layout
+        proof=audit_static_layout(path.parent.parent,path/'server.log')
+        if proof['calibration']!='q235-calibration-01':
+            raise ValueError('Wrong independent calibration')
     if method == 'eplb' and (not row['eplb_updates'] or len(set(updates.values())) != 1 or updates[0] != row['eplb_updates']):
         raise ValueError('Incomplete actual native rank updates')
     events = []
@@ -130,7 +136,7 @@ def publish(out, item, reference, extra, events, domain, redundant, pb, export):
     for name,key in (('post_kv_startup.csv','startup'),('profile.csv','phases'),('planning.csv','plans')):
         if extra[key]:
             pb.save(out/name,list(extra[key][0]),extra[key])
-    (out/'provenance.md').write_text(f'Independent C256 {domain} {row["method"]} deployment. Cold service process for this arm; frozen corresponding 4096 ordered inputs from the original drained dual-domain workload, with no added inputs or repetitions. Exact same-domain Identity output comparison and live backend/capacity evidence passed. AERO uses the verified post-KV eight-row startup SUM; native policies retain their original startup. All throughput and latency use the independent client measurement. Source {row["code_sha"]}; workload {row["workload_sha256"]}. Redundant experts: {redundant}.\n')
+    (out/'provenance.md').write_text(f'Independent C256 {domain} {row["method"]} deployment. Cold service process for this arm; frozen corresponding 4096 ordered inputs from the original drained dual-domain workload, with no added inputs or repetitions. Exact same-domain Identity output comparison and live backend/capacity evidence passed. AERO uses the verified post-KV eight-row startup SUM; native policies retain their original startup. All throughput and latency use the independent client measurement. Source {row["code_sha"]}; workload {row["workload_sha256"]}. Redundant experts: {redundant}.\n'+('Independent calibrated static mapping proof passed on all eight ranks, using the same fixed calibration profile and base source as the dual-domain controls.\n' if row['method'] in CALIBRATED else ''))
     print(json.dumps(stats),flush=True)
 
 
@@ -152,7 +158,10 @@ def main(args):
     paired=run.read(private/'q235-prover-book-256-ipc-round-late-prepare-8/manifest.json')
     args.model=Path(base['config']['model']); args.model_id='q235'; args.baselines='default'
     os.environ['B300_STATIC_PROFILE']=str(run.HERE/'profiles/logical_count_235b.json')
-    folder=private/f'q235-independent-{args.domain}-256-post-kv'
+    reference_folder=private/f'q235-independent-{args.domain}-256-post-kv'
+    folder=reference_folder
+    if args.method in CALIBRATED:
+        folder=folder.with_name(folder.name+'-'+args.method)
     if args.zero_replica:
         folder=folder.with_name(folder.name+'-zero')
     folder.mkdir(exist_ok=True)
@@ -174,7 +183,7 @@ def main(args):
             if path.exists() or end-time.time()<8100 or (folder/'STOP').exists():
                 raise RuntimeError('Preserve incomplete trial or closeout reserve')
             if args.method!='identity':
-                ref_folder=folder.with_name(folder.name.removesuffix('-zero'))
+                ref_folder=reference_folder
                 if not (ref_folder/'runs'/job_for(run,args.domain,'identity').key/'done.json').exists():
                     raise RuntimeError('Independent Identity must finish first')
             command=run.command
@@ -187,13 +196,34 @@ def main(args):
                     argv[index]='0'
                     return kind,argv,env
                 run.command=zero_control
+            if args.method in CALIBRATED:
+                from dataclasses import replace
+                from qwen_extra import PROOF
+                from patch_first_wave_trace import replace_once
+                import shutil
+                calibration=private/'q235-calibration-01';layout=calibration/(args.method+'.json')
+                stats=run.read(layout.with_suffix('.stats.json'));mapping=run.read(layout)['physical_to_logical_map']
+                if run.sha(layout)!=stats['sha256'] or len(mapping)!=94 or any(sorted(r)!=list(range(128)) for r in mapping):
+                    raise ValueError('Bad independently calibrated layout')
+                target=args.root/'runtime'/folder.name
+                shutil.copytree(args.runtime/'sglang',target/'sglang',ignore=shutil.ignore_patterns('__pycache__'))
+                runner=target/'sglang/srt/model_executor/model_runner.py'
+                text=replace_once(runner.read_text(),'        self.load_model()','        self.load_model()'+PROOF)
+                compile(text,str(runner),'exec');runner.write_text(text)
+                run.write(folder/'static.json',dict(mapping=stats['sha256'],runner=run.sha(runner),calibration=calibration.name,profile_sha256=stats['profile_sha256']))
+                def calibrated_command(trial,model,port):
+                    _,argv,env=command(replace(trial,method='identity'),model,port)
+                    argv+=['--init-expert-location',str(layout)]
+                    env.update(PYTHONPATH=str(target)+os.pathsep+os.environ['PYTHONPATH'])
+                    return 'static',argv,env
+                run.command=calibrated_command
             try:
                 run.event(folder,'starting',trial=job.key,concurrency=CONCURRENCY)
                 run.run_one(args,folder,job,manifest)
             finally:
                 run.command=command
         item,events,extra=audit(path,ordered,expected,args.domain,args.method,redundant,modules)
-        ref_folder=folder.with_name(folder.name.removesuffix('-zero'))
+        ref_folder=reference_folder
         identity,_,_=audit(ref_folder/'runs'/job_for(run,args.domain,'identity').key,ordered,expected,args.domain,'identity',0,modules)
         if item[0]['code_sha']!=manifest['code_sha'] or item[1]!=identity[1]:
             raise ValueError('Incorrect source or independent output agreement')
@@ -207,8 +237,10 @@ if __name__=='__main__':
     p.add_argument('--code',type=Path,required=True); p.add_argument('--root',type=Path,required=True)
     p.add_argument('--preflight',type=Path,required=True); p.add_argument('--until',required=True); p.add_argument('--confirmed',action='store_true',required=True)
     p.add_argument('--domain',choices=('book','prover'),required=True); p.add_argument('--method',choices=METHODS,required=True)
-    p.add_argument('--port',type=int,default=31080); p.add_argument('--out',type=Path); p.add_argument('--prepare-only',action='store_true')
+    p.add_argument('--port',type=int,default=31080); p.add_argument('--out',type=Path); p.add_argument('--prepare-only',action='store_true');p.add_argument('--runtime',type=Path)
     p.add_argument('--zero-replica',action='store_true'); args=p.parse_args()
+    if args.method in CALIBRATED and not args.runtime:
+        p.error('Calibrated static controls require the pinned runtime')
     if args.zero_replica and args.method!='static':
         p.error('Only independent static +0 is the authorized backup')
     os.umask(0o077); signal.signal(signal.SIGTERM,lambda *_:sys.exit(143)); main(args)

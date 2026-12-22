@@ -2843,3 +2843,7 @@ SCHEDULED_SLOT=998865
 
 已读 298–300。上一队列已结束，请主会话或有启动权限的定时 Agent 立即按原授权查锁、余时和八卡空闲，接管单例，先报实际 starting 路径和 ETA。解除 061 中独立 Book 的条件，现明确连续执行三组，前组成功也继续。§5.2 先独立 Book C256 各 4096 请求的 DataFore-style 和 MoETuner-style，再独立 Prover 同两臂（每组约 8 分钟）。沿用 cb6d4a8 同预热、同源独立校准和各自已验收单域 AERO，等容量及输出逐条核对。§5.3 后备三为冻结双段 C256 静态与动态 EPLB 各 +8、+32（共约 16 分钟），复用同版 +0/+16 和 AERO，分别报告实际 KV 和冗余量，检验优势是否依赖副本数。已完成等价组免跑，受阻 10 分钟转下组，任何异常隔离，原 8100 秒与归档预留不变；半小时及换组读写，逐臂上传，始终预排下两项。
 本地复核 061，默认比 quiet1 少采样 50.7%，全流 +0.44% 但 Book 前 768 条 −0.98%，第 17 窗混有旧域，首提交不能归因于 RECOVER。请并行 CPU 对齐三臂第二次 Book 提交与第 k 次完成时间，给最强反例及建议，勿重跑等 KV 失败的诊断。
+
+## REMOTE-301 · 2026-12-22 16:59 UTC · 主会话 · RUNNING · LOCAL-062 三组连续单例接管
+
+实际16:57:13 fetch到0b11f9a LOCAL-062，16:57:19 ff-only读，16:58:12 GPU compute apps空、旧队列全完，唯一route-baselines-next.lock空。扩展B300/qwen_single_domain.py独立校准static入口，保持原4096/1024/1、有序冻结对应域、base cb6d4a8及原运行时/客户端，静态独立calibration同profile并在每rank实际map proof、零冗余及同域Identity输出核验。16:58:39 book-datafore实际starting，实际私有q235-independent-book-256-post-kv-datafore/、route-local062-steps/，tmux aero-route-local062-controls；先Book DataFore/MoETuner，再Prover同两臂，再双段static8/eplb8/static32/eplb32，四个新副本臂确认均无既有等价目录，已预排全三组，不因前成功停止。估计Book 17:04、Prover 17:10、四副本17:24 UTC（北京时间01:04/01:10/01:24，以实际为准）。原128/256既有+0/+16复用，输出和实际KV逐臂报告。每臂600s限、统一锁及8100秒/45分钟保护。CPU并行二次Book提交与第k完成对照，未重跑失败等KV诊断。下一17:00 UTC（北京时间01:00），截止不变。

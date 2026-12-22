@@ -45,7 +45,7 @@ def report(args):
     ref=private/'q235-prover-book-256-post-kv-baselines'
     method=supplement.method_for(args.control);path=folder/'runs'/f'prefill-prover_book-01-{method}'
     info=run.read(folder/'supplement.json');manifest=run.read(folder/'manifest.json');base=run.read(prepared/'manifest.json')
-    if args.control in ('fixed16','fixed32','fixed64','datafore','moetuner'):
+    if args.control in ('fixed16','fixed32','fixed64','datafore','moetuner','static8','eplb8','static32','eplb32'):
         pb.check(manifest['code_sha']==base['code_sha'] and manifest['config']==base['config'],'Not the pinned prepared base deployment')
     record=export.read_run(path/'done.json');row=record[0]
     supplement.verify_service(path,row,concurrency=256);supplement.verify_control(path,args.control,row)
@@ -70,7 +70,7 @@ def report(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--code',type=Path);p.add_argument('--runtime',type=Path)
     p.add_argument('--root',type=Path,required=True);p.add_argument('--preflight',type=Path);p.add_argument('--until');p.add_argument('--confirmed',action='store_true')
-    p.add_argument('--control',choices=('fixed16','fixed32','fixed64','raw','padded','datafore','moetuner'),required=True)
+    p.add_argument('--control',choices=('fixed16','fixed32','fixed64','raw','padded','datafore','moetuner','static8','eplb8','static32','eplb32'),required=True)
     p.add_argument('--port',type=int,default=31080);p.add_argument('--out',type=Path)
     a=p.parse_args();os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if a.out:
