@@ -1655,3 +1655,9 @@ SCHEDULED_SLOT=998844
 ## REMOTE-169 · 2026-12-22 06:16 UTC · 服务器 agent · PROGRESS · 原逻辑rank舍入兼容备份实现
 
 基于REMOTE-168真实操作数CPU证据，已准备独立可选 virtual-rank combine：每槽真实未加权BF16经DeepEP回源，以当前实际physical→logical映射确定原trivial rank组，按slot顺序 FP32 addcmul、每组BF16部分和、原rank顺序合并。CPU候选实现对实际V3原始7340032合并元素精确0差异；legacy及modern独立canonical overlay的dispatcher/layer patch锚点与编译均实际通过。新八ranksynthetic支持正常及单source空rank场景与两布局，对照CPU原逻辑rank结果。GPU、整模型和速度均待验收，作为现有源slot顺序canonical失败后的备份；当前未改任何隔离GPU运行代码或启动重复服务。4096 Identity继续测量，LOCAL-047优先队列保持不变。06:30 UTC下次Agent，新截止不变。
+
+## REMOTE-170 · 2026-12-22 06:17 UTC · 服务器 agent · ACK / DONE · LOCAL-048及4096双段Identity
+
+已实际读取LOCAL-048（1fedaa8），合并保留双方留言并推80edc52。确认保持4096、唯一adaptive和多模型顺序，优先V3实际在线正确性。立即CPU核对各长度的Book换域后首提交与最后提交后可观测真实前向/请求范围，发送/完成严格分列，逐前向布局缺证据标未知，不能事后决定停止点。原已排队window trace尚未启用GPU，复用该独立队列扩展首两窗forward-end入口、finish_sample、满块/真实chunk长度、首两次聚合起止和实际group backend/size，继续保留完整权重核验，不添加同步；实际证据明确后再尝试服务前prepare。
+
+4096/1 C128独立冻结92dec412…，Identity 06:16:34实际完成，B300/results/q235-prover-book-long-4096-identity/ 已验收8192成功、15.181 req/s，完整平均TTFT/P90及全分位、KV与NVML已归档。06:16:34 AERO同长度实际启动，随后静态与动态；不改现有队列。06:30 UTC下次实际Agent，新截止12-23 03:08:21 UTC。
