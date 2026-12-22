@@ -22,7 +22,9 @@ FLAGS = {'off': ('0','0','0','0','0','0'), 'indices': ('1','0','0','0','0','0'),
          'prebuild': ('1','1','0','1','0','1'), 'prebuild-audit': ('1','1','1','1','0','1'),
          'round-trace': ('1','1','0','1','0','0'), 'round-window-trace': ('1','1','0','1','0','0'),
          'round-window-prepare-control': ('1','1','1','1','0','0'),
-         'round-window-prepare-8': ('1','1','1','1','0','0')}
+         'round-window-prepare-8': ('1','1','1','1','0','0'),
+         'round-late-prepare-control': ('1','1','0','1','0','0'),
+         'round-late-prepare-8': ('1','1','0','1','0','0')}
 
 
 def variant_flags(name):
@@ -36,6 +38,9 @@ def variant_flags(name):
         flags['AERO_WINDOW_PHASE_TRACE'] = '1'
     if name in ('round-window-prepare-control','round-window-prepare-8'):
         flags['AERO_ROUTE_REDUCE_PREPARE_ROWS'] = '8' if name.endswith('-8') else '0'
+    if name in ('round-late-prepare-control','round-late-prepare-8'):
+        flags.update(AERO_FIRST_WAVE_TRACE='0', AERO_WINDOW_PHASE_TRACE='0',
+                     AERO_LATE_ROUTE_PREPARE_ROWS='8' if name.endswith('-8') else '0')
     return flags
 
 
@@ -66,7 +71,7 @@ def launch(args):
     base=run.read(private/'q235-prefill-01/manifest.json')
     end=extension.check_extension(args,base,run.read(old/'manifest.json'))
     folder=private/f'q235-prover-book-{args.concurrency}-ipc-{args.variant}'
-    reference=old if args.concurrency==128 else private/'q235-prover-book-256'
+    reference=old if args.concurrency==128 else private/f'q235-prover-book-{args.concurrency}'
     identity=reference/'runs/prefill-prover_book-01-identity'
     control=export.read_run(identity/'done.json')
     pb.verify_service(identity,control[0],concurrency=args.concurrency)
@@ -125,7 +130,7 @@ if __name__=='__main__':
     p.add_argument('--confirmed',action='store_true',required=True)
     p.add_argument('--preflight',type=Path,required=True)
     p.add_argument('--patch',type=Path,required=True)
-    p.add_argument('--concurrency',type=int,choices=(128,256),required=True)
+    p.add_argument('--concurrency',type=int,choices=(64,128,256),required=True)
     p.add_argument('--variant',choices=FLAGS,required=True)
     p.add_argument('--port',type=int,default=31080)
     args=p.parse_args()
