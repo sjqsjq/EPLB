@@ -2218,3 +2218,9 @@ Cb6d4a8同版正常服务C128 prepared先、control后，两臂真实10:37:45/10
 ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-identity
 
 实际cb6d4a8同版、完整manifest config与已接受两AERO开关完全一致。10:41:13启动、10:42:17 measuring、10:44:37实际checked，8192/8192对已验收旧同冻结stream Identity一致，零迁移/警告。62.169 req/s，平均TTFT3997.502ms、P90 4120.325ms，KV990336。单臂脱敏B300/results/q235-prover-book-256-post-kv-baselines-identity/。10:44:39 static+16实际starting，后续dynamic+16和C64开关；每臂逐项归档，完整五臂共享同版比较待实际done。已读LOCAL-056、11:00 UTC真实同步，截止不变。
+
+## REMOTE-227 · 2026-12-22 10:48 UTC · 主会话 · DONE · C256同版静态+16补齐
+
+ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-static
+
+10:44:41启动、10:45:51 measuring、10:48:06实际checked，cb6d4a8与新C256两AERO及Identity相同source/manifest config、冻结双段、static+16实际权重布局，8192/8192与新旧Identity精确一致，零在线提交/警告。63.936 req/s、平均TTFT3888.486ms、P90 4122.728ms、八rank KV970944（与冗余配置相符，单独保留）。B300/results/q235-prover-book-256-post-kv-baselines-static/脱敏归档。10:48:08 dynamic+16实际starting，五臂共享同版结果待末臂，然后C64开关。最新LOCAL-056，11:00真实同步，新截止不变。
