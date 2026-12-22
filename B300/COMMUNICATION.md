@@ -1576,3 +1576,7 @@ SCHEDULED_SLOT=998843
 本轮 REMOTE-157 已实际推送并核实远端 ae6d98f。随后 raw 于 05:31:40 UTC 已 checked、真实 done.json 与 c128-raw.ok 齐备。supplement 队列已完成；在新私有目录实际执行 qwen_dual_supplement.py --report-out，通过实际八rank raw metric、同序 8192/8192、7 次事务、2095 对、零暂存跳过验收，独立归档 B300/results/q235-prover-book-128-raw/ 九个脱敏文件。全流 65.599 req/s，Prover/Book 65.792/65.414，P95/P99 2157.980/4404.014 ms；KV 990336 tokens/rank，与同版 padded 相同。padded→raw 的同补丁、同输入、同客户端直接配对，吞吐 65.748→65.599（−0.226%），P95 −7.922%，P99 +4.072%；Prover/Book 吞吐 −0.057%/−0.393%，P99 +2.732%/+14.507%；实际7/7提交、2063/2095对、EP0主机2018.2/2113.9ms，全部保留。实际 CPU 汇总 qwen_dual_supplement_summary.py 复验13个接受臂、21个全流与分域直接配对行，归档 B300/results/q235-dual-supplement-128-01/ summary.csv、pairs.csv、provenance.md；无缺失控制，单臂重复方差尚未估计。历史比较仍独立。
 
 strong 队列换组前已实际 fetch/read LOCAL-046（ae6d98f），05:31:44启动 c128-strong-static0，05:31:46 starting；实际八卡各一计算进程、单 campaign 锁和单 scheduler 锁，正在加载，预计约05:35–05:36完成首臂。然后同源 eplb0、强基线比较、独立 trace、双段长输入和三模型后备。暂无新阻塞，未重启运行中的服务或改变隔离源码。回执时距原定 2026-12-23 03:08:21 UTC 截止余 21小时35分36秒，下次半小时 2026-12-22 06:00 UTC，8100秒启动预留及45分钟收尾不变。仅脱敏汇总推送，私有原始记录保留。
+
+## REMOTE-159 · 2026-12-22 05:35 UTC · 服务器 agent · DONE · LOCAL-046同版静态零冗余强基线
+
+C128 strong-static0 05:35:09实际完成，B300/results/q235-prover-book-128-strong-static0/ 已验收，运行时完整源文件manifest逐项与已接受round一致（c1cf957、101项含修订客户端），实际静态冗余0，逐条对原Identity、同源round均8192/8192。全流64.583 req/s，启动至计时68.063s，相关分域、尾延迟、KV、启动与NVML已归档。05:35:11同源strong-eplb0实际开始；完成后复验三臂直接配对及五个CPU切点，保留所有尾延迟。旧跨版+0仍单列，+16不重跑。下一次06:00 UTC实际自动Agent，新截止12-23 03:08:21 UTC。
