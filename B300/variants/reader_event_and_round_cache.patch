@@ -1,5 +1,5 @@
 diff --git a/OEPLB/src/async_swapper.py b/OEPLB/src/async_swapper.py
-index 8a891f5..2f3bc87 100644
+index 8a891f5..7c0ec6d 100644
 --- a/OEPLB/src/async_swapper.py
 +++ b/OEPLB/src/async_swapper.py
 @@ -102,6 +102,12 @@ class _Send(NamedTuple):
@@ -199,9 +199,9 @@ index 8a891f5..2f3bc87 100644
          # every export live even after an error until the ranks agree to stop.
 -        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error, expected_hashes)
 +        if getattr(self, "profile", False):
-+            logger.info("[AERO-IPC-PROF] stage rank=%d describe_ms=%.3f acquire_ms=%.3f enqueue_ms=%.3f requested=%d",
++            logger.info("[AERO-IPC-PROF] stage rank=%d describe_ms=%.3f acquire_ms=%.3f enqueue_ms=%.3f requested=%d plan_sha256=%s",
 +                        self.rank, 1000*(allocation_start-stage_start), 1000*(enqueue_start-allocation_start),
-+                        1000*(time.perf_counter()-enqueue_start), size)
++                        1000*(time.perf_counter()-enqueue_start), size, signature.hex())
 +        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error,
 +                           expected_hashes, indices)
  
@@ -316,7 +316,7 @@ index 8a891f5..2f3bc87 100644
              plan = self.pending
          self.pending = None
 diff --git a/OEPLB/src/controller.py b/OEPLB/src/controller.py
-index 2ab6cd3..266c854 100644
+index 2ab6cd3..9165a63 100644
 --- a/OEPLB/src/controller.py
 +++ b/OEPLB/src/controller.py
 @@ -330,6 +330,15 @@ class PBOEPLBController:
@@ -446,17 +446,20 @@ index 2ab6cd3..266c854 100644
              self.load[gpu_layers, gpu_dest] = self.load[gpu_layers, gpu_src]
              if self._padded_load is not None:
                  self._padded_load[gpu_layers, gpu_dest] = self._padded_load[gpu_layers, gpu_src]
-@@ -1365,7 +1403,12 @@ class PBOEPLBController:
+@@ -1365,7 +1403,15 @@ class PBOEPLBController:
                  raise RuntimeError(f"Migration diagnostic mapping audit failed: {reports}")
              logger.info("[AERO-DIAGNOSTIC] published mapping audit passed")
  
 -        commit_s = time.perf_counter() - start
++        profile_commit = ipc is not None and getattr(ipc, "profile", False) is True
++        layout_sha = (hashlib.sha256(self._fetch_metadata().physical_to_logical_map_cpu.contiguous().numpy().tobytes()).hexdigest()
++                      if profile_commit else None)
 +        commit_end = time.perf_counter()
 +        commit_s = commit_end - start
-+        if ipc is not None and getattr(ipc, "profile", False) is True:
-+            logger.info("[AERO-IPC-PROF] commit stage_ms=%.3f weight_commit_ms=%.3f metadata_ms=%.3f",
++        if profile_commit:
++            logger.info("[AERO-IPC-PROF] commit stage_ms=%.3f weight_commit_ms=%.3f metadata_ms=%.3f layout_sha256=%s",
 +                        1000*self._pending_begin_s, 1000*(weight_commit_end-start),
-+                        1000*(commit_end-weight_commit_end))
++                        1000*(commit_end-weight_commit_end), layout_sha)
          self._prof_finalize_ns += int(commit_s * 1e9)
          boundary_s = self._pending_begin_s + commit_s
          self._cum_swap_s += boundary_s

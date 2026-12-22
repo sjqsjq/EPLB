@@ -10,10 +10,10 @@ else:
 
 
 NUM = r'([\d.]+)'
-STAGE = re.compile(r'\[AERO-IPC-PROF\] stage rank=(\d+) describe_ms='+NUM+r' acquire_ms='+NUM+r' enqueue_ms='+NUM+r' requested=(\d+)')
+STAGE = re.compile(r'\[AERO-IPC-PROF\] stage rank=(\d+) describe_ms='+NUM+r' acquire_ms='+NUM+r' enqueue_ms='+NUM+r' requested=(\d+)(?: plan_sha256=([a-f0-9]{64}))?')
 CACHE = re.compile(r'\[AERO-IPC-PROF\] (cache_hit|cache_allocate) rank=(\d+) requested=(\d+) capacity=(\d+)')
 INSTALL = re.compile(r'\[AERO-IPC-PROF\] install rank=(\d+) wait_ms='+NUM+r' install_ms='+NUM+r' rendezvous_ms='+NUM+r'(?: wait_mode=(event|device))?')
-COMMIT = re.compile(r'\[AERO-IPC-PROF\] commit stage_ms='+NUM+r' weight_commit_ms='+NUM+r' metadata_ms='+NUM)
+COMMIT = re.compile(r'\[AERO-IPC-PROF\] commit stage_ms='+NUM+r' weight_commit_ms='+NUM+r' metadata_ms='+NUM+r'(?: layout_sha256=([a-f0-9]{64}))?')
 PLAN = re.compile(r'\[AERO-IPC-PROF\] plan window=(\d+) plan_ms='+NUM+r' pairs=(\d+)')
 
 
@@ -28,12 +28,12 @@ def profile(path, commits, reuse, events):
             rank=int(rank_match[1]); record=records[rank]
             if m:=STAGE.search(line):
                 pb.check(rank==int(m[1]),'Stage rank mismatch')
-                record['stage'].append((float(m[2]),float(m[3]),float(m[4]),int(m[5])))
+                record['stage'].append((float(m[2]),float(m[3]),float(m[4]),int(m[5]),m[6] or ''))
             elif m:=INSTALL.search(line):
                 pb.check(rank==int(m[1]),'Install rank mismatch')
                 record['install'].append((*map(float,m.groups()[1:4]),m[5] or 'device'))
             elif m:=COMMIT.search(line):
-                record['commit'].append(tuple(map(float,m.groups())))
+                record['commit'].append((*map(float,m.groups()[:3]),m[4] or ''))
             elif m:=CACHE.search(line):
                 pb.check(rank==int(m[2]),'Cache rank mismatch')
                 record['cache'].append((m[1],int(m[3]),int(m[4])))
@@ -47,15 +47,19 @@ def profile(path, commits, reuse, events):
                  f'Rank {rank} missing phase profile')
         pb.check(len(record['cache'])==(commits if reuse else 0),f'Rank {rank} cache profile mismatch')
         for i,window in enumerate(windows):
-            describe,acquire,enqueue,requested=record['stage'][i]
+            describe,acquire,enqueue,requested,plan_sha=record['stage'][i]
             wait,install,rendezvous,wait_mode=record['install'][i]
-            begin,weight,metadata=record['commit'][i]
+            begin,weight,metadata,layout_sha=record['commit'][i]
             cache,cache_requested,capacity=record['cache'][i] if reuse else ('disabled',requested,requested)
             pb.check(cache_requested==requested and capacity>=requested,'Cache capacity mismatch')
             result.append(dict(rank=rank,window=window,describe_ms=describe,acquire_ms=acquire,enqueue_ms=enqueue,
-                requested_bytes=requested,cache_event=cache,allocated_staging_bytes=capacity,
+                requested_bytes=requested,cache_event=cache,allocated_staging_bytes=capacity,plan_sha256=plan_sha,layout_sha256=layout_sha,
                 wait_ms=wait,install_ms=install,rendezvous_ms=rendezvous,wait_mode=wait_mode,stage_host_ms=begin,
                 weight_commit_host_ms=weight,metadata_host_ms=metadata))
+    for window in windows:
+        records_for_window=[r for r in result if r['window']==window]
+        pb.check(all(len({r[key] for r in records_for_window})==1 for key in ('plan_sha256','layout_sha256')),
+                 'Cross-rank plan or layout digest mismatch')
     pb.check(plans and all(any(r['rank']==rank and r['window']==window for r in plans)
                            for rank in range(8) for window in windows),'Missing planning profiles')
     return result,plans
