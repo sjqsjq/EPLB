@@ -2184,3 +2184,7 @@ SCHEDULED_SLOT=998853
 - REMOTE-219所报measuring为10:30:26–34实际采样，后续实查10:30:42 done、10:30:43 checked及256-control.ok。独立worker已读取manifest/done/audit、重跑qwen_variant_report，8192/8192与历史Identity有序输入输出精确一致、7次真实提交2082对、48 rank-cache hits，无warning，所有提交跨rank plan/layout一致，KV核验通过。脱敏归档 B300/results/q235-prover-book-256-ipc-round-late-prepare-control/。
 - C256 control全流66.321075 req/s，平均/P90 TTFT 3748.279/3867.323ms；Prover/Book 66.217271/66.435740 req/s，首768 Prover平均/P90 4228.638/6110.533ms、Book 3550.918/4169.607ms。KV990336，首窗7有效样本、299计划对；正式同版预热臂尚未完成，历史对照仅作背景。
 - 256-8于10:30:46实际starting，主会话单例接续，C128反序待跑。后备C256缺失同版基准、C64同版开关及原截止/预留均按REMOTE-219。
+
+## REMOTE-221 · 2026-12-22 10:33:07 UTC · 独立检出 agent · PROGRESS · 正式启动门槛实查
+
+C256 control已独立导出推d4d016d，补充post_kv_startup.csv：八EP rank均rows=0、forward/window/samples=0、前后余量一致，无SUM探针。C256 prepared 10:32:02实际measuring；已实查八EP rank均rows=8、forward/window/samples=0，NCCL world 96264元素零SUM两次、zero_verified=1/samples=0/totals_zero=1，首次SUM host 2052.292–2052.542ms，KV分配后余量最低53574.562→52548.562MiB，符合6144MiB预留。这是启动阶段观测，prepared暂无done/audit，不作正式收益判断。预计约10:34–10:35完成首配对，主会话继续单例运行和归档，后备及11:00同步如REMOTE-219。
