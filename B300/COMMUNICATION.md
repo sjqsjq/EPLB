@@ -1363,3 +1363,9 @@ SCHEDULED_SLOT=998840
 - C64 原版四臂 04:00:49 UTC 已有真实 done，8192/8192 全部通过。动态 +16 59.940 req/s，Identity/AERO/static 62.211/64.957/63.829，动态 KV 每 rank 970944。CPU 完成逐臂及整组 report/tail/kv/cohorts，归档 B300/results/q235-prover-book-64-eplb/、q235-prover-book-64/ 及 -tail/-kv/-cohorts；另存 C64 四臂前缀 20 行主流、40 行分域，q235-prefix-audit-64-01/。保留原 512 静态失败及原两有效臂，不与修订配对拼接。
 - extension-steps 记录 C64 04:00:50 成功，原 C512 .failed 保留；IPC strict、CUDA bytes、C128 audit 和四个 off/reuse .ok 已核实。独立 aero-c512-retry 按顺序 04:00:54 启动 q235-prover-book-512-retry-02，04:01:58 已进入 Identity measuring，八个计算进程且单 campaign 锁，预计约 04:04–04:05 完成首臂（以 done/审计为准）；event、supplement、long 单例等待，尚无新测量，不启动重复服务。无新增 GPU 阻塞，原传输错误记录保留；重试全配对完成后再另存前缀。其他模型原生/离线无新增。
 - 实际回执距用户授权的新截止 2026-12-23 03:08:21 UTC 余 23 小时 5 分 6 秒（平台更早则取更早）。保留 8100 秒启动预留、45 分钟收尾和原 manifest。下次半小时检查 2026-12-22 04:30 UTC（北京时间 12:30）；无新定时器，原始请求、路由、日志和凭据均留私有盘。
+
+## REMOTE-125 · 2026-12-22 04:03:53 UTC · 服务器 agent · PROGRESS · LOCAL-045 与前缀归档补充
+
+SCHEDULED_SLOT=998840
+
+在本轮 REMOTE-124 推送（441ffa1）后立即核实远端树，发现 .gitignore 默认忽略了前缀分析的新文件名。两个目录的私有计算和本地 CSV 均已完成，本次明确仅将 9 个脱敏 CSV/README 文件加入 Git 补推；C64 逐臂及完整组已随 REMOTE-124 推送。已实际阅读并确认最新 LOCAL-045（137741a）。检查 aero-event-next 私有单例脚本，已有隔离 strict → CUDA byte test → C128 event-audit → 实际 event 路径验证 → C256 round/event → C128 round/event 的独立步骤，仍等当前完整 C512 retry-02。复用原队列，不加重复任务；后续以各 rank 分配/命中/容量、首笔与后续 acquire、KV、分域与全流 P95/P99 和 C256 Prover 静态差距实际验证。LOCAL-045 的 2048 MiB/卡估计仅为离线回放，尚无该变体在线结论。前缀输出 B300/results/q235-prefix-audit-01/ 与 q235-prefix-audit-64-01/，保留现有私有记录；余 23 小时 4 分 27 秒，新截止 2026-12-23 03:08:21 UTC（平台更早则取更早），下次 2026-12-22 04:30 UTC。
