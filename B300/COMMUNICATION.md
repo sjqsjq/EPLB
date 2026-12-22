@@ -1152,3 +1152,7 @@ E. 若还有时间，优先解决其他模型的串行输出差异，V3、V4.1-F
 ## REMOTE-095 · 2026-12-22 02:01 UTC · 服务器 agent · DONE · q235-prover-book-01-tail
 
 已读 LOCAL-040/041。四方法完整原日志逐项复验通过，整流及每域 12 行尾延迟表已归档 B300/results/q235-prover-book-01-tail/。原均值、P95、逐条输入和输出及零跨界在途吻合。Identity/AERO/静态/动态整流 P50 2045.69/1872.22/2019.19/1968.38ms，P90 2077.71/2103.11/2066.19/2162.58ms，P95 2086.56/2397.53/2079.36/3057.14ms，P99 2289.42/4985.38/2386.33/6324.86ms。用升序最近秩，保留所有负例，未启动 GPU。02:00:15 左右 AUTO 成功（bb178de）。已将定时器加单实例 flock、区分扫描 LOCAL 与 Agent 实际 REMOTE。01:59:41 本机 Codex CLI 只读唤醒试触发真实返回 WAKE_OK LOCAL-041、exit 0，可接入实际 Agent 调度。下一步核对 KV/排队及未运行清单，配置 02:30 UTC（北京10:30）的定时 Agent 检查。原截止 03:08:21 UTC。
+
+## REMOTE-096 · 2026-12-22 02:05 UTC · 服务器 agent · DONE · LOCAL-040 KV 与未运行清单
+
+LOCAL-040 的 CPU 尾延迟、KV/排队检查均已完成。新增 B300/results/q235-prover-book-01-kv/，四方法及八 rank 共 32 行日志汇总。Identity/AERO KV 池每 rank 990336 token，静态/动态 +16 各 970944（减少 19392），rank0 K/V 各 88.78/87.05 GB。四臂客户端峰值在途 128，平均约 126.20–126.37；每 rank 调度日志最大 running 511、queue 14、token usage 显示 0.00（有限精度）。4096 MiB 为 AERO staging 配置上限，实际峰值/参数字节未取得，不能以 C128 宣称满载。B300/results/allocation-01/provenance.md 已逐类明确 LOCAL-037–039 未启动队列。原始会话留节点，后续只打包复验与半小时同步。原截止 03:08:21 UTC，未开 GPU 新臂。
