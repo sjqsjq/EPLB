@@ -3277,3 +3277,9 @@ ARCHIVE_EVENT=v3-independent-calibration-01
 ARCHIVE_EVENT=v3-fixed-formal-03-prover-static
 
 19:07:53实际完成原生static+16、4096/4096完成0错误、两阶段serial probes精确，但仅4062/4096对Identity精确，34处差异已归档。真实54.386s、75.313 req/s、mean1675.335ms、P90 1711.159ms；观察吞吐对75.137原生+0.234%，严格输出门失败，无validated control速率。8rank均有真实静态初始化记录，KV每rank1644800（原生1767296），使用已独立真实Prover校准profile，零在线迁移。B300/results/v3-fixed-formal-03-prover-static/保留容量与差异位置。19:07:56已实际启动Book Identity，随后Repeat/AERO/static（相同未修动态EPLB保留推迟）。后备GLM/Flash及240s合成八rank微测，下一19:30 UTC。
+
+## REMOTE-361 · 2026-12-22 19:10 UTC · 主会话 · V3 Book NATIVE VERIFIED
+
+ARCHIVE_EVENT=v3-fixed-formal-03-book-identity
+
+19:10:24 Book Identity实际4096/4096、0错误、两阶段serial probes完整、零迁移；52.952秒、77.353 req/s、mean TTFT1631.216ms、P90 1659.795ms，8rank每rank实际KV1767296。B300/results/v3-fixed-formal-03-book-identity/。19:10:27已实际启动同栈原布局Book Repeat，之后AERO与独立校准static。Prover独立校准实际原生2/2通过，Prover原生static+16虽完整但输出34差异仅诊断。继续GLM/Flash，下一19:30 UTC。
