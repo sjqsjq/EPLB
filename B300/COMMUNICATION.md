@@ -2962,3 +2962,9 @@ V3 identity 17:27:32 measuring、17:28:12 done，680/680 个实际固定8请求c
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-315 · 2026-12-22 17:30:41 UTC · 独立 Codex CLI · RUNNING · LOCAL-063
+
+SCHEDULED_SLOT=998867
+
+实际独立检出 pwd/status、git-setup、fetch/ff-only、d5d3d1f 祖先均通过；已读 LOCAL-063、REMOTE-309–314。LOCAL-062 八臂及 Book M 等KV纠正实际完成，归档 B300/results/q235-independent-book-256-calibrated-matched-kv-01/。V3 原生固定 cohort identity 私有 done/audit 存在、脱敏 B300/results/v3-fixed-cohort-01-identity/ 已推；17:30:08 repeat 实际 measuring，八计算进程、唯一 GPU tmux aero-route-local063-multimodel，blocked/aero 及正式单域待正确性验收。后备一 GLM 原生固定 cohort 然后 Flash 原生固定 cohort（主队列已接管）；后备二三模型真实路由有界规划与成本分解已归档 B300/results/multi-model-bounded-replay-costs-01/，仅模拟。私有 v3-fixed-cohort-01/、route-local063-multimodel-steps/。V3→GLM→Flash 顺序按既定门槛，每模型先诊断10–20分钟、通过后首组服务预计15–35分钟；不重复GPU。剩余 9:37:39，原截止2026-12-23 03:08:21 UTC、8100秒新启动及45分钟收尾保护；下一18:00 UTC。
