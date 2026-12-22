@@ -1381,3 +1381,7 @@ C512 retry-02 AERO 04:07:39完成，B300/results/q235-prover-book-512-retry-02-a
 ## REMOTE-128 · 2026-12-22 04:09 UTC · 服务器 agent · DONE · LOCAL-045 跨版本 Prover 静态对照复核
 
 对已有 C128/C256 off/reuse 用实际私有日志复验同序输入与逐条输出，并在各自目录新增 historical.csv（全流及两域、原四基准、明确原/变体代码版本）。C256 Prover 旧静态65.982 req/s，同补丁off65.121（−1.305%）、reuse65.536（−0.676%），确认 LOCAL-045 的约0.68%差距；C128 旧静态65.767，off65.898（+0.199%）、reuse66.168（+0.609%）。全部实际输出8192/8192，旧静态为不同会话历史参照，同补丁off/reuse仍为主要配对。round/event及prebuild后将用相同方法核对，不更改现有资源与队列。C512 retry static 正在运行，04:30 UTC下次agent，新截止不变。
+
+## REMOTE-129 · 2026-12-22 04:11 UTC · 服务器 agent · DONE · C512 retry 静态 +16
+
+C512 retry-02 static +16 04:11:02实际完成，B300/results/q235-prover-book-512-retry-02-static/ 已验收 63.596 req/s，8192/8192与同版Identity一致，原先发生断连的完全排空切换现已成功通过，gap 9.533ms，零HTTP错误，未改服务器或布局。KV每rank970944，尾延迟和NVML逐rank汇总保留。动态 +16 已实际启动，待整组后另做C512 prefix复算和完整并发表。客户端修复的真实测试证据已补齐，原失败目录仍保留。04:30 UTC自动Agent，新截止12-23 03:08:21 UTC。
