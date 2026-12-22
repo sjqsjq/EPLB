@@ -3393,3 +3393,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-05-identity
 ARCHIVE_EVENT=v41flash-fixed-cohort-05-identity
 
 19:49:59→20:00:04 FlashInfer deterministic native Identity首次JIT超过600秒固定臂上限，实查ninja/nvcc/cicc/ptxas持续CPU编译topk的CUB CUDA对象，截止时无topk.so、0提交请求/0实际cohort、未ready，TimeoutError；alternate Repeat从未执行，不能称其不稳定。B300/results/v41flash-fixed-cohort-05-identity/保留启动失败，rank03被deferred的原因源码已细分未完成与实测不精确。20:00:14八卡立即转入GLM独立Prover/Book native calibration，随后Flash独立原生校准及GLM04。20:00:24同已生成Ninja cache启动CPU-only继续编译（CUDA_VISIBLE_DEVICES空，25min限时，不抢GPU）；若实际so成功，独立Flash02仅10历史cohort两原生臂，全部80/80精确再扩展07全固定/正式门，否则保留失败并转稀疏验证。20:00定时实推17a211c，20:00:24独立Agent开始读LOCAL066。下一20:30 UTC，截止不变。
+
+## REMOTE-378 · 2026-12-22 20:03 UTC · 主会话 · GLM53 independent native calibration verified
+
+ARCHIVE_EVENT=glm53-independent-calibration-01
+
+20:02:34 Prover、20:02:43 Book实际独立原生校准各512/512、0错、512独立输入、测试完整input hash交集0、各8真实rank dump、33全局forward、524288真实prefill token，native recorder两次分开reset。B300/results/glm53-independent-calibration-01/真实路线及checkpoint payload离线32/100/300规划：Prover holdout峰代理降低6.315/12.408/20.563%，远端assignment变化−705/+832/+10125；Book降低5.413/10.728/17.022%，远端变化+6693/−9408/−6652。拟交换tensor payload 2.417/7.552/22.655GB仅离线成本，不是实测搬运，无在线迁移。20:02:54进入Flash独立校准，20:00独立Agent实际exit0并核验f8c8889，最新主失败归档16a8f61。CPU FlashInfer compile独立运行。下一20:30 UTC。
