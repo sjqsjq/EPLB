@@ -1532,3 +1532,7 @@ CPU实际复验12个完整C128/C256在线臂（原AERO/静态、round/event/preb
 同版强基线驱动 B300/qwen_strong_baseline.py 已准备，使用已验收round原c1cf957隔离工作树和完整manifest source hashes逐项相等门槛，同时实际profile/flags/stream、修订client、配置和8192输出逐条核对。05:12:30 单例 aero-strong-next 已建立等待现有supplement；仅重启尚未进入GPU的long依赖等待任务以加入strong前序，现有MoETuner/Fixed等服务不变，随后long/V3/modern继续。强基线沿用已接受round、不重复+16。
 
 MoETuner-style 05:13:35实际完成，B300/results/q235-prover-book-128-moetuner/ 独立画像八rank加载SHA证明通过，62.458 req/s、8192/8192输出一致，P95/P99 2086.701/2252.936ms。两独立画像同版配对已CPU复核，后续Fixed16实际启动；05:30 UTC下次自动Agent，新截止不变。
+
+## REMOTE-153 · 2026-12-22 05:19 UTC · 服务器 agent · DONE · C128 Fixed-16 及独立高精度诊断准备
+
+Fixed-16 双段05:17:09实际完成，B300/results/q235-prover-book-128-fixed16/ 已验收真实32次8980对、8192/8192输出一致、61.273 req/s，EP0主机9164.7ms、零暂存跳过、整流P95/P99 2450.427/4219.335ms。Fixed-32 05:18:17真实measuring，队列继续。LOCAL-046同版强基线已在CPU重新核验101项源哈希与已接受round完全相同。依据首768秒区间仍缺scheduler实际线程状态，新增独立 trace 配置：只在新拷贝记录前160 scheduler forward调用的recv/ingest/schedule/run/result主机单调时钟、idle例程调用次数、以及所有stage/install/commit真实起止；客户端同一perf_counter_ns锚点，8 rank墙钟/单调锚点交叉核对，不添加CUDA同步。独立诊断日志及源码验证后才执行，明确排除性能配对，原已接受round不改。05:30 UTC下次自动Agent，新截止不变。

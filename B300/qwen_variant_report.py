@@ -138,8 +138,9 @@ def report(folder,out,reference):
     if prebuild:
         pb.check(all(r['cache_event']=='cache_hit' for r in phases),'Prebuilt mappings were unexpectedly replaced')
     pb.save(out/'startup.csv',list(starts[0]),starts)
-    controls=historical(folder,reference)
-    pb.save(out/'historical.csv',list(controls[0]),controls)
+    if info['flags'].get('AERO_FIRST_WAVE_TRACE') != '1':
+        controls=historical(folder,reference)
+        pb.save(out/'historical.csv',list(controls[0]),controls)
     if info['flags']['AERO_VERIFY_MIGRATION_BYTES']=='1':
         variant.audit_bytes(path,row['commits'])
     with (out/'provenance.md').open('a') as fp:
@@ -147,6 +148,8 @@ def report(folder,out,reference):
                  'Phase samples are per-rank host durations, with overlap and collective wait; they do not measure GPU idle time. '
                  'The allocation bytes column records the actual reserved IPC staging allocation, including packed noncontiguous tensors, not the general GPU peak. '
                  'All-rank profiles cover each actual commit. Startup allocation is separately recorded and occurs before measuring; the prebuild capacity is the configured cap. Historical control rows retain the earlier revision; timed variant pairs use the same patched revision. Byte-check run is diagnostic and excluded from timed comparison.\n')
+        if info['flags'].get('AERO_FIRST_WAVE_TRACE') == '1':
+            fp.write('First-wave host-clock tracing is enabled. This instrumented run is diagnostic and is excluded from performance comparisons.\n')
     hits=sum(r['cache_event']=='cache_hit' for r in phases)
     return row,comparison,hits
 

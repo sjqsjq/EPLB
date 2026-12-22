@@ -81,7 +81,7 @@ def load(path):
               all(x in ("0","1") for x in flags.values()), "Variant mismatch")
     elif "-ipc-" in path.parent.parent.name:
         raise ValueError("Missing variant.json for IPC arm")
-    diagnostic=flags.get("AERO_VERIFY_MIGRATION_BYTES")=="1"
+    diagnostic=flags.get("AERO_VERIFY_MIGRATION_BYTES")=="1" or flags.get("AERO_FIRST_WAVE_TRACE")=="1"
     if method=="aero":
         a=d["audit"]
         check(a["migration_outcome"] in ("committed","policy_noop") and a["staging_skips"]==0
@@ -90,7 +90,8 @@ def load(path):
     if method=="eplb":
         check(d["audit"]["eplb_updates"]>0, "Missing EPLB update")
     flag_names=("AERO_PREPARE_INDICES","AERO_REUSE_IPC","AERO_IPC_CACHE_ROUND",
-                "AERO_FORWARD_EVENT","AERO_PREBUILD_IPC","AERO_VERIFY_MIGRATION_BYTES","AERO_PROFILE_MIGRATION")
+                "AERO_FORWARD_EVENT","AERO_PREBUILD_IPC","AERO_VERIFY_MIGRATION_BYTES","AERO_PROFILE_MIGRATION",
+                "AERO_FIRST_WAVE_TRACE")
     enabled=[k[5:].lower() for k in flag_names if flags.get(k)=="1"]
     enabled=[f for f in enabled if f!="profile_migration"]
     label=("ipc-"+"+".join(enabled) if enabled else "ipc-off") if flags else "original"
@@ -182,13 +183,14 @@ def analyze(roots,out):
     for meta,events,outputs,duration,key in arms:
         ref,expected=controls.get(key,("",None))
         matches=sum(a==b for a,b in zip(outputs,expected)) if expected is not None else None
-        status=("byte_audit" if meta["diagnostic"] else
+        status=("host_trace" if "first_wave_trace" in meta["variant"] else
+                "byte_audit" if meta["diagnostic"] else
                 "missing_identity" if expected is None else "output_mismatch" if matches!=N else "matched")
         meta.update(identity_trial=ref,matching_requests=matches,status=status)
         tables["checks"].append(dict(**meta,workload_sha256=FROZEN,client_duration_s=duration))
         for scope,a,b in (("full",0,N),("prover",0,HALF),("book",HALF,N)):
             name="main" if scope=="full" else "domains"
-            if status in ("byte_audit","output_mismatch"): name="diagnostics"
+            if status in ("byte_audit","host_trace","output_mismatch"): name="diagnostics"
             for k in CUTS:
                 row=measure(events[a:b],k,duration=duration if scope=="full" else None)
                 tables[name].append(dict(**meta,scope=scope,first_index=a+k,last_index=b-1,**row))
@@ -211,7 +213,7 @@ completion_rate_req_s uses the kth completion within the scope and its final com
 This second measurement includes requests already in flight and may involve different request IDs across trials.
 Ties at the cutoff have an additional strictly-later rate. Empty rate fields indicate a zero time span.
 checks.csv reports whole-stream agreement against a matching Identity at the same concurrency. Include its session to enable verification.
-Rows with missing_identity are descriptive only. Byte-audit trials and any output mismatches appear in diagnostics.csv only.
+Rows with missing_identity are descriptive only. Byte-audit trials, host-clock tracing and any output mismatches appear in diagnostics.csv only.
 Code and patch revisions stay separate. These are slices of existing runs and do not constitute independent replications.
 """)
     print(f"Validated {len(arms)} trials, {len(tables['main'])} full-stream rows, "
