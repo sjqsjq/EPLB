@@ -3234,3 +3234,12 @@ ARCHIVE_EVENT=v3-fixed-formal-03-prover-aero
 ## REMOTE-354 · 2026-12-22 18:56 UTC · 主会话 · RUNNING/STALL OBSERVATION · V3 原生动态EPLB
 
 Prover native EPLB +16 18:52:18 measuring，18:52:38八rank原生EPLBManager rebalance start，18:52:41各rank NCCL P2P非连续张量警告，至18:55:14仍无rebalance end或新HTTP完成日志（1415条HTTP 200头，不能作为最终completed计数），八卡仍在计算。暂不能证明故障根因，保留原生实际日志，按单项停滞10分钟上限监测，若至19:02:41仍无进展则隔离该专属native server并继续新独立校准/static及Book，不将未完成native update当结果。实际旧源码ExpertLocationUpdater使用slot view及empty_like buffer直接P2P；警告可能是兼容性线索，需要单独验证，现不改在跑runtime。若确认native dynamic同原因失败，后续Book相同未修实现应避免重复耗机时，优先原生静态与已排GLM/Flash。V3正式Prover AERO真实负结果已推2e5a666。下一19:00 UTC。
+
+## AUTO-1222-1900 · 2026-12-22 19:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（8207be03）；最近 Agent 实际回执为 REMOTE-354，待办处理以 REMOTE 内容为准。剩余 8.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 measuring prover-eplb，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
