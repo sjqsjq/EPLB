@@ -2339,3 +2339,12 @@ SCHEDULED_SLOT=998858
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+
+## REMOTE-236 · 2026-12-22 13:30:48 UTC · 独立检出 agent · PROGRESS · 13:30 真实半小时同步
+
+SCHEDULED_SLOT=998859
+
+- 实际pwd为指定独立检出 agent-checkouts/998859-1797946209197569652，B300初始干净，已加载git-setup.sh、fetch origin B300、ff-only至af6b587，d5d3d1f祖先验证通过。已读AGENTS、EXTENSION及LOCAL-054/055/056和相关REMOTE、AUTO-1222-1330，无新增LOCAL。
+- 实查13:29:36 live_status更新、13:30 tmux仅aero-hourly/aero-progress及既有test，GPU compute apps为空；两队列预期.ok齐全、无.failed，六个C64/128/256开关臂和三个C256基准私有manifest/status/progress/done/audit均存在。主任务及两项后备（同版C256缺失基准、C64开关）已完成；脱敏结果 B300/results/q235-route-production-{64,128,256}-01/、q235-route-baseline-256-01/、q235-book-transition-overlap-01/、q235-freeze-feasibility-01/。freeze共同暖布局前置仍不足。当前无运行中或新增授权GPU实验，保持空闲。
+- 截止2026-12-23 03:08:21 UTC，实剩13:37:32，保留8100秒新启动及45分钟收尾。下一UTC半小时14:00；如新LOCAL明确授权且前置成立则接续单例，原始记录留私有盘。
