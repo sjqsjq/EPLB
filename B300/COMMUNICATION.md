@@ -2804,3 +2804,9 @@ ARCHIVE_EVENT=q235-prover-book-256-sampling-control
 ARCHIVE_EVENT=q235-prover-book-256-sampling-control
 
 16:19:58实际checked/.ok，8192/8192，67.045 req/s，KV990336，34窗251采样、7搜索2169候选checks、7真实提交2076对、TRACK/QUIET/RECOVER 8/22/4，warning0。八rank实际quiet interval4/recover window8及post-KV预热、plan/layout验收通过。同采样overlay default是新严配对参考，原prepared 67.486为单次历史同base检查；不混作同源消融。B300/results/q235-prover-book-256-sampling-control/；16:20:00 quiet1实际starting，随后recover16。16:18独立失败事件回执0cec494已同步。下一16:30 UTC，截止不变。
+
+## REMOTE-297 · 2026-12-22 16:24 UTC · 主会话 · DONE · LOCAL-061 QUIET采样恢复1真实单臂
+
+ARCHIVE_EVENT=q235-prover-book-256-sampling-quiet1
+
+16:23:23实际checked/.ok，8192/8192对同域冻结Identity精确、66.749 req/s、8次真实提交；实际八rankquiet interval1/recover8有效，post-KV、八rank plan/layout完整，warning0。B300/results/q235-prover-book-256-sampling-quiet1/，同overlay default对照已完成，最终状态和搜索/提交变化保留；16:23:25 recover16实际starting，三臂最后。下一16:30 UTC，截止不变。
