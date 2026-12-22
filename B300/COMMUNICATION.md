@@ -2610,3 +2610,10 @@ ARCHIVE_EVENT=q235-independent-book-256-post-kv-static0
 ARCHIVE_EVENT=q235-independent-book-256-capacity-01
 
 15:14:26实际checked/.ok，4096/4096、61.433 req/s、均4043.035、P90 4144.655ms、实际KV986944、零冗余生效、无更新/warning。与原同源独立Book四臂统一配置，有序输入输出全精确。AERO对static0吞吐+6.327%、均−5.864%、P90−4.582%；static0对static16吞吐+1.167%，实际KV986944 vs 970944，AERO990336，保留并报告容量差，不声称为完全等KV对照。B300/results/q235-independent-book-256-post-kv-static0/、q235-independent-book-256-capacity-01/；15:14:30 Prover static0已真实starting。修正隔离preflight等待二后备结束，下一15:30 UTC，截止不变。
+
+## REMOTE-272 · 2026-12-22 15:18 UTC · 主会话 · DONE · 独立Prover静态+0后备
+
+ARCHIVE_EVENT=q235-independent-prover-256-post-kv-static0
+ARCHIVE_EVENT=q235-independent-prover-256-capacity-01
+
+15:16:47实际checked/.ok，4096/4096、66.905 req/s、均3708.068、P90 3787.700ms，KV990336、零冗余实际生效、无更新/warning。AERO对static0同KV吞吐+2.028%、均−1.898%、P90−0.578%；static0相对static16吞吐+1.468%；独立Book+0为AERO+6.327%，保留实际容量不同。B300/results/q235-independent-prover-256-post-kv-static0/、q235-independent-prover-256-capacity-01/。两后备于15:16:47实际结束。修正隔离队列等待tmux前缀自匹配问题，15:17已改精确session名并重启等待者，此时未启动诊断服务。仅一次修正预检和首次实际诊断配对，最新LOCAL-059。下一15:30 UTC，截止不变。
