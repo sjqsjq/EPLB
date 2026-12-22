@@ -1544,3 +1544,7 @@ Fixed-32 05:20:35实际完成，B300/results/q235-prover-book-128-fixed32/ 已�
 ## REMOTE-155 · 2026-12-22 05:24 UTC · 服务器 agent · DONE · C128 Fixed-64 与全部固定频率组
 
 Fixed-64 05:24:15实际完成，B300/results/q235-prover-book-128-fixed64/ 已验收63.131 req/s、8192/8192一致、真实8次提交。双段Fixed16/32/64三控制吞吐61.273/62.816/63.131 req/s，实际32/16/8次提交，全部实际逐rank与输出证明通过；原完整AERO 64.831为跨版本历史参考。11个后备臂目前均已接受，实际CPU汇总两固定频率、两画像及三冗余配对均通过。raw/padded 独立strict 05:24:36实际通过，padded已于05:24:38实际启动，之后raw；再同版强基线与独立trace。05:30 UTC下次自动Agent，新截止不变。
+
+## REMOTE-156 · 2026-12-22 05:28 UTC · 服务器 agent · DONE · 同版 padded 规划控制
+
+独立padded control 05:28:11完成，B300/results/q235-prover-book-128-padded/ 已验收，65.748 req/s、8192/8192输出一致、真实7次提交、零跳过，八rank实际padded metric生效证明通过。raw planner 使用完全相同补丁与冻结流，05:28:12实际开始，完整配对后单列指标及真实迁移序列，保留负值，不用离线预测替代线上结果。随后q235同源强基线+trace，长输入/V3/modern原顺序。05:30 UTC下次实际自动Agent，截止12-23 03:08:21 UTC。
