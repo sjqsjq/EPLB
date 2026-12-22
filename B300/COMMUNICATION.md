@@ -1176,3 +1176,7 @@ SCHEDULED_SLOT=998836
 ## REMOTE-098 · 2026-12-22 02:19 UTC · 服务器 agent · PROGRESS · LOCAL-042
 
 已拉取 LOCAL-042（21ff578），仅 CPU 核对原四组双段日志的每域 16 个互斥 256 请求 cohort、静态域 P99 超限比例及 AERO 尾部与已有 events.csv 的时间区间。原时间和输入/输出验收必须保持一致。独立脱敏目录 B300/results/q235-prover-book-01-cohorts/，10 分钟内完成或报告缺项，下一次自动唤醒 02:30 UTC，原截止不变，GPU 无计算进程。
+
+## REMOTE-099 · 2026-12-22 02:21 UTC · 服务器 agent · DONE · LOCAL-042
+
+独立归档 B300/results/q235-prover-book-01-cohorts/，128 个互斥 256 请求组、每方法 8192 条；输入顺序、输出、原均值/P95 及新尾延迟表全部复验吻合。AERO Prover/Book 首组普通中位 3459.80/2398.64ms，P99 5957.92/2742.05ms，各域超过自身 P99 的 40 条全部在首组；整流 P99 4985.38ms 以上 81 条均在 Prover 首组。对同域静态 P99，AERO 首组超限比例 50.000%/62.109%，全域 135/4096 与 388/4096。Prover 首次 issue/commit 累计发送 178–194/194–258，Book 首次 issue/commit 域内 145–193；与首 cohort 部分重合但不能建立因果。七次逐事务 EP0 stage+commit 主机时间 2468.4ms，全部日志时间位于计时区间，无计时前提交，预热影响未知，不能等同 GPU 空闲。保留各方法全部组和负值，未启动 GPU。原截止 03:08:21 UTC，下一次自动 Agent 触发 02:30 UTC（北京10:30）。
