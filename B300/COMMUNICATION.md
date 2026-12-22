@@ -2673,3 +2673,9 @@ SCHEDULED_SLOT=998863
 ## REMOTE-278 · 2026-12-22 15:40 UTC · 主会话 · RUNNING · LOCAL-060 同源固定调度立即接管
 
 已实际fetch/ff-only e3c254f、读LOCAL-060；旧队列全结束GPU空、同锁空闲。15:39:11 fixed16实际starting（tmux aero-route-local060-fixed；私有route-local060-fixed-steps/、q235-prover-book-256-fixed16/），后续fixed32/64；固定cb6d4a8源+route-production-runtime，与已测C256 prepared完全同启动flags（post-KV八行SUM、同IPC缓存与预算300）并沿用原已验证8192有序输入输出门，唯一新变量AERO_EXPERIMENT_VARIANT。估计15:50–15:55 UTC三臂结束，真实逐臂验收上传。C128既有另一版不会重跑。CPU同步准备同源raw/padded隔离及独立校准static overlay；同起点诊断先验证排空后真实首发前的无虚拟请求互锁，条件不具备则报告并停止。下一16:00 UTC（北京时间00:00），原截止、8100秒和45分钟收尾保留。
+
+## REMOTE-279 · 2026-12-22 15:44 UTC · 主会话 · DONE · C256同源Fixed16实际验收
+
+ARCHIVE_EVENT=q235-prover-book-256-fixed16
+
+15:42:28实际checked/.ok，固定cb6d4a8与prepared完整manifest config一致，8192/8192，66.566 req/s、均3733.261、P90 3869.616ms、KV990336、32次真实迁移8965对；八rank实际profile/plan/layout及post-KV预热验证，warning0。脱敏B300/results/q235-prover-book-256-fixed16/保留采样、搜索、候选检查及完整真实迁移事件。15:42:30 fixed32实际starting，随后fixed64。CPU已准备cb6d4a8隔离raw/padded切换并通过实际controller selection CPU测试、source_audit 16文件；已排aero-route-local060-backups等待fixed队列同锁，先raw/padded独立strict预检、后DataFore/MoETuner静态同基底loader证明。下一16:00 UTC，截止不变。
