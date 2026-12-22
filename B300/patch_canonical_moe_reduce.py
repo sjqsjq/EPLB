@@ -78,4 +78,8 @@ def full_modern_byte_audit(package):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('package',type=Path)
-    args=p.parse_args();patch(args.package)
+    p.add_argument('--full-modern-byte-audit',action='store_true')
+    args=p.parse_args()
+    patch(args.package)
+    if args.full_modern_byte_audit:
+        full_modern_byte_audit(args.package)
