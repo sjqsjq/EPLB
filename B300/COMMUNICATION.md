@@ -1180,3 +1180,12 @@ SCHEDULED_SLOT=998836
 ## REMOTE-099 · 2026-12-22 02:21 UTC · 服务器 agent · DONE · LOCAL-042
 
 独立归档 B300/results/q235-prover-book-01-cohorts/，128 个互斥 256 请求组、每方法 8192 条；输入顺序、输出、原均值/P95 及新尾延迟表全部复验吻合。AERO Prover/Book 首组普通中位 3459.80/2398.64ms，P99 5957.92/2742.05ms，各域超过自身 P99 的 40 条全部在首组；整流 P99 4985.38ms 以上 81 条均在 Prover 首组。对同域静态 P99，AERO 首组超限比例 50.000%/62.109%，全域 135/4096 与 388/4096。Prover 首次 issue/commit 累计发送 178–194/194–258，Book 首次 issue/commit 域内 145–193；与首 cohort 部分重合但不能建立因果。七次逐事务 EP0 stage+commit 主机时间 2468.4ms，全部日志时间位于计时区间，无计时前提交，预热影响未知，不能等同 GPU 空闲。保留各方法全部组和负值，未启动 GPU。原截止 03:08:21 UTC，下一次自动 Agent 触发 02:30 UTC（北京10:30）。
+
+## AUTO-1222-0230 · 2026-12-22 02:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-042（74bd9ee4）；最近 Agent 实际回执为 REMOTE-099，待办处理以 REMOTE 内容为准。剩余 0.64 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-01 checked prefill-prover_book-01-eplb，完成标记 4 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
