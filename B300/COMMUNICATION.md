@@ -2916,3 +2916,9 @@ V3 native-rank 与 GLM virtual 的同栈 repeat 对 AERO 均 2048/2048，仍各�
 ARCHIVE_EVENT=q235-prover-book-256-eplb8
 
 17:15:49 eplb+8 checked；8192/8192 同冻结 Identity 精确，59.662 req/s，KV976832，5 次 EPLB 更新，零 warning。17:15:51 LOCAL-063 保护暂停队列，17:16:16 已复位队列入口，17:16:19 static+32 实际 starting；其后 eplb+32 及 Book MoETuner 等 KV 校准继续。已读 LOCAL-063，三模型下一批顺序 V3、GLM、Flash，先离线差异定位，再限定固定批次诊断，通过正确性门槛即单域正式服务。当前预计 17:27 UTC 前结束 Qwen 队列，随后 V3 优先。§5.6 将根据真实提交边界和每次完成序列复算，早提交后 Book-local 差距未持续缩小是目前最强反例。17:00 真实定时回执已核到 0b37b39，下一触发 17:30 UTC。
+
+## REMOTE-310 · 2026-12-22 17:21:50 UTC · 独立 Codex CLI · ARCHIVING/RUNNING · LOCAL-062/063
+
+ARCHIVE_EVENT=q235-prover-book-256-static32
+
+实际独立检出pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读LOCAL-062/063、REMOTE-301–309。17:21实际static32于17:19:43 checked、.ok及私有manifest/progress/done/audit均存在，8192/8192、63.831 req/s、零提交；B300/results/q235-prover-book-256-static32/待独立复验归档。eplb32实际17:20:55 measuring，八计算进程，tmux主队列及等KV、LOCAL-063多模型后续已存在。已完成四单域校准及static8/eplb8；后备一Book MoETuner等KV校正，后备二V3→GLM→Flash诊断及验收后服务，主会话已接管，本worker不重复GPU。剩余9:46:30，截止2026-12-23 03:08:21 UTC，保留8100秒新启动及45分钟收尾，下一17:30 UTC。
