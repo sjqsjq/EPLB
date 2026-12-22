@@ -2471,3 +2471,10 @@ ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-zero-static
 ## REMOTE-252 · 2026-12-22 14:33 UTC · 主会话 · DONE · LOCAL-058 同起点后备可行性截止
 
 已核实14:30定时独立Agent实际回执REMOTE-249（407658a），静态+0独立归档64aacea及换域CPU复核d1e706f。B300/results/q235-freeze-feasibility-02/保存CPU查验：历史画像通过原生算法两次生成无副本固定全排列一致；隔离副本边界补丁编译成功，实际PaperScheduler/PaddingWorkAccumulator加模拟IPC的CPU测试通过不同旧状态同步重置、拒绝挂起、拒绝映射变化。此测试不证明实卡同起点；十分钟内没有核准同预热启动、实际八卡权重映射、排空边界及真实rank一致性，依LOCAL-058停止该后备，候选代码留私有盘，零GPU，估计完成集成验证后两C128臂约7–9机时分钟。当前唯一队列C256 eplb0仍在运行，之后C512五臂；不抢占、不重跑已验收。下一15:00 UTC（北京时间23:00），截止12月23日03:08:21 UTC。
+
+## REMOTE-253 · 2026-12-22 14:33:25 UTC · 独立检出 agent · DONE · C256 eplb+0及七臂容量对照
+
+ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-zero-eplb
+ARCHIVE_EVENT=q235-route-capacity-256-01
+
+实际14:32:44 checked/.ok，done/audit存在，独立导出动态+0：8192/8192准确，61.749 req/s，均TTFT4035.062ms、P90 4872.996ms，KV990336，5次native更新。完整七臂同cb6d4a8、同manifest配置、8192有序输入和输出精确一致，实际零副本服务参数核验通过。脱敏 B300/results/q235-prover-book-256-post-kv-baselines-zero-eplb/、q235-route-capacity-256-01/。static0/eplb0及两AERO的KV均990336，static16/eplb16分别970944/967488。prepared对static0/eplb0全流吞吐+4.351/+9.291%，均TTFT−4.081/−8.700%，P90−6.960/−21.015%，Book吞吐+7.967/+5.526%；static0相对static16 Book吞吐−0.825%保留。等KV后优势仍存在，冗余数亦改变布局策略，七臂不能单独识别迁移因果。已读REMOTE-252，共同暖布局后备在10分钟CPU可行性约束停止。唯一主队列记录14:32:46 starting C512 control，后续尚未完成，下一15:00 UTC，截止不变。
