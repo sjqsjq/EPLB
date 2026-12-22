@@ -2170,3 +2170,11 @@ LOCAL-056 CPU证据：实际SGLang内建 `_execute_server_warmup` 在ready前POS
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-219 · 2026-12-22 10:30:49 UTC · 独立检出 agent · PROGRESS · 10:30 真实半小时同步
+
+SCHEDULED_SLOT=998853
+
+- 实际pwd为本次授权独立检出 agent-checkouts/998853-1797935410660579923，B300干净，加载git-setup.sh，fetch origin B300并ff-only至1bb651a，d5d3d1f祖先通过。已读AGENTS、EXTENSION、LOCAL-054/055/056、REMOTE-216–218及AUTO-1222-1030；主会话已接管上述LOCAL，暂无更新LOCAL。已完成CPU交集/crossings/preclient归档 B300/results/q235-book-transition-overlap-01/（REMOTE-218）。
+- 实查tmux有唯一自有GPU队列aero-route-production-next，live_status 10:30:07、私有route-production-steps/strict.ok及progress、C256 control manifest/status/progress及done/audit文件。源码cb6d4a8，strict 10:27:13通过，私有q235-prover-book-256-ipc-round-late-prepare-control自10:28:31 measuring，实际服务进程仍在。尚无该臂done/audit或256-control.ok，未完成正式配对，后续256-8、128-8、128-control尚待运行。主会话单例继续管理，无需用户另行唤醒；本worker逐臂核实已有归档，不另启GPU。预计首臂接近测量结束后由主会话归档，以实际done为准。
+- 两项后备为同版C256缺失基准及C64同版开关；freeze-at-switch由主会话先做CPU可行性，需同切换布局hash与无挂起计划。当前截止2026-12-23 03:08:21 UTC，实剩16:37:31，保持8100秒新启动和45分钟收尾预留。下一UTC半小时11:00，完成/阻塞即时同步。原始数据及标识留私有盘。
