@@ -443,6 +443,12 @@ def report(folder, out, only_arm=None):
         if (folder/name).exists():shutil.copyfile(folder/name,out/name)
     for name in ('prover-static','book-static'):
         if (folder/name/'static-profile.json').exists():shutil.copyfile(folder/name/'static-profile.json',out/f'{name}-profile.json')
+    if (folder/'aero/done.json').exists() and only_arm is None:
+        from model_commit_progress import fixed_report
+        try:
+            _,gaps=fixed_report(folder,out/'fixed-commit-progress.csv')
+        except ValueError as exc:gaps=[str(exc)]
+        (out/'fixed-commit-progress-notes.md').write_text('Actual same-first-send elapsed times for recorded fixed cohort diagnostics, including diagnostic tracing and byte-check overhead. Latest-rank second bounds apply to each complete transaction; no unobserved timing is inferred.\n'+'\n'.join(gaps)+'\n')
     (out/'provenance.md').write_text('Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. The pinned diagnostic uses explicit DP rank, one native batched scheduler message, disabled overlap and a larger diagnostic prefill chunk; the unpinned first V3 experiment retains its original configuration. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for identical full eight-rank nonempty global forward sequences; rank-local membership is reported independently, unmatched and missing traces remain gaps. All raw hashes and tensors stay private. For atomic cohorts the EP0 issue/commit, moved-route hit and restoration markers are attributed to intervals between successive recorded atomic messages; whole-rank transaction counts are independently exported. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
     return rows
 

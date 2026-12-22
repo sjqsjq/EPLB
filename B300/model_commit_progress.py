@@ -80,5 +80,49 @@ def report(folder,out):
     return True
 
 
+def fixed_report(folder,out):
+    """Use only recorded actual clocked cohorts; older records remain explicit gaps."""
+    def load(arm):
+        path=folder/arm
+        if not (path/'done.json').exists() or not (path/'client-clock.json').exists():return None
+        records=run.read(path/'outputs.json')
+        if not records or any('start_s' not in r or 'end_s' not in r for r in records):return None
+        first=min(r['start_s'] for r in records)
+        start=run.read(path/'client-clock.json')['origin_epoch_ns']/1e9+first
+        completion=sorted(r['end_s']-first for r in records)
+        return records,completion,start
+    aero=load('aero');rows=[];gaps=[]
+    if aero is None:
+        return [],['aero: continuous actual client clock missing']
+    records,completion,start=aero;events=commit_bounds(folder/'aero/server.log',start)
+    for arm in ('identity','repeat','blocked'):
+        other=load(arm)
+        if other is None:
+            gaps.append(f'{arm}: continuous actual client clock missing');continue
+        expected,other_times,_=other
+        if len(records)!=len(expected) or any((r['index'],r['input_sha256'])!=(e['index'],e['input_sha256']) for r,e in zip(records,expected)):
+            gaps.append(f'{arm}: actual frozen inputs differ');continue
+        exact=all(r['output_sha256']==e['output_sha256'] for r,e in zip(records,expected))
+        for i,(number,pairs,cumulative,lower,upper) in enumerate(events):
+            next_lower=events[i+1][3] if i+1<len(events) else completion[-1]
+            valid=lower is not None and upper is not None and next_lower is not None and upper>=0 and lower<=completion[-1]
+            if valid:
+                first=bisect.bisect_right(completion,max(0,upper))+1
+                last=min(len(completion),bisect.bisect_right(completion,next_lower))
+                lead=[1000*(other_times[k-1]-completion[k-1]) for k in range(first,last+1)]
+            else:first=last=None;lead=[]
+            rows.append(dict(scope='fixed_cohort_diagnostic',baseline=arm,exact_ordered_outputs=exact,commit=number,pairs=pairs,
+                             cumulative_pairs=cumulative,commit_lower_s=lower,commit_upper_s=upper,
+                             first_definitely_after_k=first,last_before_next_commit_k=last,observed_positions=len(lead),
+                             first_aero_lead_ms=lead[0] if lead else '',last_aero_lead_ms=lead[-1] if lead else '',
+                             min_aero_lead_ms=min(lead) if lead else '',max_aero_lead_ms=max(lead) if lead else '',
+                             absolute_gap_widening_steps=sum(abs(y)>abs(x) for x,y in zip(lead,lead[1:])),
+                             absolute_gap_narrowing_steps=sum(abs(y)<abs(x) for x,y in zip(lead,lead[1:]))))
+    if rows:
+        with out.open('w',newline='') as fp:
+            writer=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
+    return rows,gaps
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('folder',type=Path);p.add_argument('out',type=Path);a=p.parse_args();report(a.folder,a.out)
