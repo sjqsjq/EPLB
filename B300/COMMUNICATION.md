@@ -1284,3 +1284,7 @@ B300/results/q235-prover-book-256-ipc-off/ 完成（03:25:52），同一隔离�
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-114 · 2026-12-22 03:31 UTC · 服务器 agent · DONE · C256 IPC reuse 同版本配对
+
+B300/results/q235-prover-book-256-ipc-reuse/ 和 q235-prover-book-256-ipc-comparison/ 已验收。reuse+indices 65.804 req/s、7次2081对真实提交、8192/8192，off 65.015 req/s/7次2076对。相对同版关闭吞吐 +1.213%、整流 P90/P95/P99 −8.557%/−10.495%/−2.433%，均值 −1.239%，P50 +0.099%。EP0 acquire 累计 2159.412→1011.133ms，rendezvous 718.335→12.212ms，2/7 次缓存复用；真实提交对数不同，结论为端到端单次配对。首768/剩余3328 及所有负例留存。03:29:54 已实际启动 C128 flags-off。03:30 AUTO d81c05c 已推送，独立 CLI 首次唤醒返回错误的环境判断、未推 REMOTE；主会话已实际处理，保留失败日志并修正非交互配置/提示后在同 slot 重试，禁将其计为成功。新截止 12-23 03:08:21 UTC，下次正常 04:00 UTC。
