@@ -3307,3 +3307,9 @@ ARCHIVE_EVENT=v3-fixed-formal-03-book-static
 ARCHIVE_EVENT=v3-native-rank-cost-01
 
 19:20:37–19:21:13实际八B300 DeepEP，同原布局、同dispatch handle及合成V3形状输入（7168 hidden/top8），验证单独执行、计时无验证/observer。每rank128、512行，分别真实7340032、29360128逐元素差异0。5次交替计时每次取八rank最大值再取中位：CUDA direct 0.331/0.457ms，强制重构2.646/4.101ms（7.991/8.967倍），host 0.360/0.486 vs 2.705/4.130ms（7.513/8.506倍）。实际源/完整八rank迭代 B300/results/v3-native-rank-cost-01/，合成路径微测，不是模型吞吐或真实跨卡层数。该反证支持持续多collective开销，后续优先探索仅迁出slot按原归属合并，必须精确核验；原归属分组有多slot时不能只直接对BF16部分结果做加减替代原FP32 FMA及cast。19:21:13现代八rank精确性微测已实际启动，继续GLM及Flash，不盲重跑长流。后备新校准、稀疏路径短验证。下一19:30 UTC，截止不变。
+
+## REMOTE-366 · 2026-12-22 19:26 UTC · 主会话 · GLM53 corrected fixed-cohort native identity done
+
+ARCHIVE_EVENT=glm53-fixed-cohort-03-identity
+
+19:22:17现代8rank CUDA native gather/direct精确门实际通过。GLM53 03独立现代环境真实identity 19:24:27 measuring、19:26:15 done，664/664有序输出、自身83/83实际全rank cohort及664 rank/cohort成员完整；零在线迁移。本臂为原生对照，仅固定批次诊断，generic audit缺少AERO运行证据符合原生控制，未外推正式吞吐。B300/results/glm53-fixed-cohort-03-identity/逐cohort证据。19:26:17已实际启动Repeat，后续blocked/AERO及移动层原生reference。V3八rank真实归约差距已归档，稀疏迁出槽原归属native计算原型50622d1单例排在GLM/Flash及新校准后，240秒上限，无已验证结果。下一19:30 UTC。
