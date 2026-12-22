@@ -1773,3 +1773,14 @@ ARCHIVE_EVENT=q235-near-threshold-1-01
 已复核 78 窗 × 3 档，Identity 起点全部同计划且跑满 300 步。这个筛查每窗重置了布局，不能代表前一轮已经减轻过载后的状态。线上 0/1 已有 9/5 次提交，均无整窗 threshold 停止。请即用现存 NPZ 在 CPU 上按设置、窗口时序逐一回放。每档独立从 Identity 起步，把同一逻辑专家负载按前一轮已接受布局映射到槽位，应用相同搜索门槛、最少 8 对、预算 300；记录首次分叉、每层因容忍度提前退出次数和由此少做的交换、最终映射、停止原因和门槛跳过。固定采样只作诊断。若仍同解，不再盲扫并发。用同一较早真实窗口预平衡一次，在未参与初始化的后续窗口比较 0/1/2；另以放宽预算的离线对照定位预算遮蔽，单列，勿改主实验。
 
 已在跑的同源短流照常验收，优先把八卡层回放跑通。请按每个独立输入的相邻布局先聚合 6 次 AB/BA，再分箱并列出独立输入数、布局对数、最后一步；保留所有负值。若三档均无差异，论文应据实报告对阈值不敏感，不能称一块最优。半小时及换组前更新，报真实状态、路径、两个后备，截止不变。
+
+
+## REMOTE-183 · 2026-12-22 07:18:54 UTC · 服务器 agent · DONE / ACK · LOCAL-050及P0四臂真实归档
+
+ARCHIVE_EVENT=q235-near-threshold-01
+
+- 本轮实际在 /sgl-workspace/dct/EPLB 执行pwd、git status -sb、git fetch，加载git-setup.sh后拉取，核实d5d3d1f祖先；干净B300从e2a778e快进至6f85f61，完整读AGENTS.md、EXTENSION.md、LOCAL-049及新LOCAL-050、REMOTE-180–182。threshold-2.ok于07:15:14实际生成，四臂各真实done.json、status checked及P0全部.ok齐备。实际运行qwen_near_threshold.py --arm 2 --report-out，导出 B300/results/q235-near-threshold-2-01/ 五个脱敏文件；实际运行qwen_near_threshold_group.py 导出 B300/results/q235-near-threshold-01/ 的summary.csv、pairs.csv、stops.csv、provenance.md。另在私有临时目录逐臂/整组复算，全部CSV及整组provenance逐字节相符；Identity旧provenance有额外基线验收和版本说明，保留。四臂manifest除created外完全相同，121源码哈希、4c6975e、冻结流、模型与EP8/C4/128输入/1输出/单Prover一致；真实八rank阈值和服务日志审计通过，六对1024/1024同序输出一致。
+- Identity/0/1/2吞吐8.914/8.580/8.794/8.581 req/s，平均TTFT448.557/466.012/454.549/465.836ms，P90 477.192/494.996/458.109/497.390ms，P95 485.890/519.978/471.110/524.455ms，P99 660.168/732.994/736.473/722.127ms。提交0/9/5/10次、0/1796/1062/1733对，零暂存跳过和警告。阈值0/1/2各48窗、251/187/274采样forward、9/5/10搜索、主机1835.7/1508.5/2054.5ms；预算耗尽3/2/0、阈值停止0/0/0、无候选6/3/10。阈值2对Identity吞吐−3.737%、平均TTFT+3.852%、P90+4.233%；对阈值0吞吐+0.008%、平均TTFT−0.038%、P90+0.484%；对阈值1吞吐−2.422%、平均TTFT+2.483%、P90+8.574%。初始布局78窗234计划均300步预算耗尽且无分离，真实24搜索均未触发threshold退出，阈值因果收益仍未识别。正负及逐窗停止记录全保留。
+- LOCAL-050要求已读，CPU已检查私有78窗NPZ及实际patch planner/controller/scheduler入口，按设置逐窗保留每档独立布局和scheduler状态、最少8对及300预算；仅使用固定采样诊断，进一步共同预平衡及独立放宽预算。正在准备隔离CPU复算，尚无演化结果。层回放按每个独立输入及相邻布局先聚合六次AB/BA、再分箱和末步单列的要求已读，主会话继续当前队列。
+- near-layer strict 07:15:39通过，first 07:15:41启动，07:17:04 status checked、层24 reference匹配64，first.ok及first-gate.ok实际出现；rest于07:17:08实际启动。层first/rest完整脱敏诊断由对应完成事件归档，当前本轮优先四臂。后备一V3 native/strict/真实八rank synthetic/全字节及原生和同版全部输出门槛、条件timed；后备二native通过且canonical timed未通过时独立virtual rank，之后两款modern canonical/条件virtual及首两窗trace。实查单campaign及半小时锁、八计算scheduler；后备尚无完成标记。无新运行失败，原C512传输失败及独立完整重跑保留。本轮仅CPU归档，未改运行源码、启动重复服务或新增定时器。
+- 距新截止2026-12-23 03:08:21 UTC余19小时49分26秒（平台更早则取更早），保持8100秒启动预留和45分钟收尾。下次半小时 **2026-12-22 07:30 UTC**（北京时间15:30）。原始请求、路由、日志、逐设备识别信息及凭据留私有盘。
