@@ -4,7 +4,7 @@ import torch
 import torch.distributed as dist
 import deep_ep
 
-def case(buffer,rank,world,permutation,serial,sparse,verify):
+def case(buffer,rank,world,permutation,serial,sparse,verify,direct=False):
     from sglang.srt.layers.moe.canonical_moe_reduce import SlotContributions
     from sglang.srt.layers.moe.native_rank_reduce import combine_native_rank
     n,hidden,topk=(16 if not serial or rank==0 else 0),128,4
@@ -30,7 +30,7 @@ def case(buffer,rank,world,permutation,serial,sparse,verify):
     index=torch.arange(ids.numel(),device='cuda',dtype=torch.int32).reshape(ids.shape)
     contribution=SlotContributions(expert_out,ids,index,local_weights)
     result,_=combine_native_rank(buffer,handle,contribution,weights,logical.contiguous(),rank,world,2,
-                                cc,True,dist.group.WORLD,verify,debug=True)
+                                cc,True,dist.group.WORLD,verify,debug=True,direct=direct)
     return result
 
 
@@ -44,7 +44,9 @@ if __name__=='__main__':
             if rank==0:print(f"Native reconstruction test serial={serial}, sparse={sparse}",flush=True)
             first=case(buffer,rank,world,torch.arange(2*world,device='cuda'),serial,sparse,True)
             second=case(buffer,rank,world,torch.arange(2*world-1,-1,-1,device='cuda'),serial,sparse,False)
+            direct=case(buffer,rank,world,torch.arange(2*world,device='cuda'),serial,sparse,False,direct=True)
             torch.testing.assert_close(first,second,rtol=0,atol=0)
+            torch.testing.assert_close(first,direct,rtol=0,atol=0)
         print(f'Native gather and original DeepEP combine exact on rank {rank}',flush=True)
         dist.barrier()
     finally:

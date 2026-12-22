@@ -35,9 +35,14 @@ def native_partial(experts,ids,weights,index):
 
 
 def combine_native_rank(buffer,physical_handle,contributions,weights,logical,group_rank,world,slots,
-                        combine_config,async_finish,group,verify_native=False,debug=False):
+                        combine_config,async_finish,group,verify_native=False,debug=False,direct=False):
     if weights.shape!=logical.shape or contributions.experts.dtype!=torch.bfloat16:
         raise ValueError('Original rank reconstruction requires matching BF16 contributions and source routes')
+    if direct and not verify_native:
+        if contributions.local_weights is None:
+            raise ValueError('Native fast path requires actual local route weights')
+        partial=native_partial(contributions.experts,contributions.local_ids,contributions.local_weights,contributions.output_index)
+        return bare_combine(buffer,physical_handle,partial,combine_config,async_finish)
     if not weights.shape[0]:
         # Empty slices can retain non-null backing storage while a newly
         # allocated empty tensor has a null pointer. DeepEP requires these

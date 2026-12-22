@@ -42,6 +42,22 @@ def patch(source,package):
     shutil.copyfile(source,moe/'native_rank_reduce.py')
 
 
+def enable_native_direct(package, source):
+    """Use the original gather/combine on layers whose original rank ownership is intact."""
+    moe=package/'srt/layers/moe';dispatcher=moe/'token_dispatcher/deepep.py'
+    text=dispatcher.read_text()
+    if 'self._native_direct' not in text:
+        anchor='                    cpu_table = metadata.physical_to_logical_map_cpu[self._virtual_layer_id]\n'
+        text=replace(text,anchor,anchor+"""                    original_rank = torch.arange(cpu_table.numel(),dtype=cpu_table.dtype)//self.num_local_experts
+                    self._native_direct = torch.equal(cpu_table//self.num_local_experts,original_rank)
+""")
+        old='                            self.async_finish,self.group,self._native_verify)'
+        text=replace(text,old,'                            self.async_finish,self.group,self._native_verify,direct=self._native_direct)')
+        text=replace(text,'                self._native_verify = False\n','                self._native_verify = False\n                self._native_direct = False\n')
+        compile(text,str(dispatcher),'exec');dispatcher.write_text(text)
+    shutil.copyfile(source,moe/'native_rank_reduce.py')
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('source',type=Path);p.add_argument('package',type=Path)
     a=p.parse_args();patch(a.source,a.package)

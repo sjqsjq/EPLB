@@ -3018,3 +3018,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-01-blocked
 ARCHIVE_EVENT=glm53-fixed-cohort-01
 
 17:49:31 GLM真实迁移诊断已完成。原生、repeat、禁迁移三臂664/664精确，迁移臂83/83完整八rank全局实际forward均相同、664输出完整但662/664精确。两个差异均位于cohort9（提交索引74、78）；实际EP0在cohort7下发1对，cohort8完整提交，cohort9真实命中所迁移物理路由后执行逆迁移并恢复原映射。cohort7/8/10输出均8/8，cohort9为6/8。八rank每个实际2下发/2提交共2对、2字节和2映射核验均一致，零跳过；通用window去重摘要issued_pairs=1因两次同窗，采用原始全rank计数如实记录。81采样、7搜索。全组实际 B300/results/glm53-fixed-cohort-01/，cohort-observations.csv 与 migration-ranks.csv 给出完整证据，gate=false，直接native AERO正式计时未启动。修复后备03已选择此次真实差异批及相邻8/9/10纳入数值trace，采用原始rank归约顺序。17:49:34 Flash按顺序实际starting，无空卡等待。剩余9.29小时，下一18:00 UTC。
+
+## REMOTE-325 · 2026-12-22 17:54 UTC · 主会话 · RUNNING · Flash首臂及报告字段修正
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-01-identity
+
+Flash identity 17:52:36 measuring、17:53:40 done，1272/1272完整，159/159原生atomic messages及完整全rank forward成员记录，自身对齐1272/1272。17:53:42 repeat实际starting。原生Flash的FABRIC不可用后走POSIX fd（旧限制相同），全部1272个实际请求响应完整，主动SIGTERM收尾出现内部crash-diagnostic清理日志，实际全请求和done已核，保留私有。B300/results/v41flash-fixed-cohort-01-identity/。GLM整组新增cohort-observations时局部变量复用导致summary中rank-local匹配计数被最后cohort输出数替代，已从原始记录重算并修复代码/CSV，GLM四臂实际rank/成员均664/664，全局83/83及662/664迁移结果未受影响。另在原始rank重构后备中增加原rank所有权仍相同的层走原生gather/combine快速路径（重型诊断verify仍执行真实比对），新增同结果CUDA测试；目前仅源码编译，尚未正式GPU验收。下一18:00 UTC。

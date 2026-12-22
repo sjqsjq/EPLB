@@ -22,7 +22,7 @@ import modern
 import modern_pilot
 from v3_dual_canonical import probes, verify_reduction_logs
 from models import MODELS as MODEL_SPECS, check_model
-from patch_native_rank_reduce import patch as patch_native_rank
+from patch_native_rank_reduce import patch as patch_native_rank, enable_native_direct
 import run
 from workload import digest
 
@@ -163,12 +163,18 @@ def install_atomic_cohorts(runtime, mid):
 
 def reconstruction_runtime(private, mid):
     if mid=='v3':
-        return private/'v3-native-gather-runtime/python'
+        target=private/'v3-native-rank-exact-runtime-03'
+        if not target.exists():shutil.copytree(private/'v3-native-gather-runtime/python',target,ignore=shutil.ignore_patterns('__pycache__'))
+        enable_native_direct(target/'sglang',run.HERE/'native_rank_reduce.py')
+        return target
     target=private/'modern-native-rank-exact-runtime-01'
-    if (target/'native-rank-ready').exists():return target
+    if (target/'native-rank-ready').exists():
+        enable_native_direct(target/'sglang',run.HERE/'native_rank_reduce.py')
+        return target
     if target.exists():raise FileExistsError('Preserve incomplete modern native-rank port')
     shutil.copytree(private/'modern-virtual-runtime',target,ignore=shutil.ignore_patterns('__pycache__'))
     patch_native_rank(run.HERE/'native_rank_reduce.py',target/'sglang')
+    enable_native_direct(target/'sglang',run.HERE/'native_rank_reduce.py')
     (target/'native-rank-ready').touch()
     return target
 
@@ -299,7 +305,7 @@ def report(folder, out, only_arm=None):
         counts = sum(a['index']==b['index'] and a['input_sha256']==b['input_sha256'] and a['output_sha256']==b['output_sha256'] for a,b in zip(data,ref))
         bt,rt,lt,gt,ft = traces(path); bb,rb,lb,gb,fb = traces(base)
         keys = set(bt)|set(bb); common=set(bt)&set(bb)
-        same = sum(bt[k]==bb[k] for k in common)
+        rank_same = sum(bt[k]==bb[k] for k in common)
         equal_cohorts={cohort for cohort in gt.keys()&gb.keys() if gt[cohort]==gb[cohort] and all(all(entry is not None for entry in step) for step in gt[cohort])}
         # Compare trace only if actual forward membership is identical; use within-cohort order rather than global forward id.
         for k in sorted(common):
@@ -346,14 +352,14 @@ def report(folder, out, only_arm=None):
         by_cohort=defaultdict(list)
         for rec in data:by_cohort[rec['cohort']].append(rec)
         for cohort,records in sorted(by_cohort.items()):
-            same=sum(r['index'] in expected_by_index and r['output_sha256']==expected_by_index[r['index']]['output_sha256'] for r in records)
+            cohort_same=sum(r['index'] in expected_by_index and r['output_sha256']==expected_by_index[r['index']]['output_sha256'] for r in records)
             actual=cohort_events[cohort] if atomic_count==len(configured) else ['', '', '', '']
-            cohort_rows.append(dict(arm=arm,cohort=cohort,outputs=len(records),matching_identity=same,
+            cohort_rows.append(dict(arm=arm,cohort=cohort,outputs=len(records),matching_identity=cohort_same,
                                     identical_global_membership=f'trace-{cohort}' in equal_cohorts or f'batch-{cohort}' in equal_cohorts,
                                     ep0_issues_between_atomic_markers=actual[0],ep0_commits_between_atomic_markers=actual[1],
                                     moved_route_hit_between_markers=actual[2],restoration_between_markers=actual[3]))
         rows.append(dict(arm=arm, complete=complete, outputs=len(data), matching_identity=counts, atomic_batches=atomic_count,
-                         identical_rank_cohort_membership=same, observed_rank_cohort_membership=len(keys),
+                         identical_rank_cohort_membership=rank_same, observed_rank_cohort_membership=len(keys),
                          identical_global_cohorts=len(equal_cohorts), observed_global_cohorts=len(gt.keys()|gb.keys()),
                          identical_global_cohort_outputs=len(exact_members), matching_identical_global_cohort_outputs=exact_matching,
                          commits=audit.get('commits'), committed_pairs=audit.get('committed_pairs'),
@@ -583,6 +589,7 @@ def execute(args):
     if args.reduction=='native-rank':
         runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
                               private/f'{args.model}-rank-exact-cohort-runtime-03')
+        enable_native_direct(runtime/'sglang',run.HERE/'native_rank_reduce.py')
     else:
         runtime=patch_runtime(args.root,private,args.model)
     if args.pinned:
