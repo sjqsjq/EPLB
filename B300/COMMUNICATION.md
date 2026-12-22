@@ -2891,3 +2891,10 @@ ARCHIVE_EVENT=q235-independent-book-256-calibrated-01
 ARCHIVE_EVENT=q235-independent-prover-256-post-kv-datafore
 
 17:06:01实际checked/.ok，4096/4096同域Identity有序精确，62.444 req/s、均3978.009、P90 4080.210ms，KV990336与对应prepared AERO完全一致；独立校准同profile、每rank静态map proof、零冗余/迁移、warning0。B300/results/q235-independent-prover-256-post-kv-datafore/。Prover MoETuner实际续接，随后四冗余臂；aero-route-local062-kv-match仅在全部主组结束后对真实容量有差的校准臂执行一次显式等KV补测。17:06定时器加入新臂事件后重启，保留已完成slot998866，下一17:30 UTC，截止不变。
+
+## REMOTE-307 · 2026-12-22 17:09 UTC · 主会话 · DONE · 独立Prover两校准静态严格同容量
+
+ARCHIVE_EVENT=q235-independent-prover-256-post-kv-moetuner
+ARCHIVE_EVENT=q235-independent-prover-256-calibrated-01
+
+17:08:35 MoETuner实际checked/.ok，4096/4096精确、63.074 req/s、均3938.102、P90 4044.057ms、KV990336、零冗余、8rank静态校准proof、warning0。独立Prover AERO68.262 vs D62.444/M63.074，在同cb6d4a8、同冻结4096、同KV990336、同校准profile的验证布局下全吞+9.316/+8.225%、均TTFT−8.555/−7.628%、P90−7.706/−6.880%。B300/results/q235-independent-prover-256-calibrated-01/及单臂，两个校准臂均实际等KV，不触发补测。两独立域原四校准新臂全通过，Book M自动容量差64仅此待显式校正。17:08:37实际双段static+8 starting，按static8/eplb8/static32/eplb32连续接续同base；之后单次Book M等KV纠正。下一17:30 UTC，截止不变。
