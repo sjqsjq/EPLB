@@ -237,7 +237,8 @@ def one_arm(args, folder, runtime, arm, config, stream, end):
         else:
             cmd += ['--chunked-prefill-size','65536']
     flags['B300_COHORT_TRACE'] = str(dest)
-    run.write(dest/'launch.json', dict(argv=cmd, flags=flags, pinned_dp=args.pinned))
+    run.write(dest/'launch.json', dict(argv=cmd, flags=flags, pinned_dp=args.pinned, reduction=args.reduction,
+                                       driver_sha256=run.sha(run.HERE/'model_fixed_cohort.py')))
     run.event(folder, 'starting', trial=arm)
     url = f'http://127.0.0.1:{args.port}'
     with (dest/'server.log').open('wb') as log:
@@ -525,6 +526,8 @@ def formal(args, folder, private, end):
         arms=('identity','repeat','aero','static','eplb') if args.reduction=='native-rank' else ('identity','aero','static','eplb')
         for arm in arms:
             if end-time.time()<8100 or not current_local(private,args.expected_local):return
+            if (folder/f'{domain}-{arm}'/'done.json').exists():continue
+            if (folder/f'{domain}-{arm}').exists():continue
             try:
                 formal_arm(args,folder,domain,arm,streams/f'{domain}-4096-1024-1.jsonl',end)
             except Exception as exc:
@@ -569,10 +572,14 @@ def execute(args):
     private=(args.root/'private').resolve(); end=run.deadline(args.until)
     folder=private/f'{args.model}-fixed-cohort-{args.session}'
     folder.mkdir(exist_ok=True)
-    config=align(private,args.model,folder)
-    if args.session!='01':
-        config=add_previous_mismatch_traces(private,args.model,config)
-        run.write(folder/'cohorts.json',config)
+    config_path=folder/'cohorts.json'
+    if config_path.exists():
+        config=run.read(config_path)
+    else:
+        config=align(private,args.model,folder)
+        if args.session!='01':
+            config=add_previous_mismatch_traces(private,args.model,config)
+            run.write(config_path,config)
     if args.reduction=='native-rank':
         runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
                               private/f'{args.model}-rank-exact-cohort-runtime-03')
