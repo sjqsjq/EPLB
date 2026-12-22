@@ -2798,3 +2798,9 @@ ARCHIVE_EVENT=q235-prover-book-256-sampling-control
 独立CPU重跑qwen_early_gate_failed_audit.py，失败归档B300/results/q235-book-boundary-128-early-kv-mismatch-01/全部7文件逐字节一致；freeze-report与有效freeze-02归档全部一致。重新核两臂私有done/audit、8192有序输入及输出与已验收Identity完全一致，manifest config、8rank实际权重及scale摘要、排空/ack顺序和post-KV预热均通过，freeze零提交(1条故意抑制warning)、adapt真实3提交894对、暂存跳过0；各rank KV990336/990272确认差64，adapt.failed rc1且无checked.json，严格配对维持失败。原诊断停，无重试；8f16c15新增的首Book前等KV阻断及真实client RPC先后测试，本worker实际8rank CPU Gloo复验2项通过，包括单rank差64拒绝。无GPU诊断或正确性放宽。
 
 后续sampling control 16:19:58实际checked/.ok，独立读取done/audit并通过qwen_sampling_ablation.py完整导出，8192/8192对Identity精确、67.045 req/s、7次真实提交2076对、34窗251采样7搜索、RECOVER四窗，实际KV及八rank参数(4,8)核验通过，B300/results/q235-prover-book-256-sampling-control/；截至本次fetch远端尚无该臂脱敏目录，现补归档。quiet1 16:20:02实际starting，随后recover16，tmux主会话单例接管；本worker未启动GPU。下一16:30 UTC，原截止及保护不变。
+
+## REMOTE-296 · 2026-12-22 16:21 UTC · 主会话 · DONE · LOCAL-061 sampling同源default实测
+
+ARCHIVE_EVENT=q235-prover-book-256-sampling-control
+
+16:19:58实际checked/.ok，8192/8192，67.045 req/s，KV990336，34窗251采样、7搜索2169候选checks、7真实提交2076对、TRACK/QUIET/RECOVER 8/22/4，warning0。八rank实际quiet interval4/recover window8及post-KV预热、plan/layout验收通过。同采样overlay default是新严配对参考，原prepared 67.486为单次历史同base检查；不混作同源消融。B300/results/q235-prover-book-256-sampling-control/；16:20:00 quiet1实际starting，随后recover16。16:18独立失败事件回执0cec494已同步。下一16:30 UTC，截止不变。
