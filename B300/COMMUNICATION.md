@@ -3000,3 +3000,9 @@ GLM identity 17:38:04 measuring、17:39:20 done，664/664完整，83次明确原
 ## REMOTE-321 · 2026-12-22 17:42 UTC · 主会话 · PREPARED · 后续原始rank精确数值路径及原生静态基线
 
 已建立条件单例队列 aero-route-local063-native-rank，等现三模型队列及 V3 pinned retry 完成，若某模型双单域 AERO 实测已验收则跳过，否则 V3→GLM→Flash 采用原始rank分组、真实原生 ep_gather kernel 和实际 source rank sum 的修复。现代两个模型共享独立 SGLang1.0.1 reconstructed 源，已完成CPU源码编译、接口核对；先以八rank真实 DeepEP CUDA synthetic test 验证迁移前后 native gather 等价，最多600s，失败保存并不启动两模型该修复服务。真实固定批次要求各个arm同完整global membership、native输出一致、真实全rank迁移/字节/映射；再独立正式测量。正式 native static 入口已准备：实际此前4阶段切换记录、仅完整落在各域的 forward（不重建跨边界计数），原生EPLB初始化逻辑计数及16冗余，动态原生EPLB同冗余，实际更新核验。三模型新4096单域冻结流和静态校准来源齐备。现 GLM repeat 17:41:25 实际 measuring，前置原生身份664完整。定时器17:41:34添加新逐臂/整组归档检测后已重启，保留17:30已验收slot998867，下一18:00 UTC。
+
+## REMOTE-322 · 2026-12-22 17:43 UTC · 主会话 · DONE/RUNNING · GLM actual fixed cohort 原生重复通过
+
+ARCHIVE_EVENT=glm53-fixed-cohort-01-repeat
+
+17:42:44 GLM 原生 repeat 实际 done，83/83 atomic scheduler消息、83/83 八rank完整实际global forward成员与原生identity相同、664/664有序输出精确；24个选定rank/cohort的层激活和逻辑路由/门控摘要全部相同。确认显式DP/单scheduler消息修复实际批次控制问题。17:42:46 AERO启用但禁止迁移的 blocked 臂实际starting，随后真实迁移臂。原生重复通过仅是前置条件，继续严格核对真实迁移、输出和字节/映射。B300/results/glm53-fixed-cohort-01-repeat/。
