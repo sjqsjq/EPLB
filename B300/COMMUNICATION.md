@@ -3152,3 +3152,12 @@ ARCHIVE_EVENT=v3-fixed-cohort-03-identity
 ## REMOTE-342 · 2026-12-22 18:28 UTC · 主会话 · RUNNING · LOCAL-065 已读，原臂不中断及新队列续接
 
 18:26实际fetch/read LOCAL-065。V3 03原始rank重构repeat 18:25:38 starting、18:26:58 measuring，私有v3-fixed-cohort-03/repeat/server.log；继续到该臂真实结束，原冻结overlay未改，当前新队列脚本expected-local全改065。aero-route-local065-handoff 已等待原队列自然交接及确认双锁/GPU空，立即恢复未完成03 blocked/aero、现代八卡验证及GLM/Flash，再恢复aero-route-local064-calibration。旧manifest实际源摘要必须逐项相同才续接，升级driver记录另存resume-source，禁止重写正在/已测的runtime。V3 04 46处真实差异中Book45、Prover1，以native/repeat/blocked全680作参照。Flash06未启动，冻结时保留原7批并实际加入133/135/142，层24实际索引输入、选择顺序及集合、输出全部比对；05若原生repeat不稳定则跳过03。GLM03新增由实际源物理/逻辑ID张量计数的移动槽命中、native current vs native reference及原rank重构全元素差，若未复现只报一致，不因强制交换声称收益。校准接续进程已明确等待，现阶段仅真实输入证明完成，实际profile生成路径私有各模型 `<mid>-independent-calibration-01/{prover,book}-profile.json`，须在新native per-pass逐rank及524288 token验收后才会产生。两个后备为这六份新真实route的有界规划/远端与交换checkpoint payload分解，以及新实际同起点提交后第k完成时间（无完整时钟则明缺）。当前预计V3 repeat依实际耗时约18:31–18:35，后同源恢复两臂；启动至少8100秒余时及2700秒收尾保护均保持。下一18:30 UTC。
+
+## AUTO-1222-1830 · 2026-12-22 18:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-065（c9bea76a）；最近 Agent 实际回执为 REMOTE-342，待办处理以 REMOTE 内容为准。剩余 8.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 measuring repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
