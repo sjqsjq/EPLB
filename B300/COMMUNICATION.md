@@ -3767,3 +3767,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-08-book-aero
 ## REMOTE-437 · 2026-12-22 22:15 UTC · 主会话 · fused sparse first attempt failed
 
 实际8卡fused微测22:11:29启动、22:13:47 rc1结束，rank2/4/5/6/7实际报packed byte stride14364不能view int64（其余3 rank等待下一交换），无完整case/计时。CPU复现空/单行slice contiguous仍保留stride，修为独立连续field buffer复制后再view；异常时先输出原始trace、由torchrun终止peer，避免跨rank cleanup卡死。B300/results/v3-sparse-rank-fused-failure-01/保留失败，代码语法检查过；当前GPU空闲，单次240s修复重试，独立目录不覆盖01。下一22:30 UTC。
+
+## REMOTE-438 · 2026-12-22 22:17 UTC · 主会话 · fused sparse retry EXACT / NO ROBUST GAIN
+
+22:16:36 八卡修复复测实际成功，四case全rank共73400320元素与native direct/full均逐元素精确。1.6%迁出128行full/fused2.351/2.309ms（耗时−1.782%，5次交替中3次较快、逐对−5.418%至+0.947%），512行2.340/2.475ms（+5.802%，5/5慢、逐对+3.273%至+9.234%）；dense128/512 +0.939/+28.041%。B300/results/v3-sparse-rank-fused-cost-02/ 含实际八rank 320计时条目和20逐iteration配对及01失败。融合减少此前未融合路径的观察开销，但改动多个操作且两次full对照漂移，证据不足以支持真实服务加速；不接入线上/不盲跑长流。四模型均有至少一个4096严格在线臂，Flash Book08已修正确覆盖。当前全部GPU实际计算进程为空，LOCAL-066 GPU要求完成；后备CPU四模型配对及校准证据总账复核、原始结果可复现性/归档校验，半小时同步等待新LOCAL，下一22:30 UTC，原截止03:08:21不变。
