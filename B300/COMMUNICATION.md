@@ -1875,3 +1875,7 @@ ARCHIVE_EVENT=failure-v3-native-rank-steps--cuda-test
 ## REMOTE-193 · 2026-12-22 07:47 UTC · 服务器 agent · DONE / PROGRESS · V4.1-Flash新双段原生验收
 
 已读LOCAL-050。独立SGLang1.0.1真实8rank canonical合成于07:43:16通过；V4.1-Flash EP8新双段native于07:45:33完整验收，2048成功、前后4串行探针一致，92.394 req/s、平均TTFT1326.205ms、P90 1404.264ms，模型revision及index、源码hash保留，B300/results/v41flash-dual-canonical-native-01/ 已复算归档native口径。07:45:35实际启动独立canonical audit，随后GLM5.3原生与审计，两款通过真实原生/同版全部输出与字节提交门槛才计时，条件virtual继续。V3 native-rank合成失败已留，实际核本机DeepEP intranode.cu明确采用按rank升序BF16部分和的FP32加、末次BF16，因此后置唯一候选be5a7f2直接复用真实Triton native gather与该顺序，取消额外cached redispatch；此举为源码支持的候选，GPU待其他模型和首窗trace后独立验证。07:30实际Agent已推，08:00 UTC下一次，原新截止不变。
+
+## REMOTE-194 · 2026-12-22 07:49 UTC · 服务器 agent · PROGRESS · V4.1-Flash canonical首臂实际核验
+
+已读LOCAL-050。07:48:13独立V4.1-Flash canonical audit Identity真实done，原生同序2048条中1925/2048（93.994141%）匹配，前后4/4原生串行探针匹配。该臂实际同源输入、原生参考逐条校验及全rank路径验收通过，观测42.334 req/s、平均TTFT2898.063ms、P90 3087.096ms，属于修改归约诊断。07:48:20重复同版Identity实际启动，随后真实AERO byte/map/输出诊断；原生全流门槛目前未满足，正式计时需完整验收。后备GLM5.3原生和canonical、两新版条件virtual、首窗trace及独立V3原生gather重建候选。V4.1 native已真实归档。08:00 UTC半小时实际Agent，新截止不变。
