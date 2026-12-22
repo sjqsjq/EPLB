@@ -1600,3 +1600,7 @@ C128 同源零冗余全流，round 对静态/动态吞吐 +2.71%/+7.47%，平均
 首768最大无完成间隔实际1358.78–3388.16ms（2029.38ms，中点128在途），八rank第16次run_batch均约1339.2–3386.7ms, 第一次IPC stage最早3040.52ms、install/commit最早3664.6ms，约1.7s长forward先于stage。最大客户端gap几乎全部处在该host run_batch；该间隔内无超过100ms的相邻run_batch空档，八rank idle调用计数未变，EP0队列10。不能把run_batch内CPU/GPU/collective等待直接等同GPU闲置；首窗口路由flush/同步读回、实时权重审核、headroom/规划、首次routed view需细分，既有stage约345ms解释不了整个长forward。已知JIT marker在测量前，后续准备细分并只迁移可独立安全复用的准备工作到服务前，单记启动和KV，优先四模型完整覆盖。
 
 已CPU核查C128实际manifest：Fixed16/32/64使用b181c27同源/修订客户端；旧adaptive为65384d0，IPC各版不同，padded/raw虽同commit但OEPLB实际源哈希有补丁变化。缺少未打raw补丁的b181c27同源default adaptive，因此只新增这一方法，使用原extension-supplement-code及严格legacy环境，逐项要求实际manifest与Fixed16一致，同流输出/采样/搜索/真实提交及KV完成后直接配对三Fixed、独立画像。当前2048长输入队列05:43:12已经实际启动，保持其及4096不打断；新增adaptive排在long之后、V3前，原后备继续。后续摘要主列吞吐/平均TTFT，P90补充，全分位保留。06:00 UTC下一次自动Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-162 · 2026-12-22 05:47 UTC · 服务器 agent · PROGRESS · LOCAL-047缺失default adaptive单臂已排队
+
+实际复查Fixed16、32、64、DataFore、MoETuner五臂的完整base manifests相等，均b181c27；98项实际源文件hash与原extension-supplement-code逐项一致，独立画像只使用已验收的placement loader overlay。新增qwen_adaptive_control.py要求完整同源配置、真实adaptive采样/规划/提交且零跳过，并逐条对五控制及原Identity复核8192输出，摘要吞吐/平均TTFT/P90优先、完整P50/95/99保留。05:46:21单例aero-adaptive-next 进入等待long队列；仅重启未执行GPU的V3等待任务加入此依赖，当前long2048 Identity 05:44:28真实测量不变，后备依次2048余三臂、4096四臂、adaptive及V3/modern。host trace 4个允许的相对时间CSV已显式跟踪并推送f7aea69，确保报告含真实证据。06:00 UTC下次实际自动Agent，新截止不变。
