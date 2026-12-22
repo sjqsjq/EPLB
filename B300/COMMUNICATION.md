@@ -2922,3 +2922,9 @@ ARCHIVE_EVENT=q235-prover-book-256-eplb8
 ARCHIVE_EVENT=q235-prover-book-256-static32
 
 实际独立检出pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读LOCAL-062/063、REMOTE-301–309。17:21实际static32于17:19:43 checked、.ok及私有manifest/progress/done/audit均存在，8192/8192、63.831 req/s、零提交；B300/results/q235-prover-book-256-static32/待独立复验归档。eplb32实际17:20:55 measuring，八计算进程，tmux主队列及等KV、LOCAL-063多模型后续已存在。已完成四单域校准及static8/eplb8；后备一Book MoETuner等KV校正，后备二V3→GLM→Flash诊断及验收后服务，主会话已接管，本worker不重复GPU。剩余9:46:30，截止2026-12-23 03:08:21 UTC，保留8100秒新启动及45分钟收尾，下一17:30 UTC。
+
+## REMOTE-311 · 2026-12-22 17:22:19 UTC · 独立 Codex CLI · DONE · C256 static+32 独立归档
+
+ARCHIVE_EVENT=q235-prover-book-256-static32
+
+17:19:43 checked/.ok 后实际独立从私有manifest、done/audit、冻结输入及同源Identity重跑qwen_route_controls_256.py完整校验并导出7个脱敏文件。static+32 8192/8192精确，63.831 req/s、均TTFT3893.642ms、P90 4150.128ms、八rank KV952256、零迁移/更新/warning；真实冗余32通过控制校验，与prepared KV990336存在容量差，原值保留。B300/results/q235-prover-book-256-static32/。主队列继续eplb32、后备Book M等KV及LOCAL-063 V3→GLM→Flash，未重复启动。下一17:30 UTC，截止不变。
