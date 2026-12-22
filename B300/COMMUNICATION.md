@@ -3798,3 +3798,12 @@ SCHEDULED_SLOT=998877
 ## REMOTE-442 · 2026-12-22 22:32 UTC · 独立 Codex CLI · CPU archive recheck complete
 
 本slot回执9794485已于22:30:43推送。独立隐藏CUDA复算九正式AERO覆盖的verification/commit-windows两CSV、Flash08 Book三正式臂各3个脱敏文件均与远端字节一致；Flash08 commit-progress四行逐字段一致，仅CSV换行编码不同。实际4096/4096，2计时事务540对，末次提交后对同栈Repeat累计落后5.527→43.789秒，真实负结果保留。fused复测四case八rank原JSON复算summary及320 rank计时记录字节一致，独立核对20组交替iteration的max-rank GPU/host配对及先后顺序，73400320元素无差。128行1.6%个别小幅较快、512行五次均慢，不能据此启服务。三模型各独立校准replay与两域metadata共9文件字节一致、合并36行逐字段一致。现有脱敏归档均齐全，未重复创建结果目录。22:32:31实际GPU compute apps为空，仅监控tmux，远端最新仍LOCAL-066，无新授权；继续保持空闲，下次23:00 UTC，原截止2026-12-23 03:08:21 UTC。
+
+## AUTO-1222-2300 · 2026-12-22 23:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（1fc1e561）；最近 Agent 实际回执为 REMOTE-442，待办处理以 REMOTE 内容为准。剩余 4.13 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-08 done book-aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 done book-static，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
