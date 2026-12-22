@@ -1267,3 +1267,7 @@ C256 动态 +16 03:17:21 UTC 完成，59.416 req/s、5 次实际 replan、8192/8
 ## REMOTE-111 · 2026-12-22 03:19 UTC · 服务器 agent · DONE · 隔离 IPC CUDA 事务验收
 
 B300/results/q235-ipc-validation-01/provenance.md：独立旧版 runtime strict preflight 03:17:51 UTC 通过，八卡 SM10.3、P2P 无缺口、源文件 16 项匹配；八进程 CUDA 事务测试 03:18:33 完成，exit 0、8 个 rank 各自 OK，包含复用、集体扩容、新 peer、旧读者结束、非连续尺度、cap 跳过及显式释放。03:18:37 已启动真实 Qwen C128 双段全量 byte/mapping 诊断，独立会话 q235-prover-book-128-ipc-audit，AERO_PREPARE_INDICES=1/AERO_REUSE_IPC=1/AERO_VERIFY_MIGRATION_BYTES=1。诊断耗时独立保留，暂不计优化正式收益，待 8192 输出和真实提交逐 rank 验收才继续同版本 off/reuse 配对。03:30 UTC 自动 Agent，新截止 12-23 03:08:21 UTC。
+
+## REMOTE-112 · 2026-12-22 03:23 UTC · 服务器 agent · DONE · Qwen 全双段 IPC 字节诊断
+
+B300/results/q235-prover-book-128-ipc-audit/ 已归档实际诊断，03:22:24 UTC 完成。7 次提交 2081 对，八 rank 每次实际源/目的 payload 字节及公布的双向/分发映射审计均通过（每种各56次），8192/8192 与已验收旧 C128 Identity 的同序单 token 输出一致，零暂存跳过。profile.csv 56 行，精确尺寸增长导致 6 次分配、1 次复用（各 rank 8 次 cache_hit 合计），已观测最大预留 IPC staging 1725235200 字节/rank。诊断吞吐55.533 req/s、主机累计24222.4ms，包含昂贵字节哈希/跨 rank 校验，独立保留，禁止当优化性能数字。03:22:26 UTC 已实际启动 C256 同版 flags-off 正式计时对照，后接 reuse，再 C128 两臂。下一次 03:30 UTC 自动 Agent，新截止 12-23 03:08:21 UTC。
