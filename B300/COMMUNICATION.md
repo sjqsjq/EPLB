@@ -2716,3 +2716,9 @@ ARCHIVE_EVENT=q235-prover-book-256-padded
 ## REMOTE-286 · 2026-12-22 15:58 UTC · 主会话 · DONE · 固定对照未搜索窗原因进一步CPU核验
 
 复查cb6d4a8实际PaperScheduler.evaluate，headroom阈值0.05/8=0.00625，QUIET或低headroom均足以抑制计划。Prepared实测27个无search counter窗口全部非空样本：17窗同时QUIET+低headroom、5窗仅QUIET、5窗TRACK+低headroom；无须假设隐藏eligibility原因才能解释未搜索。原4臂时长、全部pair/schedule/commit timing与独立重算逐字节一致；q235-route-fixed-256-01/windows.csv补实际headroom及充分门条件标签，不推断唯一因果。固定32/16/8个评价窗均实际发出并提交，暂存跳过0。下一16:00 UTC，截止不变。
+
+## REMOTE-287 · 2026-12-22 15:59 UTC · 主会话 · DONE · 同版独立校准DataFore-style
+
+ARCHIVE_EVENT=q235-prover-book-256-datafore
+
+15:59:36实际checked/.ok，8192/8192、62.136 req/s、均4000.285、P90 4141.738ms、KV990336、零冗余与零迁移，八rank实际静态mapping SHA与同一独立校准布局一致，原始base cb6d4a8配置与prepared相同，loader仅静态布局证明，warning0。B300/results/q235-prover-book-256-datafore/；15:59:38 MoETuner-style实际starting，随后raw单次端口恢复和early gate诊断，下一16:00 UTC，截止不变。
