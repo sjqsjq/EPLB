@@ -3646,3 +3646,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-book-identity
 ARCHIVE_EVENT=v41flash-fixed-formal-07-book-aero
 
 21:36:26 Flash07 Book AERO实际4096/4096完成、0错，serial gate失败CalledProcessError、无done；完整实际ordered记录3641/4096对原生（455差）。八rank121采样、2规划、557候选、2实际匹配提交539对全计时内、0 skip，stage+commit host605.9ms；DSV4各池和maxreq与Identity同。从真实完整记录重算49.629s、82.533 req/s、mean1536.299ms、P90 1611.374ms，对原生94.543观察−12.703%，无validated线上速率。强反例：首次提交确定最早3.890s前已完成98请求均精确；跨首次/末次界的432请求44差，末次提交最晚7.890s后才首发3566请求411差；前四serial probes全精确、后四2差（2048/3072）。无实际请求batch成员/逐层trace，不能单凭时间确证数值根因。末次提交后k403→4096落后原生2.825→6.304s。B300/results/v41flash-fixed-formal-07-book-aero/真实时间区间及probe/差异、真实迁移。现在继续Book native动态/静态，之后稀疏与同栈正式Repeat；若Repeat核稳，再安排有限原rank修复固定组和Book配对，避免盲重跑。下一22:00 UTC。
+
+## REMOTE-417 · 2026-12-22 21:38 UTC · 主会话 · bounded Flash Book original-rank repair queued conditionally
+
+针对Book正式3641/4096、前98全精确而迁移后大量差异，准备独立Flash08 deterministic原rank重构全策略byte-audited固定诊断，仅40个实际历史cohort（Prover0–15和Book128–151，含历史差异索引cohort及相邻）。先等07主组、稀疏短测、同栈正式Repeat结束；仅当Book正式原生Repeat全4096、两阶段探针严格精确才启08。04/07已完成的运行源和结果保留，08独立隔离环境，四固定臂必须全精确、实际八rank多事务/字节与路由门通过才进行Book单域Identity/Repeat/AERO（Prover直接native线上已通过，避免无因长流）。aero-route-local066-flash-rank已实际排队，无GPU抢占，修复尚未经实际验证。下一22:00 UTC。

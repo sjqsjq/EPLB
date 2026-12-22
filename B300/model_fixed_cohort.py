@@ -598,8 +598,9 @@ def formal_report(folder):
 
 def formal(args, folder, private, end):
     streams=prepare_formal(args.root,private,args.model)
-    for domain in ('prover','book'):
-        arms=('identity','repeat','aero','eplb','static')
+    domains=('book',) if args.model=='v41flash' and args.session=='08' else ('prover','book')
+    for domain in domains:
+        arms=('identity','repeat','aero') if args.model=='v41flash' and args.session=='08' else ('identity','repeat','aero','eplb','static')
         for arm in arms:
             if end-time.time()<8100 or not current_local(private,args.expected_local):return
             if (folder/f'{domain}-{arm}'/'done.json').exists():continue
@@ -694,6 +695,10 @@ def execute(args):
                 # Repeat only the original contiguous first planner window and the moved-hit context.
                 config['cohorts']=[c for c in config['cohorts'] if 0<=c<16]
                 config['traced']=[c for c in (0,8,9,10) if c in config['cohorts']]
+            if args.model=='v41flash' and args.session=='08':
+                # Test full-policy rank reconstruction on a bounded contiguous two-domain subset.
+                config['cohorts']=[c for c in config['cohorts'] if 0<=c<16 or 128<=c<152]
+                config['traced']=[c for c in (0,1,128,129,130,131,132,133,135,142) if c in config['cohorts']]
             if args.model=='v41flash' and args.session in ('02','06'):
                 selected={c for center in (0,129,131) for c in (center-1,center,center+1) if c in config['cohorts']}
                 selected.update(c for c in (133,135,142) if c in config['cohorts'])
@@ -724,7 +729,7 @@ def execute(args):
         else:
             target=private/f'v41flash-fixed-cohort-runtime-{args.session}' if args.model=='v41flash' and args.session in ('02','05','06','07') else None
             runtime=patch_runtime(args.root,private,args.model,target_override=target)
-        if args.model=='v41flash' and args.session in ('02','03','05','06','07'):
+        if args.model=='v41flash' and args.session in ('02','03','05','06','07','08'):
             patch_flash_index_trace(runtime)
         if args.pinned:
             if args.model=='v3' and args.reduction=='native':
@@ -738,7 +743,7 @@ def execute(args):
     info=check_model((args.root/'models'/args.model).resolve(),args.model)
     package=runtime/'sglang/srt'
     files=['model_executor/model_runner.py','layers/moe/topk.py','managers/data_parallel_controller.py','managers/pb_oeplb/cohort_trace.py']
-    if args.model=='v41flash' and args.session in ('02','03','05','06','07'):
+    if args.model=='v41flash' and args.session in ('02','03','05','06','07','08'):
         files+=['layers/attention/dsv4/v41_indexer/selector.py','managers/pb_oeplb/flash_index_trace.py']
     if args.reduction=='native-rank':
         files+=['layers/moe/native_rank_reduce.py','layers/moe/moe_runner/deep_gemm.py','layers/moe/token_dispatcher/deepep.py']
@@ -812,8 +817,8 @@ def execute(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal','prepare-rank'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03','04','05','06','07'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
-    args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';args.flash_deterministic=args.model=='v41flash' and args.session in ('02','03','05','07');os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03','04','05','06','07','08'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
+    args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';args.flash_deterministic=args.model=='v41flash' and args.session in ('02','03','05','07','08');os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
     elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-{args.session}',args.out,args.arm)
     elif args.action=='prepare-formal':prepare_formal(args.root,(args.root/'private').resolve(),args.model)
