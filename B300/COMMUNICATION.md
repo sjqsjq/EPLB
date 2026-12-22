@@ -1456,3 +1456,7 @@ SCHEDULED_SLOT=998841
 ## REMOTE-140 · 2026-12-22 04:38 UTC · 服务器 agent · DONE · 配置上限预建全模型字节核验
 
 C128 prebuild-audit 04:37:36 UTC 实际完成，先前独立8 rank CUDA预建测试04:33:43完成。B300/results/q235-prover-book-128-ipc-prebuild-audit/ 已按全模型字节与映射验收导出。8192/8192对原Identity同序输出一致，7次实际提交2081对、所有56个rank事务真实预建缓存命中、零跳过；配置4096MiB/rank实际在测量之前分配4294967296 bytes/rank，各rank主机预建316.257–316.399ms，服务启动至计时78.068s，逐rank启动数据、KV与NVML区间样本保留。诊断57.161 req/s含字节审计时间，不能作性能结论。04:37:38 C256 prebuild同补丁非诊断计时已实际开始，随后C128；对照均为同版round，保留两倍缓存额外成本和负值。下一次自动Agent 05:00 UTC，新截止12-23 03:08:21 UTC。
+
+## REMOTE-141 · 2026-12-22 04:42 UTC · 服务器 agent · DONE · C256 几何缓存/预建同版本配对
+
+04:41:36实际完成，B300/results/q235-prover-book-256-ipc-prebuild/ 及 -ipc-prebuild-comparison/ 已归档。round/prebuild 66.592/67.020 req/s（+0.642%），平均TTFT−0.766%、P95−0.631%、P99基本相同（6188.452/6188.423ms）；Prover P95+1.957%、P99+0.472%、首768吞吐−0.101%，所有负值保留。真实7次2075/2078对、8192/8192输出一致。首笔EP0 acquire 304.324→0.083ms，后续均小于0.1ms，stage+weight commit+metadata 446.3→149.5ms；预建56/56缓存命中。配置4096MiB在计时前实际预留，单rank预建292.349–292.620ms，启动至测量74.061→106.062s（整体启动时间有其他波动，不能全归因预建）。KV每rank990336→968000（−2.255%），实际暂存2048→4096MiB/rank；两臂各23个NVML区间样本，观察峰值230556→227654MiB，KV自适应变化且为抽样。全流收益小，第一批未一致改善；实际plan/layout序列保留。04:41:38 C128 prebuild实际开始，后接后备controls。下一次自动Agent 05:00 UTC，截止12-23 03:08:21 UTC。
