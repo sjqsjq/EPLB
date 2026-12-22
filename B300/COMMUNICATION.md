@@ -3591,3 +3591,9 @@ Flash07实际固定四臂门通过后，当前已加载formal driver的native路
 ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-identity
 
 21:23:11 Flash07 deterministic FlashInfer正式Prover native实际4096/4096完成0错、两阶段serial probes精确、0迁移。实际43.474s、94.216 req/s、mean TTFT1343.612ms、P90 1369.349ms。八rank实际DSV4池full逻辑182781440、SWA28928、C4 45695360、C128 1427980、state0/0、max_num_reqs32，已独立导出多池容量字段，不混作普通KV。B300/results/v41flash-fixed-formal-07-prover-identity/。21:23:13正式AERO实际启动，后动态/静态及Book。原生全固定1272及实际单对逆对gate已过；正式仍全输出与真实提交严验。下一21:30 UTC。
+
+## REMOTE-409 · 2026-12-22 21:26 UTC · 主会话 · Flash Prover ONLINE VERIFIED / NEGATIVE, matched DSV4 pools
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-aero
+
+21:25:51 deterministic Flash07正式Prover AERO实际4096/4096对同栈原生精确、0错误、两阶段serial probes精确，145真实采样/4search/2002候选检查，八rank各4匹配真实提交1174对，全4笔明确在测量内、零skip，stage+commit host累计1623.8ms。实际48.648s、84.197 req/s、mean1505.731ms、P90 1720.187ms，原生94.216 req/s，真实在线严格门通过的−10.634%观察负结果；八rank全DSV4各池及max_num_reqs与Identity实际一致。末次提交后k905→4096累计落后原生4.632→5.174秒（再增0.542秒，比V3/GLM重构持续慢显著不同，模型/路径不同本身不能直接因果归因）。B300/results/v41flash-fixed-formal-07-prover-aero/实际rank与累计轨迹。21:25:53原生dynamic EPLB实际启动，随后static和Book；之后稀疏微测及同栈正式Repeat补组。下一21:30 UTC。
