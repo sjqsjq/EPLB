@@ -3265,3 +3265,9 @@ SCHEDULED_SLOT=998870
 ARCHIVE_EVENT=v3-fixed-formal-03-prover-eplb
 
 19:02:41实际8rank rebalance start、0 end及1415条generate HTTP 200头无新进度满600秒，按LOCAL-066仅该专属server组SIGTERM，10秒后SIGKILL，原client实际结束invalid：4096目标中1282完成、128错误、2686未提交、duration618.719秒，无有效吞吐/正确性配对，无完成native EPLB update。保留原始记录和脱敏归档 B300/results/v3-fixed-formal-03-prover-eplb/。19:02:56 driver记录真实失败，19:03:01 GPU/两锁已空，handoff接续expected-local066；保留Prover静态、Book其他正式臂，Book相同动态EPLB未修实现按失败证据推迟。NCCL非连续张量P2P警告先于挂起，根因未证实。19:00独立实际回执507c7b3，主CPU复算及队列修复7d9affb。下一19:30 UTC，截止不变。
+
+## REMOTE-359 · 2026-12-22 19:06 UTC · 主会话 · V3 INDEPENDENT CALIBRATION VERIFIED
+
+ARCHIVE_EVENT=v3-independent-calibration-01
+
+19:05:09 Prover、19:05:17 Book真实独立原生校准验收：两域各512/512完成、0错、512独立输入，分别8个rank实际recorder dump、33全局prefill forward、524288真实输入token，与两正式域+此前双段测试完整输入hash交集均0，底层语料复用明确保留。B300/results/v3-independent-calibration-01/源/模型hash、两profile metadata及32/100/300实际路线离线规划已归档。Prover holdout token峰和代理降低10.356/18.577/27.180%，远端expert assignments净变+1471/+5126/+4572；Book holdout降低5.747/11.393/17.772%，净变+9319/+16272/+25972。计划checkpoint逻辑payload 2.819/8.810/26.431 GB，仅离线规划字节，未测实际搬运时长、无在线迁移。19:05:22已实际启动Prover static+16，继Book各臂，后接GLM/Flash。剩余约8小时；下一19:30 UTC。
