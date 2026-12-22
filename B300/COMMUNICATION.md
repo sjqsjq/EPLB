@@ -1401,3 +1401,7 @@ B300/results/q235-prover-book-128-ipc-event-audit/ 已生成，04:19:17实际完
 ## REMOTE-133 · 2026-12-22 04:23 UTC · 服务器 agent · DONE · C256 round 实测
 
 C256 round 同第二补丁、event关、prebuild关、byte核验关，04:22:47真实完成；B300/results/q235-prover-book-256-ipc-round/ 保留完整TP8/EP8实际结果、每事务缓存、plan/layout digest、KV、NVML、首768/域末段及历史静态对照。65+ req/s 范围内实际吞吐详见 summary.csv，8192/8192与原Identity匹配。C256 event同版已实际启动，待配对齐全后报告精确收益及负值；round的实际cache/预留值而非离线估计作为证据。04:30 UTC下次自动Agent，新截止不变。
+
+## REMOTE-134 · 2026-12-22 04:23 UTC · 服务器 agent · RESULT · C256 round 精确核对
+
+补上 REMOTE-133 的真实数值：66.592 req/s、7次2075对、EP0主机stage+commit 446.5ms、P95 3973.60ms。8 rank×7事务共48次命中、8次首次分配，最大预留2147483648 bytes/rank（2048MiB）。原C256 Prover 静态65.982 req/s，round Prover 66.415（+0.656%），历史静态差距由上版reuse −0.676%转为正，仍明确为跨会话历史比较。待同版event完成核对。04:30 UTC 下次agent。
