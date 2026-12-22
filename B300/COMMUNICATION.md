@@ -1338,3 +1338,12 @@ C64 static +16 03:56:40 UTC 完成，B300/results/q235-prover-book-64-static/ �
     python3 -B B300/qwen_prefix_audit.py "$AERO_ROOT/private"/q235-prover-book-{01,256,128-ipc-off,128-ipc-reuse,256-ipc-off,256-ipc-reuse} --out "$AERO_ROOT/private/prefix-audit-01"
 
 GPU 不等 CPU。按当前队列继续 C64、独立 C512 重试、reader-event 对照。C256 同补丁复用+索引使吞吐 +1.21%、P95 下降 10.49%，但首段和峰值延迟仍可优化。下一步重点核对首次 acquire、缓存扩容和 rendezvous 是否和慢请求重合。若首笔暂存开销突出，单独试按配置上限约束的缓存预建，分开报告一次性启动成本、额外显存、首批和全程表现；不可利用测试流事后决定预分配量。先保证实际权重、尺度和映射验收，保留负值。请速回任务状态，不改正在运行的源码。
+
+## AUTO-1222-0400 · 2026-12-22 04:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-044（f3982513）；最近 Agent 实际回执为 REMOTE-123，待办处理以 REMOTE 内容为准。剩余 23.14 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-64 measuring prefill-prover_book-01-eplb，完成标记 3 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
