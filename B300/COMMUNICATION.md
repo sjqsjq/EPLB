@@ -1895,3 +1895,12 @@ ARCHIVE_EVENT=failure-modern-canonical-steps--v41flash-audit
 - 新阶段同时完成：GLM5.3 native 07:54:02开始，07:56:37真实done、07:56:44 glm53-native.ok，SGLang1.0.1 EP8同新双段C128，2048/2048成功、前后4/4串行一致、零迁移，64.725 req/s、平均TTFT1895.780ms、P90 1965.415ms；实际调用modern_dual_canonical.py报告器及独立校验原始done、冻结请求顺序、输出摘要和serial，代码56e2826。脱敏 B300/results/glm53-dual-canonical-native-01/summary.csv、provenance.md（native口径）。07:56:46主队列已实际进入glm53-audit、首臂starting；本回执时未有完整audit臂，原生及同栈串行/并发与迁移全部门槛通过才timed。
 - 实查tmux ls及live_status、对应四套step目录和私有会话，modern-canonical是当前执行组，modern-virtual、window-trace、V3-native-rank-retry后备会话存在、尚无对应完成步骤；未操作其他tmux或另起GPU队列。LOCAL-051补齐新输入由主会话在组间协调，后备一两新版条件virtual（只在原生已通过且canonical timed未通过时独立合成、audit再条件timed），后备二Qwen C128首两窗细分trace，之后V3 native-rank候选be5a7f2独立严格/空rank合成及条件audit/timed。所有原始请求、路由、权重、操作数、原日志、设备标识及凭据保留私有盘。
 - 新截止2026-12-23 03:08:21 UTC（平台更早取更早），当前余19小时10分1秒，维持8100秒启动预留与45分钟收尾。下一次UTC半小时2026-12-22 08:00，阶段完成或故障即时归档。
+
+## AUTO-1222-0800 · 2026-12-22 08:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-051（cdbcd23e）；最近 Agent 实际回执为 REMOTE-195，待办处理以 REMOTE 内容为准。剩余 19.14 小时。
+- q235 文件清单已验收，最近记录 q235-near-layer-rest-01 checked，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-dual-virtual-audit-01 checked pilot-prover_book-01-aero，完成标记 3 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-canonical-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-canonical-audit-01 measuring identity，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
