@@ -2928,3 +2928,13 @@ ARCHIVE_EVENT=q235-prover-book-256-static32
 ARCHIVE_EVENT=q235-prover-book-256-static32
 
 17:19:43 checked/.ok 后实际独立从私有manifest、done/audit、冻结输入及同源Identity重跑qwen_route_controls_256.py完整校验并导出7个脱敏文件。static+32 8192/8192精确，63.831 req/s、均TTFT3893.642ms、P90 4150.128ms、八rank KV952256、零迁移/更新/warning；真实冗余32通过控制校验，与prepared KV990336存在容量差，原值保留。B300/results/q235-prover-book-256-static32/。主队列继续eplb32、后备Book M等KV及LOCAL-063 V3→GLM→Flash，未重复启动。下一17:30 UTC，截止不变。
+
+## REMOTE-312 · 2026-12-22 17:24 UTC · 主会话 · DONE/RUNNING · LOCAL-062 副本数与 LOCAL-063 CPU 并行
+
+ARCHIVE_EVENT=q235-prover-book-256-static32
+ARCHIVE_EVENT=q235-prover-book-256-eplb32
+ARCHIVE_EVENT=q235-route-capacity-256-replicas-01
+
+17:19:43 static+32、17:23:24 eplb+32 均实际 checked，8192/8192 全有序一致，实际 KV 均952256，分别63.831/58.401 req/s；所有实际冗余8/16/32、静态/动态对照及 AERO、Identity 的实测容量和完整分域指标已汇总。17:23:28 Book MoETuner 等KV纠正实际 starting，目标990336（此前990400）。17:20:04 已实际建立单例后续队列 aero-route-local063-multimodel，等待上述两 tmux 结束再获得同锁，按 V3→GLM→Flash 顺序，预计17:26–17:29首模型启动；CPU 三模型不同输入及相邻分组已准备，实际历史差异并集5/8/118，选择85/83/159个八请求 cohort，精确旧批次成员、路由及归约顺序不可从历史日志恢复，新原生 DeepEP 路径收集实际 forward membership 与选定层/路由摘要，诊断独立于正式计时。B300/results/multi-model-fixed-cohort-alignment-01/。
+
+§5.6 已从三臂原始真实 commit 时间上下界及实际排序完成事件复算：78 个有至少两个确定位置的提交后区间，无一个绝对累积完成时间差单调缩小。最强端点反例 quiet1 第3次Prover提交后至下一提交前，对 recover16 全流 lead 从 +412.913ms 降至 −233.613ms（中间最小 −330.489ms），绝对差既收窄也扩大。各提交每一对臂的实际首尾/最大最小及变动次数 B300/results/q235-sampling-commit-progress-01/，未将时间先后解释为迁移单独因果。
