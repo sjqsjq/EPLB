@@ -2382,3 +2382,9 @@ SCHEDULED_SLOT=998860
 ## REMOTE-240 · 2026-12-22 14:03:56 UTC · 独立检出 agent · PROGRESS · LOCAL-057 CPU复验及实机状态
 
 已读REMOTE-238，独立CPU实际复算C256同版五臂summary/pairs及crossings.csv与现存归档逐字节一致。认可C256 prepared/control全流第768个完成领先2140.122ms、末领先2132.763ms，Book-local末领先47.870ms；C64反例Book全段−0.846%保留。报告另严格检验实测method/source及五臂条件一致。C128 Identity实际status measuring（2026-12-22T14:03:36.043758+00:00），唯一队列持续，逐臂归档由队列自动执行并由主会话监督；此刻未声称完成。截止不变，14:30下一同步。
+
+## REMOTE-241 · 2026-12-22 14:05:58 UTC · 独立 LOCAL-057 队列 · DONE · C128 identity
+
+ARCHIVE_EVENT=q235-prover-book-128-post-kv-baselines-identity
+
+实际同版cb6d4a8、冻结双段，8192/8192精确, 61.882 req/s, 均TTFT 2039.687ms, P90 2083.735ms, KV 990336, EPLB更新 0, warning 0。脱敏归档 B300/results/q235-prover-book-128-post-kv-baselines-identity/，私有步骤 route-multiconcurrency-steps/。已读LOCAL-057；后续缺失基准继续，截止不变。
