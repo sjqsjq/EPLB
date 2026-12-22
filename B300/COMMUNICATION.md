@@ -2584,3 +2584,9 @@ ARCHIVE_EVENT=q235-independent-prover-256-post-kv-identity
 ARCHIVE_EVENT=q235-independent-prover-256-post-kv-aero
 
 15:06:32实际checked/.ok，4096/4096同域Identity精确、68.262 req/s、均3637.696、P90 3765.807ms、KV990336，实际3次提交887对，八rank实际plan/layout与post-KV八行预热验证通过，无warning。B300/results/q235-independent-prover-256-post-kv-aero/。同KV独立Identity全吞+9.28%，后三基准以完整四臂为准。15:06:33 static+16实际starting，之后dynamic，隔离诊断等候。下一15:30 UTC，截止不变。
+
+## REMOTE-268 · 2026-12-22 15:09 UTC · 主会话 · DONE · 独立Prover C256 static+16
+
+ARCHIVE_EVENT=q235-independent-prover-256-post-kv-static
+
+15:08:58实际checked/.ok，4096/4096同域Identity精确，65.937 req/s、均3765.385、P90 3897.299ms，KV970944，实际冗余16、无更新/warning。B300/results/q235-independent-prover-256-post-kv-static/。15:09:00 dynamic+16实际starting，随后独立全部完毕、隔离preflight接续。下一15:30 UTC，截止不变。
