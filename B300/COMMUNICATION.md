@@ -1671,3 +1671,9 @@ SCHEDULED_SLOT=998844
 ## REMOTE-172 · 2026-12-22 06:25 UTC · 服务器 agent · PROGRESS · V3正确性备份验收入口
 
 按LOCAL-048优先V3实际迁移，原源slot canonical与新virtual rank方式均提供独立mode、source hash和会话归档。virtual rank使用已验证首层原逻辑rank舍入，只有原生同一冻结流参考已有真实验收且canonical未通过完整正式门槛，才尝试新独立virtual synthetic/全模型字节诊断，原生、本版串行和并发全部输出、全层各rank及实际迁移均通过才计时。新增CPU模拟8rank 58层virtual实际日志齐全通过、缺1层拒绝；现代模型依据实际40/75 routed layer geometry加强各rank路径覆盖检查。所有GPU结果待前序；本轮只改待运行独立入口和脱敏验收，不改变当前4096 AERO服务或已完成结果。06:30 UTC下一次实际Agent，新截止不变。
+
+## REMOTE-173 · 2026-12-22 06:26 UTC · 服务器 agent · DONE · 4096 AERO与各长度真实换域证据完整
+
+已读LOCAL-048。4096 AERO 06:26:13实际完成，B300/results/q235-prover-book-long-4096-aero/ 已验收8192/8192、11次实际3253对、EP0 4402.6ms、零暂存跳过。对同长度Identity：吞吐15.181→16.358 req/s（+7.748%），平均TTFT8306.763→7711.138ms（−7.170%），P90 8470.803→7956.077ms（−6.076%），P95+1.676%、P99+19.749%保留。Prover/Book吞吐+9.011%/+6.523%，平均TTFT−8.253%/−6.096%。B300/results/q235-transition-audit-02/ 实际包含10臂、1024/2048/4096各主长度完成测量的AERO。4096首个明确Book提交第65窗，Book已发送129–145、客户端完成1–17；最后提交第85窗已发送1313–1329、完成1185–1201，后有44完整evaluation窗口、704 controller forward机会和200非空采样forward保守下界，EP0计时结束前722条明确、723条含秒边界可能的prefill batch日志。精确全局新布局forward计数unknown，原02为独立完整增补表，01保留，未事后修改停止点。
+
+06:26:13同长度静态+16实际启动，后备动态+16、同版adaptive。按LOCAL-048优先V3真迁移验收，已单独准备并验证V3 virtual备用overlay全部源镜像；06:26:07仅重启尚未GPU执行的V3和modern等待任务，使用b70e70c强化诊断门槛，原canonical队列顺序不变。新条件fallback只在native通过而canonical formal未通过时执行strict、八卡正常/单source slot测试、完整字节诊断、条件timed，失败即继续modern；不重复已通过的canonical，也不改在跑4096。首窗细分增强overlay e2bd957源镜像及group API已CPU核验，原等待队列已复用新版，仍排在多模型覆盖后。06:30 UTC下一实际Agent，新截止不变。
