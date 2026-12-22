@@ -3360,3 +3360,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-03-aero
 ARCHIVE_EVENT=v41flash-fixed-cohort-06-identity
 
 19:47:23 Flash06默认原生top-k针对10实际历史cohort完成80/80，10/10全rank真实cohort、80 rank/cohort成员齐全，0实际迁移。B300/results/v41flash-fixed-cohort-06-identity/实际索引层候选/顺序证据及native reference，当前自身精确不证明repeat稳定。19:47:24真实Repeat启动，随后05 deterministic FlashInfer原生对照。GLM03实际全4组精确但受控移动层gate关，GLM04独立短诊断等待Flash及校准，稀疏原型在后。下一20:00 UTC。
+
+## REMOTE-374 · 2026-12-22 19:50 UTC · 主会话 · Flash06 native index nondeterminism actually reproduced
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-06-repeat
+
+19:49:54默认原生Repeat实际80/80完成，76/80对Identity精确，4差异indices1062/1063/1136/1143，10/10实际全rank cohort与80/80 rank成员均相同，0迁移。10/10实际索引sparse top-k call的原始score/index输入digest、有效屏蔽后score digest（每call4198400元素）、valid lengths、auxiliary input均相同，但每call整张输出的排序后selected set digest和有序selected digest均不同；10个实际source rank/cohort首activation、首logical-route/weight差异均层24。明确真实native重复的索引输出不稳定反例，证据不能进一步定位具体tie/kernel线程根因；并非每token均不同。B300/results/v41flash-fixed-cohort-06/和逐臂06-repeat/保留真实。该组gate=false；19:49:59真实启动Flash05 deterministic FlashInfer top-k原生Identity，后repeat，若仍不稳定跳过重构正式迁移。剩余7h18m、下一20:00 UTC。
