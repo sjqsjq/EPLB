@@ -438,7 +438,7 @@ def report(folder, out, only_arm=None):
         shutil.copyfile(folder/'cohorts.json',out/'cohorts.json')
     if (folder/'prior_disagreement.csv').exists():
         shutil.copyfile(folder/'prior_disagreement.csv',out/'prior_disagreement.csv')
-    for name in ('gate.json','formal-summary.csv','formal-provenance.md','moved-layer-report.json'):
+    for name in ('gate.json','formal-summary.csv','formal-provenance.md','moved-layer-report.json','formal-commit-progress.csv','formal-commit-progress-gap.md'):
         if (folder/name).exists():shutil.copyfile(folder/name,out/name)
     for name in ('prover-static','book-static'):
         if (folder/name/'static-profile.json').exists():shutil.copyfile(folder/name/'static-profile.json',out/f'{name}-profile.json')
@@ -561,7 +561,11 @@ def formal_report(folder):
                              validated_requests_per_s=summary.get('requests_per_s') if paired else '',
                              commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),eplb_updates=audit.get('eplb_updates')))
     write_csv(folder/'formal-summary.csv',rows)
-    (folder/'formal-provenance.md').write_text('Independent original native paths and any specified native-rank reconstructed path; frozen single-domain 4096×1024/1 C128 EP8. Observed rates are directly timed without diagnostic hooks. Validated AERO rates require complete exact native ordered outputs and serial probes, actual matched per-rank issue/commit counts and no staging skip. Static uses the separately recorded native calibration profile with 16 redundant experts; dynamic EPLB must exhibit a real update. Unvalidated observations remain visible. Model revision, runtime source hashes and the diagnostic gate are recorded in the session manifest.\n')
+    from model_commit_progress import report as commit_report
+    try:commit_report(folder,folder/'formal-commit-progress.csv')
+    except ValueError as exc:
+        (folder/'formal-commit-progress-gap.md').write_text(str(exc)+'\n')
+    (folder/'formal-provenance.md').write_text('Independent original native paths and any specified native-rank reconstructed path; frozen single-domain 4096×1024/1 C128 EP8. Observed rates are directly timed without diagnostic hooks. Validated AERO rates require complete exact native ordered outputs and serial probes, actual matched per-rank issue/commit counts and no staging skip. Static uses the separately recorded native calibration profile with 16 redundant experts; dynamic EPLB must exhibit a real update. Unvalidated observations remain visible. If present, formal-commit-progress compares actual sorted kth completions from each arm’s own first send using the latest rank’s one-second log bounds; intervals with no definitely observed positions remain gaps and imply no causal attribution. Model revision, runtime source hashes and the diagnostic gate are recorded in the session manifest.\n')
 
 
 def formal(args, folder, private, end):
