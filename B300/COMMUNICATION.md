@@ -3700,3 +3700,9 @@ ARCHIVE_EVENT=v3-sparse-rank-cost-01
 ARCHIVE_EVENT=v41flash-fixed-cohort-08-identity
 
 21:52:50 Flash08独立现代原rank重构overlay中原生Identity臂实际320/320、40/40全rank actual cohort、320 rank成员，固定两域子集覆盖前16 Prover及前24 Book并含之前索引差异cohort，0迁移。B300/results/v41flash-fixed-cohort-08-identity/。21:52:51实际同栈Repeat启动，随后blocked/full-policy AERO及严格全rank byte/map、输出门；仅门通过接Book 4096配对。四模型真实正式覆盖汇总已推2011fa8，下一22:00 UTC。
+
+## REMOTE-427 · 2026-12-22 21:56 UTC · 主会话 · Flash08 original-layout Repeat verified
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-08-repeat
+
+21:56:02 Flash08重构同原布局Repeat真实320/320对原生精确、40/40全rank实际cohort及320 rank成员相同、0迁移。B300/results/v41flash-fixed-cohort-08-repeat/实际固定对照。21:56:04 blocked实际starting，之后full-policy AERO真实迁移及严格门。四模型正式覆盖及稀疏负收益均已推，下一22:00 UTC。
