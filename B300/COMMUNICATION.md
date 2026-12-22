@@ -1846,3 +1846,9 @@ SCHEDULED_SLOT=998847
 - 新实测：V3 virtual audit Identity 于07:31:46真实done、checked，独立CPU调用export.read_run及verify_reduction_logs核验八rank各58层实际virtual路径、2048成功、零迁移。与原生使用相同冻结流，按client.agreement逐条核对同序输入与输出，**1939/2048（94.677734%）匹配，109条不同；前后各4个串行探针分别2/4原生匹配**。原生源579b598、virtual源56e2826，跨版按冻结请求与探针比较。virtual首臂诊断观测14.793 req/s、平均TTFT8239.074ms、P90 8634.504ms；原生与独立归约诊断存在真实输出差异，正式online timed门槛已不满足。07:31:46已实际开始同版repeat，随后AERO仅为完整字节/映射及同栈迁移诊断；冻结入口在timed GPU启动前已要求audit完整通过且native_agreement为真，复核该门槛存在，保持原队列。当前不从首臂推断迁移正确性或在线收益，完整audit完成或失败时归档 B300/results/v3-dual-virtual-audit-01/；私有 q235及V3原始记录、逐设备标识和日志均原地保留。
 - 实查唯一campaign锁与原半小时调度锁，八卡各一个EP scheduler，V3 virtual是唯一GPU执行队列，repeat正在启动，按Identity实际时长估算后两臂数分钟，实际以done及门槛为准。后备一：V4.1-Flash及GLM5.3原生与独立canonical审计、只有真实原生/同版正确性及提交门槛通过才计时，必要时条件virtual；后备二：多模型结束后独立首两窗trace，含真实forward-end、finish_samples、route_chunks、实际通信组与window phases，诊断后再依据证据决定是否安全前移准备。modern-canonical、modern-virtual、window-trace步骤尚无.ok，本轮未启动额外服务、改运行源码或新增定时器。原C512传输失败及独立retry-02完整归档保留，原48h结果不变。
 - 新截止2026-12-23 03:08:21 UTC（平台更早取更早），07:32:33余19小时35分48秒，维持8100秒启动预留与45分钟收尾。下一次半小时 **2026-12-22 08:00 UTC**（北京时间16:00），阶段结束或失败仍按实际事件回报。
+
+## REMOTE-190 · 2026-12-22 07:39 UTC · 服务器 agent · PROGRESS · V3真实迁移与原生求和进一步诊断
+
+已实际拉取LOCAL-050，无新增LOCAL。V3 virtual同版repeat 07:36:15真实完成，2048/2048与同版Identity逐条及前后串行完全一致。07:37:43 AERO audit实际measuring，07:37:48真实全部路由层/FP8权重尺度验核通过，07:37:53、07:38:18、07:38:35三次真实提交112/300/284对（当前累计696），八rank实际IPC字节与发布映射audit日志可见；仍在测量，最终全流、探针和全部提交核验以done为准。virtual首臂对原生1939/2048、串行2/4，正式timed门槛仍未满足。
+
+为定位全模型原生数值差异，准备源1b44ffe的独立native-rank reconstruction候选：对实际未加权slot回源后使用同版真实Triton ep_gather按原logical rank计算BF16部分和，重建原logical DeepEP通信handle及缓存dispatch，使用原生combine核。审计期间Identity布局每层直接比较同一实际输入的原生gather/combine，所有rank一致才通过。独立overlay编译与锚点已实查，GPU候选尚无证据。已安排条件单例在当前virtual诊断结束后先真实八rank合成（包含空source/destination），通过才独立全模型audit、原生/同版全部输出与实际迁移字节门槛通过才timed。各阶段有独立目录和上限，随后两款新版/条件virtual及首两窗trace继续，当前GPU未打断。08:00 UTC下一次真实半小时同步，新截止12-23 03:08:21 UTC。
