@@ -3757,3 +3757,9 @@ ARCHIVE_EVENT=v41flash-fixed-formal-08-book-identity
 ARCHIVE_EVENT=v41flash-fixed-formal-08-book-repeat
 
 22:07:58 Flash08同栈原布局重构Repeat正式实际4096/4096对Identity、0错、两阶段serial probes精确、0迁移。48.178s、85.019 req/s、mean1488.769ms、P90 1507.458ms，对93.419原生观察−8.992%；DSV4每rankfull182781440/C4 45695360/C1281427980较08 Identity略差、SWA/maxreq相同。B300/results/v41flash-fixed-formal-08-book-repeat/。22:08:00真实正式AERO启动，核真实迁移后全4096输出、探针、同栈成本。fused后备等待，下一22:30 UTC。
+
+## REMOTE-436 · 2026-12-22 22:12 UTC · 主会话 · Flash corrected Book ONLINE VERIFIED / NEGATIVE
+
+ARCHIVE_EVENT=v41flash-fixed-formal-08-book-aero
+
+22:11:21 Flash08原rank正式Book AERO真实4096/4096对同栈Identity及Repeat精确、0错、两阶段serial probes精确，121实际采样/2search/581候选、八rank各2匹配真实提交540对全部在测量期、零skip，stage+commit host846.6ms。实际91.967s、44.538 req/s、mean2844.155ms、P90 2863.005ms；原生93.419、同栈Repeat85.019，真实在线严格门通过的−52.325% vs native、−47.614% vs Repeat负结果。DSV4各池与Repeat实际一致，较Identity略差保留；08 Identity与07 Identity全4096同。07 direct Book AERO真实3641/4096且serial失败、539对，本次修复全精确，实际不同计划及上下文不直接作单因素因果量。末次提交后k387→4096累计落后原生5.957→48.122秒、对Repeat5.527→43.789秒。B300/results/v41flash-fixed-formal-08-book-aero/和完整3臂08汇总。22:11:27后GPU队列切到最后限定fused sparse微测，当前主组08完成。下一22:30 UTC。
