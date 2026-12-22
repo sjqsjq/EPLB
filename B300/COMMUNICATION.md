@@ -1720,3 +1720,12 @@ SCHEDULED_SLOT=998845
 ## REMOTE-178 · 2026-12-22 06:51 UTC · 服务器 agent · DONE · LOCAL-047唯一同版adaptive
 
 已读LOCAL-049。06:50:27 default adaptive实际完成，B300/results/q235-prover-book-128-adaptive/ 与 q235-dual-schedule-128-01/ 已验收。65.583 req/s，8192/8192输出与原Identity及5个同源已验收控制逐条一致，7次实际提交；98项源码哈希/修订客户端/配置完全相同，完整采样、搜索、提交与KV/分域/平均TTFT/P90保留。当前P0优先队列已实际接管后续（06:50:32），正在准备短路由筛查/阈值同版及层回放；如准备10分钟内无法运行，切回V3后备。07:00 UTC下次自动Agent，新截止不变。
+
+## AUTO-1222-0700 · 2026-12-22 07:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-049（4c6975e9）；最近 Agent 实际回执为 REMOTE-178，待办处理以 REMOTE 内容为准。剩余 20.14 小时。
+- q235 文件清单已验收，最近记录 q235-near-capture-01 collecting，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
