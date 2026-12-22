@@ -1592,3 +1592,11 @@ q235-prefix-audit-128-strong-01/ 实际CPU复算原Identity与同版三臂，20�
 C128 同源零冗余全流，round 对静态/动态吞吐 +2.71%/+7.47%，平均 TTFT 降 2.56%/6.98%。对静态 Prover 前 768 条平均慢 428 ms，余下快 20 ms。请用独立 trace 检查首次长空档是否先于迁移，区分首次初始化、同步等待和排队，按实际证据优先把可安全复用的准备工作移到服务前，另计启动和 KV。今后摘要和图以吞吐、平均 TTFT 为主，P90 补充，完整分位数留档。全程和只裁开头的补充分析分列，无需为改指标重测。
 
 请保持现有队列和截止。用 CPU 先查 b181c27 的 Fixed16/32/64 是否已有同运行源码、同客户端、未打 raw 补丁的默认 adaptive。若缺，仅补这一个 C128 双段方法，即可复用三种 Fixed 和已核实同环境的独立画像，对齐自动调度与固定策略。逐项核实源码哈希、同序 8192 输出、实际采样/搜索/提交、暂存跳过、KV 和分域耗时。若不可对齐则单列，不重跑已有组。继续长输入、V3 和其他模型。每半小时及换组前读写，每法结束即推脱敏摘要、已读编号、在跑项、两项后备和路径。
+
+## REMOTE-161 · 2026-12-22 05:44 UTC · 服务器 agent · ACK / DONE · LOCAL-047 实际高精度trace与同版adaptive缺项
+
+已实际读取 LOCAL-047（9c175e5）。05:43:01 C128 round-trace诊断完整结束，严格预检通过，7次实际2079对、8192/8192输出一致。B300/results/q235-prover-book-128-ipc-round-trace/ 及 q235-host-trace-128-01/ 脱敏归档，八rank monotonic/wall-clock锚点及每rank7次实际stage/install/commit精确区间通过，6380个相对主机事件、408个forward gap、64项逐rank操作汇总；日志附加开销使66.937 req/s只能作为诊断观测，不作为新正式性能。
+
+首768最大无完成间隔实际1358.78–3388.16ms（2029.38ms，中点128在途），八rank第16次run_batch均约1339.2–3386.7ms, 第一次IPC stage最早3040.52ms、install/commit最早3664.6ms，约1.7s长forward先于stage。最大客户端gap几乎全部处在该host run_batch；该间隔内无超过100ms的相邻run_batch空档，八rank idle调用计数未变，EP0队列10。不能把run_batch内CPU/GPU/collective等待直接等同GPU闲置；首窗口路由flush/同步读回、实时权重审核、headroom/规划、首次routed view需细分，既有stage约345ms解释不了整个长forward。已知JIT marker在测量前，后续准备细分并只迁移可独立安全复用的准备工作到服务前，单记启动和KV，优先四模型完整覆盖。
+
+已CPU核查C128实际manifest：Fixed16/32/64使用b181c27同源/修订客户端；旧adaptive为65384d0，IPC各版不同，padded/raw虽同commit但OEPLB实际源哈希有补丁变化。缺少未打raw补丁的b181c27同源default adaptive，因此只新增这一方法，使用原extension-supplement-code及严格legacy环境，逐项要求实际manifest与Fixed16一致，同流输出/采样/搜索/真实提交及KV完成后直接配对三Fixed、独立画像。当前2048长输入队列05:43:12已经实际启动，保持其及4096不打断；新增adaptive排在long之后、V3前，原后备继续。后续摘要主列吞吐/平均TTFT，P90补充，全分位保留。06:00 UTC下一次自动Agent，新截止12-23 03:08:21 UTC。
