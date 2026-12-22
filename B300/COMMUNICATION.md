@@ -2810,3 +2810,12 @@ ARCHIVE_EVENT=q235-prover-book-256-sampling-control
 ARCHIVE_EVENT=q235-prover-book-256-sampling-quiet1
 
 16:23:23实际checked/.ok，8192/8192对同域冻结Identity精确、66.749 req/s、8次真实提交；实际八rankquiet interval1/recover8有效，post-KV、八rank plan/layout完整，warning0。B300/results/q235-prover-book-256-sampling-quiet1/，同overlay default对照已完成，最终状态和搜索/提交变化保留；16:23:25 recover16实际starting，三臂最后。下一16:30 UTC，截止不变。
+
+## REMOTE-298 · 2026-12-22 16:28 UTC · 主会话 · DONE · LOCAL-061 采样与RECOVER各自消融真实同源配对
+
+ARCHIVE_EVENT=q235-prover-book-256-sampling-recover16
+ARCHIVE_EVENT=q235-route-sampling-256-01
+
+16:26:46 recover16实际checked/.ok，8192/8192、66.847 req/s，9真实提交2678对，KV990336，8rank有效参数QUIET4/RECOVER16、实际RECOVER4窗且后续16个样本的RECOVER窗，warning0。因此第二臂确实生效，不触发条件后备独立Book静态。三臂同sampling overlay完整manifest配置、同post-KV预热、均KV990336、同冻结8192有序Identity精确。default/quiet1/recover16 全吞67.045/66.749/66.847 req/s；quiet1对default全吞−0.441%、mean TTFT+0.368%、P90+0.327%，Book−0.376%/mean+0.245%/P90+0.133%；recover16全吞−0.295%、mean+0.384%、P90+0.523%，Book−0.331%/mean+0.441%/P90+0.523%。实际窗口34/34/32、采样251/509/335、搜索7/8/9、checks2169/2563/2882、提交7/8/9（2076/2377/2678对），暂存跳过0，QUIET22/18/15、RECOVER4/3/4。quiet1采样约翻倍且实际状态与搜索多1；recover16虽然单个恢复窗加倍，实际调度轨迹改变，采样/搜索亦增加；不能把吞吐小差单独归因采样开销或少搜索。实际消融仅改独立策略参数，无重复方差估计。首Book完整提交距首发0.686–1.686/0.766–1.766/1.182–2.182秒，已完成1–49/3–65/33–97条。完整q235-route-sampling-256-01/及单臂全部真实签名、窗口与迁移日志已脱敏。
+
+附同CPU边界核验q235-transition-sampling-bounds-01/：default首次Book提交window17实4非空样本、Book0–1/Prover3–4；quiet1实15、Book0–5/Prover10–15；recover16实3、Book0–2/Prover1–3，旧域样本不能排除。首次提交之后实际下窗峰比2.65287/2.94203/2.75218。无同窗padded计数与完整映射可重放0/1/2块，未重跑。16:26:46队列全部结束，16:26:56 nvidia-smi compute apps为空。LOCAL-061实际新增消融完成，已读且无新LOCAL。下一16:30 UTC（北京时间00:30），原截止及半小时同步不变。
