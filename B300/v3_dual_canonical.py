@@ -261,7 +261,8 @@ def report(folder,out,native):
     if not rows:raise ValueError('No diagnostic arms to report')
     with (out/'summary.csv').open('x',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
-    reduction = ('Original logical rank reconstruction uses the native Triton gather kernel per original logical rank, BF16 partials, and ascending-rank FP32 addition matching the local DeepEP intranode combine source. Audit also compares against the same-input real native gather/combine while the placement remains trivial.' if config['flags'].get('AERO_NATIVE_RANK_REDUCE')=='1' else
+    reduction = ('Native original DeepEP reduction, with AERO and optional canonical/virtual paths disabled.' if mode=='native' else
+                 'Original logical rank reconstruction uses the native Triton gather kernel per original logical rank, BF16 partials, and ascending-rank FP32 addition matching the local DeepEP intranode combine source. Audit also compares against the same-input real native gather/combine while the placement remains trivial.' if config['flags'].get('AERO_NATIVE_RANK_REDUCE')=='1' else
                  'Original logical rank grouping applies FP32 fused weighted accumulation, BF16 rounding per virtual rank, and rank-ordered final sum.'
                  if config['flags'].get('AERO_VIRTUAL_RANK_SUM')=='1' else
                  'Canonical mode transports one unweighted top-k slot at a time and sums at the source in original slot order, retaining one BF16 cast after accumulation.')

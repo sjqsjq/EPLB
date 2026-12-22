@@ -167,11 +167,13 @@ def report(folder,out,native):
     out.mkdir(parents=True,exist_ok=False)
     with (out/'summary.csv').open('x',newline='') as fp:
         w=DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');w.writeheader();w.writerows(rows)
-    reduction=('Original logical rank grouping applies FP32 fused weighted accumulation, BF16 rounding per virtual rank, and rank-ordered final sum.'
+    reduction=('Native original DeepEP reduction, with AERO and optional canonical/virtual paths disabled.' if mode=='native' else
+               'Original logical rank grouping applies FP32 fused weighted accumulation, BF16 rounding per virtual rank, and rank-ordered final sum.'
                if cfg.get('virtual_rank') else 'Canonical mode transports per-slot unweighted expert results and accumulates source-ordered FP32 with one BF16 final rounding.')
-    (out/'provenance.md').write_text(f'''# Modern {folder.name} diagnostic
+    validation=('Native reference complete-stream and serial probe validation.' if mode=='native' else 'The modified numerical path is tested against its own Identity and earlier native same-input serial probes and all concurrent outputs; actual byte and map audits required in diagnostic arm.')
+    (out/'provenance.md').write_text(f'''# Modern {folder.name} {mode}
 
-Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Source hashes `{cfg['source_sha256']}`. {reduction} The modified numerical path is tested against its own Identity and earlier native same-input serial probes and all concurrent outputs; actual byte and map audits required in diagnostic arm. Complete measured rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw requests, operands and logs stay private.
+Pinned separate SGLang 1.0.1 EP8 runtime, new dual-domain 2048×1024/1 C128 stream `{cfg['workload_sha256']}`. Model revision `{cfg['index']['revision']}`, index SHA256 `{cfg['index']['index_sha256']}`, client SHA256 `{cfg['client_sha256']}`. Source hashes `{cfg['source_sha256']}`. {reduction} {validation} Complete measured rates and TTFT are retained with their measurement scope; only `online_timed` rows can carry validated paired performance. Agreement fields are exact output fractions on complete ordered streams, and serial agreement checks both probe stages. Raw requests, operands and logs stay private.
 ''')
 
 
