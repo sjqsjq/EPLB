@@ -2990,3 +2990,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-01-blocked
 ARCHIVE_EVENT=v3-fixed-cohort-01
 
 V3 17:35:51 四臂已实际完成。真实 AERO 114采样、7搜索、7提交1644对，每rank issue/commit有序数量相同、7字节及7映射核验，零跳过。680并发cohort输出仅627/680匹配原生；严格全rank实际相同forward的10组中仍72/80匹配，另75组实际批次不能隔离。原生重复严格6组48/48，禁迁移9组72/72。历史 v3-trace-03 的首个MoE层原生分组/舍入重现仍适用为独立诊断证据。01 正式gate false，保留实测与八rank证据 B300/results/v3-fixed-cohort-01/。17:35:53 下一 GLM-5.3 已实际starting；其 pinned DP/原生batch消息的实际成员需核对。Flash 已预备，V3 pinned 02已单例排在三模型后，等待同锁，保留01。下一臂前读最新LOCAL与预算；仅新模型和新retry加完整forward mode证据和私有数值样本，现行模型源保持各自一致。当前剩余约9.52h。
+
+## REMOTE-320 · 2026-12-22 17:40 UTC · 主会话 · RUNNING · GLM pinned 原生首臂实证
+
+ARCHIVE_EVENT=glm53-fixed-cohort-01-identity
+
+GLM identity 17:38:04 measuring、17:39:20 done，664/664完整，83次明确原生DP批量消息，每组八请求、实际单rank8192输入token，8rank×83登记及83/83完整非空global forward成员证据，较V3原01可复核性明显改善。17:39:22 repeat实际starting；待独立重复确认成员及输出均一致。新独立 modern native-rank 重构的实际ep_gather kernel路径已CPU移植并通过源码编译，尚未GPU测试；现队列先完成3模型的原生直接路径，V3 atomic retry 已排，之后才有条件验证原始rank顺序重构及计时。此前V3与GLM固定原生部分和数值复算及原生归约差异记录保留。下一18:00 UTC。

@@ -22,6 +22,7 @@ import modern
 import modern_pilot
 from v3_dual_canonical import probes
 from models import check_model
+from patch_native_rank_reduce import patch as patch_native_rank
 import run
 from workload import digest
 
@@ -74,10 +75,10 @@ def align(private, mid, out):
     return config
 
 
-def patch_runtime(root, private, mid):
+def patch_runtime(root, private, mid, source_override=None, target_override=None):
     legacy = mid == 'v3'
-    source = private/'v3-native-gather-runtime/python' if legacy else root/'runtime/modern-aero'
-    target = private/f'{mid}-fixed-cohort-runtime-01'
+    source = source_override or (private/'v3-native-gather-runtime/python' if legacy else root/'runtime/modern-aero')
+    target = target_override or private/f'{mid}-fixed-cohort-runtime-01'
     if (target/'cohort-ready').exists():
         return target
     if target.exists():
@@ -160,7 +161,19 @@ def install_atomic_cohorts(runtime, mid):
     compile(source,str(path),'exec');path.write_text(source)
 
 
-def server_args(root, mid, arm, port, trace, runtime):
+def reconstruction_runtime(private, mid):
+    if mid=='v3':
+        return private/'v3-native-gather-runtime/python'
+    target=private/'modern-native-rank-exact-runtime-01'
+    if (target/'native-rank-ready').exists():return target
+    if target.exists():raise FileExistsError('Preserve incomplete modern native-rank port')
+    shutil.copytree(private/'modern-virtual-runtime',target,ignore=shutil.ignore_patterns('__pycache__'))
+    patch_native_rank(run.HERE/'native_rank_reduce.py',target/'sglang')
+    (target/'native-rank-ready').touch()
+    return target
+
+
+def server_args(root, mid, arm, port, trace, runtime, reduction='native'):
     model = (root/'models'/mid).resolve()
     active = arm in ('blocked', 'aero')
     if mid == 'v3':
@@ -175,6 +188,9 @@ def server_args(root, mid, arm, port, trace, runtime):
         flags['B300_COHORT_BLOCK'] = str(int(arm == 'blocked'))
     flags.update(PYTHONPATH=str(runtime), AERO_CANONICAL_MOE_SUM='0', AERO_VIRTUAL_RANK_SUM='0',
                  AERO_NATIVE_RANK_REDUCE='0', AERO_VERIFY_NATIVE_RANK='0')
+    if reduction=='native-rank' and arm in ('repeat','blocked','aero'):
+        flags.update(AERO_CANONICAL_MOE_SUM='1',AERO_VIRTUAL_RANK_SUM='1',AERO_NATIVE_RANK_REDUCE='1',
+                     AERO_VERIFY_NATIVE_RANK=str(int(trace)))
     return model, cmd, flags
 
 
@@ -213,7 +229,7 @@ def one_arm(args, folder, runtime, arm, config, stream, end):
     if dest.exists():
         raise FileExistsError('Preserve previous arm')
     dest.mkdir()
-    model, cmd, flags = server_args(args.root, args.model, arm, args.port, True, runtime)
+    model, cmd, flags = server_args(args.root, args.model, arm, args.port, True, runtime,args.reduction)
     if args.pinned:
         cmd += ['--disable-overlap-schedule','--enable-tokenizer-batch-encode']
         if '--chunked-prefill-size' in cmd:
@@ -381,8 +397,9 @@ def prepare_formal(root, private, mid):
 def formal_arm(args, folder, domain, arm, stream, end):
     dest=folder/f'{domain}-{arm}';dest.mkdir()
     private=(args.root/'private').resolve()
-    runtime=private/'v3-native-gather-runtime/python' if args.model=='v3' else args.root/'runtime/modern-aero'
-    model,cmd,flags=server_args(args.root,args.model,arm,args.port,False,runtime)
+    runtime=(reconstruction_runtime(private,args.model) if args.reduction=='native-rank' else
+             private/'v3-native-gather-runtime/python' if args.model=='v3' else args.root/'runtime/modern-aero')
+    model,cmd,flags=server_args(args.root,args.model,arm,args.port,False,runtime,args.reduction)
     if args.model!='v3' and arm=='eplb':
         cmd += ['--enable-eplb','--ep-num-redundant-experts','16','--eplb-rebalance-num-iterations','100',
                 '--expert-distribution-recorder-buffer-size','32']
@@ -461,9 +478,13 @@ def execute(args):
     folder=private/f'{args.model}-fixed-cohort-{args.session}'
     folder.mkdir(exist_ok=True)
     config=align(private,args.model,folder)
-    runtime=patch_runtime(args.root,private,args.model)
+    if args.reduction=='native-rank':
+        runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
+                              private/f'{args.model}-rank-exact-cohort-runtime-03')
+    else:
+        runtime=patch_runtime(args.root,private,args.model)
     if args.pinned:
-        if args.model=='v3':
+        if args.model=='v3' and args.reduction=='native':
             target=private/'v3-fixed-cohort-pinned-runtime-02'
             if not target.exists():
                 shutil.copytree(runtime,target,ignore=shutil.ignore_patterns('__pycache__'))
@@ -475,12 +496,12 @@ def execute(args):
     package=runtime/'sglang/srt'
     files=('model_executor/model_runner.py','layers/moe/topk.py','managers/data_parallel_controller.py','managers/pb_oeplb/cohort_trace.py')
     manifest=dict(model_id=args.model,model_revision=info['revision'],index_sha256=info['index_sha256'],
-                  runtime_version=importlib.metadata.version('sglang'),pinned_dp=args.pinned,
+                  runtime_version=importlib.metadata.version('sglang'),pinned_dp=args.pinned,reduction=args.reduction,
                   driver_sha256=run.sha(run.HERE/'model_fixed_cohort.py'),workload_sha256=client.prepare(stream)[1]['workload_sha256'],
                   runtime_source_sha256={name:run.sha(package/name) for name in files},ep=8)
     if (folder/'manifest.json').exists():
         old=run.read(folder/'manifest.json')
-        if any(old[k]!=manifest[k] for k in ('model_revision','index_sha256','runtime_source_sha256','workload_sha256','pinned_dp')):
+        if any(old[k]!=manifest[k] for k in ('model_revision','index_sha256','runtime_source_sha256','workload_sha256','pinned_dp','reduction')):
             raise ValueError('Resume would alter fixed cohort configuration')
     else:run.write(folder/'manifest.json',manifest)
     with (private/'.campaign.lock').open('a') as lock:
@@ -513,11 +534,12 @@ def execute(args):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal'))
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal','prepare-rank'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063')
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
     args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
     elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-{args.session}',args.out,args.arm)
     elif args.action=='prepare-formal':prepare_formal(args.root,(args.root/'private').resolve(),args.model)
+    elif args.action=='prepare-rank':reconstruction_runtime((args.root/'private').resolve(),args.model)
     else:execute(args)

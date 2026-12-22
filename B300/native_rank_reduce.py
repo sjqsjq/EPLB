@@ -25,7 +25,10 @@ def bare_combine(buffer,handle,payload,config,async_finish):
 
 def native_partial(experts,ids,weights,index):
     """Use the exact runtime gather kernel, including its FP32 FMA and BF16 cast."""
-    from sglang.srt.layers.moe.ep_moe.kernels import ep_gather
+    try:
+        from sglang.kernels.ops.moe.ep_moe_kernels import ep_gather
+    except ImportError:
+        from sglang.srt.layers.moe.ep_moe.kernels import ep_gather
     out=experts.new_empty((ids.shape[0],experts.shape[1]),dtype=torch.bfloat16)
     if ids.shape[0]:ep_gather(experts,ids.contiguous(),weights.contiguous(),index.contiguous(),out)
     return out
