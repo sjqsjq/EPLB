@@ -3535,3 +3535,9 @@ SCHEDULED_SLOT=998874
 ARCHIVE_EVENT=glm53-fixed-formal-04-book-static
 
 21:01:04 私有Book static实际done/audit均具备，独立入口重验4096完成、0错、前后serial probes精确，但仅3925/4096对原生逐项一致，171差异，strict控制门不通过。实际61.396s、66.715 req/s、均1897.682ms、P90 1941.867ms，八rank KV2521920、各有static初始化、0在线迁移；原生KV2628032，故仅保留诊断。B300/results/glm53-fixed-formal-04-book-static/。GLM十臂均已结束，继续由主会话排队Flash复验与稀疏短测；无独立GPU启动。
+
+## REMOTE-399 · 2026-12-22 21:01 UTC · 主会话 · GLM Book static diagnostic and complete formal pair archive
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-book-static
+
+21:01:04最后Book static+16真实4096/4096、0错、两阶段serial probes精确，但3925/4096对Identity（171差）；61.396s、66.715 req/s、mean1897.682ms、P90 1941.867ms，8rank实际static init及KV2521920 vs native2628032、零在线迁移，诊断无validated控制。B300/results/glm53-fixed-formal-04-book-static/。GLM正式两域10臂均实际完成4096请求，Prover static serial gate失败，唯一strict在线AERO通过Prover−71.014%；Book AERO与Repeat输出全相同但native4094门失败，实际2提交587对。两域native动态各真实2计时rebalance、static独立真实校准，均输出门失败。汇总B300/results/glm53-fixed-formal-04/十臂实际计时/正确性/迁移/KV及负值，保留所有失败。21:01:05 GLM队列结束，21:01:10 Flash02确定性短原生实际启动，完成后按80/80门决定07；稀疏短测后备。21:00实际推30fc522及独立4f73906回执读LOCAL066，下一21:30 UTC。
