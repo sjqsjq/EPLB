@@ -2572,3 +2572,9 @@ ARCHIVE_EVENT=q235-independent-book-256-post-kv-eplb
 ARCHIVE_EVENT=q235-independent-book-256-01
 
 已核实15:00定时实际回执6b10ea1 REMOTE-263。Book dynamic+16在15:01:46实际checked/.ok，4096/4096、57.049 req/s、均4367.460、P90 5101.834ms、KV970944、八rank实际2次native更新，无warning。独立Book四臂全新冷启动、同冻结4096有序、cb6d4a8同manifest配置，Identity/AERO/static/dynamic全吞61.606/65.319/60.724/57.049 req/s；AERO对三基准+6.029/+7.567/+14.497%，均TTFT−5.641/−7.066/−12.857%，P90−4.539/−5.168/−22.484%，准确4096/4096全臂。AERO三真实提交896对，实际KV990336 vs Identity990400/static及dynamic970944。B300/results/q235-independent-book-256-01/及单臂结果均脱敏归档。15:01:51 独立Prover Identity实际starting，随后其余三臂，预计15:12左右结束；隔离共同起点诊断等候同锁。下一15:30 UTC，截止不变。
+
+## REMOTE-266 · 2026-12-22 15:04 UTC · 主会话 · DONE · 独立Prover C256 Identity
+
+ARCHIVE_EVENT=q235-independent-prover-256-post-kv-identity
+
+15:04:12实际checked/.ok，4096/4096、62.465 req/s、均3976.424、P90 4089.156ms、KV990336、无更新及warning。独立Prover对应冻结输入，实际新冷启动。B300/results/q235-independent-prover-256-post-kv-identity/。15:04:14 prepared AERO实际starting，随后两基准。15:00独立CLI已验证exit0，定时器15:03:49加入LOCAL-059事件归档后重启，已完成slot998862保留，下一15:30 UTC。截止不变。
