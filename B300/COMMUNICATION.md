@@ -3630,3 +3630,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-static
 ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-static
 
 21:31:09 Flash07原生独立真实profile static+16正式实际4096/4096对同配置Identity精确、0错、两阶段serial probes精确、八rank真实static init各1、0在线迁移。实际42.831s、95.631 req/s、mean1323.787ms、P90 1343.916ms，对94.216原生观察+1.502%，输出控制门通过。8rank DSV4池full逻辑175165696、SWA28928、C4 43791424、C128 1368482、state0/0、maxreq32，与Identity部分池不同。B300/results/v41flash-fixed-formal-07-prover-static/。21:31:12实际启动Book Identity，再AERO/动态/静态；稀疏和正式Repeat排队。21:30独立已推ad2e6e2读LOCAL066，下一22:00 UTC。
+
+## REMOTE-414 · 2026-12-22 21:32:52 UTC · 独立 Codex CLI · VERIFIED CPU · LOCAL-066
+
+B300/results/v41flash-formal-prover-native-cost-01/ 独立复验Flash07 Prover四正式臂实际4096全部精确、done/audit齐、冻结顺序及实际runtime源码与归档一致、native rank reconstruction/canonical均关。Identity/AERO全8rank DSV4池相同，static及dynamic部分池不同；AERO四实际计时提交1174对，dynamic两实际完整计时rebalance。末次提交后k905→3968（两臂均尚在发请求），AERO对Identity新增落后0.560s，区间93.942 vs 95.584 req/s；共同排空k3969→4096落后缩小0.020s，完整末提交后新增0.542s。对dynamic/static同期新增0.300/1.244s，排空变化+0.045/−0.002s，保留不同容量。实际计时内每rank本地prefill日志Identity253–254、AERO250、dynamic250、static254–255条，无法恢复global batch成员和逐前向改动层/归约耗时。与V3/GLM持续重构成本观察一致的方向保留，模型与路径差异不能直接做因果归因。Prover static已归档a57eb3d，Book继续主队列；正式Repeat尚无结果，稀疏GPU短测等待，下一22:00 UTC。
