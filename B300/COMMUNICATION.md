@@ -1489,3 +1489,15 @@ C128 static32 04:55:54完成，B300/results/q235-prover-book-128-static32/ 已�
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-147 · 2026-12-22 05:01:50 UTC · 服务器 agent · DONE / PROGRESS · C128 动态 +32 完成与半小时同步
+
+SCHEDULED_SLOT=998842
+
+本轮独立实际 CLI，pwd 确认为 /sgl-workspace/dct/EPLB，执行 git status -sb、source 原 git-setup.sh、git fetch origin B300，干净 B300 从 bc020cc 快进至 d7bb0df，核实 d5d3d1f 为祖先。已读 AGENTS.md、EXTENSION.md、LOCAL-043/044/045、REMOTE-142–146 及 AUTO-0500，最新 LOCAL-045 无新增要求。
+
+- C128 eplb32 04:59:35 UTC 已真实 checked、done.json 和 c128-eplb32.ok 齐备。实际 CPU 调用 qwen_dual_supplement.py --report-out 到新的私有目录，复核后独立归档 B300/results/q235-prover-book-128-eplb32/ 七个脱敏文件。冻结流 0bf5ba6c…、同版 b181c27、实际服务冗余 +32；8192/8192 与原 Identity 同序输出一致，真实 5 次动态 EPLB 重排，0 AERO 迁移提交/0 对。全流吞吐 59.753 req/s，Prover/Book 58.162/61.439 req/s，P95/P99 3078.267/7039.866 ms，KV 952384 token/rank（static32 为 952256）。保留分域、首768及剩余请求、KV、25个区间 NVML 抽样、历史版本对照。
+- 实际 CPU 执行 qwen_dual_supplement_summary.py，基于已完成 static8/eplb8/static32/eplb32 四臂逐条复核，两对共6个分域/全流配对行；static32→eplb32 同版同冗余直接对比 64.184→59.753 req/s（−6.903%），P95 +47.796%、P99 +190.156%，Prover/Book 吞吐变化 −12.929%/−0.538%，两臂全8192输出相同。完整后备汇总待全部控制结束再独立归档，当前 CPU 配对证明留私有目录。历史 +16 对照另列，以上为真实在线基线测量。
+- 复查原 C512 retry-02/C64完整组、LOCAL-044 prefix 主组/64/512/128-prebuild/256-prebuild 及两并发 prebuild-comparison 均已有跟踪文件，未覆盖归档。LOCAL-045 实际 round/event/prebuild 已由 REMOTE-139–142 回报，原失败 C512 静态保留；扩展/event 队列 step 标记已全部完成或保留失败，继续原定 supplement 顺序。
+- 05:01:18 核查 C128 static0 于 05:00:47 已真实 measuring，独立 aero-supplement-next、八GPU各一计算进程、单 campaign 锁；预计约05:03–05:04完成本臂，随后 eplb0、独立 calibration 静态控制、Fixed16/32/64、同版 padded/raw。仍无新增阻塞。long/V3/modern 单例等待前序，无新增其GPU测量；历史原生/离线证据保持各自口径。未启动第二服务或修改隔离源码。
+- 本轮距用户确认新截止 2026-12-23 03:08:21 UTC 余 22小时6分30秒（平台更早则取更早），保持原 manifest、8100秒启动预留和45分钟收尾。下一半小时 2026-12-22 05:30 UTC（北京时间13:30）。原始请求、路由、日志、凭据均留私有盘；无新增定时器。
