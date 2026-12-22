@@ -3295,3 +3295,15 @@ ARCHIVE_EVENT=v3-fixed-formal-03-book-repeat
 ARCHIVE_EVENT=v3-fixed-formal-03-book-aero
 
 19:17:25实际Book AERO 4096/4096对原生Identity输出精确、0错、两阶段serial probes精确，128采样/1实际规划/296候选检查，八rank各1匹配真实提交296对，明确在真实计时区间、零暂存跳过。正式实测24.077 req/s、170.122s，mean5245.294ms、P90 5526.242ms，原生77.353 req/s，−68.874%，按本次输出与迁移严格门为通过的在线负结果。8rank每rank实际KV1767168 vs 原生1767296（差128），未能同容量严格配对；Repeat原布局5输出差异，保留其不稳定反例。最后唯一提交后k228→4096累计落后原生从1.009增至117.170秒，持续开销并非只在搬权重时。B300/results/v3-fixed-formal-03-book-aero/逐rank真实提交与累计轨迹归档。19:17:27 Book原生EPLB因Prover同一未修实现真实挂起而deferred，19:17:30前后实际启动Book static+16。随后先240秒内微测再进入GLM/Flash，不重跑长期流。下一19:30 UTC。
+
+## REMOTE-364 · 2026-12-22 19:21 UTC · 主会话 · V3 Book static失败保留及全模型队列换组
+
+ARCHIVE_EVENT=v3-fixed-formal-03-book-static
+
+19:20:33 Book static+16 client实际完成4096/4096、0错误但serial probe gate退出CalledProcessError，前4探针与原生全不同、后4全一致，全部测量有序输出3596/4096对原生（500差异）。原client因probe错误未发布吞吐；脱敏审核独立重算全实际4096、53.596s得76.424 req/s、mean1650.586ms、P90 1681.430ms，保留诊断且无done/validated性能。B300/results/v3-fixed-formal-03-book-static/实际完整请求、差异索引、逐probe、容量与静态profile。19:20:34 V3队列结束，正式Book AERO通过、Prover AERO及static两域诊断，Prover native EPLB失败、Book native EPLB推迟。两套独立校准实测已验收。19:20:37开始八rank低成本归约微测；下一GLM，随后Flash。下一19:30 UTC。
+
+## REMOTE-365 · 2026-12-22 19:21 UTC · 主会话 · ACTUAL CUDA COST / LOCAL-066
+
+ARCHIVE_EVENT=v3-native-rank-cost-01
+
+19:20:37–19:21:13实际八B300 DeepEP，同原布局、同dispatch handle及合成V3形状输入（7168 hidden/top8），验证单独执行、计时无验证/observer。每rank128、512行，分别真实7340032、29360128逐元素差异0。5次交替计时每次取八rank最大值再取中位：CUDA direct 0.331/0.457ms，强制重构2.646/4.101ms（7.991/8.967倍），host 0.360/0.486 vs 2.705/4.130ms（7.513/8.506倍）。实际源/完整八rank迭代 B300/results/v3-native-rank-cost-01/，合成路径微测，不是模型吞吐或真实跨卡层数。该反证支持持续多collective开销，后续优先探索仅迁出slot按原归属合并，必须精确核验；原归属分组有多slot时不能只直接对BF16部分结果做加减替代原FP32 FMA及cast。19:21:13现代八rank精确性微测已实际启动，继续GLM及Flash，不盲重跑长流。后备新校准、稀疏路径短验证。下一19:30 UTC，截止不变。

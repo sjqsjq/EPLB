@@ -48,25 +48,31 @@ def report(root,mid,session,domain,arm,out):
     summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {};launch=run.read(path/'launch.json') if (path/'launch.json').exists() else {}
     reference=folder/f'{domain}-identity';manifest=run.read(folder/'manifest.json')
     complete=bool((path/'done.json').exists() and summary.get('valid') and summary.get('completed')==4096 and summary.get('errors')==0)
+    all_observed=summary.get('completed')==4096 and summary.get('errors')==0 and (path/'requests.jsonl').is_file() and (reference/'requests.jsonl').is_file()
     exact=0;probes_exact=False;tail=None;rows=[];mismatches=[]
-    if complete:
+    observed_rate=summary.get('requests_per_s');observed_mean=summary.get('mean_ttft_ms')
+    if all_observed:
         stream=private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl';jobs,config=client.prepare(stream)
         if config['workload_sha256']!=summary['workload_sha256']:raise ValueError('Formal workload digest differs')
         records=list(map(json.loads,(path/'requests.jsonl').open()));ref=list(map(json.loads,(reference/'requests.jsonl').open()))
         if len(records)!=4096 or any(r['input_sha256']!=jobs[i][0]['input_sha256'] or r['index']!=i for i,r in enumerate(records)):
             raise ValueError('Formal actual request order differs')
+        if len(ref)!=4096 or any(r.get('error') or r.get('input_sha256')!=b.get('input_sha256') or r.get('index')!=b.get('index') or 'output_sha256' not in r or 'output_sha256' not in b for r,b in zip(records,ref)):
+            raise ValueError('Formal native reference or actual output records are incomplete')
         exact=int(client.agreement(records,ref)*4096)
         mismatches=[dict(index=r['index'],actual_start_s=r['start_s'],actual_completion_s=r['end_s'],
                          native_start_s=b['start_s'],native_completion_s=b['end_s'])
                     for r,b in zip(records,ref) if r['output_sha256']!=b['output_sha256']]
         probes_exact=probes(path) is not None and probes(path)==probes(reference)
         vals=sorted(r['ttft_ms'] for r in records);tail=vals[math.ceil(.9*len(vals))-1]
+        if observed_rate is None and summary.get('duration_s',0)>0:observed_rate=len(records)/summary['duration_s']
+        if observed_mean is None:observed_mean=sum(vals)/len(vals)
     audit=engine.audit(path/'server.log','identity' if arm=='repeat' else arm) if (path/'server.log').exists() else {}
     ranks,rank_valid=evidence(path,arm)
     actual_migration=bool(arm=='aero' and rank_valid and audit.get('active') and audit.get('sampled_forwards') and audit.get('searches')
                           and audit.get('commits',0)>0 and audit.get('issued_pairs')==audit.get('committed_pairs') and not audit.get('staging_skips'))
     timed_commits=[]
-    if complete and actual_migration:
+    if all_observed and actual_migration:
         events=commit_bounds(path/'server.log',summary['start_unix_ns']/1e9)
         timed_commits=[event for event in events if event[3] is not None and event[3]>=0 and event[4]<=summary['duration_s']]
     valid=complete and exact==4096 and probes_exact and rank_valid and (arm!='aero' or bool(timed_commits)) and (arm!='eplb' or audit.get('eplb_updates',0)>0)
@@ -81,10 +87,10 @@ def report(root,mid,session,domain,arm,out):
               workload_sha256=summary.get('workload_sha256',launch.get('workload_sha256')),canonical=flags.get('AERO_CANONICAL_MOE_SUM'),
               original_rank=flags.get('AERO_NATIVE_RANK_REDUCE'),modern_aero=flags.get('B300_MODERN_AERO'),
               source_sha256_at_report=source)
-    row=dict(domain=domain,method=arm,complete=complete,exact_outputs=exact if complete else '',serial_probes_exact=probes_exact,
+    row=dict(domain=domain,method=arm,complete=complete,actual_completed=summary.get('completed'),actual_errors=summary.get('errors'),actual_unsubmitted=summary.get('unsubmitted'),all_ordered_outputs_observed=all_observed,exact_outputs=exact if all_observed else '',serial_probes_exact=probes_exact,
              actual_migration=actual_migration,definitely_timed_commits=len(timed_commits),
              definitely_timed_pairs=sum(event[1] for event in timed_commits),rank_transaction_proof=rank_valid,scope='native' if valid and arm=='identity' else 'validated_online' if valid and arm=='aero' else 'validated_control' if valid else 'diagnostic',
-             observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),observed_p90_ttft_ms=tail,
+             observed_requests_per_s=observed_rate,observed_mean_ttft_ms=observed_mean,observed_p90_ttft_ms=tail,
              observed_duration_s=summary.get('duration_s'),validated_requests_per_s=summary.get('requests_per_s') if valid else '',
              actual_route_samples=audit.get('sampled_forwards'),planner_searches=audit.get('searches'),candidate_checks=audit.get('candidate_checks'),
              actual_commits=audit.get('commits'),actual_pairs=audit.get('committed_pairs'),actual_stage_commit_host_ms=audit.get('host_ms'),
@@ -93,7 +99,7 @@ def report(root,mid,session,domain,arm,out):
     if (path/'recovery.json').exists():run.write(out/'recovery.json',run.read(path/'recovery.json'))
     run.write(out/'manifest.json',meta)
     if (path/'static-profile.json').exists():run.write(out/'static-profile.json',run.read(path/'static-profile.json'))
-    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks, with at least one full commit definitely within the actual client timing interval. Native EPLB must show real updates. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
+    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. For a client marked invalid solely by a serial-probe failure but with all 4096 ordered output records, diagnostic request rate and mean are recomputed directly from actual client duration and request TTFT; no done marker or validated metric is synthesized. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks, with at least one full commit definitely within the actual client timing interval. Native EPLB must show real updates. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
     return row
 
 
