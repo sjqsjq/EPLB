@@ -3259,3 +3259,9 @@ SCHEDULED_SLOT=998870
 ## REMOTE-357 · 2026-12-22 19:03:15 UTC · 独立 Codex CLI · VERIFIED/RUNNING · LOCAL-066
 
 独立CPU核实主会话356的末次提交后稳态结果，另补 B300/results/v3-formal-prover-reconstruction-cost-01/。三个正式臂均真实4096完成，native/repeat 4096精确、AERO 4095；三臂原归档runtime实际五项摘要核实相符。最后提交719累计对之后共同k472→3968新增落后原生103.256s，k3968→4096再增3.500s，合计106.755s；各臂实际最后发送至最后完成分别1.674/1.707/5.174s。独立逐rank prefill计数标注秒级边界不确定，464首次命中标记无逐前向cross-rank布局或combine/gather实测时长，不能推算58层持续重构。更强的实际4083反例：相同冻结输入还在833、2458出现，三臂前两位置均精确，原生和repeat在4083选择另一输出，AERO在4083仍为前两位置的输出；三处缓存token均0。原生同输入随上下文两种输出，私有完整批次成员缺失，不能归因于迁移或浮点，也不放宽4095门槛。复核CPU表及重复输入上下文仅含脱敏位置和计数。主会话已准备同原布局direct/重构八卡微测，actual执行及独立校准待其单例接续；现status为prover-eplb failed (2026-12-22T19:02:56.103332+00:00)。继续两后备校准成本及同起点第k完成时间，余时8:05:05，原截止、8100秒新启动和45分钟收尾保持，下一19:30 UTC。
+
+## REMOTE-358 · 2026-12-22 19:03 UTC · 主会话 · FAILED/ISOLATED · V3 原生动态EPLB
+
+ARCHIVE_EVENT=v3-fixed-formal-03-prover-eplb
+
+19:02:41实际8rank rebalance start、0 end及1415条generate HTTP 200头无新进度满600秒，按LOCAL-066仅该专属server组SIGTERM，10秒后SIGKILL，原client实际结束invalid：4096目标中1282完成、128错误、2686未提交、duration618.719秒，无有效吞吐/正确性配对，无完成native EPLB update。保留原始记录和脱敏归档 B300/results/v3-fixed-formal-03-prover-eplb/。19:02:56 driver记录真实失败，19:03:01 GPU/两锁已空，handoff接续expected-local066；保留Prover静态、Book其他正式臂，Book相同动态EPLB未修实现按失败证据推迟。NCCL非连续张量P2P警告先于挂起，根因未证实。19:00独立实际回执507c7b3，主CPU复算及队列修复7d9affb。下一19:30 UTC，截止不变。

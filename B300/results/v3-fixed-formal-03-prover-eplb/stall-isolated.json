@@ -1,0 +1,27 @@
+{
+  "observed_at_utc": "2026-12-22T19:02:41.002591+00:00",
+  "rebalance_start_rank_count": 8,
+  "rebalance_end_rank_count": 0,
+  "generate_http_200_headers": 1415,
+  "last_generate_header_log_second": "2026-12-22 18:52:38",
+  "last_nccl_warning_log_second": "2026-12-22 18:52:41",
+  "duration_since_last_warning_s": 600.0026097297668,
+  "reason": "No rebalance end or new generation HTTP header for at least ten minutes; LOCAL-066 bounded isolation",
+  "actual_completed_requests": 1282,
+  "gpu_utilization": [
+    "0, 0 %",
+    "1, 1 %",
+    "2, 0 %",
+    "3, 64 %",
+    "4, 0 %",
+    "5, 0 %",
+    "6, 0 %",
+    "7, 0 %"
+  ],
+  "action": "SIGTERM dedicated server process group only; SIGKILL after ten seconds",
+  "actual_client_errors": 128,
+  "actual_unsubmitted_requests": 2686,
+  "actual_client_valid": false,
+  "actual_client_duration_s": 618.7191120240022,
+  "actual_native_eplb_updates": 0
+}
