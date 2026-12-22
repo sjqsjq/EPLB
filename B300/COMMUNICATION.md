@@ -3006,3 +3006,9 @@ GLM identity 17:38:04 measuring、17:39:20 done，664/664完整，83次明确原
 ARCHIVE_EVENT=glm53-fixed-cohort-01-repeat
 
 17:42:44 GLM 原生 repeat 实际 done，83/83 atomic scheduler消息、83/83 八rank完整实际global forward成员与原生identity相同、664/664有序输出精确；24个选定rank/cohort的层激活和逻辑路由/门控摘要全部相同。确认显式DP/单scheduler消息修复实际批次控制问题。17:42:46 AERO启用但禁止迁移的 blocked 臂实际starting，随后真实迁移臂。原生重复通过仅是前置条件，继续严格核对真实迁移、输出和字节/映射。B300/results/glm53-fixed-cohort-01-repeat/。
+
+## REMOTE-323 · 2026-12-22 17:46 UTC · 主会话 · DONE/RUNNING · GLM 同栈禁迁移实验通过
+
+ARCHIVE_EVENT=glm53-fixed-cohort-01-blocked
+
+17:46:04 实际 done，664/664有序输出精确、83/83原生atomic批量消息和完整八rank实际global成员完全匹配；AERO真实79采样、7次搜索、零下发/零提交，证明在禁迁移控制中采集和规划已经有效且未改变输出。17:46:06 native DeepEP 的真实迁移单独诊断实际 starting，使用既有真实1对迁移及命中后逆迁移的重量/映射核验路径。继续核对输出，若通过正式门槛再独立计时。B300/results/glm53-fixed-cohort-01-blocked/。
