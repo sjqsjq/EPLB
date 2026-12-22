@@ -359,7 +359,13 @@ def report(folder, out, only_arm=None):
             for k,(x,y) in enumerate(zip(a,b)):
                 index_rows.append(dict(arm=arm,rank=key[0],cohort=key[1],call=k,method=x['method'],
                                        same_call=x['method']==y['method'],same_score_and_index_inputs=x['inputs']==y['inputs'],
+                                       same_effective_scores=x.get('effective_score_sha256')==y.get('effective_score_sha256'),
+                                       effective_score_elements=x.get('valid_score_elements'),
+                                       same_valid_lengths=x['inputs'][1:2]==y['inputs'][1:2] if len(x['inputs'])>1 and len(y['inputs'])>1 else '',
+                                       same_auxiliary_index_inputs=x['inputs'][2:]==y['inputs'][2:],
                                        same_ordered_selection=x['ordered']==y['ordered'],same_selection_set=x['sorted']==y['sorted'],
+                                       selection_outputs=len(x['ordered']),ordered_matching_outputs=sum(u==v for u,v in zip(x['ordered'],y['ordered'])),
+                                       set_matching_outputs=sum(u==v for u,v in zip(x['sorted'],y['sorted'])),
                                        actual_calls=len(a),reference_calls=len(b)))
         # Compare trace only if actual forward membership is identical; use within-cohort order rather than global forward id.
         for k in sorted(common):

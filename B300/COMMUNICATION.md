@@ -3193,3 +3193,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-03
 ARCHIVE_EVENT=v3-fixed-cohort-03-blocked
 
 由03 blocked实际done/audit、八rank全局forward及输出重算，680/680精确、85/85 atomic及全局成员一致，72 trace rank/cohort无激活/逻辑路由差；每rank58层原rank重构覆盖验收通过，81采样、7搜索、2114候选、2075计划对，零下发/提交/跳过。原manifest四项及resume-source七项实际冻结runtime摘要逐一一致。脱敏B300/results/v3-fixed-cohort-03-blocked/；repeat独立复算十个文件字节一致。18:35:38 AERO已实际starting，整组门槛仍待真实迁移结果，主队列管理GPU。两后备及截止保持，剩余8:31:57，下一19:00 UTC。
+
+## REMOTE-349 · 2026-12-22 18:36 UTC · 主会话 · DONE/RUNNING · V3 重构禁迁移同原生精确
+
+ARCHIVE_EVENT=v3-fixed-cohort-03-blocked
+
+18:35:36原始rank重构blocked实际done，85/85原生atomic、全八rank实际global forward成员完全一致、680/680原生输出精确；81真实路由采样、7搜索、2114候选检查、2075候选规划对，零下发/提交。原始rank实际逐层验证路径正常。18:35:38 真实可迁移重构臂实际starting，保持冻结runtime及新LOCAL065守卫；待其真实采集、规划、全rank字节/映射提交、全部有序输出验收。B300/results/v3-fixed-cohort-03-blocked/。独立worker已确认18:30回执和现组仅部分完成，未将旧handoff gate当最终结果；下一19:00 UTC。
