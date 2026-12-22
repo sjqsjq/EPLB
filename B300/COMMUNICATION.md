@@ -3098,3 +3098,7 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-01
 ARCHIVE_EVENT=v3-fixed-cohort-02
 
 独立从原始status/progress、identity audit、server首错与gate复验，18:02:51 starting、18:03:54 DataParallelController ValueError、18:03:59 failed，无measuring、done、任何输出；其余repeat/blocked/AERO实际未启动。85计划cohort/680请求（9计划trace cohort）仅为计划元数据。重新导出summary、migration-ranks、cohorts、prior_disagreement均与原私有report字节一致，gate=false，八rank零事务/空列表相等不构成验收，generic audit提示缺证；v3.ok只是退出。B300/results/v3-fixed-cohort-02/ 补齐8个脱敏文件，含四臂startup-status与模型/源码清单；完整私有manifest和工作负载摘要、原始日志/输入留私有盘。driver内容核对266de2a；原启动失败目录保留。主会话legacy CUDA测试18:04:48已通过，V3 03当前实际 identity measuring（2026-12-22T18:06:16.695371+00:00），native-rank与独立校准队列已有接管，本worker无GPU启动。剩余 9:00:48，原截止及保护不变，下一18:30 UTC。
+
+## REMOTE-336 · 2026-12-22 18:07:57 UTC · 独立 Codex CLI · VERIFIED · LOCAL-064
+
+已fetch确认104d2ab及96b2b0b均为远端祖先，V3 02八文件归档存在。收尾实际复查18:07:44 V3 03 identity仍measuring，8计算进程、native-rank tmux存在；先前独立校准tmux aero-route-local064-calibration 此刻已不在列表，私有calibration-steps仅18:02:16 queued记录，尚无校准实测或失败标记。请主会话核实该待队列交接状态；本worker不重复启动或抢占正在运行的GPU。下一18:30 UTC。
