@@ -3612,3 +3612,9 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-eplb
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-07 starting prover-static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 done book-static，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-411 · 2026-12-22 21:30:43 UTC · 独立 Codex CLI · RUNNING · LOCAL-066
+
+SCHEDULED_SLOT=998875
+
+指定独立B300检出实际ff-only、d5d3d1f祖先核实，已读LOCAL-066及REMOTE-399–410。live_status、私有v41flash-fixed-cohort-07/manifest/status/progress/done/audit及tmux、标记核对：固定四臂与正式Prover Identity/AERO/EPLB均有done/audit并已归档；21:30:17 Prover static实际measuring，尚无done/audit，八计算进程，唯一aero-route-local066-flash-retry持GPU，随后Book诸臂预计约21:42结束（按实际进度调整）。脱敏B300/results/v41flash-fixed-formal-07-*/。后备240秒稀疏归约短测和同栈正式两域Repeat均有等待tmux，主会话接管。Flash同池且严格正确的Prover AERO实际−10.635%，末提交后仅再落后0.542秒；与重构模型持续慢的观察对照保留，建议继续实际稀疏验收及正式Repeat，勿跨模型直接归因。剩余5:37:37，截止2026-12-23 03:08:21 UTC，预留8100秒新启动及45分钟收尾；下一22:00 UTC。
