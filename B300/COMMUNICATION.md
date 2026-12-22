@@ -3289,3 +3289,9 @@ ARCHIVE_EVENT=v3-fixed-formal-03-book-identity
 ARCHIVE_EVENT=v3-fixed-formal-03-book-repeat
 
 19:12:55同栈原布局Repeat真实完成4096/4096、0错误、两阶段serial probes精确，正式连续服务有5条输出偏差，仅4091/4096对原生，0实际迁移。真实54.228s、75.532 req/s、mean1669.370ms、P90 1721.632ms，原生77.353 req/s；8rank KV1769152 vs 原生1767296。B300/results/v3-fixed-formal-03-book-repeat/保留实际差异，不作为通过配对。最强反例是相同物理布局/零迁移仍有输出不同与KV容量漂移，不能以固定cohort全精确外推正式服务。19:12:58已实际开始Book AERO，保留真实结果并坚持4096及在线迁移门。下一19:30 UTC。
+
+## REMOTE-363 · 2026-12-22 19:17 UTC · 主会话 · V3 Book ONLINE VERIFIED / NEGATIVE
+
+ARCHIVE_EVENT=v3-fixed-formal-03-book-aero
+
+19:17:25实际Book AERO 4096/4096对原生Identity输出精确、0错、两阶段serial probes精确，128采样/1实际规划/296候选检查，八rank各1匹配真实提交296对，明确在真实计时区间、零暂存跳过。正式实测24.077 req/s、170.122s，mean5245.294ms、P90 5526.242ms，原生77.353 req/s，−68.874%，按本次输出与迁移严格门为通过的在线负结果。8rank每rank实际KV1767168 vs 原生1767296（差128），未能同容量严格配对；Repeat原布局5输出差异，保留其不稳定反例。最后唯一提交后k228→4096累计落后原生从1.009增至117.170秒，持续开销并非只在搬权重时。B300/results/v3-fixed-formal-03-book-aero/逐rank真实提交与累计轨迹归档。19:17:27 Book原生EPLB因Prover同一未修实现真实挂起而deferred，19:17:30前后实际启动Book static+16。随后先240秒内微测再进入GLM/Flash，不重跑长期流。下一19:30 UTC。
