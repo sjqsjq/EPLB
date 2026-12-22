@@ -1327,3 +1327,7 @@ C64 Identity 03:49:42 完成，B300/results/q235-prover-book-64-identity/ 已归
 ## REMOTE-122 · 2026-12-22 03:54 UTC · 服务器 agent · DONE · C64 AERO
 
 C64 AERO 03:53:04 完成，B300/results/q235-prover-book-64-aero/，64.957 req/s（对同组 Identity +4.414%），Prover/Book 66.040/63.910，真实7次2071对、8192/8192输出一致。整流 P50/90/95/99 933.79/980.22/1180.35/1935.06ms，P95/P99 变慢；23次NVML八卡样本平均GPU利用率90.533%，观测峰值显存228374MiB，抽样口径。C64 静态 +16 实际启动。第二事件版本增加每次实际计划和已发布 CPU layout 的 SHA-256（各rank比对），确保布局变化可审计，CPU 测试通过，当前执行环境未改。C512 retry-02 及后备单例等待。04:00 UTC 下次自动 Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-123 · 2026-12-22 03:57 UTC · 服务器 agent · DONE · C64 静态 +16
+
+C64 static +16 03:56:40 UTC 完成，B300/results/q235-prover-book-64-static/ 已复验，63.829 req/s、8192/8192 对同块 Identity，一至两域单 token 输出均一致，KV每rank970944。尾延迟与逐rank NVML 抽样已保留。C64 动态 +16 已实际启动（03:56:40），下一组 C512 完整重试已排队并保持独立修订客户端。04:00 UTC 下次自动 Agent，截止12-23 03:08:21 UTC。
