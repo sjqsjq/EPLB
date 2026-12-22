@@ -567,9 +567,18 @@ def formal_report(folder):
                     issues=[int(m[2]) for line in log.splitlines() if (rank_match:=engine._RANK.search(line)) and int(rank_match[1])==rank and (m:=engine._ISSUE.search(line))]
                     commits=[int(m[1]) for line in log.splitlines() if (rank_match:=engine._RANK.search(line)) and int(rank_match[1])==rank and (m:=engine._COMMIT.search(line))]
                     if not issues or issues!=commits or sum(commits)!=audit['committed_pairs']:paired=False
+            timed_commits=[]
+            if arm=='aero' and completed and migration:
+                from model_commit_progress import commit_bounds
+                try:
+                    events=commit_bounds(path/'server.log',summary['start_unix_ns']/1e9)
+                    timed_commits=[event for event in events if event[3] is not None and event[3]>=0 and event[4]<=summary['duration_s']]
+                except ValueError:
+                    timed_commits=[]
+                paired=paired and bool(timed_commits)
             requests=sorted(r['ttft_ms'] for r in map(json.loads,(path/'requests.jsonl').open()) if 'error' not in r) if completed else []
-            rows.append(dict(domain=domain,arm=arm,completed=summary.get('completed'),exact=exact,actual_migration=migration,
-                             observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),
+            rows.append(dict(domain=domain,arm=arm,completed=summary.get('completed'),exact=exact,actual_migration=migration,definitely_timed_commits=len(timed_commits),
+                             definitely_timed_pairs=sum(event[1] for event in timed_commits),observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),
                              observed_p90_ttft_ms=requests[math.ceil(.9*len(requests))-1] if requests else '',
                              validated_requests_per_s=summary.get('requests_per_s') if paired else '',
                              commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),eplb_updates=audit.get('eplb_updates'),

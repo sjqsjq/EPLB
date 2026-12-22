@@ -10,6 +10,7 @@ import client
 import engine
 import run
 from v3_dual_canonical import probes
+from model_commit_progress import commit_bounds
 
 
 def write_csv(path,rows):
@@ -61,7 +62,11 @@ def report(root,mid,session,domain,arm,out):
     ranks,rank_valid=evidence(path,arm)
     actual_migration=bool(arm=='aero' and rank_valid and audit.get('active') and audit.get('sampled_forwards') and audit.get('searches')
                           and audit.get('commits',0)>0 and audit.get('issued_pairs')==audit.get('committed_pairs') and not audit.get('staging_skips'))
-    valid=complete and exact==4096 and probes_exact and rank_valid and (arm!='aero' or actual_migration) and (arm!='eplb' or audit.get('eplb_updates',0)>0)
+    timed_commits=[]
+    if complete and actual_migration:
+        events=commit_bounds(path/'server.log',summary['start_unix_ns']/1e9)
+        timed_commits=[event for event in events if event[3] is not None and event[3]>=0 and event[4]<=summary['duration_s']]
+    valid=complete and exact==4096 and probes_exact and rank_valid and (arm!='aero' or bool(timed_commits)) and (arm!='eplb' or audit.get('eplb_updates',0)>0)
     flags=launch.get('flags',{});runtime=Path(flags['PYTHONPATH']) if flags.get('PYTHONPATH') else None
     source={}
     if runtime:
@@ -74,7 +79,8 @@ def report(root,mid,session,domain,arm,out):
               original_rank=flags.get('AERO_NATIVE_RANK_REDUCE'),modern_aero=flags.get('B300_MODERN_AERO'),
               source_sha256_at_report=source)
     row=dict(domain=domain,method=arm,complete=complete,exact_outputs=exact if complete else '',serial_probes_exact=probes_exact,
-             actual_migration=actual_migration,rank_transaction_proof=rank_valid,scope='native' if valid and arm=='identity' else 'validated_online' if valid and arm=='aero' else 'validated_control' if valid else 'diagnostic',
+             actual_migration=actual_migration,definitely_timed_commits=len(timed_commits),
+             definitely_timed_pairs=sum(event[1] for event in timed_commits),rank_transaction_proof=rank_valid,scope='native' if valid and arm=='identity' else 'validated_online' if valid and arm=='aero' else 'validated_control' if valid else 'diagnostic',
              observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),observed_p90_ttft_ms=tail,
              observed_duration_s=summary.get('duration_s'),validated_requests_per_s=summary.get('requests_per_s') if valid else '',
              actual_route_samples=audit.get('sampled_forwards'),planner_searches=audit.get('searches'),candidate_checks=audit.get('candidate_checks'),
@@ -84,7 +90,7 @@ def report(root,mid,session,domain,arm,out):
     if (path/'recovery.json').exists():run.write(out/'recovery.json',run.read(path/'recovery.json'))
     run.write(out/'manifest.json',meta)
     if (path/'static-profile.json').exists():run.write(out/'static-profile.json',run.read(path/'static-profile.json'))
-    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks. Native EPLB must show real updates. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
+    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks, with at least one full commit definitely within the actual client timing interval. Native EPLB must show real updates. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
     return row
 
 
