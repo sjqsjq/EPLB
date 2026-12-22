@@ -48,7 +48,7 @@ def report(root,mid,session,domain,arm,out):
     summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {};launch=run.read(path/'launch.json') if (path/'launch.json').exists() else {}
     reference=folder/f'{domain}-identity';manifest=run.read(folder/'manifest.json')
     complete=bool((path/'done.json').exists() and summary.get('valid') and summary.get('completed')==4096 and summary.get('errors')==0)
-    exact=0;probes_exact=False;tail=None;rows=[]
+    exact=0;probes_exact=False;tail=None;rows=[];mismatches=[]
     if complete:
         stream=private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl';jobs,config=client.prepare(stream)
         if config['workload_sha256']!=summary['workload_sha256']:raise ValueError('Formal workload digest differs')
@@ -56,6 +56,9 @@ def report(root,mid,session,domain,arm,out):
         if len(records)!=4096 or any(r['input_sha256']!=jobs[i][0]['input_sha256'] or r['index']!=i for i,r in enumerate(records)):
             raise ValueError('Formal actual request order differs')
         exact=int(client.agreement(records,ref)*4096)
+        mismatches=[dict(index=r['index'],actual_start_s=r['start_s'],actual_completion_s=r['end_s'],
+                         native_start_s=b['start_s'],native_completion_s=b['end_s'])
+                    for r,b in zip(records,ref) if r['output_sha256']!=b['output_sha256']]
         probes_exact=probes(path) is not None and probes(path)==probes(reference)
         vals=sorted(r['ttft_ms'] for r in records);tail=vals[math.ceil(.9*len(vals))-1]
     audit=engine.audit(path/'server.log','identity' if arm=='repeat' else arm) if (path/'server.log').exists() else {}
@@ -86,7 +89,7 @@ def report(root,mid,session,domain,arm,out):
              actual_route_samples=audit.get('sampled_forwards'),planner_searches=audit.get('searches'),candidate_checks=audit.get('candidate_checks'),
              actual_commits=audit.get('commits'),actual_pairs=audit.get('committed_pairs'),actual_stage_commit_host_ms=audit.get('host_ms'),
              native_eplb_updates=audit.get('eplb_updates'),generic_warnings='; '.join(audit.get('warnings',[])))
-    out.mkdir(parents=True,exist_ok=True);write_csv(out/'summary.csv',[row]);write_csv(out/'rank-evidence.csv',ranks)
+    out.mkdir(parents=True,exist_ok=True);write_csv(out/'summary.csv',[row]);write_csv(out/'rank-evidence.csv',ranks);write_csv(out/'mismatch-positions.csv',mismatches)
     if (path/'recovery.json').exists():run.write(out/'recovery.json',run.read(path/'recovery.json'))
     run.write(out/'manifest.json',meta)
     if (path/'static-profile.json').exists():run.write(out/'static-profile.json',run.read(path/'static-profile.json'))

@@ -3219,3 +3219,9 @@ ARCHIVE_EVENT=v3-fixed-formal-03-prover-identity
 ARCHIVE_EVENT=v3-fixed-formal-03-prover-repeat
 
 18:45:58正式repeat已实际测完后，旧driver最后engine.audit误传repeat（不接受此method）抛ValueError，原失败progress及日志保留。独立recover_model_formal_repeat.py核实原client退出summary与私有完整输出digest逐项一致、冻结4096输入全、零错误、服务真实SIGTERM/graceful退出、原生identity路径active且零迁移和零EPLB更新；4096/4096对native、两阶段4条serial probes均精确。只恢复测完后的audit/done标记并保存明确recovery.json，不重跑或伪造服务。正式记录72.888 req/s、56.196s、mean TTFT1731.098ms、P90 1769.012ms，比原生75.137低约2.99%，保留真实结果。B300/results/v3-fixed-formal-03-prover-repeat/。源码已修复repeat审计映射，当前已加载driver不改；若Book同样后处理失误依完整证据恢复。18:46:01正式Prover AERO真实starting，18:47:29 measuring，待4096及真实提交严验。下一19:00 UTC。
+
+## REMOTE-353 · 2026-12-22 18:52 UTC · 主会话 · DIAGNOSTIC · V3 正式Prover真实AERO负结果及单条完整输出差异
+
+ARCHIVE_EVENT=v3-fixed-formal-03-prover-aero
+
+18:50:39实际done，4096/4096完成、错误0、两阶段serial probes与native完全精确，但全有序输出仅4095/4096；差异index4083，原生Identity与无迁移重构Repeat对此条精确。该请求AERO实际首发171.2476s、完成176.6826s，native首发52.8250s、完成54.5125s，正式无重型批次/操作数trace，不能从日志断言该条实际批次分片或首差数值。真实127采样、3搜索、793候选检查、3实际全rank提交719对、序列一致、零暂存跳过，其中2次591对明确位于测量区间内（首事务秒级界跨起点，保留歧义）。观察到23.129 req/s、177.094s、mean5458.176ms、P90 5873.867ms，对75.137原生−69.218%，因4095/4096严格门槛失败不作为validated online性能。实际八rank KV1767168，对native1767296少128 token，容量差保留。B300/results/v3-fixed-formal-03-prover-aero/实际差异索引、每rank提交、容量、同起点逐真实提交后的累计第k完成时间（对Identity最后确定区间lead −15.826→−122.581s，观测间有收窄与扩大），均保留。原生Prover repeat实际4096/4096。18:50:42 native dynamic EPLB实际starting，随后新独立校准及static、Book；优先全模型继续，失败不放宽。下一19:00 UTC。
