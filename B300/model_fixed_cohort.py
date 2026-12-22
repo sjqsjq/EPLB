@@ -7,6 +7,7 @@ import json
 import importlib.metadata
 import os
 import math
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -328,7 +329,7 @@ def report(folder, out, only_arm=None):
         expected_by_index={r['index']:r for r in ref}
         exact_members=[r for r in data if f"trace-{r['cohort']}" in equal_cohorts or f"batch-{r['cohort']}" in equal_cohorts]
         exact_matching=sum((r['input_sha256'],r['output_sha256'])==(expected_by_index[r['index']]['input_sha256'],expected_by_index[r['index']]['output_sha256']) for r in exact_members if r['index'] in expected_by_index)
-        atomic_count=0; rank_evidence={rank:[[],[],0,0] for rank in range(8)};cohort_events=defaultdict(lambda:[0,0,0,0])
+        atomic_count=0; rank_evidence={rank:[[],[],0,0,0,0,0,0] for rank in range(8)};cohort_events=defaultdict(lambda:[0,0,0,0])
         configured=run.read(folder/'cohorts.json')['cohorts']
         if (path/'server.log').exists():
             for line in (path/'server.log').open(errors='replace'):
@@ -339,16 +340,22 @@ def report(folder, out, only_arm=None):
                     if commit:=engine._COMMIT.search(line):evidence[1].append(int(commit[1]))
                     evidence[2]+=int('IPC byte audit passed' in line)
                     evidence[3]+=int('published mapping audit passed' in line)
+                    if 'IPC byte audit passed' in line and (m:=re.search(r'tensors=(\d+)',line)):
+                        evidence[4]+=int(m[1])
+                    evidence[5]+=int('modern weights verified' in line)
+                    evidence[6]+=int('post-commit physical routes verified' in line)
+                    evidence[7]+=int('original placement restored' in line)
                     if int(match[1])==0 and 0<atomic_count<=len(configured):
                         event=cohort_events[configured[atomic_count-1]]
                         event[0]+=int(bool(engine._ISSUE.search(line)))
                         event[1]+=int(bool(engine._COMMIT.search(line)))
                         event[2]+=int('post-commit physical routes verified' in line)
                         event[3]+=int('original placement restored' in line)
-            for rank,(issues,commits,byte,map_count) in rank_evidence.items():
+            for rank,(issues,commits,byte,map_count,tensors,weights,hits,restored) in rank_evidence.items():
                 rank_rows.append(dict(arm=arm,rank=rank,issued_transactions=len(issues),committed_transactions=len(commits),
                                       issued_pairs=sum(issues),committed_pairs=sum(commits),ordered_counts_equal=issues==commits,
-                                      byte_audits=byte,map_audits=map_count))
+                                      byte_audits=byte,map_audits=map_count,byte_audited_tensors=tensors,
+                                      modern_weight_checks=weights,moved_route_hits=hits,restored_maps=restored))
         by_cohort=defaultdict(list)
         for rec in data:by_cohort[rec['cohort']].append(rec)
         for cohort,records in sorted(by_cohort.items()):
@@ -364,7 +371,9 @@ def report(folder, out, only_arm=None):
                          identical_global_cohort_outputs=len(exact_members), matching_identical_global_cohort_outputs=exact_matching,
                          commits=audit.get('commits'), committed_pairs=audit.get('committed_pairs'),
                          sampled_forwards=audit.get('sampled_forwards'), searches=audit.get('searches'),
-                         issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips')))
+                         issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips'),
+                         generic_migration_outcome=audit.get('migration_outcome'),
+                         generic_audit_warnings='; '.join(audit.get('warnings',[]))))
     write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows); write_csv(out/'migration-ranks.csv',rank_rows); write_csv(out/'cohort-observations.csv',cohort_rows)
     if (folder/'manifest.json').exists():
         shutil.copyfile(folder/'manifest.json',out/'manifest.json')
