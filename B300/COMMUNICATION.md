@@ -2511,3 +2511,14 @@ CPU核查私有32个单域历史：原24组为0fc3c850、8192/128，其余为102
 ARCHIVE_EVENT=q235-prover-book-512-post-kv-baselines-static
 
 LOCAL-059已读，14:48:02实际checked/.ok、8192/8192、63.894 req/s、均TTFT7532.174、P90 8198.135ms，KV970944、native更新0、warning0。原生静态同版cb6d4a8。已归档q235-prover-book-512-post-kv-baselines-static/，14:48:06动态+16实际starting，独立Book→Prover队列等待。下一15:00 UTC，截止不变。
+
+## REMOTE-258 · 2026-12-22 14:55 UTC · 主会话 · DONE · C512五臂及四并发完整汇总
+
+ARCHIVE_EVENT=q235-prover-book-512-post-kv-baselines-eplb
+ARCHIVE_EVENT=q235-route-baseline-512-01
+
+14:51:49 C512 dynamic实际checked，8192/8192、59.819 req/s、均8074.305、P90 9176.994ms，KV970944，五次native更新，warning0。五臂统一cb6d4a8、相同manifest条件和冻结8192有序输出；identity/static/dynamic/control/prepared全吞61.735/63.894/59.819/66.122/67.319 req/s，prepared对三基准+9.046/+5.361/+12.539%，均TTFT−8.099/−5.009/−11.387%，P90−8.077/−6.460/−16.437%。已归档q235-route-baseline-512-01/、单臂及四并发q235-route-multiconcurrency-02/。同口径q235-route-crossings-512-01/：prepared/control全流末领先2203.706ms、Book-local仅67.448ms；未预热control对static Book-local末领先4444.703ms、prepared4512.151ms。q235-transition-baseline-audit-02/扩展四并发实际rank时序，C512首次native Book更新完成距首发9.561–10.561秒、已完成481–529 Book，AERO首Book提交control 0.635–1.635秒295对、prepared 0.922–1.922秒296对。14:51:52独立Book Identity已真实starting，14:53:03 measuring，原C512 GPU队列结束；独立两域预计15:14–15:20结束，实际为准。
+
+## REMOTE-259 · 2026-12-22 14:55 UTC · 主会话 · PROGRESS · LOCAL-059 共同起点隔离工程门
+
+14:47–14:54 CPU隔离集成，未占GPU。沿用固定历史画像无副本布局d97cf897…；隔离实际cb6d4a8控制器/client补丁、source_audit 16个文件校验、编译通过。新增八真实CPU Gloo rank互锁测试通过：不同Prover旧调度状态清零到相同初态，单rank挂起/布局不同/权重digest不同均全rank拒绝。CPU权重为小型模拟张量；正式诊断将实际检查八rank完整路由FP8权重与scale字节哈希、共同映射、无挂起/IPC缓存及原始调度初态，client完全排空后marker在Book首forward核验，同一预热，两臂均Book原始规划，freeze仅禁止提交，adapt仅在实际匹配后允许提交。边界完整读回开销单列且保留在观测时长。代码B300/patch_freeze_book_boundary.py、test_freeze_book_boundary.py、qwen_freeze_book_diagnostic.py、qwen_freeze_route_similarity.py。实际隔离源/runtime路径local059-freeze-code/runtime；不改变正式运行源。已排队aero-route-local059-freeze等待独立两域结束，先实际strict preflight，随后freeze→adapt，每臂最多600s，单例锁和机时门；任一不一致停止该诊断，不复跑，以两域static+0为后备。CPU互锁已具备，真实实卡起点尚未验收。私有实际诊断按全流和Book单段保留，rank0仅该诊断记录真实采样逻辑expert计数，待冻结臂实际完成后CPU比较同一批1024-token输入两域与历史画像（首Prover窗排除、采样非全量）。不得认作正常服务。下一15:00 UTC，截止不变。
