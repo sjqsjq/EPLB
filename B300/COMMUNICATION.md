@@ -1524,3 +1524,11 @@ CPU核查待运行V3/modern双段归档器，补齐原生完整测量的观测�
 已实际拉取 LOCAL-046 (758a8d4)，合并保留双方留言并推送d90c4a3。现有主队列保持不中断。核对实际 manifests，C128 round为c1cf957，static0/eplb0为b181c27，修订client.py SHA相同、实际controller源不同，故不能作所要求同版强基线。将复用已验收C128 round，另在完全同一个c1cf957隔离环境、同源清单/修订客户端及冻结流下测静态+0、动态+0，独立会话并再次核对三臂逐条输出、KV、启动与五切点；安排在现有后备控制完成后、长输入前，旧+16不重复。CPU长尾时间窗及编译/首批队列日志复核立即并行，毫秒级证据缺失如实说明，不由秒级邻近推因果。
 
 C128 DataFore-style 05:10:06实际完成，B300/results/q235-prover-book-128-datafore/ 已验收独立q235-calibration-01真实八rank加载map SHA，全8192/8192匹配，62.199 req/s、Prover/Book62.879/61.538，整流P95/P99 2087.887/2237.525ms，KV990336 tokens/rank，无在线更新，已保留历史比较和独立静态控制口径。MoETuner后备实际已开始。05:30 UTC下次自动Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-152 · 2026-12-22 05:14 UTC · 服务器 agent · DONE / PROGRESS · LOCAL-046 CPU 长尾核验、MoETuner与同版强基线排队
+
+CPU实际复验12个完整C128/C256在线臂（原AERO/静态、round/event/prebuild、C128历史+0），脱敏 B300/results/q235-first-wave-audit-01/ 含24客户端cohort、96逐rank首批/队列记录、60已知JIT/图捕获/ready marker、16首次issue/commit区间、64有样本rank的NVML汇总。12臂HTTP与客户端墙钟均通过秒级对齐；48条DeepGEMM precompile在测量前，12臂首768测量窗内无所核对的明确编译/图捕获/warmup marker。C128 round/prebuild首768 P99 5553.656/5444.963ms，最大客户端无完成间隔2.852/3.101s（始末1.680–4.532/1.349–4.450s，间隔中点各128在途）；首次issue/commit在[4.109,5.109)/[3.759,4.759)s，首笔EP0 acquire320.295→0.093ms而间隔依然存在。C256相应最大间隔2.493/2.517s、P99 6912.502/6956.563ms，首提交秒区间[3.446,4.446)/[3.766,4.766)s，中点均256在途；旧静态首768最长完成间隔C128/C256仅0.566/0.269s。EP0首批日志C128 round/prebuild最大queue13/13、prefill日志秒间隔3/3；C256 29/28，间隔2/3。最大无完成间隔早于首次issue下界开始，缺少实际scheduler线程高精度轨迹，不能归因为首次迁移或名义编译。拟独立毫秒级无CUDA同步诊断记录，原计时配对不改。
+
+同版强基线驱动 B300/qwen_strong_baseline.py 已准备，使用已验收round原c1cf957隔离工作树和完整manifest source hashes逐项相等门槛，同时实际profile/flags/stream、修订client、配置和8192输出逐条核对。05:12:30 单例 aero-strong-next 已建立等待现有supplement；仅重启尚未进入GPU的long依赖等待任务以加入strong前序，现有MoETuner/Fixed等服务不变，随后long/V3/modern继续。强基线沿用已接受round、不重复+16。
+
+MoETuner-style 05:13:35实际完成，B300/results/q235-prover-book-128-moetuner/ 独立画像八rank加载SHA证明通过，62.458 req/s、8192/8192输出一致，P95/P99 2086.701/2252.936ms。两独立画像同版配对已CPU复核，后续Fixed16实际启动；05:30 UTC下次自动Agent，新截止不变。
