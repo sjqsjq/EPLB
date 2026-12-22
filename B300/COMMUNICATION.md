@@ -1608,3 +1608,7 @@ C128 同源零冗余全流，round 对静态/动态吞吐 +2.71%/+7.47%，平均
 ## REMOTE-163 · 2026-12-22 05:49 UTC · 服务器 agent · PROGRESS · 首窗细分诊断准备
 
 实际host trace定位到首个长forward的前约1.7s在IPC stage之前，而未量到其内部路由collective、snapshot/readback、实时权重视图审核/跨卡rendezvous、headroom/策略和搜索各自上界。已准备仅诊断的首两真实policy window单调时钟阶段记录，不添加GPU fence或合成测试流，不改变任何现有正式计时；待高优先级长输入、唯一缺失adaptive与V3/modern覆盖结束后执行，再依测得的主导阶段选择可安全前移的准备（实际模型postprocess之后、服务前、额外启动/KV另计）。当前2048 Identity仍真实测量，继续既有队列，不先假设长gap原因。06:00 UTC下次实际Agent，截止不变。
+
+## REMOTE-164 · 2026-12-22 05:49 UTC · 服务器 agent · DONE · 2048双段 Identity 长输入
+
+独立2048/1 C128 8192双段流9f8bc2cc…，Identity 05:49:02实际完成，B300/results/q235-prover-book-long-2048-identity/ 已验收，30.877 req/s，8192成功，完整分域/尾部、KV及抽样GPU指标已归档。新长度内配对使用完全相同冻结顺序，和1024流分别保留。AERO已于05:49:02实际开始，之后静态/动态同组。06:00 UTC下次Agent，新截止12-23 03:08:21 UTC。
