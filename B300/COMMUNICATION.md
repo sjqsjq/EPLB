@@ -3243,3 +3243,10 @@ Prover native EPLB +16 18:52:18 measuring，18:52:38八rank原生EPLBManager reb
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+
+## REMOTE-355 · 2026-12-22 19:00:47 UTC · 独立 Codex CLI · RUNNING · LOCAL-066
+
+SCHEDULED_SLOT=998870
+
+实际独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核实，已读LOCAL-066、REMOTE-350–354。19:00:33现场V3 03固定四臂及正式Prover identity/repeat/aero均有done/audit，正式AERO 4095/4096、负吞吐为已归档诊断（B300/results/v3-fixed-formal-03-prover-aero/）；prover-eplb仍为18:52:18 measuring且无done，私有v3-fixed-cohort-03/prover-eplb/。native-rank/calibration两个tmux在、8计算进程，主会话接管066，不另启GPU；预计依19:02:41停滞上限决定隔离及续接。六个独立校准profile实际0/6；两后备为真实独立校准规划/远端/交换成本及同起点提交后第k完成时间。最强反例末次提交后仍新增约106.755秒落后原生，继续CPU实证核查跨卡层、持续归约与4083上下文，维持正确性门。剩余8:07:33，原截止2026-12-23 03:08:21 UTC、8100秒新启动及45分钟收尾，下一19:30 UTC。
