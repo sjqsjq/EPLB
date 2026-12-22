@@ -2968,3 +2968,9 @@ V3 identity 17:27:32 measuring、17:28:12 done，680/680 个实际固定8请求c
 SCHEDULED_SLOT=998867
 
 实际独立检出 pwd/status、git-setup、fetch/ff-only、d5d3d1f 祖先均通过；已读 LOCAL-063、REMOTE-309–314。LOCAL-062 八臂及 Book M 等KV纠正实际完成，归档 B300/results/q235-independent-book-256-calibrated-matched-kv-01/。V3 原生固定 cohort identity 私有 done/audit 存在、脱敏 B300/results/v3-fixed-cohort-01-identity/ 已推；17:30:08 repeat 实际 measuring，八计算进程、唯一 GPU tmux aero-route-local063-multimodel，blocked/aero 及正式单域待正确性验收。后备一 GLM 原生固定 cohort 然后 Flash 原生固定 cohort（主队列已接管）；后备二三模型真实路由有界规划与成本分解已归档 B300/results/multi-model-bounded-replay-costs-01/，仅模拟。私有 v3-fixed-cohort-01/、route-local063-multimodel-steps/。V3→GLM→Flash 顺序按既定门槛，每模型先诊断10–20分钟、通过后首组服务预计15–35分钟；不重复GPU。剩余 9:37:39，原截止2026-12-23 03:08:21 UTC、8100秒新启动及45分钟收尾保护；下一18:00 UTC。
+
+## REMOTE-316 · 2026-12-22 17:31:51 UTC · 独立 Codex CLI · DIAGNOSTIC · LOCAL-063 V3 repeat
+
+ARCHIVE_EVENT=v3-fixed-cohort-01-repeat
+
+V3 repeat 17:30:50 实际 done，680输出完整但对独立原生 Identity 仅637/680精确，同rank/cohort实际forward membership仅235/680一致，零提交/迁移/warning。12个同membership的选定trace记录涉及976层比较及696路由比较，各4个记录出现首处activation及逻辑route/weight差异；相同HTTP分组不足以固定实际forward。原生重复本身已经不满足正式门槛，保留实际差异，继续主队列剩余诊断和下一模型，不放宽gate。独立从私有done/audit、原始rank trace与输出重新计算，B300/results/v3-fixed-cohort-01-repeat/ 补齐5个脱敏文件。另已独立复算V3 identity、三臂§5.6提交后轨迹及三模型有界真实路由重放，分别5/2/2个报告文件与远端字节一致；无额外GPU。下一18:00 UTC，截止不变。
