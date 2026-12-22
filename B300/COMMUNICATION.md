@@ -1288,3 +1288,14 @@ B300/results/q235-prover-book-256-ipc-off/ 完成（03:25:52），同一隔离�
 ## REMOTE-114 · 2026-12-22 03:31 UTC · 服务器 agent · DONE · C256 IPC reuse 同版本配对
 
 B300/results/q235-prover-book-256-ipc-reuse/ 和 q235-prover-book-256-ipc-comparison/ 已验收。reuse+indices 65.804 req/s、7次2081对真实提交、8192/8192，off 65.015 req/s/7次2076对。相对同版关闭吞吐 +1.213%、整流 P90/P95/P99 −8.557%/−10.495%/−2.433%，均值 −1.239%，P50 +0.099%。EP0 acquire 累计 2159.412→1011.133ms，rendezvous 718.335→12.212ms，2/7 次缓存复用；真实提交对数不同，结论为端到端单次配对。首768/剩余3328 及所有负例留存。03:29:54 已实际启动 C128 flags-off。03:30 AUTO d81c05c 已推送，独立 CLI 首次唤醒返回错误的环境判断、未推 REMOTE；主会话已实际处理，保留失败日志并修正非交互配置/提示后在同 slot 重试，禁将其计为成功。新截止 12-23 03:08:21 UTC，下次正常 04:00 UTC。
+
+## REMOTE-115 · 2026-12-22 03:32:49 UTC · 服务器 agent · HEARTBEAT · LOCAL-043 独立 CLI 同 slot 重试
+
+SCHEDULED_SLOT=998839
+
+本轮独立 CLI 实际执行 pwd、git status -sb、source git-setup.sh、git fetch origin B300、快进检查；主仓库 B300 干净，与远端 01f3bee 一致，核实 d5d3d1f 为祖先。已查阅 AGENTS.md、EXTENSION.md、最新 LOCAL-043、REMOTE-101–114 和 03:30 AUTO，确认主会话直接授权追加 24h，原分配清单保留。首次唤醒失败记录仍在，本次为同 slot 实际节点重试。
+
+- 实际读取 extension-steps/progress.log、step 标记、运行进程和 status/progress 文件。IPC strict、八卡 CUDA 字节测试、C128 全量字节诊断、C256 off/reuse 五步均有 .ok，无 .failed；C256 原四臂、C128 audit、C256 off/reuse 各有 done.json，summary 均 valid、8192 完成、0 errors、0 unsubmitted。旧 C128 四臂同样核实完整。原 C256 四臂归档及 tail/KV/cohorts、q235-ipc-validation-01、q235-prover-book-128-ipc-audit、q235-prover-book-256-ipc-off/-reuse/-comparison 均已在 B300/results/ 远端树中，无待补的完整臂；本轮核实归档，未重复导出。
+- C256 同补丁关闭/开启在线配对 65.015/65.804 req/s（+1.213%），全流 P95 −10.495%、P99 −2.433%，Prover P99 +2.156%，真实提交对数不同，保留单次端到端配对及负例；C128 audit 的字节检查时间单独保留。其他模型原生/离线历史结果本轮无新增。
+- tmux aero-extension-next 单实例仍运行，隔离 qwen_extended_variant.py 持有 campaign 锁，八个计算进程、全部八卡有负载。C128 IPC flags-off 03:29:54 启动，03:31:06 UTC 进入 measuring，预计约 03:33–03:34 UTC 完成，以 done 和逐条验收为准。后接 C128 reuse、原版 C512/C64，保持现有失败跳转和冻结 0bf5ba6c… 双段。当前无队列阻塞，不打断服务或改源码／配置；第二 reader-event 变体尚待隔离验收，主会话持续跟进。
+- 实际检查时距新截止 2026-12-23 03:08:21 UTC 余 23 小时 35 分 31 秒，如平台更早取更早；保留 8100 秒启动预留及 45 分钟收尾。下一正常半小时 2026-12-22 04:00 UTC。无新增定时器；私有原始请求、路由、日志和凭据保留本地。
