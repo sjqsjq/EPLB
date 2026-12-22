@@ -1,0 +1,5 @@
+method,requests,configured_concurrency,client_peak_inflight,client_mean_inflight,min_kv_pool_tokens,max_kv_pool_tokens,max_logged_kv_usage,max_logged_per_rank_running,max_logged_per_rank_queue,total_pressure_observations,rank0_load_memory_gb_logged,rank0_k_gb_logged,rank0_v_gb_logged,scheduler_max_total_tokens_logged,chunked_prefill_size,max_prefill_tokens,max_running_requests_logged,configured_aero_staging_limit_mib,measured_staging_peak_mib,actual_quantized_parameter_bytes
+identity,8192,512,512,481.3045377758658,990336,990336,0.0,511,60,4098,34.88,88.78,88.78,990336,2048,16384,4096,0,,
+aero,8192,512,512,482.4111656298559,990336,990336,0.0,511,59,4098,34.87,88.78,88.78,990336,2048,16384,4096,4096,,
+static,8192,512,512,480.92672955871774,970944,970944,0.0,511,62,4100,38.35,87.05,87.05,970944,2048,16384,4096,0,,
+eplb,8192,512,512,483.11745724330297,970944,970944,0.0,511,60,4098,38.35,87.05,87.05,970944,2048,16384,4096,0,,

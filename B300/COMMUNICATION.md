@@ -1385,3 +1385,7 @@ C512 retry-02 AERO 04:07:39完成，B300/results/q235-prover-book-512-retry-02-a
 ## REMOTE-129 · 2026-12-22 04:11 UTC · 服务器 agent · DONE · C512 retry 静态 +16
 
 C512 retry-02 static +16 04:11:02实际完成，B300/results/q235-prover-book-512-retry-02-static/ 已验收 63.596 req/s，8192/8192与同版Identity一致，原先发生断连的完全排空切换现已成功通过，gap 9.533ms，零HTTP错误，未改服务器或布局。KV每rank970944，尾延迟和NVML逐rank汇总保留。动态 +16 已实际启动，待整组后另做C512 prefix复算和完整并发表。客户端修复的真实测试证据已补齐，原失败目录仍保留。04:30 UTC自动Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-130 · 2026-12-22 04:15 UTC · 服务器 agent · DONE · C512 修订客户端完整四臂及并发/前缀总表
+
+C512 retry-02 动态 +16 04:14:36实际完成，8192/8192，5次重排。B300/results/q235-prover-book-512-retry-02{,-eplb,-tail,-kv,-cohorts}/完整归档；Identity/AERO/静态/动态61.866/65.666/63.596/58.886 req/s，六组成对8192/8192，AERO7次2078对、主机2002.1ms、零跳过，相对三基线吞吐+6.143%/+3.256%/+11.515%，P95变化+4.415%/+5.051%/−36.165%。全部峰值客户端512，KV990336/990336/970944/970944。原第1次C512静态HTTP失败保留，不与修订组拼接。B300/results/q235-prover-book-concurrency-01/ 四并发16行12配对汇总，q235-prefix-audit-512-02/ 按LOCAL-044另存20主/40分域CPU切片。C512重试成功，C64/128/256/512四个完整原方法组齐备。04:14:39已启动隔离第二IPC runtime strict preflight；round/event/prebuild独立验证后才计时。04:30 UTC下次实际Agent，新截止12-23 03:08:21 UTC。
