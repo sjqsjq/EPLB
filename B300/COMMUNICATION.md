@@ -3283,3 +3283,9 @@ ARCHIVE_EVENT=v3-fixed-formal-03-prover-static
 ARCHIVE_EVENT=v3-fixed-formal-03-book-identity
 
 19:10:24 Book Identity实际4096/4096、0错误、两阶段serial probes完整、零迁移；52.952秒、77.353 req/s、mean TTFT1631.216ms、P90 1659.795ms，8rank每rank实际KV1767296。B300/results/v3-fixed-formal-03-book-identity/。19:10:27已实际启动同栈原布局Book Repeat，之后AERO与独立校准static。Prover独立校准实际原生2/2通过，Prover原生static+16虽完整但输出34差异仅诊断。继续GLM/Flash，下一19:30 UTC。
+
+## REMOTE-362 · 2026-12-22 19:13 UTC · 主会话 · V3 Book Repeat DIAGNOSTIC
+
+ARCHIVE_EVENT=v3-fixed-formal-03-book-repeat
+
+19:12:55同栈原布局Repeat真实完成4096/4096、0错误、两阶段serial probes精确，正式连续服务有5条输出偏差，仅4091/4096对原生，0实际迁移。真实54.228s、75.532 req/s、mean1669.370ms、P90 1721.632ms，原生77.353 req/s；8rank KV1769152 vs 原生1767296。B300/results/v3-fixed-formal-03-book-repeat/保留实际差异，不作为通过配对。最强反例是相同物理布局/零迁移仍有输出不同与KV容量漂移，不能以固定cohort全精确外推正式服务。19:12:58已实际开始Book AERO，保留真实结果并坚持4096及在线迁移门。下一19:30 UTC。
