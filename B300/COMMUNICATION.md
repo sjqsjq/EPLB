@@ -2590,3 +2590,10 @@ ARCHIVE_EVENT=q235-independent-prover-256-post-kv-aero
 ARCHIVE_EVENT=q235-independent-prover-256-post-kv-static
 
 15:08:58实际checked/.ok，4096/4096同域Identity精确，65.937 req/s、均3765.385、P90 3897.299ms，KV970944，实际冗余16、无更新/warning。B300/results/q235-independent-prover-256-post-kv-static/。15:09:00 dynamic+16实际starting，随后独立全部完毕、隔离preflight接续。下一15:30 UTC，截止不变。
+
+## REMOTE-269 · 2026-12-22 15:12 UTC · 主会话 · DONE · LOCAL-059 独立Prover四臂主结果
+
+ARCHIVE_EVENT=q235-independent-prover-256-post-kv-eplb
+ARCHIVE_EVENT=q235-independent-prover-256-01
+
+15:11:29 dynamic+16实际checked/.ok，4096/4096同域精确、58.725 req/s、均4236.992、P90 4910.715ms，KV970944，八rank实际2次native更新，warning0。Prover四组全新冷启动、冻结对应4096真有序输入，Identity/AERO/static+16/dynamic+16吞吐62.465/68.262/65.937/58.725 req/s，AERO对三基准+9.281/+3.526/+16.239%，均TTFT−8.518/−3.391/−14.144%，P90−7.907/−3.374/−23.314%。实际3提交887对，与Identity KV同990336，两个native970944。B300/results/q235-independent-prover-256-01/及单臂已归档，独立Book和Prover八臂全准确。静态相对Identity在独立Book−1.431%、独立Prover+5.559%，AERO对static分别+7.567/+3.526%；支持静态画像或布局更有利Prover的竞争解释，但AERO对Identity独立Book仍+6.029%、独立Prover+9.281%，单一静态画像不匹配无法解释所有观测整流优势；迁移净效应仍待同起点诊断。route-local059-independent唯一队列实际15:11:29结束，下一独立隔离GPU preflight→freeze/adapt，15:11:35已执行换组读最新LOCAL-059，同锁。下一15:30 UTC，截止不变。
