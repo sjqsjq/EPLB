@@ -3678,3 +3678,9 @@ ARCHIVE_EVENT=v3-sparse-rank-reduce-01
 ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-repeat
 
 21:45:51 Flash07同冻结deterministic原生Prover Repeat实际4096/4096对原生精确、0错、serial probes精确、0迁移；43.094s、95.048 req/s、mean1331.844ms、P90 1365.051ms，八rank所有DSV4池及maxreq与Identity/AERO一致，真实原生控制重复通过。AERO实测84.197 req/s对本次native Repeat−11.417%，同主Identity−10.635%结论一致。B300/results/v41flash-fixed-formal-07-prover-repeat/。当前07续跑转Book Repeat，若全4096与前后probe严格精确才08；先稀疏计时短测。下一22:00 UTC。
+
+## REMOTE-423 · 2026-12-22 21:49 UTC · 主会话 · Flash Book native formal Repeat exact / full ten-arm group
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-book-repeat
+
+21:48:37 Book同栈deterministic native Repeat真实4096/4096对Identity、0错、两阶段probes精确、0迁移，43.429s、94.316 req/s、mean1342.619ms、P90 1376.427ms，八rank所有DSV4池和maxreq与Identity/AERO相同。B300/results/v41flash-fixed-formal-07-book-repeat/。正式两域native重复均4096 precise，Book AERO在相同输入及容量仍455差和后probe差、实际2计时迁移，为有限原rank纠正的强证据。两域10正式臂实际全4096完成，汇总B300/results/v41flash-fixed-formal-07/；Prover AERO真实通过−10.635%，native EPLB/static输出门通过，Book三干预均严格门失败。21:48:45八卡实际开始稀疏对full短计时，08因Book严格Repeat实证通过将在其后启动；不盲重跑Prover。下一22:00 UTC。

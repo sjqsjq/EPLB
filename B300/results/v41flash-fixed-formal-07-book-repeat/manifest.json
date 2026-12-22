@@ -1,0 +1,24 @@
+{
+  "model": "v41flash",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "index_sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8",
+  "runtime_version": "1.0.1",
+  "domain": "book",
+  "method": "repeat",
+  "ep": 8,
+  "concurrency": 128,
+  "requests": 4096,
+  "input_len": 1024,
+  "output_len": 1,
+  "probes": 4,
+  "workload_sha256": "18a65e47332cc962595c3de169836c4be4f93b43c5e6a6ee21eacd3d75cb5234",
+  "canonical": "0",
+  "original_rank": "0",
+  "modern_aero": "0",
+  "source_sha256_at_report": {
+    "model_executor/model_runner.py": "f6dd4962fa91c3b011c5bcd3d6ba6dbb8880628670402feb5432f2f7ce3a31e4",
+    "layers/moe/topk.py": "cd3f52765c5cc8e732a8c77497fcde5208345e3a319fb442e0ed162af4aa9789",
+    "layers/moe/moe_runner/deep_gemm.py": "ad15e4b0d6f192c28555c491e36ee38274e9017822e3a577dfdda8fbfa364a18",
+    "layers/moe/token_dispatcher/deepep.py": "1a130664fac6c91c9ef57d32da0c85067583296e3d9f7a96934158ef16a1320b"
+  }
+}
