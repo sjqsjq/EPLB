@@ -1,0 +1,3 @@
+# C256 dual-domain 256-request cohorts
+
+CPU `qwen_prover_book_cohorts.py --concurrency 256` verifies the four methods, 8192 ordered requests each, exact token output agreement, and archived mean/P95 and tail table. Each of two domains is split into 16 mutually exclusive 256-request cohorts (128 rows). P50 nearest rank and conventional median, P99 nearest rank 254, strictly above thresholds. AERO Prover 40/40 domain-P99 exceedances in cohort 1; Book 37 of 40 in cohort 2 and 3 in cohort 3. EP0 seven actual issue/commit events with total 1960.2ms stage+commit host time are aligned to archived second-resolution sent bounds. Bounds and tail clustering cannot establish a specific causal delay or GPU-idle time. Full stream remains primary. Raw logs remain on node.
