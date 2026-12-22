@@ -1,10 +1,12 @@
 """Select a short single-domain stream from actual window plans, then measure four arms."""
 import argparse
 import asyncio
+from collections import Counter
 import csv
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -153,15 +155,21 @@ def report(root,arm,out):
             if f'[B300-NEAR-CONFIG] tolerance={info["tolerance"]} capture=0' in line and (m:=engine._RANK.search(line)):ranks.add(int(m[1]))
             if m:=STOP.search(line):stops.append(dict(zip(('window','tolerance','reason','residual_eligible','steps'),m.groups())))
     if arm!='identity' and ranks!=set(range(8)):raise ValueError('Missing all-rank tolerance activation')
+    reasons=Counter(s['reason'] for s in stops)
+    if (len(stops)!=row['searches'] or any(s['tolerance']!=str(info['tolerance']) for s in stops)
+            or set(reasons)-{'budget','threshold','no_candidate'}):
+        raise ValueError('Stopping records differ from actual search evidence')
     out.mkdir(parents=True,exist_ok=False)
     with (path/"requests.jsonl").open() as fp:
-        latencies=[json.loads(line)["ttft_ms"] for line in fp]
-    write(out/'summary.csv',[dict(row,tolerance=info['tolerance'],matching_identity=pair['matching_requests'],p90_ttft_ms=float(np.percentile(latencies,90)))])
+        latencies=sorted(json.loads(line)["ttft_ms"] for line in fp)
+    percentiles={f'p{p}_ttft_ms':latencies[math.ceil(p*len(latencies)/100)-1] for p in (50,90,99)}
+    write(out/'summary.csv',[dict(row,tolerance=info['tolerance'],matching_identity=pair['matching_requests'],
+        budget_stops=reasons['budget'],threshold_stops=reasons['threshold'],no_candidate_stops=reasons['no_candidate'],**percentiles)])
     if stops:write(out/'stops.csv',stops)
-    if arm!='identity':write(out/'pairs.csv',[pair])
+    if arm!='identity':write(out/'pairs.csv',[dict(pair,tolerance=info['tolerance'])])
     windows=list(dict(zip(export.WINDOW_FIELDS,r)) for r in export.window_rows(path,row))
     if windows:write(out/'windows.csv',windows)
-    (out/'provenance.md').write_text(f'Frozen short single Prover domain 1-output stream, threshold {info["tolerance"]}. Actual service configuration, route evidence and original Identity output agreement {pair["matching_requests"]}/{row["requests"]}. Actual commits {row["commits"]}, pairs {row["committed_pairs"]}, staging skips {row["staging_skips"]}. Ordered plans and stop classes retained in actual logs and public aggregate tables; no speed claim for output mismatch or uncommitted migration.\n')
+    (out/'provenance.md').write_text(f'Frozen short single Prover domain 1-output stream, threshold {info["tolerance"]}, code {row["code_sha"]}. Actual service configuration, route evidence and original Identity output agreement {pair["matching_requests"]}/{row["requests"]}. Actual commits {row["commits"]}, pairs {row["committed_pairs"]}, staging skips {row["staging_skips"]}. Nearest-rank TTFT percentiles. Search stops: budget {reasons["budget"]}, threshold {reasons["threshold"]}, no candidate {reasons["no_candidate"]}. The selection screen observed plan/layout separation in {info["any_separated_fraction"]:.1%} of the chosen setting windows. Interpret the timing within that measured condition. Ordered plans and stop classes retained in private logs and public aggregate tables.\n')
 
 
 if __name__=='__main__':
