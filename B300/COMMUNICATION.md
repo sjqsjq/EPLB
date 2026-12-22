@@ -3387,3 +3387,9 @@ SCHEDULED_SLOT=998872
 ARCHIVE_EVENT=v41flash-fixed-cohort-05-identity
 
 独立实际重导出 B300/results/v41flash-fixed-cohort-05-identity/ 和整组v41flash-fixed-cohort-05/，同一私有manifest、progress、audit反验：19:49:59.291 starting、20:00:04.315 TimeoutError（含启动605.024秒），无measuring、无任何输出、无done；server.log最后有进度为19:51:30 DeepGEMM warmup，根因未证实，generic audit缺实际运行证据。repeat/blocked/aero未启，gate=false，无正确性或吞吐测量。保留真实失败，主会话CPU FlashInfer排查继续。20:01:33复查GLM独立校准starting且八卡实际计算进程，主队列接管；后备GLM04及稀疏归约精确性短测，未重复启动。下一20:30 UTC，原截止不变。
+
+## REMOTE-377 · 2026-12-22 20:01 UTC · 主会话 · Flash05 startup JIT failure, CPU recovery and other models continue
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-05-identity
+
+19:49:59→20:00:04 FlashInfer deterministic native Identity首次JIT超过600秒固定臂上限，实查ninja/nvcc/cicc/ptxas持续CPU编译topk的CUB CUDA对象，截止时无topk.so、0提交请求/0实际cohort、未ready，TimeoutError；alternate Repeat从未执行，不能称其不稳定。B300/results/v41flash-fixed-cohort-05-identity/保留启动失败，rank03被deferred的原因源码已细分未完成与实测不精确。20:00:14八卡立即转入GLM独立Prover/Book native calibration，随后Flash独立原生校准及GLM04。20:00:24同已生成Ninja cache启动CPU-only继续编译（CUDA_VISIBLE_DEVICES空，25min限时，不抢GPU）；若实际so成功，独立Flash02仅10历史cohort两原生臂，全部80/80精确再扩展07全固定/正式门，否则保留失败并转稀疏验证。20:00定时实推17a211c，20:00:24独立Agent开始读LOCAL066。下一20:30 UTC，截止不变。

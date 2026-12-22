@@ -677,7 +677,8 @@ def execute(args):
         rows=list(csv.DictReader(stable.open())) if stable.exists() else []
         repeat=next((r for r in rows if r['arm']=='repeat'),None)
         if repeat is None or repeat['complete']!='True' or repeat['outputs']!=repeat['matching_identity']:
-            run.write(private/'v41flash-rank-exact-deferred-03.json',dict(reason='Native alternate top-k baseline is not exactly repeatable'))
+            reason='Native alternate top-k baseline did not complete' if repeat is None or repeat['complete']!='True' else 'Native alternate top-k baseline is not exactly repeatable'
+            run.write(private/'v41flash-rank-exact-deferred-03.json',dict(reason=reason))
             return
         args.flash_deterministic=True
     folder=private/f'{args.model}-fixed-cohort-{args.session}'
@@ -693,7 +694,7 @@ def execute(args):
                 # Repeat only the original contiguous first planner window and the moved-hit context.
                 config['cohorts']=[c for c in config['cohorts'] if 0<=c<16]
                 config['traced']=[c for c in (0,8,9,10) if c in config['cohorts']]
-            if args.model=='v41flash' and args.session=='06':
+            if args.model=='v41flash' and args.session in ('02','06'):
                 selected={c for center in (0,129,131) for c in (center-1,center,center+1) if c in config['cohorts']}
                 selected.update(c for c in (133,135,142) if c in config['cohorts'])
                 config['cohorts']=config['traced']=sorted(selected)
@@ -703,7 +704,7 @@ def execute(args):
         # On handoff never rewrite any previously measured runtime file.
         if args.reduction=='native-rank':runtime=private/f'{args.model}-rank-exact-cohort-runtime-{args.session}'
         elif args.model=='v3' and args.pinned:runtime=private/f'v3-fixed-cohort-pinned-runtime-{args.session}'
-        elif args.model=='v41flash' and args.session in ('05','06'):runtime=private/f'v41flash-fixed-cohort-runtime-{args.session}'
+        elif args.model=='v41flash' and args.session in ('02','05','06','07'):runtime=private/f'v41flash-fixed-cohort-runtime-{args.session}'
         else:runtime=private/f'{args.model}-fixed-cohort-runtime-01'
         if not runtime.is_dir():raise FileNotFoundError('Missing frozen runtime on handoff')
     else:
@@ -721,9 +722,9 @@ def execute(args):
                     source=source.replace(marker,'diagnostic = os.getenv("B300_COHORT_ONE_PAIR") == "1"')
                     compile(source,str(control),'exec');control.write_text(source)
         else:
-            target=private/f'v41flash-fixed-cohort-runtime-{args.session}' if args.model=='v41flash' and args.session in ('05','06') else None
+            target=private/f'v41flash-fixed-cohort-runtime-{args.session}' if args.model=='v41flash' and args.session in ('02','05','06','07') else None
             runtime=patch_runtime(args.root,private,args.model,target_override=target)
-        if args.model=='v41flash' and args.session in ('03','05','06'):
+        if args.model=='v41flash' and args.session in ('02','03','05','06','07'):
             patch_flash_index_trace(runtime)
         if args.pinned:
             if args.model=='v3' and args.reduction=='native':
@@ -737,7 +738,7 @@ def execute(args):
     info=check_model((args.root/'models'/args.model).resolve(),args.model)
     package=runtime/'sglang/srt'
     files=['model_executor/model_runner.py','layers/moe/topk.py','managers/data_parallel_controller.py','managers/pb_oeplb/cohort_trace.py']
-    if args.model=='v41flash' and args.session in ('03','05','06'):
+    if args.model=='v41flash' and args.session in ('02','03','05','06','07'):
         files+=['layers/attention/dsv4/v41_indexer/selector.py','managers/pb_oeplb/flash_index_trace.py']
     if args.reduction=='native-rank':
         files+=['layers/moe/native_rank_reduce.py','layers/moe/moe_runner/deep_gemm.py','layers/moe/token_dispatcher/deepep.py']
@@ -757,11 +758,17 @@ def execute(args):
     else:run.write(folder/'manifest.json',manifest)
     with (private/'.campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        arms=('identity','repeat') if args.model=='v41flash' and args.session=='06' else ARMS
+        arms=('identity','repeat') if args.model=='v41flash' and args.session in ('02','06') else ARMS
         for arm in arms:
             if end-time.time()<8100 or not current_local(private,args.expected_local):
                 run.event(folder,'handoff',trial=arm)
                 break
+            if args.model=='v41flash' and args.session=='07' and arm=='blocked':
+                observed=report(folder,folder/'baseline-report')
+                repeat=next((r for r in observed if r['arm']=='repeat'),None)
+                if not repeat or not repeat['complete'] or repeat['outputs']!=repeat['matching_identity']:
+                    run.event(folder,'deferred',trial='blocked/aero',reason='Full alternate native baseline failed exact repeat gate')
+                    break
             if (folder/arm/'done.json').exists():
                 continue
             if (folder/arm).exists():
@@ -805,8 +812,8 @@ def execute(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal','prepare-rank'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03','04','05','06'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
-    args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';args.flash_deterministic=args.model=='v41flash' and args.session in ('03','05');os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03','04','05','06','07'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
+    args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';args.flash_deterministic=args.model=='v41flash' and args.session in ('02','03','05','07');os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
     elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-{args.session}',args.out,args.arm)
     elif args.action=='prepare-formal':prepare_formal(args.root,(args.root/'private').resolve(),args.model)

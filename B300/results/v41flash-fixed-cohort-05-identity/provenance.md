@@ -3,3 +3,5 @@ Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected 
 ## Startup failure
 
 The deterministic FlashInfer native Identity arm started at 2026-12-22T19:49:59.291045+00:00 and failed with TimeoutError at 2026-12-22T20:00:04.315158+00:00 (605.024 s including startup). No measuring event, completed request, or done.json exists. The server log reached DeepGEMM warmup at 19:51:30 UTC before startup stalled. The underlying cause is unverified. The actual audit has zero observed commits and warns about missing runtime evidence. Repeat, blocked and AERO were not launched in this session. The strict gate is false. No performance or correctness result is available. Private source logs, launch record and audit are retained.
+
+This deterministic FlashInfer arm did not reach ready or submit any request. The first CUDA JIT was still compiling top-k on CPU when the 600-second arm deadline expired. The alternate native repeat was never executed, so stability is unknown. CPU-only cache build recovery is running independently while GPUs proceed to remaining native calibration.

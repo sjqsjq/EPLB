@@ -1,0 +1,13 @@
+{
+  "start_utc": "2026-12-22T19:49:59.291045+00:00",
+  "failed_utc": "2026-12-22T20:00:04.315158+00:00",
+  "actual_completed_requests": 0,
+  "actual_submitted_requests": 0,
+  "actual_atomic_cohorts": 0,
+  "reason": "600-second fixed arm deadline during first FlashInfer deterministic top-k CUDA JIT",
+  "observed_compiler": "nvcc/cicc/ptxas/ninja",
+  "actual_topk_shared_object_present_at_failure": false,
+  "alternate_repeat_attempted": false,
+  "validated_native_stability": null,
+  "recovery": "CPU-only ninja continuation with CUDA_VISIBLE_DEVICES empty; bounded retry after compilation and other model coverage"
+}
