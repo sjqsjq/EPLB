@@ -3496,3 +3496,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-prover-static
 ARCHIVE_EVENT=glm53-fixed-formal-04-book-identity
 
 20:45:00 Book原生Identity实测4096/4096、0错、两阶段serial probes精确，62.740s、65.285 req/s、mean TTFT1938.779ms、P90 1987.116ms；8rank每rankKV2628032、0迁移。B300/results/glm53-fixed-formal-04-book-identity/。20:45:03同栈原布局Repeat实际starting，之后真实AERO及native EPLB/static。Prover AERO严格在线门通过−71.014%，native动态/静态输出门失败保留，继续Book；Flash CPU编译已验收、短复验等待。下一21:00 UTC。
+
+## REMOTE-394 · 2026-12-22 20:48 UTC · 主会话 · GLM Book formal Repeat diagnostic
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-book-repeat
+
+20:48:27 同栈原布局Book Repeat实际4096/4096完成0错、两阶段serial probes精确，但4094/4096对原生，2差异；8rank与Identity同KV2628032、0迁移，故即使容量一致仍有实际正式重复不一致反例。实测69.566s、58.879 req/s、mean2150.931ms、P90 2192.277ms，诊断无validated控制。B300/results/glm53-fixed-formal-04-book-repeat/。随后Book AERO实际启动，继续全4096和实际定时提交验证。Flash后备与稀疏计划保持，下一21:00 UTC。
