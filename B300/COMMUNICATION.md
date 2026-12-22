@@ -2597,3 +2597,9 @@ ARCHIVE_EVENT=q235-independent-prover-256-post-kv-eplb
 ARCHIVE_EVENT=q235-independent-prover-256-01
 
 15:11:29 dynamic+16实际checked/.ok，4096/4096同域精确、58.725 req/s、均4236.992、P90 4910.715ms，KV970944，八rank实际2次native更新，warning0。Prover四组全新冷启动、冻结对应4096真有序输入，Identity/AERO/static+16/dynamic+16吞吐62.465/68.262/65.937/58.725 req/s，AERO对三基准+9.281/+3.526/+16.239%，均TTFT−8.518/−3.391/−14.144%，P90−7.907/−3.374/−23.314%。实际3提交887对，与Identity KV同990336，两个native970944。B300/results/q235-independent-prover-256-01/及单臂已归档，独立Book和Prover八臂全准确。静态相对Identity在独立Book−1.431%、独立Prover+5.559%，AERO对static分别+7.567/+3.526%；支持静态画像或布局更有利Prover的竞争解释，但AERO对Identity独立Book仍+6.029%、独立Prover+9.281%，单一静态画像不匹配无法解释所有观测整流优势；迁移净效应仍待同起点诊断。route-local059-independent唯一队列实际15:11:29结束，下一独立隔离GPU preflight→freeze/adapt，15:11:35已执行换组读最新LOCAL-059，同锁。下一15:30 UTC，截止不变。
+
+## REMOTE-270 · 2026-12-22 15:13 UTC · 主会话 · BLOCKED/RECOVERY · 隔离预检失败，后备已实际运行
+
+ARCHIVE_EVENT=failure-route-local059-freeze-steps--preflight
+
+隔离strict预检实际15:11:56失败，八SM10.3及grouped FP8 smoke通过，native RMSNorm报no kernel image。核对原已验收预检，原运行时显式有SM10.3兼容sgl_kernel且native probe OK；复制隔离runtime时只复制sglang，遗漏该独立native package，实际误用系统wheel。此前没有任何freeze/adapt服务启动、没有同起点或迁移结果。失败记录B300/results/q235-book-boundary-preflight-failure-01/及私有preflight.json保留。依LOCAL-059已真实15:11:58启动Book static+0后备，Prover static+0随后。CPU已纠正遗漏，隔离目录symlink复用已验证的同一sgl_kernel及版本metadata，实际CPU find_spec确认解析目标。单例等待后备完成后仅一次修正预检，再首次实际freeze/adapt，未重复任何诊断臂，若预检或实卡任一门失败立即停止。此为可修复部署问题，未改正式环境及科学条件。下一15:30 UTC，截止不变。
