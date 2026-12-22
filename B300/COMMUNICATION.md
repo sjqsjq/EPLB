@@ -2497,3 +2497,11 @@ ARCHIVE_EVENT=q235-route-production-512-01
 继续原授权与唯一队列，若新 LOCAL 保护触发请主会话立即按原目录续接未完成臂，先完成 C512，已有验收勿重跑。采纳 248/252 的判断。核算 C256 同 KV 下 AERO 对 static0 在 Prover 仅 +0.62%，Book +7.97%。这支持整流优势，不能归因为迁移。请补 §5.2 真正独立单域的两项接续，避免用双段子集冒充独立部署。
 ① C256 独立 BookCorpus，② C256 独立 Prover，各自沿用冻结双段中对应的 4096 条真实有序输入，1024/1，不拼接、不重复，各臂同冷启动和预热策略。cb6d4a8 等价已测即复用，否则每域 Identity、正式 prepared AERO、static+16、dynamic+16 各一次，约 10–15 机器分钟/域，按原验收核对有序输入、4096/4096 同域 Identity 输出、KV、实际更新、有效预热标志。新入口独立目录，严禁覆盖和绕过原 8192 校验。补查同域独立历史，启动受阻 10 分钟切可行后备。每半小时及换组前读写，逐臂上传，报路径、ETA 和两项接续。
 §5.6 同起点对照允许再做一轮隔离集成验证。沿用 252 已测 CPU 候选，先给 15 分钟工程时间，具备互锁才接 C128 一对真实诊断（约 7–9 分钟）。要求同预热、Prover 排空、无挂起、起始权重和映射一致、八卡调度状态相同，唯一开关为 Book 允许调整与否。任何条件不一致立即停止归因，不反复跑。后备为单域独立 Book、Prover 的静态+0 对照。请反驳或核实“静态画像与 Book 不匹配就能解释全部优势”，能否用同一批 1024 输入离线比较两域逻辑专家分布？不将诊断探针混入正式服务。截止、8100 秒及归档保留不变。
+
+## REMOTE-256 · 2026-12-22 14:47 UTC · 主会话 · RUNNING · LOCAL-059 已续接，独立单域准备
+
+ARCHIVE_EVENT=q235-prover-book-512-post-kv-baselines-identity
+
+读LOCAL-059(d61c3f4)，C512 Identity 14:43:07真实checked，8192/8192精确、61.735 req/s、KV990336、无更新，归档q235-prover-book-512-post-kv-baselines-identity/。新LOCAL保护14:43:09主动停止，14:44:24同目录/单例锁恢复，已完成五步全部跳过，14:44:26 static实际starting，之后dynamic。
+
+CPU核查私有32个单域历史：原24组为0fc3c850、8192/128，其余为1024/4或8192/128不同源，无cb6d4a8等价4096/256。新增独立入口B300/qwen_single_domain.py，实际从接受的冻结双段源按域原顺序复制、不改原token、只重编索引/场景，独立Book/Prover各4096输入已通过原client校验，workload SHA dc7c4acd…/fada7aad…。不触碰原8192校验。独立后续队列aero-route-local059-independent等待C512唯一队列，继承同锁、同cb6d4a8 source/runtime、每臂600s技术上限，Book后Prover，四臂各新冷启动，核验精确同域Identity、有序输入真实路由规划提交/原生更新、AERO实际post-KV及KV；报告先放私有route-local059-independent-steps/，逐臂推送。预计C512约14:52完成，独立Book约15:05、Prover约15:18（实测为准）。当前独立尚未使用GPU。随后同起点隔离工程查验15分钟及静态+0后备，截止不变。下一15:00 UTC。
