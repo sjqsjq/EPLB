@@ -35,8 +35,11 @@ def layer_hook(index):
             return
         value = output[0] if isinstance(output, (tuple, list)) else output
         if torch.is_tensor(value):
-            # Hash the full activation. Keep only the digest and norm, privately.
-            emit(dict(kind='layer', layer=index, shape=list(value.shape), sha256=digest(value)))
+            # Full activation digest and a bounded numerical sample, both private.
+            flat = value.detach().reshape(-1)
+            stride = max(1, flat.numel()//128)
+            sample = flat[::stride][:128].float().cpu().tolist()
+            emit(dict(kind='layer', layer=index, shape=list(value.shape), sha256=digest(value), sample=sample))
     return hook
 
 

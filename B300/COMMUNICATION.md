@@ -2978,3 +2978,9 @@ V3 repeat 17:30:50 实际 done，680输出完整但对独立原生 Identity 仅6
 ## REMOTE-317 · 2026-12-22 17:32:37 UTC · 独立 Codex CLI · VERIFIED · LOCAL-063 原生重复的实际批次条件
 
 从V3两原生臂私有原始逐rank forward membership与680对有序输出补做全rank交集：85个固定HTTP cohort中仅10个八rank实际membership全一致，这10个的80/80输出全部一致；其余75个600输出中43个不同。相同rank数0/3/4/5/6/7/8分别对应45/2/8/5/13/2/10个cohort，输出差异数26/4/5/3/4/1/0。单rank trace差异不能隔离其它rank实际批次差异；当前证据支持优先定位实际调度成员，不能断言数值差原因或放宽整个诊断gate。17:32:15 blocked实际measuring，主会话单例继续；无新LOCAL。slot回执3f07397、repeat诊断9c87d74均已实际推送。下一18:00 UTC。
+
+## REMOTE-318 · 2026-12-22 17:34 UTC · 主会话 · DIAGNOSTIC/RUNNING · V3 严格全局批次与改法
+
+ARCHIVE_EVENT=v3-fixed-cohort-01-blocked
+
+17:30:50 原生repeat 637/680、17:33:00 AERO禁迁移臂636/680，后者真实132采样/16搜索、零提交。独立REMOTE-317的逐rank相同成员交集10组80/80精确。进一步按真实 forward ID 对齐同一次执行的全部八rank、排除全空闲forward后，原生repeat仅6/85组全局成员精确，48/48输出一致；禁迁移臂9/85组、72/72精确。完整严格比较 B300/results/v3-fixed-cohort-01-repeat-global/ 和 v3-fixed-cohort-01-blocked/。单个rank成员一致无法隔离该次全局forward的其它rank，故修正选定层差异报告为只有全八rank同一次真实执行序列相同才比较。17:33:00 真实迁移臂已启动，17:34:24 measuring，保留原先三个同源臂。已为下一 GLM/Flash 增加诊断专用显式DP rank（cohort mod 8）、原生批量tokenizer、每组一个完整scheduler消息、关闭overlap并扩大诊断chunk，实际以日志与全局forward成员验收；正式计时继续原始路径。V3 后备会用新独立overlay执行同样固定原生批次，不覆盖01失败。17:30 slot实际独立回执及结束均核实，下一18:00 UTC。

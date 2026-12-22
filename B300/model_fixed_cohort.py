@@ -113,6 +113,51 @@ def patch_runtime(root, private, mid):
     return target
 
 
+def install_atomic_cohorts(runtime, mid):
+    """Keep a pretokenized, explicitly pinned HTTP cohort in one native scheduler message."""
+    path=runtime/'sglang/srt/managers/data_parallel_controller.py'
+    source=path.read_text()
+    if 'B300_COHORT_ATOMIC' in source:
+        return
+    if mid=='v3':
+        anchor='    def init_dispatcher(self):\n'
+        method="""    def dispatch_atomic_cohort(self, batch_req):
+        ranks = {req.data_parallel_rank for req in batch_req}
+        if len(ranks) != 1 or None in ranks:
+            raise ValueError('Diagnostic cohort requires a single explicit DP rank')
+        rank = ranks.pop()
+        if not 0 <= rank < len(self.workers):
+            raise ValueError('Diagnostic DP rank is out of range')
+        self.workers[rank].send_pyobj(batch_req)
+        logger.info('[B300_COHORT_ATOMIC] rank=%d requests=%d', rank, len(batch_req))
+
+"""
+        source=source.replace('    BlockReqInput,\n','    BatchTokenizedGenerateReqInput,\n    BlockReqInput,\n',1)
+        source=source.replace('(TokenizedGenerateReqInput, self.dispatching_with_trace),',
+                              '(TokenizedGenerateReqInput, self.dispatching_with_trace),\n                (BatchTokenizedGenerateReqInput, self.dispatch_atomic_cohort),',1)
+        if source.count(anchor)!=1:raise ValueError('Unexpected legacy DP controller')
+        source=source.replace(anchor,method+anchor)
+    else:
+        anchor='    def dispatch_batch_generate(self, batch_req: BatchTokenizedGenerateReqInput):\n'
+        method="""        ranks = {req.routed_dp_rank for req in batch_req}
+        if len(ranks) == 1 and None not in ranks and not any(is_health_check_generate_req(req) for req in batch_req):
+            rank = ranks.pop()
+            if rank not in self._active_workers or rank in self._draining_slots or self.workers[rank] is None:
+                raise DPRoutingUnavailable(f'Diagnostic DP rank {rank} is not active')
+            for req in batch_req:
+                stats = DPControllerReqTimeStats.new_from_obj(unwrap_from_pickle(req.time_stats))
+                stats.set_dp_dispatch_time()
+                stats.set_dp_dispatch_finish_time()
+                req.time_stats = wrap_as_pickle(stats)
+            sock_send(self.workers[rank], batch_req)
+            logger.info('[B300_COHORT_ATOMIC] rank=%d requests=%d', rank, len(batch_req))
+            return
+"""
+        if source.count(anchor)!=1:raise ValueError('Unexpected modern DP controller')
+        source=source.replace(anchor,anchor+method)
+    compile(source,str(path),'exec');path.write_text(source)
+
+
 def server_args(root, mid, arm, port, trace, runtime):
     model = (root/'models'/mid).resolve()
     active = arm in ('blocked', 'aero')
@@ -131,7 +176,7 @@ def server_args(root, mid, arm, port, trace, runtime):
     return model, cmd, flags
 
 
-def fixed_requests(url, stream, config, dest):
+def fixed_requests(url, stream, config, dest, mid, pinned):
     jobs, _ = client.prepare(stream)
     opener = run.build_opener(run.ProxyHandler({}))
     results = []
@@ -141,6 +186,9 @@ def fixed_requests(url, stream, config, dest):
         marker = ('trace-' if cohort in config['traced'] else 'batch-') + str(cohort)
         (dest/'cohort').write_text(marker)
         body = dict(input_ids=payload, sampling_params=dict(temperature=0, max_new_tokens=1, ignore_eos=True), stream=False)
+        if pinned:
+            # Explicit native DP routing prevents rank rotation from changing the same cohort.
+            body['data_parallel_rank' if mid=='v3' else 'routed_dp_rank'] = cohort % 8
         req = Request(url+'/generate', json.dumps(body).encode(), {'Content-Type':'application/json'})
         begin = time.time()
         with opener.open(req, timeout=120) as response:
@@ -164,8 +212,14 @@ def one_arm(args, folder, runtime, arm, config, stream, end):
         raise FileExistsError('Preserve previous arm')
     dest.mkdir()
     model, cmd, flags = server_args(args.root, args.model, arm, args.port, True, runtime)
+    if args.pinned:
+        cmd += ['--disable-overlap-schedule','--enable-tokenizer-batch-encode']
+        if '--chunked-prefill-size' in cmd:
+            cmd[cmd.index('--chunked-prefill-size')+1]='65536'
+        else:
+            cmd += ['--chunked-prefill-size','65536']
     flags['B300_COHORT_TRACE'] = str(dest)
-    run.write(dest/'launch.json', dict(argv=cmd, flags=flags))
+    run.write(dest/'launch.json', dict(argv=cmd, flags=flags, pinned_dp=args.pinned))
     run.event(folder, 'starting', trial=arm)
     url = f'http://127.0.0.1:{args.port}'
     with (dest/'server.log').open('wb') as log:
@@ -177,7 +231,7 @@ def one_arm(args, folder, runtime, arm, config, stream, end):
             else:
                 modern.ready(proc, url, model, limit, dest/'server.log')
             run.event(folder, 'measuring', trial=arm)
-            fixed_requests(url, stream, config, dest)
+            fixed_requests(url, stream, config, dest, args.model, args.pinned)
         finally:
             run.stop(proc)
             run.write(dest/'audit.json', engine.audit(dest/'server.log', 'aero' if arm in ('blocked','aero') else 'identity'))
@@ -186,7 +240,7 @@ def one_arm(args, folder, runtime, arm, config, stream, end):
 
 
 def traces(path):
-    batches = defaultdict(list); routes = {}; layers = {}
+    batches = defaultdict(list); routes = {}; layers = {}; global_batches=defaultdict(dict)
     for rank in range(8):
         file = path/f'rank-{rank}.jsonl'
         if not file.exists():
@@ -194,12 +248,20 @@ def traces(path):
         for row in map(json.loads, file.open()):
             key = (rank, row['cohort'])
             if row['kind'] == 'batch':
-                batches[key].append((row['mode'], row['tokens'], row['input_sha256'], tuple(row['lengths'])))
+                entry=(row['mode'], row['tokens'], row['input_sha256'], tuple(row['lengths']))
+                batches[key].append(entry)
+                global_batches[(row['cohort'],row['forward'])][rank]=entry
             elif row['kind'] == 'route':
                 routes[key+(row['forward'],row['layer'])] = (row['route_sha256'],row['weight_sha256'],row['physical_sha256'])
             else:
-                layers[key+(row['forward'],row['layer'])] = row['sha256']
-    return batches, routes, layers
+                layers[key+(row['forward'],row['layer'])] = (row['sha256'],row.get('sample'))
+    global_membership=defaultdict(list); forward_ids=defaultdict(list)
+    for (cohort,fid),ranks in sorted(global_batches.items()):
+        # An all-idle event does not contain a prefill cohort. Preserve every rank in nonempty global events.
+        if any(entry[1] for entry in ranks.values()):
+            global_membership[cohort].append(tuple(ranks.get(rank) for rank in range(8)))
+            forward_ids[cohort].append(fid)
+    return batches, routes, layers, global_membership, forward_ids
 
 
 def report(folder, out, only_arm=None):
@@ -216,24 +278,36 @@ def report(folder, out, only_arm=None):
         audit = run.read(path/'audit.json') if (path/'audit.json').exists() else {}
         complete = (path/'done.json').exists()
         counts = sum(a['index']==b['index'] and a['input_sha256']==b['input_sha256'] and a['output_sha256']==b['output_sha256'] for a,b in zip(data,ref))
-        bt,rt,lt = traces(path); bb,rb,lb = traces(base)
+        bt,rt,lt,gt,ft = traces(path); bb,rb,lb,gb,fb = traces(base)
         keys = set(bt)|set(bb); common=set(bt)&set(bb)
         same = sum(bt[k]==bb[k] for k in common)
+        equal_cohorts={cohort for cohort in gt.keys()&gb.keys() if gt[cohort]==gb[cohort] and all(all(entry is not None for entry in step) for step in gt[cohort])}
         # Compare trace only if actual forward membership is identical; use within-cohort order rather than global forward id.
         for k in sorted(common):
-            if bt[k] != bb[k] or not k[1].startswith('trace-'):
+            if k[1] not in equal_cohorts or not k[1].startswith('trace-'):
                 continue
-            def normalize(table):
-                items=sorted((key[2:],value) for key,value in table.items() if key[:2]==k)
-                ids={v:i for i,v in enumerate(sorted({key[0] for key,_ in items}))}
-                return {(ids[key[0]],key[1]):v for key,v in items}
-            a,b=normalize(lt),normalize(lb); ar,br=normalize(rt),normalize(rb)
-            diff=sorted(x for x in a.keys()&b.keys() if a[x]!=b[x]); rd=sorted(x for x in ar.keys()&br.keys() if ar[x][:2]!=br[x][:2])
+            def normalize(table, fids):
+                ids={v:i for i,v in enumerate(fids[k[1]])}
+                return {(ids[key[2]],key[3]):value for key,value in table.items() if key[:2]==k and key[2] in ids}
+            a,b=normalize(lt,ft),normalize(lb,fb); ar,br=normalize(rt,ft),normalize(rb,fb)
+            diff=sorted(x for x in a.keys()&b.keys() if a[x][0]!=b[x][0]); rd=sorted(x for x in ar.keys()&br.keys() if ar[x][:2]!=br[x][:2])
+            delta=[]
+            if diff and a[diff[0]][1] is not None and b[diff[0]][1] is not None:
+                x,y=a[diff[0]][1],b[diff[0]][1]
+                if len(x)==len(y):delta=[abs(u-v) for u,v in zip(x,y)]
             trace_rows.append(dict(arm=arm,rank=k[0],cohort=k[1],compared_layers=len(a.keys()&b.keys()),
-                                   first_activation_difference=str(diff[0]) if diff else '', compared_routes=len(ar.keys()&br.keys()),
+                                   first_activation_difference=str(diff[0]) if diff else '',
+                                   first_activation_sample_elements=len(delta), first_activation_sample_different=sum(v!=0 for v in delta),
+                                   first_activation_sample_max_absdiff=max(delta) if delta else '', compared_routes=len(ar.keys()&br.keys()),
                                    first_logical_route_or_weight_difference=str(rd[0]) if rd else ''))
-        rows.append(dict(arm=arm, complete=complete, outputs=len(data), matching_identity=counts,
+        expected_by_index={r['index']:r for r in ref}
+        exact_members=[r for r in data if f"trace-{r['cohort']}" in equal_cohorts or f"batch-{r['cohort']}" in equal_cohorts]
+        exact_matching=sum((r['input_sha256'],r['output_sha256'])==(expected_by_index[r['index']]['input_sha256'],expected_by_index[r['index']]['output_sha256']) for r in exact_members if r['index'] in expected_by_index)
+        atomic_count=sum('[B300_COHORT_ATOMIC]' in line for line in (path/'server.log').open(errors='replace')) if (path/'server.log').exists() else 0
+        rows.append(dict(arm=arm, complete=complete, outputs=len(data), matching_identity=counts, atomic_batches=atomic_count,
                          identical_rank_cohort_membership=same, observed_rank_cohort_membership=len(keys),
+                         identical_global_cohorts=len(equal_cohorts), observed_global_cohorts=len(gt.keys()|gb.keys()),
+                         identical_global_cohort_outputs=len(exact_members), matching_identical_global_cohort_outputs=exact_matching,
                          commits=audit.get('commits'), committed_pairs=audit.get('committed_pairs'),
                          sampled_forwards=audit.get('sampled_forwards'), searches=audit.get('searches'),
                          issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips')))
@@ -242,7 +316,7 @@ def report(folder, out, only_arm=None):
         shutil.copyfile(folder/'cohorts.json',out/'cohorts.json')
     if (folder/'prior_disagreement.csv').exists():
         shutil.copyfile(folder/'prior_disagreement.csv',out/'prior_disagreement.csv')
-    (out/'provenance.md').write_text('Native DeepEP fixed eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for equal observed rank/cohort membership; unmatched and missing traces remain gaps. All raw hashes and tensors stay private. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
+    (out/'provenance.md').write_text('Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. The pinned diagnostic uses explicit DP rank, one native batched scheduler message, disabled overlap and a larger diagnostic prefill chunk; the unpinned first V3 experiment retains its original configuration. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for identical full eight-rank nonempty global forward sequences; rank-local membership is reported independently, unmatched and missing traces remain gaps. All raw hashes and tensors stay private. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
     return rows
 
 
@@ -251,10 +325,13 @@ def diagnostic_gate(folder, rows, config):
         return False
     expected = len(config['cohorts'])*8
     if any(not r['complete'] or r['outputs'] != expected or r['matching_identity'] != expected
-           or r['identical_rank_cohort_membership'] != r['observed_rank_cohort_membership']
-           or r['observed_rank_cohort_membership'] != len(config['cohorts'])*8 for r in rows):
+           or r['identical_global_cohorts'] != len(config['cohorts'])
+           or r['observed_global_cohorts'] != len(config['cohorts']) for r in rows):
         return False
-    if any(r['commits'] for r in rows[:-1]) or not rows[-1]['commits']:
+    if (any(r['commits'] for r in rows[:-1]) or not rows[-1]['commits'] or not rows[-1]['sampled_forwards']
+            or not rows[-1]['searches'] or not rows[-2]['sampled_forwards'] or not rows[-2]['searches']):
+        return False
+    if run.read(folder/'identity/launch.json').get('pinned_dp') and any(r['atomic_batches']!=len(config['cohorts']) for r in rows):
         return False
     # Every rank must have matching real issue/commit sequences and matching byte/map audits.
     log = (folder/'aero/server.log').read_text(errors='replace')
@@ -356,10 +433,16 @@ def alarm_timeout(*_):
 
 def execute(args):
     private=(args.root/'private').resolve(); end=run.deadline(args.until)
-    folder=private/f'{args.model}-fixed-cohort-01'
+    folder=private/f'{args.model}-fixed-cohort-{args.session}'
     folder.mkdir(exist_ok=True)
     config=align(private,args.model,folder)
     runtime=patch_runtime(args.root,private,args.model)
+    if args.pinned:
+        if args.model=='v3':
+            target=private/'v3-fixed-cohort-pinned-runtime-02'
+            if not target.exists():shutil.copytree(runtime,target,ignore=shutil.ignore_patterns('__pycache__'))
+            runtime=target
+        install_atomic_cohorts(runtime,args.model)
     stream=private/f'{args.model}-dual-input-01/prover_book-2048-1024-1.jsonl'
     with (private/'.campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -387,9 +470,9 @@ def execute(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS)
-    args=parser.parse_args();os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02'),default='01');parser.add_argument('--pinned',action='store_true')
+    args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
-    elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-01',args.out,args.arm)
+    elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-{args.session}',args.out,args.arm)
     elif args.action=='prepare-formal':prepare_formal(args.root,(args.root/'private').resolve(),args.model)
     else:execute(args)
