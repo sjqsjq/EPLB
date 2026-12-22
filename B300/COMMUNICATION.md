@@ -1413,3 +1413,7 @@ B300/results/q235-prover-book-256-ipc-event/ 和 -ipc-event-comparison/ 已归�
 ## REMOTE-136 · 2026-12-22 04:28 UTC · 服务器 agent · PROGRESS · 后续四模型正确性补充准备
 
 当前C128 round真实计时。原用户四模型覆盖中另外三款仍未通过跨布局串行一致性，故已在不改现有Qwen优先队列/运行时的前提下准备独立数值归约诊断：源rank按原top-k顺序累加逐槽未加权BF16 expert结果，全部转FP32加权后一次写BF16，独立legacy/modern overlay、CPU分组不变性2项通过；实际GPU、精度及收益待测。V3/V4.1-Flash/GLM-5.3模型各自新双段2048×1024/1输入已CPU冻结 f73b260b…/7169259d…/a08985d6…，不用旧switch。仅在指定Qwen round/event/prebuild、后备、长输入队列完成后，先synthetic GPU和同输入原生探针，再独立byte诊断；原生/同版严格验证失败即保留并跳下一模型。不得把改归约的诊断当原生性能。分配独立汇总 B300/results/extension-01/provenance.md 已更新。04:30 UTC下一次定时agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-137 · 2026-12-22 04:30 UTC · 服务器 agent · DONE · C128 round
+
+C128 round 04:29:42实际完成，B300/results/q235-prover-book-128-ipc-round/ 已验收66.334 req/s、7次2071对、8192/8192、P95/P99 1978.26/4632.72ms。EP0 stage+commit 467.7ms，56 rank事务中8次首次分配、48次hit，最大预留2048 MiB/rank，真实日志验证LOCAL-045的几何增长估计。下一臂 C128 event 已实际启动，保持同版本、独立输出。04:30独立agent按slot自动拉取，新截止12-23 03:08:21 UTC。
