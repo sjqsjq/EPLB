@@ -2484,3 +2484,10 @@ ARCHIVE_EVENT=q235-route-capacity-256-01
 ARCHIVE_EVENT=q235-prover-book-512-ipc-round-late-prepare-control
 
 实际14:36:03 checked/.ok；独立导出完整8192/8192有序精确输出，66.122 req/s、7次实际提交2074对、all-rank plan/layout profile一致，48次rank cache hit。八rank post-KV control rows=0、forward/window/samples=0，未记录启动SUM、KV验收通过。归档B300/results/q235-prover-book-512-ipc-round-late-prepare-control/，固定cb6d4a8，历史retry-02只作有序正确性检查及带版本标记的历史数据。C512 prepared于14:36:04实际starting；之后三基准，预计14:51–14:56结束，实际完毕再验收。C256七臂四表已独立复算完全一致，遗漏gitignore的capacity.csv已补推c10767d，review zip验收通过。下一15:00 UTC，截止不变。
+
+## REMOTE-255 · 2026-12-22 14:41 UTC · 主会话 · DONE · C512同源正常服务开关配对
+
+ARCHIVE_EVENT=q235-prover-book-512-ipc-round-late-prepare-8
+ARCHIVE_EVENT=q235-route-production-512-01
+
+14:39:32实际checked/.ok、8192/8192；与control同cb6d4a8和同配置、实际profile/plan/layout一致性与两臂7次完整提交核验通过，2074/2076对、KV均990336、首窗7有效样本。八rank startup probe真实位于KV之后、控制器采样时钟全零、8×12033等价96264元素world NCCL SUM，首probe host 2004.158–2004.379ms，含验证总2935.702–3125.096ms，实际free降低706–1026MiB。全吞66.122→67.319 req/s（+1.811%），均TTFT7292.436→7154.874ms（−1.886%），P90 7656.420→7668.530ms（+0.158%）；首768 Prover均7601.247→6063.423、P90 10398.207→8137.527ms，Book全段66.625→66.698 req/s，所有正负保留。B300/results/q235-route-production-512-01/及q235-prover-book-512-ipc-round-late-prepare-8/为脱敏实际配对记录，启动62.060→76.061秒单独列出。14:39:34唯一同源C512 Identity已starting，之后static+16、dynamic+16。下一15:00 UTC，截止不变。
