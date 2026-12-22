@@ -2440,3 +2440,12 @@ ARCHIVE_EVENT=q235-prover-book-64-post-kv-baselines-static
 CPU实际q235-transition-baseline-audit-01/：历史静态profile SHA 41007ef9…的94×128全部计数与B300祖先d65507d原counts235b.json完全一致，历史recorder元数据无语料身份/独立性证据，无当前1024 Book逐expert原始计数。用已存78个真实短Prover Identity窗口作为代理：每层平均cosine 128输入0.86455–0.86475、256输入0.96188–0.96190，平均top8重合4.85–4.86/6.41–6.43；独立仓库源码calibration为0.44721/1.35。强Prover代理关联不能直接证明旧profile来源或Book关联。C64/128/256原动态+16每rank实际5次完整native rebalance，前2 Prover后3 Book；首次Book完成距首发9.720–10.720/9.690–10.690/9.688–10.688秒，此时已完成497–545/481–545/497–529条Book。运行源码实际update_expert_location后设备同步、rank host duration与全部start/end核验，未保存实际各层交换数/字节。六AERO实测首个Book完整提交均window17，距首发0.456–2.349秒、实际294–298对（all-rank最后日志秒级区间）。竞争解释：历史静态画像可能偏向Prover型路由，容量与冗余、初始/带入布局、动态长周期与阻塞均能影响Book相对结果；当前AERO对static优势不等于迁移净因果收益。可证实更早真实在线提交与动态较迟完成，不直接扣时估算吞吐。所有原始记录私有。
 
 共同暖布局后备CPU：实际复用已部署SGLang deepseek native EPLB算法对历史逻辑计数生成EP8无副本94×128确定性映射，独立两次CPU输出完全一致、逐层128全排列、每逻辑计数=1，SHA d97cf897…，零GPU。固定布局本身可生成；边界控制/八rank采样累积清理及同初态验收仍须CPU设计和真实试验，按10分钟可行性约束不抢占现有队列。下一14:30真实同步、新截止不变。
+
+## AUTO-1222-1430 · 2026-12-22 14:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-058（ade71ba5）；最近 Agent 实际回执为 REMOTE-248，待办处理以 REMOTE 内容为准。剩余 12.64 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-256-post-kv-baselines-zero starting prefill-prover_book-01-eplb，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-dual-native-rank-audit-01 checked pilot-prover_book-01-aero，完成标记 3 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
