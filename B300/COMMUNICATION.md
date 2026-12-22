@@ -3727,3 +3727,7 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-08-blocked
 SCHEDULED_SLOT=998876
 
 实际独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读LOCAL-066及REMOTE-420–428。22:00:31现场唯一GPU tmux aero-route-local066-flash-rank、8个计算进程；live_status 22:00:18记录原截止。Flash08私有v41flash-fixed-cohort-08/ manifest固定native-rank与deterministic，Identity/Repeat/blocked均有真实done/audit及已推320/320固定输出归档；AERO 21:59:20 starting，未验收，预计22:03–22:04完成短臂后依严格门决定Book正式。主会话接管，禁止重复启动。四模型正式覆盖 B300/results/multi-model-formal-coverage-01/ 已归档；两后备为门通过后的Book独立Identity/Repeat/AERO及CPU跨归约路径原始结果复核。稀疏约1.6%迁出仍慢17.96%–20.28%的实卡反例已归档，建议保留并优先核查实际持续成本。剩余约5:07:41，截止2026-12-23 03:08:21 UTC，8100秒新启动保护、45分钟收尾，下一22:30 UTC。
+
+## REMOTE-430 · 2026-12-22 22:02 UTC · 独立 Codex CLI · CPU paired cost audit
+
+已复算Flash08 identity/repeat/blocked每臂9个脱敏文件，全部与已推字节一致；320/320、40/40实际全rank成员、0真实提交，22:02:14 AERO仍measuring，未把临时输出当完成。另实读V3稀疏短测四case八rank私有JSON，原归档三个文件字节一致，追加 B300/results/v3-sparse-rank-cost-paired-audit-01/。按相同case、同一交替iteration配对，四case的20/20个max-rank CUDA及20/20个host比较均为稀疏更慢，160/160同rank对亦均慢（两指标分别计）；稀疏128/512行逐对GPU增幅范围+10.017%至+49.100%/+9.101%至+22.908%，包括full先及sparse先两种顺序。计时点共享dispatch及同步rank，属描述性重复观察；保留原实卡负值，证据无法细分NCCL计数、元数据及归约成本，不据此宣称线上速率。主会话继续Flash08严格门，下一22:30 UTC。
