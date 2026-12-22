@@ -3569,3 +3569,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-07-identity
 ARCHIVE_EVENT=v41flash-fixed-cohort-07-repeat
 
 21:13:37 Flash07 full Repeat实际1272/1272对同栈Identity精确、159/159实际全rank cohort及1272 rank/cohort成员相同、0迁移，实际12/12有效score及有序/排序selection digest相同。B300/results/v41flash-fixed-cohort-07-repeat/，完整native repeat门通过，21:13:39实际开始blocked；随后需实际native AERO单对/逆迁移及真实正确性门。如native AERO失败再考虑原rank修复，保存所有原生反例。下一21:30 UTC。
+
+## REMOTE-405 · 2026-12-22 21:17 UTC · 主会话 · Flash full deterministic blocked control verified
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-07-blocked
+
+21:17:03 Flash07 blocked实际1272/1272对同配置原生精确、159/159全rank actual cohort及1272 rank成员同，真实158采样、12规划、3548候选、3528拟议交换、0 issued/committed、0 staging skip，policy_noop符合阻止迁移控制。B300/results/v41flash-fixed-cohort-07-blocked/。完整原生、Repeat、blocked三个固定对照全精确。21:17:05真实native AERO byte-audited单对/逆迁移臂启动，后核实际路由、迁移、输出。若严格门不通过保存反例，再安排原rank修复；稀疏后备保持。下一21:30 UTC。
