@@ -35,10 +35,11 @@ def main(args):
     if (len(layout)!=94 or any(sorted(r)!=list(range(128)) for r in layout) or
         hashlib.sha256(np.asarray(layout,dtype=np.int64).tobytes()).hexdigest()!=LAYOUT_SHA):
         raise ValueError('Unexpected fixed historical no-replica layout')
-    folder=private/f'q235-book-boundary-128-{args.mode}-01'
+    suffix='02' if args.early else '01'
+    folder=private/f'q235-book-boundary-128-{args.mode}-{suffix}'
     folder.mkdir(exist_ok=True)
     extension.copy_stream(old,folder)
-    parent=private/'q235-book-boundary-128-freeze-01'
+    parent=private/f'q235-book-boundary-128-freeze-{suffix}'
     expected_weights=parent/'boundary-weights.json'
     marker=folder/'boundary.marker'; routes=folder/'routes.jsonl'
     if args.mode=='adapt' and not (parent/'checked.json').exists():
@@ -46,6 +47,8 @@ def main(args):
     flags=variant.variant_flags('round-late-prepare-8')
     flags.update(AERO_DIAG_BOOK_MODE=args.mode,AERO_DIAG_BOUNDARY_FILE=str(marker),
                  AERO_DIAG_LAYOUT_SHA256=LAYOUT_SHA,AERO_DIAG_WEIGHT_FILE=str(expected_weights),AERO_DIAG_ROUTES_FILE=str(routes))
+    if args.early:
+        flags['AERO_DIAG_EARLY_GATE']='1'
     os.environ.update(flags)
     job=replace(original.trial('aero'),suite='confirm')
     path=folder/'runs'/job.key
@@ -70,6 +73,13 @@ def main(args):
         finally:
             run.command=command
         item=export.read_run(path/'done.json'); row=item[0]; events=pb.timings(path,row)
+        early_ack=None
+        if args.early:
+            early_ack=run.read(Path(str(marker)+'.ack.json'))
+            statuses=early_ack['ranks']
+            pb.check([x['rank'] for x in statuses]==list(range(8)) and all(x['ready'] and x['all_idle'] for x in statuses) and
+                     early_ack['polls']>0 and max(e[1] for e in events[:4096])<=early_ack['gate_start_s']<=early_ack['gate_ack_s']<=min(e[0] for e in events[4096:]),
+                     'No verified drained pre-submission control gate')
         ref=export.read_run(old/'runs/prefill-prover_book-01-identity/done.json')
         ref_events=pb.timings(old/'runs/prefill-prover_book-01-identity',ref[0])
         pb.check(all(row[k]==ref[0][k] for k in export.GROUP if k not in ('code_sha','suite')) and
@@ -118,8 +128,16 @@ def main(args):
             gates[r]['kv_pool_tokens']=kv[r]
         pb.save(args.out/'boundary.csv',list(gates[0]),[gates[r] for r in range(8)])
         pb.save(args.out/'post_kv_startup.csv',list(startup[0]),startup)
+        if early_ack is not None:
+            client_gate=dict(mode=args.mode,prover_last_completion_s=max(e[1] for e in events[:4096]),
+                gate_start_s=early_ack['gate_start_s'],gate_ack_s=early_ack['gate_ack_s'],polls=early_ack['polls'],
+                book_first_send_s=min(e[0] for e in events[4096:]),book_last_completion_s=max(e[1] for e in events[4096:]),rank_count=8)
+            pb.save(args.out/'client_gate.csv',list(client_gate),[client_gate])
         (args.out/'provenance.md').write_text('Isolated C128 two-domain mechanism diagnostic. Both processes start with the same historical-profile no-replica permutation, independently load identical checkpoint and run the same actual post-KV startup SUM. No migration before the drained Prover boundary. Every EP rank verifies reset scheduler and sampling state, no pending migration or IPC cache, and hashes all live routed FP8 weight and inverse-scale bytes. Adaptive arm is admitted only if the eight actual digests match the freeze reference. Both Book schedulers evaluate and plan; freeze suppresses issuance. Actual boundary readback time is included in the direct observed full and Book intervals and reported separately. This is a mechanism diagnostic with a common deliberate boundary gate. All ordered outputs match accepted Identity. Private route records remain on the node.\n')
-        run.write(folder/'checked.json',dict(manifest=manifest['config'],startup_kv=[kv[r] for r in range(8)],gates=gates,spans=spans))
+        if args.early:
+            with (args.out/'provenance.md').open('a') as f:
+                f.write('\nEarly-gate protocol: after all Prover HTTP responses complete, the client calls the existing non-generation server_info control RPC, waits for eight all-idle and gate-ready rank responses, then submits the first Book request. Full client timing includes the actual RPC; Book duration uses measured first Book submission through last completion. The client_gate.csv verifies temporal order. No virtual generation request is used.\n')
+        run.write(folder/'checked.json',dict(manifest=manifest['config'],startup_kv=[kv[r] for r in range(8)],gates=gates,spans=spans,early_ack=early_ack))
         run.event(folder,'checked',trial=job.key,mode=args.mode,matched=8192,commits=row['commits'],pairs=row['committed_pairs'])
 
 
@@ -128,5 +146,5 @@ if __name__=='__main__':
     p.add_argument('--code',type=Path,required=True); p.add_argument('--root',type=Path,required=True)
     p.add_argument('--preflight',type=Path,required=True); p.add_argument('--until',required=True); p.add_argument('--confirmed',action='store_true',required=True)
     p.add_argument('--layout',type=Path,required=True);p.add_argument('--mode',choices=('freeze','adapt'),required=True)
-    p.add_argument('--out',type=Path,required=True);p.add_argument('--port',type=int,default=31080)
+    p.add_argument('--out',type=Path,required=True);p.add_argument('--port',type=int,default=31080);p.add_argument('--early',action='store_true')
     os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143));main(p.parse_args())

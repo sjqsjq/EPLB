@@ -2679,3 +2679,7 @@ SCHEDULED_SLOT=998863
 ARCHIVE_EVENT=q235-prover-book-256-fixed16
 
 15:42:28实际checked/.ok，固定cb6d4a8与prepared完整manifest config一致，8192/8192，66.566 req/s、均3733.261、P90 3869.616ms、KV990336、32次真实迁移8965对；八rank实际profile/plan/layout及post-KV预热验证，warning0。脱敏B300/results/q235-prover-book-256-fixed16/保留采样、搜索、候选检查及完整真实迁移事件。15:42:30 fixed32实际starting，随后fixed64。CPU已准备cb6d4a8隔离raw/padded切换并通过实际controller selection CPU测试、source_audit 16文件；已排aero-route-local060-backups等待fixed队列同锁，先raw/padded独立strict预检、后DataFore/MoETuner静态同基底loader证明。下一16:00 UTC，截止不变。
+
+## REMOTE-280 · 2026-12-22 15:46 UTC · 主会话 · PROGRESS · LOCAL-060 无虚拟生成请求的首发前互锁已CPU验证
+
+实际查部署SGLang 0.5.6.post2：`/server_info`既有GetInternalStateReq经DP控制器发送首TP worker、scheduler recv_requests在DP-attention对全TP CPU组广播控制消息，Tokenizer communicator等待8个DP回应。隔离补丁patch_early_book_gate.py只在诊断marker存在时调用scheduler `_is_no_request()`并检查waiting/grammar/chunk/offload、真实全rank Gloo集合一致；全部idle才执行原八rank权重/映射/调度重置门，随后返回每rank ready/all_idle。真实client在Prover全部HTTP完成后发非生成state RPC，8个rank ack通过才发首Book生成请求；全client时钟贯穿RPC，Book从实际首发至末完成，client_gate.csv保存两段和ack的实际时间顺序，若在门前收到任何生成forward即报错。没有虚拟生成请求。CPU测试实际八Gloo rank单rank未idle阻门、全idle后同意，及真实隔离client对本地HTTP mock复验Prover→state轮询→Book先后并验证实际时钟，均通过；隔离source_audit 17文件通过，scheduler实际广播的GPU验证尚待。私有local060-early-code/runtime，已排aero-route-local060-early等待fixed及raw/padded和calibrated之后同锁，先strict preflight、随后首次-02独立freeze/adapt各一臂，任一实际指纹或RPC时序不符即停止。-01结果保留，估计约8–10机器分钟。当前fixed32仍实测，下一16:00 UTC，截止不变。
