@@ -12,11 +12,11 @@ import run
 
 
 def actual_requests(folder):
-    if not (folder/'done.json').exists():return None
+    if not (folder/'summary.json').is_file() or not (folder/'requests.jsonl').is_file():return None
     summary=run.read(folder/'summary.json')
-    if not summary.get('valid') or summary.get('completed')!=4096:return None
+    if summary.get('completed')!=4096 or summary.get('errors')!=0:return None
     rows=list(map(json.loads,(folder/'requests.jsonl').open()))
-    if len(rows)!=4096 or any(r.get('index')!=i or 'error' in r for i,r in enumerate(rows)):
+    if len(rows)!=4096 or any(r.get('index')!=i or 'error' in r or 'output_sha256' not in r for i,r in enumerate(rows)):
         raise ValueError('Incomplete ordered client output')
     start=summary['start_unix_ns']/1e9;end=summary['end_unix_ns']/1e9
     if abs(end-start-summary['duration_s'])>.05:
@@ -66,7 +66,7 @@ def report(folder,out):
                     last=min(len(completion),bisect.bisect_right(completion,next_lower))
                     lead=[1000*(other_times[k-1]-completion[k-1]) for k in range(first,last+1)]
                 else:first=last=None;lead=[]
-                rows.append(dict(domain=domain,baseline=arm,exact_ordered_outputs=exact,commit=number,pairs=pairs,
+                rows.append(dict(domain=domain,baseline=arm,exact_ordered_outputs=exact,aero_client_gate_valid=bool(summary.get('valid')),baseline_client_gate_valid=bool(other_summary.get('valid')),commit=number,pairs=pairs,
                                  cumulative_pairs=cumulative,commit_lower_s=lower,commit_upper_s=upper,
                                  first_definitely_after_k=first,last_before_next_commit_k=last,observed_positions=len(lead),
                                  first_aero_lead_ms=lead[0] if lead else '',last_aero_lead_ms=lead[-1] if lead else '',

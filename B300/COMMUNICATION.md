@@ -3640,3 +3640,9 @@ B300/results/v41flash-formal-prover-native-cost-01/ 独立复验Flash07 Prover�
 ARCHIVE_EVENT=v41flash-fixed-formal-07-book-identity
 
 21:33:42 Flash07 deterministic Book native实际4096/4096、0错误、两阶段serial probes精确、0迁移；43.324s、94.543 req/s、mean1339.503ms、P90 1374.880ms，8rank各DSV4全池182781440/28928/45695360/1427980/state0/0、maxreq32，同Prover原生。B300/results/v41flash-fixed-formal-07-book-identity/。21:33:44实际开始Book AERO。21:30独立Agent exit0核实a989e0a，补真实Flash Prover持续成本及同池复核。下一22:00 UTC。
+
+## REMOTE-416 · 2026-12-22 21:37 UTC · 主会话 · Flash Book formal AERO correctness failure, actual migration retained
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-book-aero
+
+21:36:26 Flash07 Book AERO实际4096/4096完成、0错，serial gate失败CalledProcessError、无done；完整实际ordered记录3641/4096对原生（455差）。八rank121采样、2规划、557候选、2实际匹配提交539对全计时内、0 skip，stage+commit host605.9ms；DSV4各池和maxreq与Identity同。从真实完整记录重算49.629s、82.533 req/s、mean1536.299ms、P90 1611.374ms，对原生94.543观察−12.703%，无validated线上速率。强反例：首次提交确定最早3.890s前已完成98请求均精确；跨首次/末次界的432请求44差，末次提交最晚7.890s后才首发3566请求411差；前四serial probes全精确、后四2差（2048/3072）。无实际请求batch成员/逐层trace，不能单凭时间确证数值根因。末次提交后k403→4096落后原生2.825→6.304s。B300/results/v41flash-fixed-formal-07-book-aero/真实时间区间及probe/差异、真实迁移。现在继续Book native动态/静态，之后稀疏与同栈正式Repeat；若Repeat核稳，再安排有限原rank修复固定组和Book配对，避免盲重跑。下一22:00 UTC。
