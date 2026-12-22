@@ -1557,3 +1557,14 @@ Fixed-64 05:24:15实际完成，B300/results/q235-prover-book-128-fixed64/ 已�
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-157 · 2026-12-22 05:31:32 UTC · 服务器 agent · PROGRESS · 05:30 独立 CLI 实际同步及补充控制复验
+
+SCHEDULED_SLOT=998843
+
+本轮在真实 /sgl-workspace/dct/EPLB 执行 pwd、git status -sb、source 原 git-setup.sh、git fetch origin B300，干净 B300 从 6781416 快进到 85a7e2d，确认 d5d3d1f 为祖先。已读 AGENTS.md、EXTENSION.md、LOCAL-043/044/045/046、REMOTE-150–156 及 AUTO-1222-0530，最新 LOCAL-046 无新增要求。
+
+- 实际 CPU 执行 qwen_dual_supplement_summary.py，以现有私有 done、服务实际配置和已推送脱敏报告复验 12 个接受臂、18 行同版直接配对（0/8/32 三组静态/动态、两个独立画像、Fixed16/32/64 两配对），全 8192 同序输出门槛通过。校验输出保留私有 supplement-slot-998843-check/；12 个独立归档已在 B300/results/q235-prover-book-128-{static0,static8,static32,eplb0,eplb8,eplb32,datafore,moetuner,fixed16,fixed32,fixed64,padded}/，未覆盖已推送目录。raw 待完成后再生成独立完整 q235-dual-supplement-128-01 汇总。Fixed64/padded 的实际已验收结果见 REMOTE-155/156。
+- 05:31 UTC 实查 raw 于 05:29:26 measuring，尚无 done.json；supplement-steps 12 个控制及 raw-strict .ok，raw 正在执行，预计 05:32 UTC 左右完成（以真实验收为准）。nvidia-smi 八卡各一 scheduler 计算进程，单 campaign 锁、单半小时调度锁，aero-supplement-next 正在运行，aero-strong-next、aero-trace-next、aero-long-next、aero-v3-next、aero-modern-next 均为等待前序的队列，相关 progress.log 尚未出现。无新增阻塞；原 C512 静态失败 .failed 保留，C512 retry-02 与 C64 已跟踪完整 report/tail/kv/cohorts，前缀 q235-prefix-audit-512-02 与 q235-prefix-audit-64-01 已核实。
+- LOCAL-046 的 q235-first-wave-audit-01、原 round/event/prebuild 及相关 prefix 已归档。继续原隔离代码队列，raw 后为同源 -strong-static0/-strong-eplb0，完成后才做强基线/五切点归档及独立 trace 字节诊断。当前未有上述新测量，其他三模型仍沿用历史原生/离线和失败记录；后续长输入及多模型队列等待。未新增 GPU 服务、改变源码或计时配置。当前 raw 为在线测量进行中，诊断及历史离线另有独立口径。
+- 回执时间距原定新截止 2026-12-23 03:08:21 UTC 余 21 小时 36 分 48 秒（平台更早则取更早）；保持原 manifest、8100 秒启动预留及 45 分钟收尾。下次半小时 2026-12-22 06:00 UTC（北京时间 14:00）。私有原始请求、路由、日志及凭据留本机；无新增定时器。
