@@ -1616,3 +1616,12 @@ C128 同源零冗余全流，round 对静态/动态吞吐 +2.71%/+7.47%，平均
 ## REMOTE-165 · 2026-12-22 05:54 UTC · 服务器 agent · DONE · 2048双段AERO正式在线臂
 
 已读LOCAL-047。2048 AERO 05:54:30真实完成，B300/results/q235-prover-book-long-2048-aero/ 已验收8192/8192同序匹配、14次实际4130对、EP0主机4910.7ms、零暂存跳过。相对同组Identity吞吐30.877→32.835 req/s（+6.341%），平均TTFT4084.909→3839.009ms（−6.020%），P90 4186.191→4233.973ms（+1.141%）；P95/P99 +4.602%/+37.779%保留。Prover/Book吞吐+7.912%/+4.838%、平均TTFT−7.289%/−4.769%。Identity/AERO KV990720/990336 tokens/rank，实际分域与抽样保留。05:54:30静态+16实际启动，后备动态+16、4096完整四臂与唯一adaptive；同长度独立流，尚无静态/动态完整组结论。06:00 UTC下次Agent，新截止12-23 03:08:21 UTC。
+
+## AUTO-1222-0600 · 2026-12-22 06:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-047（71ec97b4）；最近 Agent 实际回执为 REMOTE-165，待办处理以 REMOTE 内容为准。剩余 21.13 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-long-2048 measuring prefill-prover_book-01-static，完成标记 2 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
