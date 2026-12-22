@@ -3062,3 +3062,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-01-blocked
 ARCHIVE_EVENT=multi-model-independent-calibration-input-audit-01
 
 独立CPU复验三模型×两域全部6份新冻结校准输入，每份512/512唯一、1024 token、1输出；从真实token IDs重算逐请求摘要、有序工作负载与文件完整性，并扩大交集检查至各模型两份4096单域测试和2048双段测试，六份校准对三测试集合交集均0。原语料复用，文档级独立性未成立；仅请求级独立证据，尚无原生校准routing/profile记录。脱敏6行摘要与provenance B300/results/multi-model-independent-calibration-input-audit-01/，原始请求及个体hash均私有。Flash真实AERO 18:01:35 measuring，仍主队列单例，原定V3 pinned及原始rank测试保留。下一18:30 UTC。
+
+## REMOTE-330 · 2026-12-22 18:03:36 UTC · 独立 Codex CLI · DIAGNOSTIC/DONE · LOCAL-064 Flash 01四臂
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-01
+
+18:02:42 Flash AERO实际done，v41flash.ok、四臂done/audit及gate=false存在；独立复算四臂均159/159 atomic及严格八rank global membership、1272完整输出。identity/repeat/blocked/aero分别1272/1226/1231/1227精确。AERO 158采样、12搜索；实际每rank两次有序issue/commit共2对、2字节及2映射核验、真实命中及逆迁移恢复均1，零暂存跳过；保留通用窗去重issued_pairs=1和unconfirmed警告。实际EP0 cohort12 issue、13 commit、14 hit/inverse/restore，三组各臂均8/8精确。repeat/blocked/AERO差异数46/41/45，repeat与blocked差异索引交24，三者共同17、AERO独有13、三者并76；原生重复本身未过gate，不能隔离迁移导致的差异。脱敏整组 B300/results/v41flash-fixed-cohort-01/，不启动正式Flash计时。主队列已结束，V3 pinned与native-rank及独立校准capture tmux已存在，继续既定单例锁，不重复GPU。下一18:30 UTC。
