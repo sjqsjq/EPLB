@@ -3453,3 +3453,12 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-prover-identity
 ARCHIVE_EVENT=glm53-fixed-formal-04-prover-repeat
 
 20:29:03实际同栈原布局Prover Repeat完成4096/4096、0错、两阶段serial probes精确，而4091/4096对native，5差异，零迁移；70.524s、58.079 req/s、mean2179.722ms、P90 2219.878ms、KV每rank2628096 vs native2627520，保留诊断无validated控制。B300/results/glm53-fixed-formal-04-prover-repeat/保留差异与容量。正式非固定服务重复本身有偏差，不能把固定cohort逐元素验证外推到连续流。20:29:06正式Prover AERO实际启动，随后以全4096+真实迁移严验，按原截止GLM其余控制和Flash retry。下一20:30 UTC。
+
+## AUTO-1222-2030 · 2026-12-22 20:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（b789c741）；最近 Agent 实际回执为 REMOTE-387，待办处理以 REMOTE 内容为准。剩余 6.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-independent-calibration-01 checked book，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 starting prover-aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
