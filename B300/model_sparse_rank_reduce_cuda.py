@@ -4,6 +4,7 @@ This is a separate eight-rank synthetic prototype. It has no serving integration
 """
 import argparse
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -15,7 +16,7 @@ from sglang.srt.layers.moe.canonical_moe_reduce import SlotContributions
 from sglang.srt.layers.moe.native_rank_reduce import combine_native_rank, native_partial
 
 
-def exchange(destination, tensors, world):
+def exchange(destination, tensors, world, fused=False):
     """Exchange variable numbers of records, preserving alignment across tensors."""
     order = torch.argsort(destination, stable=True)
     send = torch.bincount(destination, minlength=world).to(torch.int64)
@@ -26,6 +27,20 @@ def exchange(destination, tensors, world):
     recv = torch.empty_like(send)
     dist.all_to_all_single(recv, send)
     send_counts, recv_counts = send.tolist(), recv.tolist()
+    if fused:
+        # Send values, integer keys, and FP32 weights without numerical casts
+        # in one byte-wise collective. Row counts remain the same.
+        widths=[math.prod(tensor.shape[1:])*tensor.element_size() for tensor in tensors]
+        packed=torch.cat([tensor[order].contiguous().view(torch.uint8).reshape(len(order),width)
+                          for tensor,width in zip(tensors,widths)],dim=1).contiguous()
+        output=packed.new_empty((sum(recv_counts),sum(widths)))
+        dist.all_to_all_single(output,packed,recv_counts,send_counts)
+        result=[];offset=0
+        for tensor,width in zip(tensors,widths):
+            part=output[:,offset:offset+width].contiguous().view(tensor.dtype)
+            result.append(part.reshape(sum(recv_counts),*tensor.shape[1:]))
+            offset+=width
+        return result
     result = []
     for tensor in tensors:
         output = tensor.new_empty((sum(recv_counts), *tensor.shape[1:]))
@@ -35,7 +50,7 @@ def exchange(destination, tensors, world):
 
 
 def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_rows, topk,
-                  verify_sources=None, validate=True):
+                  verify_sources=None, validate=True, fused=False):
     prefix, _, _, source_indices, _, _ = handle
     received_rows = contributions.local_ids.shape[0]
     boundaries = prefix[:, rank].contiguous()
@@ -58,14 +73,21 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
     weights = contributions.local_weights[row, slot]
     moved = original != rank
     incoming_keys, incoming_values, incoming_weights = exchange(
-        original[moved], (keys[moved], values[moved], weights[moved]), world)
+        original[moved], (keys[moved], values[moved], weights[moved]), world,fused)
     all_keys = torch.cat((keys[~moved], incoming_keys))
     all_values = torch.cat((values[~moved], incoming_values))
     all_weights = torch.cat((weights[~moved], incoming_weights))
 
     # Form exactly the original destination's slot-ordered FP32 FMA/BF16
     # partial. Moving just the weighted sums would change rounding.
-    groups, inverse = torch.unique(all_keys[:, :2], dim=0, sorted=True, return_inverse=True)
+    if fused:
+        # Local source indices are nonnegative int32 values from the actual
+        # DeepEP handle. One scalar key gives the same original group identity.
+        encoded=(all_keys[:,0]<<32)|all_keys[:,1]
+        unique,inverse=torch.unique(encoded,sorted=True,return_inverse=True)
+        groups=torch.stack((unique>>32,unique&0xffffffff),dim=1)
+    else:
+        groups, inverse = torch.unique(all_keys[:, :2], dim=0, sorted=True, return_inverse=True)
     ids = torch.full((len(groups), topk), -1, dtype=torch.int64, device='cuda')
     index = torch.zeros((len(groups), topk), dtype=torch.int32, device='cuda')
     group_weights = torch.zeros((len(groups), topk), dtype=weights.dtype, device='cuda')
@@ -80,18 +102,29 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
     # The second exchange returns only one BF16 partial per original group;
     # the source adds those partials in the original DeepEP rank order.
     original_rank = torch.full_like(groups[:, 1], rank)
-    final_keys, final_partials = exchange(groups[:, 0], (torch.stack((groups[:, 1], original_rank), dim=1), partial), world)
+    final_keys, final_partials = exchange(groups[:, 0], (torch.stack((groups[:, 1], original_rank), dim=1), partial), world,fused)
     result = torch.zeros((source_rows, contributions.experts.shape[1]), device='cuda', dtype=torch.float32)
-    for original_rank in range(world):
-        selected = final_keys[:, 1] == original_rank
-        indices = final_keys[selected, 0]
-        if validate and indices.unique().numel() != indices.numel():
+    if fused:
+        # Scatter each original group's unique partial once and retain the
+        # native increasing-rank FP32 addition order explicitly.
+        offsets=final_keys[:,1]*source_rows+final_keys[:,0]
+        if validate and offsets.unique().numel()!=offsets.numel():
             raise ValueError('Duplicate original-rank partial for one source row')
-        result.index_add_(0, indices, final_partials[selected].float())
+        dense=final_partials.new_zeros((world*source_rows,final_partials.shape[1]))
+        dense[offsets]=final_partials
+        for rank_partial in dense.reshape(world,source_rows,-1):
+            result.add_(rank_partial.float())
+    else:
+        for original_rank in range(world):
+            selected = final_keys[:, 1] == original_rank
+            indices = final_keys[selected, 0]
+            if validate and indices.unique().numel() != indices.numel():
+                raise ValueError('Duplicate original-rank partial for one source row')
+            result.index_add_(0, indices, final_partials[selected].float())
     return result.to(torch.bfloat16), int(moved.sum()) if validate else None, len(keys), len(groups)
 
 
-def case(buffer, rank, world, n, hidden, permutation, scenario, timed=False):
+def case(buffer, rank, world, n, hidden, permutation, scenario, timed=False, fused=False):
     slots, topk = 32, 8
     rows = torch.arange(n, device='cuda')
     columns = torch.arange(hidden, device='cuda')
@@ -125,9 +158,9 @@ def case(buffer, rank, world, n, hidden, permutation, scenario, timed=False):
     full, _ = combine_native_rank(buffer,handle,experts,weights,logical.contiguous(),rank,world,slots,cc,True,dist.group.WORLD,False,direct=False)
     full = full.clone()
     dist.barrier()
-    sparse, moved, routed, groups = sparse_reduce(handle,experts,permutation.argsort(),rank,world,slots,n,topk,received)
+    sparse, moved, routed, groups = sparse_reduce(handle,experts,permutation.argsort(),rank,world,slots,n,topk,received,fused=fused)
     torch.cuda.synchronize()
-    report=dict(rank=rank,scenario=scenario,rows=n,hidden=hidden,moved_slots=moved,routed_slots=routed,
+    report=dict(rank=rank,scenario=scenario,rows=n,hidden=hidden,fused_metadata=fused,moved_slots=moved,routed_slots=routed,
                 original_groups=groups,output_elements=n*hidden,full_native_mismatches=int((full!=native).sum()),
                 sparse_native_mismatches=int((sparse!=native).sum()),sparse_full_mismatches=int((sparse!=full).sum()))
     if timed:
@@ -137,7 +170,7 @@ def case(buffer, rank, world, n, hidden, permutation, scenario, timed=False):
         def reduce(mode):
             if mode=='full':
                 return combine_native_rank(buffer,handle,experts,weights,logical.contiguous(),rank,world,slots,cc,True,dist.group.WORLD,False,direct=False)[0]
-            return sparse_reduce(handle,experts,permutation.argsort(),rank,world,slots,n,topk,validate=False)[0]
+            return sparse_reduce(handle,experts,permutation.argsort(),rank,world,slots,n,topk,validate=False,fused=fused)[0]
         for _ in range(2):
             reduce('full');reduce('sparse')
         report['measurements']=[]
@@ -156,6 +189,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--out',required=True,type=Path)
     parser.add_argument('--timed',action='store_true')
+    parser.add_argument('--fused',action='store_true')
     args=parser.parse_args()
     rank,world,device=(int(os.environ[key]) for key in ('RANK','WORLD_SIZE','LOCAL_RANK'))
     if world!=8:raise ValueError('Expected eight ranks')
@@ -171,7 +205,7 @@ def main():
         cases=[(name,mapping,n) for n in (128,512) for name,mapping in tests[1:]] if args.timed else [(name,mapping,64) for name,mapping in tests]
         exact=True
         for name,mapping,n in cases:
-            local=case(buffer,rank,world,n,7168,mapping,name,args.timed)
+            local=case(buffer,rank,world,n,7168,mapping,name,args.timed,args.fused)
             all_ranks=[None]*world
             dist.all_gather_object(all_ranks,local)
             exact=exact and all(not r['full_native_mismatches'] and not r['sparse_native_mismatches'] and not r['sparse_full_mismatches'] for r in all_ranks)

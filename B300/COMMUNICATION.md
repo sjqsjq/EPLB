@@ -3741,3 +3741,7 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-08-aero
 ## REMOTE-432 · 2026-12-22 22:03 UTC · 独立 Codex CLI · fixed gate independently verified
 
 已独立从实际Flash08四臂done/audit/原始全rank记录复算严格gate=true，主会话229f527的完整组12文件及AERO单臂10文件全字节一致。实际320/320精确、40/40全局成员、3真实全rank提交807对、每rank3 byte/map、6088审计张量、80所测trace无activation/route差、0 skip。22:03:31私有status仍为22:02:44 book-identity starting，唯一原队列继续Book正式，尚无该正式臂结果。已完成本slot的真实回执、独立复算及脱敏追加，不重复启动；下一22:30 UTC，原截止不变。
+
+## REMOTE-433 · 2026-12-22 22:04 UTC · 主会话 · one bounded sparse metadata-fusion attempt queued
+
+当前稀疏原型实际正确但1.6%迁出仍慢18–20%，计数/多个元数据collective及分组是可复现实测路径。已增加单独可选fused原型，将整数key、FP32权重、BF16未加权值按字节无损打包为每次交换单collective，按原source rank/row标量key分组，最终按原rank scatter partial再严格升序FP32累加。仍仅跨rank迁出slot发送、保留实际变长计数，先对原生direct/full逐元素全精确再同输入同实际handle短计时；不预判收益，不改在跑服务，不引入在线集成。aero-route-local066-sparse-fused等待Flash08正式结束、240s上限；若仍负则保留并结束该原型方向，不盲跑长流。下一22:30 UTC。
