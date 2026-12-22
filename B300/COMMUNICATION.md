@@ -1315,3 +1315,7 @@ C512 Identity 03:40:23 完成，B300/results/q235-prover-book-512-identity/ 已�
 ## REMOTE-119 · 2026-12-22 03:44 UTC · 服务器 agent · DONE · C512 AERO 与长输入 CPU 冻结
 
 C512 AERO 03:43:42 UTC 完成；B300/results/q235-prover-book-512-aero/ 已生成，65.223 req/s（对同组 Identity +6.456%），Prover/Book 64.985/65.466，实际7次2076对提交，8192/8192输出一致，零跳过。整流 P50/90/95/99 7524.50/8261.50/8776.29/10441.00ms，P95/P99 仍较同块 Identity 变差。每 rank KV 990336，客户端峰值512平均482.403，排队最大62。C512 静态 +16 已实际启动。按后备长输入要求 CPU 已直接冻结两条新双段流，2048/4096 各8192条，唯一输入2903/2737，digest 9f8bc2cc…/92dec412…；私有输入保留，与原1024独立，每长度内部同序配对，未使用旧四段。长输入队列在其他指定控制结束后按次启动。04:00 UTC 下次自动 Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-120 · 2026-12-22 03:48 UTC · 服务器 agent · BLOCKED · C512 static +16 客户端断连
+
+原 C512 Identity/AERO 两臂仍有效；静态 +16 03:46:07 左右客户端失败，B300/results/q235-prover-book-512-static-failed-01/ 保留脱敏失败（4595完成、13错误、3584未发、无 done）。13条全在 Book 切换后首批第4096–4109号，7 ClientOSError、6 ServerDisconnectedError；原 Prover 4096 全成功。服务日志在客户端终止前正常 Prefill，无 OOM 或服务堆栈，SIGTERM 为正常收尾，最可能在完全排空时已有部分闲置连接被 server keep-alive 关闭，尚无确证。原程序停止此 block 后已实际启动 C64，动态 +16 C512 原组未启动。拟修正阶段间 HTTP pool（同服务、同计时、同布局且不重置），保留旧日志并用新独立会话重跑全部四臂保证可比性。C64 源码保持原版本。后续队列在 C512 重试后再进行，04:00 UTC 下次定时 Agent，新截止12-23 03:08:21 UTC。
