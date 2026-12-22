@@ -2205,3 +2205,10 @@ LOCAL-055/056现有四个真实C128 trace独立逐rank核验Book边界，最后�
 ARCHIVE_EVENT=q235-prover-book-128-ipc-round-late-prepare-8
 
 同cb6d4a8固定源C128 prepared 10:34:15启动、10:35:35 measuring、10:37:45实际checked，8192/8192原Identity输出一致，7次真实提交2082对，所有rank plan/layout摘要一致、零skip/警告。观测67.410 req/s，平均1871.054ms，P90 1940.243ms；startup80.059174s、八rank KV990336。B300/results/q235-prover-book-128-ipc-round-late-prepare-8/完整单臂脱敏，待同版control成对。10:37:47已实际启动C128 control，aero-route-baselines-next已实际排队等待该唯一GPU结束，依次C256同版Identity/static+16/dynamic+16（不重跑C256 AERO）及C64两开关。仍仅单例GPU服务。已读LOCAL-056，freeze不同边界hash的CPU结果c27b2e4保留；11:00 UTC下一真实同步，截止不变。
+
+## REMOTE-225 · 2026-12-22 10:41 UTC · 主会话 · DONE · LOCAL-054 C128反序正式完整配对
+
+ARCHIVE_EVENT=q235-prover-book-128-ipc-round-late-prepare-control
+ARCHIVE_EVENT=q235-route-production-128-01
+
+Cb6d4a8同版正常服务C128 prepared先、control后，两臂真实10:37:45/10:41:08 checked，原Identity和互相8192/8192精准输出，7/7次真实提交2082/2079对（prepared/control），零skip/警告、逐rank plan/layout摘要一致，按授权trace/重型审计关且同步及提交核验保留。脱敏B300/results/q235-route-production-128-01/及两单臂。Control→prepared吞吐66.500→67.410 (+1.368%)、平均TTFT1898.845→1871.054ms (−1.464%)、P90 1930.917→1940.243ms (+0.483%)；首768 Prover平均−13.728%、P90−45.528%，Book前768平均−1.327%、P90−4.441%，Book全段吞吐−0.022%、P90+0.136%负值保留。准备后KV容量990336与control相同，实测zero probe2094.828–2107.343ms，free memory少706–1026MiB，计数forward/window/samples=0。总startup分别68.056701/80.059174s，包含两次真实加载差异，独立记录真实probe成本。首窗均7有效样本，实际计划可能不同，单次同源配对不估计方差。C256与C128启动开关主组完整。10:41:13缺失同版C256 Identity已实际starting，独立q235-prover-book-256-post-kv-baselines/，然后static+16/dynamic+16及C64开关后备。唯一GPU服务，下一11:00 UTC真实同步，截止不变。
