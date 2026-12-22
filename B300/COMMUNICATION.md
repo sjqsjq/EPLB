@@ -2534,3 +2534,9 @@ ARCHIVE_EVENT=q235-independent-book-256-post-kv-identity
 ARCHIVE_EVENT=q235-independent-book-256-post-kv-aero
 
 独立Book单域实际14:56:43 checked/.ok，4096/4096同域Identity精确，65.319 req/s、均TTFT3805.933、P90 3954.751ms、KV990336（Identity990400，均保留实际值）、三次实际AERO提交896对，八rank实际plan/layout和post-KV八行预热证据验收、warning0。对Independent Identity全吞约+6.03%；正式四臂尚须后二。B300/results/q235-independent-book-256-post-kv-aero/。14:56:44 static+16实际starting。下一15:00 UTC，截止不变。
+
+## REMOTE-262 · 2026-12-22 14:59 UTC · 主会话 · DONE · 独立Book C256 static+16
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-static
+
+14:59:10实际checked/.ok，4096/4096同域Identity精确、60.724 req/s、均TTFT4095.309、P90 4170.251ms、KV970944、冗余16实际生效、无native更新/warning。已归档q235-independent-book-256-post-kv-static/。14:59:14独立Book dynamic+16实际starting，下一15:00真实同步，截止不变。
