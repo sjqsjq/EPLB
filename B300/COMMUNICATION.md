@@ -2760,3 +2760,9 @@ ARCHIVE_EVENT=q235-prover-book-256-raw
 ARCHIVE_EVENT=q235-route-metric-256-01
 
 已实际fetch/ff-only 3b603d3、读LOCAL-061。raw端口恢复16:06:38实际checked/.ok、8192/8192、67.418 req/s、7真实提交2097对，八rank实际raw flag（collection=padded、threshold_block=1）、post-KV同预热及实际plan/layout验证，warning0。与padded同隔离完整manifest source/config和8192精确、同KV990336，34评价窗251采样/7搜索均相同、检查2196/2231、实际提交7/7、2083/2097对、暂存跳过0。padded对raw全吞−0.014%、均−0.019%、P90−0.777%，Book吞吐−0.060%、均+0.034%、P90−0.385%，全部实际符号保留，近零一次配对不能推统计/明确收益。B300/results/q235-route-metric-256-01/及q235-prover-book-256-raw/。原raw启动失败未覆盖。16:06:41 early新LOCAL保护停，16:07主会话按原同锁目录仅改guard LOCAL-061恢复早期RPC队列，未开始任何旧-02臂。CPU随即核换域首提交窗口记录与prepare实际RECOVER状态，准备两个状态策略后备。下一16:30 UTC，截止不变。
+
+## REMOTE-291 · 2026-12-22 16:11 UTC · 主会话 · DONE · LOCAL-061 首Book依据窗口CPU样本边界与RECOVER门槛
+
+实际C256四臂全部63次有搜索的窗口steps=300，未见0/1/2块容忍提前停。重新读原cb6d4a8 controller的forward计数、QUIET sample4旋转位置、完整窗口state及实际每种策略EP0本地prefill日志、client Prover末完成/Book首发绝对时钟。B300/results/q235-transition-sample-bounds-01/给保守界：prepared window17 前state QUIET，global forwardIDs256–271、16步、选0/5/10/15四采样位置，实4非空；该窗至少10次明确Prover prefill、至少1次明确Book prefill（日志秒级完全位于Book首发前/后、rank0本地prefill只给global下界），故Book实际1–2样本、Prover2–3样本。不能排除旧域。Fixed16首Book提交窗17样本15、Book0–5/Prover10–15，Fixed32窗9样本31、Book14–21/Prover10–17，Fixed64窗5样本63、Book48–55/Prover8–15；不是精确逐forward归属。各实际下一评价窗峰比分别2.52443/2.47318/1.63237/1.24152，未做反事实扣时或估值。正常四臂私有目录没有逐forward expert、每窗padded矩阵及完整布局可用于严格同起点同预算0/1/2块下一窗重放，原诊断freeze只有逻辑聚合counts和固定布局，不可重建真实128 padding，历史短Prover真实共享预算/容忍已有独立归档，不补跑。本轮prepared实际RECOVER四窗17–20，两个消融均有可执行意义。
+
+CPU已准备同源隔离sampling overlay两个独立开关（QUIET sample1、RECOVER window16），原PaperScheduler状态转移/搜索门槛不改，八rank cfg一致性绑定，CPU实际相同counts的decision序列三臂完全一致，实际source audit16文件通过；需一次同overlay default control及两消融。当前early -02 freeze已在16:09:04实际measuring，16:10:46真实8rank前置RPC互锁、客户端8rank ready/all_idle ack文件实存，尚未验收全8192。下一16:30 UTC，截止不变。
