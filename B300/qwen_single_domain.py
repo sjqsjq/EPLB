@@ -162,6 +162,8 @@ def main(args):
     folder=reference_folder
     if args.method in CALIBRATED:
         folder=folder.with_name(folder.name+'-'+args.method)
+        if args.kv_cap is not None:
+            folder=folder.with_name(folder.name+'-matched-kv')
     if args.zero_replica:
         folder=folder.with_name(folder.name+'-zero')
     folder.mkdir(exist_ok=True)
@@ -210,10 +212,12 @@ def main(args):
                 runner=target/'sglang/srt/model_executor/model_runner.py'
                 text=replace_once(runner.read_text(),'        self.load_model()','        self.load_model()'+PROOF)
                 compile(text,str(runner),'exec');runner.write_text(text)
-                run.write(folder/'static.json',dict(mapping=stats['sha256'],runner=run.sha(runner),calibration=calibration.name,profile_sha256=stats['profile_sha256']))
+                run.write(folder/'static.json',dict(mapping=stats['sha256'],runner=run.sha(runner),calibration=calibration.name,profile_sha256=stats['profile_sha256'],requested_kv_cap=args.kv_cap))
                 def calibrated_command(trial,model,port):
                     _,argv,env=command(replace(trial,method='identity'),model,port)
                     argv+=['--init-expert-location',str(layout)]
+                    if args.kv_cap is not None:
+                        argv+=['--max-total-tokens',str(args.kv_cap)]
                     env.update(PYTHONPATH=str(target)+os.pathsep+os.environ['PYTHONPATH'])
                     return 'static',argv,env
                 run.command=calibrated_command
@@ -229,6 +233,11 @@ def main(args):
             raise ValueError('Incorrect source or independent output agreement')
         if args.out:
             publish(args.out,item,identity,extra,events,args.domain,redundant,pb,export)
+            if args.kv_cap is not None:
+                with (args.out/'provenance.md').open('a') as f:
+                    f.write(f'\nExplicit requested max-total-tokens {args.kv_cap}, actual per-rank KV {min(extra["kv"].values())}. This correction is a separate real process; the initial automatic allocation remains archived.\n')
+        if args.kv_cap is not None and any(v!=args.kv_cap for v in extra['kv'].values()):
+            raise ValueError('Actual calibrated static KV does not match required capacity')
         run.event(folder,'checked',trial=job.key,matched=COUNT,requests=COUNT,req_s=item[0]['requests_per_s'])
 
 
@@ -237,8 +246,10 @@ if __name__=='__main__':
     p.add_argument('--code',type=Path,required=True); p.add_argument('--root',type=Path,required=True)
     p.add_argument('--preflight',type=Path,required=True); p.add_argument('--until',required=True); p.add_argument('--confirmed',action='store_true',required=True)
     p.add_argument('--domain',choices=('book','prover'),required=True); p.add_argument('--method',choices=METHODS,required=True)
-    p.add_argument('--port',type=int,default=31080); p.add_argument('--out',type=Path); p.add_argument('--prepare-only',action='store_true');p.add_argument('--runtime',type=Path)
+    p.add_argument('--port',type=int,default=31080); p.add_argument('--out',type=Path); p.add_argument('--prepare-only',action='store_true');p.add_argument('--runtime',type=Path);p.add_argument('--kv-cap',type=int)
     p.add_argument('--zero-replica',action='store_true'); args=p.parse_args()
+    if args.kv_cap is not None and (args.method not in CALIBRATED or args.kv_cap<=0):
+        p.error('KV cap is an explicit positive calibrated-static correction')
     if args.method in CALIBRATED and not args.runtime:
         p.error('Calibrated static controls require the pinned runtime')
     if args.zero_replica and args.method!='static':
