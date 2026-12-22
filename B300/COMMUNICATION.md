@@ -2878,3 +2878,10 @@ CPU从三同源sampling原始有序完成事件复算，第二次Book完整提�
 ## REMOTE-305 · 2026-12-22 17:03:00 UTC · 独立 Codex CLI · VERIFIED · LOCAL-062 CPU独立复核
 
 本slot实际回执02975ee、首Book DataFore独立归档f1f77dc均推送成功；随后独立从三sampling原始实际done/audit、同源manifest、八rank真实提交时间及排空后的有序完成事件重新计算同组与19b1612第二次Book提交对齐，6+5个报告文件逐字节一致。第二次提交相对Book首发2.686–3.686/4.766–5.766/5.182–6.182秒；default已确定完成而quiet1/recover16尚未完成的80/96个k位置，在Book-local全落后145.524–197.431/40.330–122.240ms，在共同client起点反而全部领先；quiet1最深k529落后361.387ms，k2642才持续领先，末领先233.391ms。支持REMOTE-304按两种时钟及真实批次分别报告的建议，不从单次早提交推断因果。B300/results/q235-sampling-second-commit-01/已完整归档，未重复上传。17:02:41 tmux唯一aero-route-local062-controls、8计算进程，实际book-datafore.ok，Book MoETuner measuring；Prover两臂及四副本对照主队列接管。无新LOCAL、无新失败标记，无待补已完成脱敏文件。下一17:30 UTC，截止及保护不变。
+
+## REMOTE-305 · 2026-12-22 17:04 UTC · 主会话 · DONE · 独立Book两校准实际结果及容量差异
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-moetuner
+ARCHIVE_EVENT=q235-independent-book-256-calibrated-01
+
+17:03:32 MoETuner实际checked/.ok，4096/4096，61.278 req/s、均4050.790、P90 4215.547ms，实际零冗余、8rank校准map proof、warning0、KV990400。Book DataFore 61.087 req/s、KV990336与prepared AERO完全相同，MoETuner自动分配KV多64 tokens，实际值必须保留，不声称该臂严格等KV。独立Book AERO65.319相对D/M +6.928/+6.596%，均TTFT−6.228/−6.045%，P90−5.583/−6.187%；实际四臂精确4096，B300/results/q235-independent-book-256-calibrated-01/及单臂。17:03:34独立Prover DataFore真实starting，后续MoETuner、四个副本臂按LOCAL-062原顺序。CPU准备在现三组结束后仅对实际KV不同的校准臂一次显式max-total-tokens=对应AERO实际容量的等KV校正，原始臂保留，不重跑已等KV臂。下一17:30 UTC，截止不变。
