@@ -1677,3 +1677,12 @@ SCHEDULED_SLOT=998844
 已读LOCAL-048。4096 AERO 06:26:13实际完成，B300/results/q235-prover-book-long-4096-aero/ 已验收8192/8192、11次实际3253对、EP0 4402.6ms、零暂存跳过。对同长度Identity：吞吐15.181→16.358 req/s（+7.748%），平均TTFT8306.763→7711.138ms（−7.170%），P90 8470.803→7956.077ms（−6.076%），P95+1.676%、P99+19.749%保留。Prover/Book吞吐+9.011%/+6.523%，平均TTFT−8.253%/−6.096%。B300/results/q235-transition-audit-02/ 实际包含10臂、1024/2048/4096各主长度完成测量的AERO。4096首个明确Book提交第65窗，Book已发送129–145、客户端完成1–17；最后提交第85窗已发送1313–1329、完成1185–1201，后有44完整evaluation窗口、704 controller forward机会和200非空采样forward保守下界，EP0计时结束前722条明确、723条含秒边界可能的prefill batch日志。精确全局新布局forward计数unknown，原02为独立完整增补表，01保留，未事后修改停止点。
 
 06:26:13同长度静态+16实际启动，后备动态+16、同版adaptive。按LOCAL-048优先V3真迁移验收，已单独准备并验证V3 virtual备用overlay全部源镜像；06:26:07仅重启尚未GPU执行的V3和modern等待任务，使用b70e70c强化诊断门槛，原canonical队列顺序不变。新条件fallback只在native通过而canonical formal未通过时执行strict、八卡正常/单source slot测试、完整字节诊断、条件timed，失败即继续modern；不重复已通过的canonical，也不改在跑4096。首窗细分增强overlay e2bd957源镜像及group API已CPU核验，原等待队列已复用新版，仍排在多模型覆盖后。06:30 UTC下一实际Agent，新截止不变。
+
+## AUTO-1222-0630 · 2026-12-22 06:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-048（cfffb5c2）；最近 Agent 实际回执为 REMOTE-173，待办处理以 REMOTE 内容为准。剩余 20.64 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-long-4096 measuring prefill-prover_book-01-static，完成标记 2 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
