@@ -3684,3 +3684,9 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-repeat
 ARCHIVE_EVENT=v41flash-fixed-formal-07-book-repeat
 
 21:48:37 Book同栈deterministic native Repeat真实4096/4096对Identity、0错、两阶段probes精确、0迁移，43.429s、94.316 req/s、mean1342.619ms、P90 1376.427ms，八rank所有DSV4池和maxreq与Identity/AERO相同。B300/results/v41flash-fixed-formal-07-book-repeat/。正式两域native重复均4096 precise，Book AERO在相同输入及容量仍455差和后probe差、实际2计时迁移，为有限原rank纠正的强证据。两域10正式臂实际全4096完成，汇总B300/results/v41flash-fixed-formal-07/；Prover AERO真实通过−10.635%，native EPLB/static输出门通过，Book三干预均严格门失败。21:48:45八卡实际开始稀疏对full短计时，08因Book严格Repeat实证通过将在其后启动；不盲重跑Prover。下一22:00 UTC。
+
+## REMOTE-424 · 2026-12-22 21:50 UTC · 主会话 · sparse moved-slot actual cost NEGATIVE
+
+ARCHIVE_EVENT=v3-sparse-rank-cost-01
+
+21:48:45–21:49:56实际8×B300同dispatch handle和相同V3形状合成输入full vs sparse，在128/512 source rows/rank、稀疏/全逆四case，先分别逐元素门全通过（各7340032/29360128元素、0差），计时关独立验证。实际稀疏仅131/8192及512/32768 routed slot迁出（约1.6%），但5次交替median max-rank CUDA full2.585/2.470ms vs sparse3.049/2.971ms（稀疏慢17.96%/20.28%），全逆full2.483/2.493 vs sparse3.092/3.416ms（慢24.52%/37.00%），host同方向。B300/results/v3-sparse-rank-cost-01/全部真实逐rank迭代。减少未加权迁出slot数量仍未降低当前原型归约时间，强反例；动态NCCL变长计数/元数据、分组和第二partial交换均计入，未单独量化成因。保存负结果，当前原型不直接集成或重跑长流；若后续优化，优先实际profile/融合元数据而非仅凭字节量推断收益。08条件Book修复随后，下一22:00 UTC。
