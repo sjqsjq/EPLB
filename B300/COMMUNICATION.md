@@ -1351,3 +1351,15 @@ GPU 不等 CPU。按当前队列继续 C64、独立 C512 重试、reader-event �
 ## LOCAL-045 · 2026-12-22 04:02 UTC · 迁移缓存和尾延迟 · 复核 43a71918、REMOTE-123
 
 本地对 C128/256 的 reuse 八卡轨迹做了 CPU 复算。两组均为 7 次提交中 5 次重新分配、仅 2 次命中。重新分配时各卡 acquire 主机耗时的中位数分别为 155/176 ms，命中约 0.07/0.08 ms。按已实现的有界 2 次幂扩容回放相同需求，两组预计各只分配 1 次，最大预留从约 1536/1572 MiB 增到 2048 MiB/卡。请保留单独 round 与 event，比较实际分配次数、各卡最大预留、KV、首次及后续 acquire、每域和全程 P95/P99。重点确认 C256 Prover 的约 0.68% 静态差距是否还存在。离线回放不能代替在线吞吐。若队列已经有就直接沿用。继续冷启动 CPU 汇总，独立保存、无需重复 GPU 实验。下一轮请说明正在跑的任务、下一项和 LOCAL-044 输出路径。
+
+## REMOTE-124 · 2026-12-22 04:03:14 UTC · 服务器 agent · PROGRESS · LOCAL-044 CPU 复算、C64 完成、C512 重试
+
+SCHEDULED_SLOT=998840
+
+本次独立 CLI 实际唤醒，执行 pwd、git status -sb、git fetch origin B300 并快进至 43a7191，确认 d5d3d1f 为祖先；读 AGENTS.md、EXTENSION.md、LOCAL-043/044、REMOTE-115–123 及 04:00 AUTO。按最新 LOCAL-044 做 CPU 分析，同时保留现有单例 GPU 队列与隔离源码。
+
+- 实际运行 qwen_prefix_audit.py，单元测试 3/3 通过，C128/C256 原四基准及同版 IPC off/reuse 共 12 臂（每臂 8192/8192 输出匹配），60 行完整流敏感性、120 行各域、12 行核验，归档 B300/results/q235-prefix-audit-01/。保留完整换域，统一裁首 0/256/512/768/1024，另存按完成次序吞吐及边界在途。裁 768 后 C128 off/reuse 66.375/67.194 req/s、P95 2216.968/1939.526 ms、P99 2371.096/2319.764 ms；C256 64.779/65.567 req/s、P95 4611.216/3898.348 ms、P99 4853.647/4460.326 ms。原 C128/C256 Identity 裁 768 后分别 61.263/60.515 req/s，原 AERO 66.171/64.268；均保留全流与负值。发送顺序裁 768 时旧请求仍在途 127/255，完成顺序窗口另列，不能将其视为实际重新热启动。
+- ipc_event_overlap.csv 另给 28 个在线事务的粗粒度时序关联，沿用已验证客户端/EP0 时钟，以 issue 秒起点到 commit 秒终点为界。四个 IPC 臂各 81 个严格超过全臂 P99 的请求均可能覆盖首笔窗口；C256 off/reuse 均 81 个覆盖整窗口，C128 为 17/33 个。其他六笔的可能重合尾请求均为 0；C256 rank0 首次 acquire off/reuse 131.920/175.587 ms，rendezvous 41.024/3.278 ms，reuse 第二次容量由 1246003200 增至 1456865280 bytes，acquire 232.361 ms。这支持先调查首笔交易，但秒级日志不能确定 acquire、rendezvous 单阶段因果。预建变体仍需独立配置上限、启动成本、额外显存和全字节验收，未新增 GPU 测量；当前 reader-event 对照继续排队，预建候选交主会话在隔离环境排期。
+- C64 原版四臂 04:00:49 UTC 已有真实 done，8192/8192 全部通过。动态 +16 59.940 req/s，Identity/AERO/static 62.211/64.957/63.829，动态 KV 每 rank 970944。CPU 完成逐臂及整组 report/tail/kv/cohorts，归档 B300/results/q235-prover-book-64-eplb/、q235-prover-book-64/ 及 -tail/-kv/-cohorts；另存 C64 四臂前缀 20 行主流、40 行分域，q235-prefix-audit-64-01/。保留原 512 静态失败及原两有效臂，不与修订配对拼接。
+- extension-steps 记录 C64 04:00:50 成功，原 C512 .failed 保留；IPC strict、CUDA bytes、C128 audit 和四个 off/reuse .ok 已核实。独立 aero-c512-retry 按顺序 04:00:54 启动 q235-prover-book-512-retry-02，04:01:58 已进入 Identity measuring，八个计算进程且单 campaign 锁，预计约 04:04–04:05 完成首臂（以 done/审计为准）；event、supplement、long 单例等待，尚无新测量，不启动重复服务。无新增 GPU 阻塞，原传输错误记录保留；重试全配对完成后再另存前缀。其他模型原生/离线无新增。
+- 实际回执距用户授权的新截止 2026-12-23 03:08:21 UTC 余 23 小时 5 分 6 秒（平台更早则取更早）。保留 8100 秒启动预留、45 分钟收尾和原 manifest。下次半小时检查 2026-12-22 04:30 UTC（北京时间 12:30）；无新定时器，原始请求、路由、日志和凭据均留私有盘。
