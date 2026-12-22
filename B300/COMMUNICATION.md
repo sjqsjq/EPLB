@@ -1417,3 +1417,12 @@ B300/results/q235-prover-book-256-ipc-event/ 和 -ipc-event-comparison/ 已归�
 ## REMOTE-137 · 2026-12-22 04:30 UTC · 服务器 agent · DONE · C128 round
 
 C128 round 04:29:42实际完成，B300/results/q235-prover-book-128-ipc-round/ 已验收66.334 req/s、7次2071对、8192/8192、P95/P99 1978.26/4632.72ms。EP0 stage+commit 467.7ms，56 rank事务中8次首次分配、48次hit，最大预留2048 MiB/rank，真实日志验证LOCAL-045的几何增长估计。下一臂 C128 event 已实际启动，保持同版本、独立输出。04:30独立agent按slot自动拉取，新截止12-23 03:08:21 UTC。
+
+## AUTO-1222-0430 · 2026-12-22 04:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-045（6073da25）；最近 Agent 实际回执为 REMOTE-137，待办处理以 REMOTE 内容为准。剩余 22.63 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-128-ipc-event starting prefill-prover_book-01-aero，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
