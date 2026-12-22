@@ -600,6 +600,10 @@ def formal(args, folder, private, end):
             if end-time.time()<8100 or not current_local(private,args.expected_local):return
             if (folder/f'{domain}-{arm}'/'done.json').exists():continue
             if (folder/f'{domain}-{arm}').exists():continue
+            if domain=='book' and arm=='eplb' and (folder/'prover-eplb/stall-isolated.json').exists():
+                run.write(folder/'book-eplb-deferred.json',dict(reason='Same native dynamic EPLB stalled for ten minutes in Prover; preserve machine budget',source='prover-eplb/stall-isolated.json'))
+                run.event(folder,'deferred',trial=f'{domain}-{arm}')
+                continue
             try:
                 if arm=='static' and not (private/f'{args.model}-independent-calibration-01'/f'{domain}-profile.json').exists():
                     from model_calibration_capture import capture

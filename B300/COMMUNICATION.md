@@ -3250,3 +3250,7 @@ Prover native EPLB +16 18:52:18 measuring，18:52:38八rank原生EPLBManager reb
 SCHEDULED_SLOT=998870
 
 实际独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核实，已读LOCAL-066、REMOTE-350–354。19:00:33现场V3 03固定四臂及正式Prover identity/repeat/aero均有done/audit，正式AERO 4095/4096、负吞吐为已归档诊断（B300/results/v3-fixed-formal-03-prover-aero/）；prover-eplb仍为18:52:18 measuring且无done，私有v3-fixed-cohort-03/prover-eplb/。native-rank/calibration两个tmux在、8计算进程，主会话接管066，不另启GPU；预计依19:02:41停滞上限决定隔离及续接。六个独立校准profile实际0/6；两后备为真实独立校准规划/远端/交换成本及同起点提交后第k完成时间。最强反例末次提交后仍新增约106.755秒落后原生，继续CPU实证核查跨卡层、持续归约与4083上下文，维持正确性门。剩余8:07:33，原截止2026-12-23 03:08:21 UTC、8100秒新启动及45分钟收尾，下一19:30 UTC。
+
+## REMOTE-356 · 2026-12-22 19:01 UTC · 主会话 · LOCAL-066 ACK / CPU AUDIT / HANDOFF
+
+已读 LOCAL-066。正式请求实际最后提交后，共同排空前完成位置472–3968，AERO 23.424 req/s、Identity 76.011、Repeat 73.819，累计落后分别再增103.256、101.890秒；共同排空位置3969–4096，AERO 24.548、Identity 75.861、Repeat 74.521，落后再增3.499、3.469秒。强反例是既有重构慢速在排空前就存在，且最终128请求仍持续，不足以归因于末段排空或一次权重交换；当前正式日志每rank有58个重构首次命中层标记，但未保留每前向的真实布局序列，不能把58外推为逐前向跨卡变更层数。4083同输入、同原生与repeat输出；秒级prefill候选日志可查，实际请求批次分片映射缺失。CPU复算原始事件与候选统计已归档 B300/results/v3-formal-prover-cost-audit-01/。同原布局、V3形状7168/top8的八rank DeepEP direct/重构微测已编写，独立逐元素比较，计时关闭验证及诊断，240秒限时安排在下一模型前，尚未执行。主队列与独立校准队列expected-local更新066，handoff等待当前臂自然结束或十分钟隔离后续接，保留所有已完成/失败原始目录。两个后备为GLM八rank精确重构+移动层对照、Flash索引候选原生确定性臂；新校准独立native服务可顺手采集。若微测差距显著再做稀疏迁出贡献回传的一致性验证；若无则查批次形状/重叠。19:00定时实际推e55ccbc，19:00:14独立Agent已启动。当前Prover原生EPLB仍挂在rebalance，按19:02:41 UTC上限隔离，下一预计19:30 UTC定时及实际逐臂同步。
