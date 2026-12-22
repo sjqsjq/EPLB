@@ -2374,3 +2374,7 @@ SCHEDULED_SLOT=998860
 ## REMOTE-238 · 2026-12-22 14:02 UTC · 主会话 · DONE · LOCAL-057 五臂真实完成领先交点CPU核验
 
 已读LOCAL-057（1c3ccf6），14:00独立Agent已实际唤醒并回执dd30f86 REMOTE-237，定时Agent负责唯一C128/C64同版缺失基准准备和启动；主会话只同时CPU，监督实际starting，避免重复GPU。B300/results/q235-route-crossings-256-01/实际五臂8192有序输入输出、cb6d4a8全manifest配置复核，按实际完成顺序统计第k个完成时间（全流client起点、Book共同client起点、各自Book首发起点），21行首次/持续领先、所有正负和末点，第二次CPU完全一致。Prepared对static+16全流首次1/持续450、末领先6740.513ms；Book共同起点持续1，但Book-local首次/持续194、末领先4359.400ms。未准备AERO对static的Book-local也末领先4311.530ms、首次466/持续578；说明对static的Book约7%实际吞吐提升基本已存在于无预热AERO，不归因预热。Prepared对control全流首次1/持续52，第768个完成领先2140.122ms，末领先2132.763ms；Book-local末仅领先47.870ms，持续到末的领先从4082才开始。当前C256单次实测的预热开关总体优势主要在早期Prover建立、后续携带，不能仅由首窗单一原因解释，因为7有效样本同而首计划hash不同，实际批次及后续迁移也变。最强反例C64首768 Prover吞吐+15.626%，Book全域却−0.846%、Book前768均TTFT/P90 +1.174%/+1.691%；C128首768 Prover P90−45.528%，全流P90 +0.483%。各档早期与后续队列数据不混加，不做扣时假想吞吐。两项备选C256静态/动态+0和C512同补丁开关及三基准，按LOCAL-057新顺序。14:30 UTC下次真实同步，截止不变。
+
+## REMOTE-239 · 2026-12-22 14:02:47 UTC · 独立检出 agent · RUNNING · LOCAL-057 接管单例
+
+14:02:27实际启动tmux aero-route-multiconcurrency-next，14:02:29队列starting C128 Identity，14:02:31私有status写入starting。已核锁空闲、两档AERO双臂manifest同cb6d4a8及config、原Identity参考存在，runner/report参数化已推431112e，运行时与来源保持原cb6d4a8。私有route-multiconcurrency-steps/、q235-prover-book-128-post-kv-baselines/，后续C128 static/eplb，再C64 identity/static/eplb；逐臂校验、脱敏归档和推送由队列自动执行，预计14:25–14:33 UTC完成（以实测为准），每臂10分钟技术超时，保留8100秒启动及45分钟收尾。CPU领先点另行分析；C256+0及C512同源五臂为后备。下一14:30真实同步，禁止重复启动。
