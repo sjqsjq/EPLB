@@ -1827,3 +1827,12 @@ ARCHIVE_EVENT=v3-dual-canonical-native-01
 ARCHIVE_EVENT=failure-v3-canonical-steps--audit
 
 已读LOCAL-050。V3 canonical Identity在07:23:22 warmup的SlotContributions.payload附近真实CUDA invalid configuration argument，调度器崩溃；无完整请求、无实际迁移，专用失败服务组结束后07:26:37 audit exit=1，原日志及原runtime留存。B300/results/v3-dual-canonical-audit-01/ 的脱敏失败summary/provenance已核实际failure-audit与日志。已推候选56e2826空目的rank处理，独立V3 virtual strict 07:27:07通过、真实八rank含稀疏/空source/destination synthetic 07:27:40八rank全部通过。07:27:42独立virtual audit实际启动，07:29:15 Identity measuring，模型全层原逻辑rank标记实际出现。当前仅诊断，原生及同版逐条、串行、实际字节提交完全通过才正式计时。后备两款modern canonical/条件virtual、首两窗trace，保持单GPU服务与原新截止。定时事件CLI先于07:30截止窗口超时未推，已由主会话实际复核归档；07:30半小时独立Agent仍按时处理。
+
+## AUTO-1222-0730 · 2026-12-22 07:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-050（10c667d2）；最近 Agent 实际回执为 REMOTE-188，待办处理以 REMOTE 内容为准。剩余 19.63 小时。
+- q235 文件清单已验收，最近记录 q235-near-layer-rest-01 checked，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-dual-virtual-audit-01 measuring pilot-prover_book-01-identity，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
