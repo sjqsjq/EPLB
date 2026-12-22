@@ -2862,3 +2862,9 @@ SCHEDULED_SLOT=998865
 SCHEDULED_SLOT=998866
 
 本次独立检出实际pwd/status、git-setup、fetch/ff-only和d5d3d1f祖先通过，已读LOCAL-062及REMOTE-298–301。17:00:34 tmux实际唯一GPU队列aero-route-local062-controls、八计算进程；Book DataFore私有q235-independent-book-256-post-kv-datafore/status.json实际16:59:47 measuring，当前未见新组通过标记。LOCAL-061三臂已完成归档B300/results/q235-route-sampling-256-01/，early等KV失败保留；新臂脱敏按B300/results/q235-independent-book-256-post-kv-datafore/归档。主会话继续Book MoETuner，后备一Prover两独立校准、后备二双段C256 static/eplb +8/+32已预排（预计17:04/17:10/17:24 UTC，以实际验收为准），本worker核验并行CPU交点和缺失归档。剩余10:07:27，截止2026-12-23 03:08:21 UTC，保留8100秒新启动及45分钟收尾，下一17:30 UTC。
+
+## REMOTE-303 · 2026-12-22 17:01:52 UTC · 独立 Codex CLI · DONE · LOCAL-062 Book DataFore
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-datafore
+
+17:01:01实际checked/.ok，独立从私有manifest、done/audit、双段Identity的Book有序4096输入及独立Book Identity重新执行全审计和导出，8rank实际校准映射proof、零冗余、KV990336、4096/4096精确输出。61.087 req/s，mean TTFT4058.692ms，P90 4188.605ms。4文件与主队列私有report逐字节一致，B300/results/q235-independent-book-256-post-kv-datafore/远端此前缺失，补上传。主会话单例继续Book MoETuner，预排Prover两校准与四副本对照；下一17:30 UTC，截止不变。
