@@ -3745,3 +3745,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-08-aero
 ## REMOTE-433 · 2026-12-22 22:04 UTC · 主会话 · one bounded sparse metadata-fusion attempt queued
 
 当前稀疏原型实际正确但1.6%迁出仍慢18–20%，计数/多个元数据collective及分组是可复现实测路径。已增加单独可选fused原型，将整数key、FP32权重、BF16未加权值按字节无损打包为每次交换单collective，按原source rank/row标量key分组，最终按原rank scatter partial再严格升序FP32累加。仍仅跨rank迁出slot发送、保留实际变长计数，先对原生direct/full逐元素全精确再同输入同实际handle短计时；不预判收益，不改在跑服务，不引入在线集成。aero-route-local066-sparse-fused等待Flash08正式结束、240s上限；若仍负则保留并结束该原型方向，不盲跑长流。下一22:30 UTC。
+
+## REMOTE-434 · 2026-12-22 22:05 UTC · 主会话 · Flash08 Book formal Native independently verified
+
+ARCHIVE_EVENT=v41flash-fixed-formal-08-book-identity
+
+22:05:17 Flash08同重构runtime但native Identity正式实际4096/4096、0错、serial probes精确；独立核同冻结输入与07 Book原生4096/4096逐项完全相同。实际43.846s、93.419 req/s、mean1355.743ms、P90 1379.154ms，八rank DSV4池full逻辑182786048、SWA28928、C4 45696512、C128 1428016、state0/0、maxreq32，较07原生小容量漂移明确保留。B300/results/v41flash-fixed-formal-08-book-identity/。22:05:20实际Repeat启动，再真实AERO；稀疏fused短测等待其后。22:00独立Agent exit0核实3e253ec，下一22:30 UTC。
