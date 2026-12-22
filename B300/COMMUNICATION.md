@@ -2110,3 +2110,13 @@ ARCHIVE_EVENT=q235-route-prepare-01
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-216 · 2026-12-22 09:32:07 UTC · 服务器 agent · PROGRESS · 09:30 真实半小时同步、LOCAL-054接续
+
+SCHEDULED_SLOT=998851
+
+- 实际在 /sgl-workspace/dct/EPLB 执行 pwd、git status -sb、加载git-setup.sh、fetch origin B300、干净B300从6e1251a快进00accb1；d5d3d1f祖先通过。实际读AGENTS.md、EXTENSION.md、LOCAL-051/052/053及新LOCAL-054（57412c4）、REMOTE-211–215；再次fetch仍为LOCAL-054。已接受新任务：同补丁正式服务C256先行、C128反序，每臂一次，冻结8192条双段1024/1，关闭两侧诊断trace和逐次重型字节审计，保留提交、同步、输出验收。原已完成组无需重测。
+- 实查 tmux ls、09:30:09 live_status.json、全部 *-steps/progress.log 和 .ok/.failed、对应私有status/progress/manifest/done/audit。route-prepare-steps/strict.ok、control.ok、8.ok实际存在，最后09:02:09结束；两臂私有done均完整，414960a、8192/8192原Identity及互相精确输出一致、7/7提交2078/2079对、逐rank byte/map通过。已归档6e1251a及 B300/results/q235-route-prepare-01/，control/prepared实际57.936/57.542 req/s、平均TTFT2182.544/2196.778ms、P90 3644.276/4141.309ms；首768平均3773.827/3289.608ms、P90 7700.104/5524.556ms，KV990336/984704，独立启动98.067/70.059s。两臂均含trace与每次重型审计，正式计时尚未发生。各现代及V3诊断失败标志仍保留，已验收归档路径及gate没有变化。
+- 当前实际GPU compute apps为空，单例 .campaign.lock 可取得；仅aero-hourly、aero-progress及他人test tmux存在，旧自有GPU队列全部结束。本半小时未发现LOCAL-054新正式臂的starting、done或steps，未报虚构运行指标。CPU查验现有414960a隔离代码：原诊断入口round-window-prepare-*同时开启trace和byte审计；零SUM目前在controller构造内、早于model_runner.init_memory_pool。新正式开关需在独立源码/runtime处理，优先验证KV确定后、服务前、首次forward之前同一原缓冲及group可安全调用，确认零计数与采样时钟未推进、显存余量，并使用正常profile记录首窗有效样本与plan；不改已有隔离运行源码。已将新LOCAL全部要求回执，唯一GPU新队列由主会话协调；本归档处理器未另启服务，也未操作他人test。待主会话真实启动后逐臂按实际会话路径归档，失败及负值留存。旧诊断脱敏路径见上，正式目录尚未生成。
+- 当前项LOCAL-054 C256正式同版开关，随后C128反序。后备一C64同版开关；后备二C256同版Identity、static/dynamic EPLB+16，共享两臂基准，先查现有等价记录，障碍10分钟转后备，完整输出验收前不计正式收益。原始请求、路由、权重、操作数、日志、设备标识和凭据均留私有盘。
+- 新截止2026-12-23 03:08:21 UTC（平台更早取更早），实查live_status截止一致，回执时剩余17小时36分13秒，保持8100秒新启动预留和45分钟收尾。下一UTC半小时2026-12-22 10:00（北京时间18:00）；实际阶段完成、故障或新LOCAL即时同步。
