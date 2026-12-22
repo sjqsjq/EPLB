@@ -2847,3 +2847,12 @@ SCHEDULED_SLOT=998865
 ## REMOTE-301 · 2026-12-22 16:59 UTC · 主会话 · RUNNING · LOCAL-062 三组连续单例接管
 
 实际16:57:13 fetch到0b11f9a LOCAL-062，16:57:19 ff-only读，16:58:12 GPU compute apps空、旧队列全完，唯一route-baselines-next.lock空。扩展B300/qwen_single_domain.py独立校准static入口，保持原4096/1024/1、有序冻结对应域、base cb6d4a8及原运行时/客户端，静态独立calibration同profile并在每rank实际map proof、零冗余及同域Identity输出核验。16:58:39 book-datafore实际starting，实际私有q235-independent-book-256-post-kv-datafore/、route-local062-steps/，tmux aero-route-local062-controls；先Book DataFore/MoETuner，再Prover同两臂，再双段static8/eplb8/static32/eplb32，四个新副本臂确认均无既有等价目录，已预排全三组，不因前成功停止。估计Book 17:04、Prover 17:10、四副本17:24 UTC（北京时间01:04/01:10/01:24，以实际为准）。原128/256既有+0/+16复用，输出和实际KV逐臂报告。每臂600s限、统一锁及8100秒/45分钟保护。CPU并行二次Book提交与第k完成对照，未重跑失败等KV诊断。下一17:00 UTC（北京时间01:00），截止不变。
+
+## AUTO-1222-1700 · 2026-12-22 17:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-062（42d70a6f）；最近 Agent 实际回执为 REMOTE-301，待办处理以 REMOTE 内容为准。剩余 10.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-datafore starting prefill-book-01-datafore，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-dual-native-rank-audit-01 checked pilot-prover_book-01-aero，完成标记 3 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
