@@ -20,7 +20,9 @@ FLAGS = {'off': ('0','0','0','0','0','0'), 'indices': ('1','0','0','0','0','0'),
          'round': ('1','1','0','1','0','0'), 'event': ('1','1','0','1','1','0'),
          'event-audit': ('1','1','1','1','1','0'),
          'prebuild': ('1','1','0','1','0','1'), 'prebuild-audit': ('1','1','1','1','0','1'),
-         'round-trace': ('1','1','0','1','0','0'), 'round-window-trace': ('1','1','0','1','0','0')}
+         'round-trace': ('1','1','0','1','0','0'), 'round-window-trace': ('1','1','0','1','0','0'),
+         'round-window-prepare-control': ('1','1','1','1','0','0'),
+         'round-window-prepare-8': ('1','1','1','1','0','0')}
 
 
 def variant_flags(name):
@@ -28,10 +30,12 @@ def variant_flags(name):
     flags = dict(zip(('AERO_PREPARE_INDICES','AERO_REUSE_IPC','AERO_VERIFY_MIGRATION_BYTES',
                      'AERO_IPC_CACHE_ROUND','AERO_FORWARD_EVENT','AERO_PREBUILD_IPC'),values),
                 AERO_PROFILE_MIGRATION='1')
-    if name in ('round-trace','round-window-trace'):
+    if name in ('round-trace','round-window-trace','round-window-prepare-control','round-window-prepare-8'):
         flags['AERO_FIRST_WAVE_TRACE'] = '1'
-    if name == 'round-window-trace':
+    if name in ('round-window-trace','round-window-prepare-control','round-window-prepare-8'):
         flags['AERO_WINDOW_PHASE_TRACE'] = '1'
+    if name in ('round-window-prepare-control','round-window-prepare-8'):
+        flags['AERO_ROUTE_REDUCE_PREPARE_ROWS'] = '8' if name.endswith('-8') else '0'
     return flags
 
 
