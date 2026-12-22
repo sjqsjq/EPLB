@@ -3012,3 +3012,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-01-repeat
 ARCHIVE_EVENT=glm53-fixed-cohort-01-blocked
 
 17:46:04 实际 done，664/664有序输出精确、83/83原生atomic批量消息和完整八rank实际global成员完全匹配；AERO真实79采样、7次搜索、零下发/零提交，证明在禁迁移控制中采集和规划已经有效且未改变输出。17:46:06 native DeepEP 的真实迁移单独诊断实际 starting，使用既有真实1对迁移及命中后逆迁移的重量/映射核验路径。继续核对输出，若通过正式门槛再独立计时。B300/results/glm53-fixed-cohort-01-blocked/。
+
+## REMOTE-324 · 2026-12-22 17:51 UTC · 主会话 · DIAGNOSTIC/DONE · GLM 精确批次下真实迁移差异隔离
+
+ARCHIVE_EVENT=glm53-fixed-cohort-01
+
+17:49:31 GLM真实迁移诊断已完成。原生、repeat、禁迁移三臂664/664精确，迁移臂83/83完整八rank全局实际forward均相同、664输出完整但662/664精确。两个差异均位于cohort9（提交索引74、78）；实际EP0在cohort7下发1对，cohort8完整提交，cohort9真实命中所迁移物理路由后执行逆迁移并恢复原映射。cohort7/8/10输出均8/8，cohort9为6/8。八rank每个实际2下发/2提交共2对、2字节和2映射核验均一致，零跳过；通用window去重摘要issued_pairs=1因两次同窗，采用原始全rank计数如实记录。81采样、7搜索。全组实际 B300/results/glm53-fixed-cohort-01/，cohort-observations.csv 与 migration-ranks.csv 给出完整证据，gate=false，直接native AERO正式计时未启动。修复后备03已选择此次真实差异批及相邻8/9/10纳入数值trace，采用原始rank归约顺序。17:49:34 Flash按顺序实际starting，无空卡等待。剩余9.29小时，下一18:00 UTC。

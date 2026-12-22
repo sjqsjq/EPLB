@@ -284,7 +284,7 @@ def traces(path):
 
 def report(folder, out, only_arm=None):
     out.mkdir(parents=True, exist_ok=True)
-    base = folder/'identity'; rows = []; trace_rows = []; rank_rows=[]
+    base = folder/'identity'; rows = []; trace_rows = []; rank_rows=[];cohort_rows=[]
     for arm in ARMS:
         if only_arm is not None and arm != only_arm:
             continue
@@ -321,7 +321,8 @@ def report(folder, out, only_arm=None):
         expected_by_index={r['index']:r for r in ref}
         exact_members=[r for r in data if f"trace-{r['cohort']}" in equal_cohorts or f"batch-{r['cohort']}" in equal_cohorts]
         exact_matching=sum((r['input_sha256'],r['output_sha256'])==(expected_by_index[r['index']]['input_sha256'],expected_by_index[r['index']]['output_sha256']) for r in exact_members if r['index'] in expected_by_index)
-        atomic_count=0; rank_evidence={rank:[[],[],0,0] for rank in range(8)}
+        atomic_count=0; rank_evidence={rank:[[],[],0,0] for rank in range(8)};cohort_events=defaultdict(lambda:[0,0,0,0])
+        configured=run.read(folder/'cohorts.json')['cohorts']
         if (path/'server.log').exists():
             for line in (path/'server.log').open(errors='replace'):
                 atomic_count+=int('[B300_COHORT_ATOMIC]' in line)
@@ -331,10 +332,25 @@ def report(folder, out, only_arm=None):
                     if commit:=engine._COMMIT.search(line):evidence[1].append(int(commit[1]))
                     evidence[2]+=int('IPC byte audit passed' in line)
                     evidence[3]+=int('published mapping audit passed' in line)
+                    if int(match[1])==0 and 0<atomic_count<=len(configured):
+                        event=cohort_events[configured[atomic_count-1]]
+                        event[0]+=int(bool(engine._ISSUE.search(line)))
+                        event[1]+=int(bool(engine._COMMIT.search(line)))
+                        event[2]+=int('post-commit physical routes verified' in line)
+                        event[3]+=int('original placement restored' in line)
             for rank,(issues,commits,byte,map_count) in rank_evidence.items():
                 rank_rows.append(dict(arm=arm,rank=rank,issued_transactions=len(issues),committed_transactions=len(commits),
                                       issued_pairs=sum(issues),committed_pairs=sum(commits),ordered_counts_equal=issues==commits,
                                       byte_audits=byte,map_audits=map_count))
+        by_cohort=defaultdict(list)
+        for rec in data:by_cohort[rec['cohort']].append(rec)
+        for cohort,records in sorted(by_cohort.items()):
+            same=sum(r['index'] in expected_by_index and r['output_sha256']==expected_by_index[r['index']]['output_sha256'] for r in records)
+            actual=cohort_events[cohort] if atomic_count==len(configured) else ['', '', '', '']
+            cohort_rows.append(dict(arm=arm,cohort=cohort,outputs=len(records),matching_identity=same,
+                                    identical_global_membership=f'trace-{cohort}' in equal_cohorts or f'batch-{cohort}' in equal_cohorts,
+                                    ep0_issues_between_atomic_markers=actual[0],ep0_commits_between_atomic_markers=actual[1],
+                                    moved_route_hit_between_markers=actual[2],restoration_between_markers=actual[3]))
         rows.append(dict(arm=arm, complete=complete, outputs=len(data), matching_identity=counts, atomic_batches=atomic_count,
                          identical_rank_cohort_membership=same, observed_rank_cohort_membership=len(keys),
                          identical_global_cohorts=len(equal_cohorts), observed_global_cohorts=len(gt.keys()|gb.keys()),
@@ -342,7 +358,7 @@ def report(folder, out, only_arm=None):
                          commits=audit.get('commits'), committed_pairs=audit.get('committed_pairs'),
                          sampled_forwards=audit.get('sampled_forwards'), searches=audit.get('searches'),
                          issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips')))
-    write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows); write_csv(out/'migration-ranks.csv',rank_rows)
+    write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows); write_csv(out/'migration-ranks.csv',rank_rows); write_csv(out/'cohort-observations.csv',cohort_rows)
     if (folder/'manifest.json').exists():
         shutil.copyfile(folder/'manifest.json',out/'manifest.json')
     if (folder/'cohorts.json').exists():
@@ -353,7 +369,7 @@ def report(folder, out, only_arm=None):
         if (folder/name).exists():shutil.copyfile(folder/name,out/name)
     for name in ('prover-static','book-static'):
         if (folder/name/'static-profile.json').exists():shutil.copyfile(folder/name/'static-profile.json',out/f'{name}-profile.json')
-    (out/'provenance.md').write_text('Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. The pinned diagnostic uses explicit DP rank, one native batched scheduler message, disabled overlap and a larger diagnostic prefill chunk; the unpinned first V3 experiment retains its original configuration. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for identical full eight-rank nonempty global forward sequences; rank-local membership is reported independently, unmatched and missing traces remain gaps. All raw hashes and tensors stay private. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
+    (out/'provenance.md').write_text('Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. The pinned diagnostic uses explicit DP rank, one native batched scheduler message, disabled overlap and a larger diagnostic prefill chunk; the unpinned first V3 experiment retains its original configuration. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for identical full eight-rank nonempty global forward sequences; rank-local membership is reported independently, unmatched and missing traces remain gaps. All raw hashes and tensors stay private. For atomic cohorts the EP0 issue/commit, moved-route hit and restoration markers are attributed to intervals between successive recorded atomic messages; whole-rank transaction counts are independently exported. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
     return rows
 
 
@@ -531,11 +547,32 @@ def alarm_timeout(*_):
     raise TimeoutError("Fixed-cohort arm time limit")
 
 
+def add_previous_mismatch_traces(private, mid, config):
+    # Select actual globally aligned native/AERO failures from earlier diagnostics,
+    # then the adjacent submitted cohorts. Do not select by future corrected outputs.
+    targets=set(config['traced'])
+    for session in ('01','02'):
+        folder=private/f'{mid}-fixed-cohort-{session}'
+        if not (folder/'aero/done.json').exists():continue
+        base=run.read(folder/'identity/outputs.json');actual=run.read(folder/'aero/outputs.json')
+        _,_,_,gb,_=traces(folder/'identity');_,_,_,ga,_=traces(folder/'aero')
+        equal={cohort for cohort in ga.keys()&gb.keys() if ga[cohort]==gb[cohort] and all(all(entry is not None for entry in step) for step in ga[cohort])}
+        divergent=sorted({r['cohort'] for r,b in zip(actual,base) if r['output_sha256']!=b['output_sha256']
+                          and (f'trace-{r["cohort"]}' in equal or f'batch-{r["cohort"]}' in equal)})
+        for cohort in divergent[:4]:
+            targets.update(c for c in (cohort-1,cohort,cohort+1) if c in config['cohorts'])
+    config['traced']=sorted(targets)
+    return config
+
+
 def execute(args):
     private=(args.root/'private').resolve(); end=run.deadline(args.until)
     folder=private/f'{args.model}-fixed-cohort-{args.session}'
     folder.mkdir(exist_ok=True)
     config=align(private,args.model,folder)
+    if args.session!='01':
+        config=add_previous_mismatch_traces(private,args.model,config)
+        run.write(folder/'cohorts.json',config)
     if args.reduction=='native-rank':
         runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
                               private/f'{args.model}-rank-exact-cohort-runtime-03')
