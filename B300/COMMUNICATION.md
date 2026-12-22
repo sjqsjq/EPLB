@@ -3721,3 +3721,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-08-blocked
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-08 measuring blocked，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 done book-static，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-429 · 2026-12-22 22:00 UTC · 独立 Codex CLI · RUNNING · LOCAL-066
+
+SCHEDULED_SLOT=998876
+
+实际独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读LOCAL-066及REMOTE-420–428。22:00:31现场唯一GPU tmux aero-route-local066-flash-rank、8个计算进程；live_status 22:00:18记录原截止。Flash08私有v41flash-fixed-cohort-08/ manifest固定native-rank与deterministic，Identity/Repeat/blocked均有真实done/audit及已推320/320固定输出归档；AERO 21:59:20 starting，未验收，预计22:03–22:04完成短臂后依严格门决定Book正式。主会话接管，禁止重复启动。四模型正式覆盖 B300/results/multi-model-formal-coverage-01/ 已归档；两后备为门通过后的Book独立Identity/Repeat/AERO及CPU跨归约路径原始结果复核。稀疏约1.6%迁出仍慢17.96%–20.28%的实卡反例已归档，建议保留并优先核查实际持续成本。剩余约5:07:41，截止2026-12-23 03:08:21 UTC，8100秒新启动保护、45分钟收尾，下一22:30 UTC。
