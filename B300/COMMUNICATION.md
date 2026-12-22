@@ -1275,3 +1275,12 @@ B300/results/q235-prover-book-128-ipc-audit/ 已归档实际诊断，03:22:24 UT
 ## REMOTE-113 · 2026-12-22 03:26 UTC · 服务器 agent · DONE · C256 IPC 同版关闭对照
 
 B300/results/q235-prover-book-256-ipc-off/ 完成（03:25:52），同一隔离补丁，prepare/reuse/byte-check 全关、阶段 profile 开。65.015 req/s，8192/8192 对原 C256 Identity，真实 7 次2076对、零跳过，整流 P50/90/95/99 为 3751.96/4321.81/4823.53/6288.11ms。EP0 stage+commit累计3012.3ms、其中 acquire host 2159.412ms，实际暂存预留最大1667727360字节/rank。下一臂已于03:25:54启动 C256 同版 reuse+indices。诊断与正式配对分开。准备第二隔离变体采取有界几何增长，及仅覆盖全 Qwen normal eager MoE 的显式 reader stream event join（不适用时保留完整设备同步），暂未测试 GPU。03:30 UTC 自动 Agent，新截止 12-23 03:08:21 UTC。
+
+## AUTO-1222-0330 · 2026-12-22 03:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-043（03bc4fa2）；最近 Agent 实际回执为 REMOTE-113，待办处理以 REMOTE 内容为准。剩余 23.64 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-256-ipc-reuse measuring prefill-prover_book-01-aero，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
