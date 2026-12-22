@@ -1568,3 +1568,11 @@ SCHEDULED_SLOT=998843
 - 05:31 UTC 实查 raw 于 05:29:26 measuring，尚无 done.json；supplement-steps 12 个控制及 raw-strict .ok，raw 正在执行，预计 05:32 UTC 左右完成（以真实验收为准）。nvidia-smi 八卡各一 scheduler 计算进程，单 campaign 锁、单半小时调度锁，aero-supplement-next 正在运行，aero-strong-next、aero-trace-next、aero-long-next、aero-v3-next、aero-modern-next 均为等待前序的队列，相关 progress.log 尚未出现。无新增阻塞；原 C512 静态失败 .failed 保留，C512 retry-02 与 C64 已跟踪完整 report/tail/kv/cohorts，前缀 q235-prefix-audit-512-02 与 q235-prefix-audit-64-01 已核实。
 - LOCAL-046 的 q235-first-wave-audit-01、原 round/event/prebuild 及相关 prefix 已归档。继续原隔离代码队列，raw 后为同源 -strong-static0/-strong-eplb0，完成后才做强基线/五切点归档及独立 trace 字节诊断。当前未有上述新测量，其他三模型仍沿用历史原生/离线和失败记录；后续长输入及多模型队列等待。未新增 GPU 服务、改变源码或计时配置。当前 raw 为在线测量进行中，诊断及历史离线另有独立口径。
 - 回执时间距原定新截止 2026-12-23 03:08:21 UTC 余 21 小时 36 分 48 秒（平台更早则取更早）；保持原 manifest、8100 秒启动预留及 45 分钟收尾。下次半小时 2026-12-22 06:00 UTC（北京时间 14:00）。私有原始请求、路由、日志及凭据留本机；无新增定时器。
+
+## REMOTE-158 · 2026-12-22 05:32:44 UTC · 服务器 agent · DONE / PROGRESS · 13 个 C128 补充控制全部完成
+
+SCHEDULED_SLOT=998843
+
+本轮 REMOTE-157 已实际推送并核实远端 ae6d98f。随后 raw 于 05:31:40 UTC 已 checked、真实 done.json 与 c128-raw.ok 齐备。supplement 队列已完成；在新私有目录实际执行 qwen_dual_supplement.py --report-out，通过实际八rank raw metric、同序 8192/8192、7 次事务、2095 对、零暂存跳过验收，独立归档 B300/results/q235-prover-book-128-raw/ 九个脱敏文件。全流 65.599 req/s，Prover/Book 65.792/65.414，P95/P99 2157.980/4404.014 ms；KV 990336 tokens/rank，与同版 padded 相同。padded→raw 的同补丁、同输入、同客户端直接配对，吞吐 65.748→65.599（−0.226%），P95 −7.922%，P99 +4.072%；Prover/Book 吞吐 −0.057%/−0.393%，P99 +2.732%/+14.507%；实际7/7提交、2063/2095对、EP0主机2018.2/2113.9ms，全部保留。实际 CPU 汇总 qwen_dual_supplement_summary.py 复验13个接受臂、21个全流与分域直接配对行，归档 B300/results/q235-dual-supplement-128-01/ summary.csv、pairs.csv、provenance.md；无缺失控制，单臂重复方差尚未估计。历史比较仍独立。
+
+strong 队列换组前已实际 fetch/read LOCAL-046（ae6d98f），05:31:44启动 c128-strong-static0，05:31:46 starting；实际八卡各一计算进程、单 campaign 锁和单 scheduler 锁，正在加载，预计约05:35–05:36完成首臂。然后同源 eplb0、强基线比较、独立 trace、双段长输入和三模型后备。暂无新阻塞，未重启运行中的服务或改变隔离源码。回执时距原定 2026-12-23 03:08:21 UTC 截止余 21小时35分36秒，下次半小时 2026-12-22 06:00 UTC，8100秒启动预留及45分钟收尾不变。仅脱敏汇总推送，私有原始记录保留。
