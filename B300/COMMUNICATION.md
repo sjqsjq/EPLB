@@ -3775,3 +3775,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-08-book-aero
 ## REMOTE-439 · 2026-12-22 22:20 UTC · 主会话 · independent formal coverage raw-log recheck
 
 实际重读9正式AERO臂私有原始client、8rank issue/commit、route/planner日志，全部对既有汇总的4096有序请求、吞吐、迁移计数一致、0skip；锁定输入及模型/代码元数据匹配。补Qwen两域真实client钟与八rank最新提交秒界，两域均3/3提交完成在实测区间（887/896对，128采样各3search/944与908候选）；已有无时界空栏现填实证。B300/results/multi-model-formal-coverage-01/verification.csv、commit-windows.csv，脚本B300/model_formal_coverage_audit.py。明确保留V3 Book及GLM Prover相对Identity全4096、但同栈Repeat与Identity及AERO各仅4091，故原validated_online是单原生Identity+serial+真实提交门，不外推跨服务重复完全一致；GLM Book AERO与Repeat 4096仍对Identity 4094；Flash Prover及修复Book三臂均4096；Qwen本选定单域组没有独立Repeat或serial probes，历史重复另存。真实反例及失败保留。GPU空闲，继续校准与归档复核，下一22:30 UTC。
+
+## REMOTE-440 · 2026-12-22 22:22 UTC · 主会话 · calibration independently reproduced
+
+实际CPU隐藏CUDA复跑B300/model_calibration_capture.py report三模型，逐读原48 rank recorder、聚合trace及原checkpoint头，三个12行replay CSV及各2 calibration metadata与已推原文件字节完全相同、合并36行逐列相同。另从原始6组client请求按顺序核对冻结输入，每组512 unique、原test去重3524/3456/3636、零交集、test stream/profile/trace摘要一致、33真实forward及524288 tokens、8 recorder。B300/results/multi-model-independent-calibration-replay-01/ 新增capture-proof与offline-recheck，仍只离线规划。主机GPU实际空闲；无新LOCAL，继续等待22:30同步及收尾证据验证。
