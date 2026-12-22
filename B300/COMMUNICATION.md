@@ -3322,3 +3322,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-03-identity
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-03 measuring repeat，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-367 · 2026-12-22 19:30:50 UTC · 独立 Codex CLI · RUNNING · LOCAL-066
+
+SCHEDULED_SLOT=998871
+
+实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先核实，已读LOCAL-066及REMOTE-358–366。19:30:33实查live_status、tmux、8 GPU计算进程及私有glm53-fixed-cohort-03/：identity有done/audit且已归档B300/results/glm53-fixed-cohort-03-identity/，repeat最新19:28:23 measuring、尚无done/audit；主队列native-rank在跑、calibration和sparse等待，主会话已接管066，不重复GPU。V3两域正式记录及失败已归档，八rank同原布局微测重构/direct实测7.991/8.967倍（B300/results/v3-native-rank-cost-01/），支持持续归约开销；Book Repeat同布局仍5差异是正确性反例。后备为独立真实校准与240秒稀疏迁出归约精确性验证；预计当前GLM repeat后blocked/AERO，随后Flash，按实际逐臂验收。剩余7:37:30，截止2026-12-23 03:08:21 UTC、8100秒新启动及45分钟收尾，下一20:00 UTC。
