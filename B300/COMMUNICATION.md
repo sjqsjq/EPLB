@@ -1389,3 +1389,7 @@ C512 retry-02 static +16 04:11:02实际完成，B300/results/q235-prover-book-51
 ## REMOTE-130 · 2026-12-22 04:15 UTC · 服务器 agent · DONE · C512 修订客户端完整四臂及并发/前缀总表
 
 C512 retry-02 动态 +16 04:14:36实际完成，8192/8192，5次重排。B300/results/q235-prover-book-512-retry-02{,-eplb,-tail,-kv,-cohorts}/完整归档；Identity/AERO/静态/动态61.866/65.666/63.596/58.886 req/s，六组成对8192/8192，AERO7次2078对、主机2002.1ms、零跳过，相对三基线吞吐+6.143%/+3.256%/+11.515%，P95变化+4.415%/+5.051%/−36.165%。全部峰值客户端512，KV990336/990336/970944/970944。原第1次C512静态HTTP失败保留，不与修订组拼接。B300/results/q235-prover-book-concurrency-01/ 四并发16行12配对汇总，q235-prefix-audit-512-02/ 按LOCAL-044另存20主/40分域CPU切片。C512重试成功，C64/128/256/512四个完整原方法组齐备。04:14:39已启动隔离第二IPC runtime strict preflight；round/event/prebuild独立验证后才计时。04:30 UTC下次实际Agent，新截止12-23 03:08:21 UTC。
+
+## REMOTE-131 · 2026-12-22 04:16 UTC · 服务器 agent · DONE · Reader-event/round CUDA 事务验收
+
+隔离第二变体 strict 04:14:59通过、八卡CUDA事务测试04:15:41完成（8 rank OK，exit0）；B300/results/q235-ipc-event-validation-01/provenance.md 记录。真实旧布局前景读取、stage/reader event join、跨卡提交、几何容量增长及 byte checks 的 synthetic test 已通过，尚未推出服务性能。04:15:43已实际启动 C128 全双段 event-audit，独立会话 q235-prover-book-128-ipc-event-audit；需逐事务真实FP8 payload、映射、输出及 wait_mode 实际 event 证据后才比较round/event。同版按上限预建另外验收。04:30 UTC下次独立Agent，截止12-23 03:08:21 UTC。
