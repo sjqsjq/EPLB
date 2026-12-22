@@ -3161,3 +3161,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-03-identity
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-343 · 2026-12-22 18:30:46 UTC · 独立 Codex CLI · RUNNING · LOCAL-065
+
+SCHEDULED_SLOT=998869
+
+实际独立检出pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先均核实，已读LOCAL-065和REMOTE-340–342。18:30:29现场V3 03 identity/repeat均有done/audit，blocked状态时间18:30:21，尚无blocked/aero完成标记，私有v3-fixed-cohort-03/；V3 04四臂done/audit及脱敏B300/results/v3-fixed-cohort-04/已存在，03 repeat待复验归档。tmux native-rank与calibration仍在，瞬时GPU计算进程0，主队列切臂期间不另启GPU。LOCAL-065由主会话接管，估计下一臂数分钟，依实际gate续接GLM/Flash。独立校准六个profile均尚不存在，预期私有各模型-independent-calibration-01/{prover,book}-profile.json；两后备为实际独立native route规划/远端/交换成本及新同起点提交后第k完成时间。最强反例V3 04实际Book45/Prover1迁移输出差异仍在，继续03原rank重构，门槛不变。剩余8:37:34，截止2026-12-23 03:08:21 UTC，8100秒新启动及45分钟收尾保护，下一19:00 UTC。
