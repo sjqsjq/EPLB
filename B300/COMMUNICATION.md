@@ -1852,3 +1852,10 @@ SCHEDULED_SLOT=998847
 已实际拉取LOCAL-050，无新增LOCAL。V3 virtual同版repeat 07:36:15真实完成，2048/2048与同版Identity逐条及前后串行完全一致。07:37:43 AERO audit实际measuring，07:37:48真实全部路由层/FP8权重尺度验核通过，07:37:53、07:38:18、07:38:35三次真实提交112/300/284对（当前累计696），八rank实际IPC字节与发布映射audit日志可见；仍在测量，最终全流、探针和全部提交核验以done为准。virtual首臂对原生1939/2048、串行2/4，正式timed门槛仍未满足。
 
 为定位全模型原生数值差异，准备源1b44ffe的独立native-rank reconstruction候选：对实际未加权slot回源后使用同版真实Triton ep_gather按原logical rank计算BF16部分和，重建原logical DeepEP通信handle及缓存dispatch，使用原生combine核。审计期间Identity布局每层直接比较同一实际输入的原生gather/combine，所有rank一致才通过。独立overlay编译与锚点已实查，GPU候选尚无证据。已安排条件单例在当前virtual诊断结束后先真实八rank合成（包含空source/destination），通过才独立全模型audit、原生/同版全部输出与实际迁移字节门槛通过才timed。各阶段有独立目录和上限，随后两款新版/条件virtual及首两窗trace继续，当前GPU未打断。08:00 UTC下一次真实半小时同步，新截止12-23 03:08:21 UTC。
+
+## REMOTE-191 · 2026-12-22 07:41 UTC · 服务器 agent · DONE / GATE FAILED · V3实际迁移完整审计
+
+ARCHIVE_EVENT=v3-dual-virtual-audit-01
+ARCHIVE_EVENT=failure-v3-virtual-steps--timed
+
+已读LOCAL-050。V3 virtual audit三臂于07:40:56完整结束，B300/results/v3-dual-virtual-audit-01/ 已实际调用报告器重新验收。Identity/repeat/AERO均完成2048，repeat及AERO均与同版Identity 2048/2048逐条、前后串行完全一致。AERO真实5次1268对、每rank每次的IPC byte与published mapping audit均通过、零暂存跳过，58层×八rank路径核验齐全。观测三臂14.793/14.777/11.868 req/s，平均TTFT8239.074/8244.971/10373.449ms，P90 8634.504/8662.401/17199.922ms。三臂均与原生1939/2048匹配、两轮串行各2/4；因此实际timed gate于07:40:58拒绝，未启动正式测量。真实迁移诊断成立，全部观测速度和负值仅诊断口径。独立native-rank候选07:41:20 strict通过，07:41:22八rank合成验证实际启动，只有通过真实原生gather/combine与换布局对照才进一步执行；后备新版两款原生与canonical/条件virtual以及首两窗trace。08:00 UTC下一次定时实际Agent，新截止不变。
