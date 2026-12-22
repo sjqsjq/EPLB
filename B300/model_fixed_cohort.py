@@ -429,7 +429,8 @@ def report(folder, out, only_arm=None):
                          commits=audit.get('commits'), committed_pairs=audit.get('committed_pairs'),
                          sampled_forwards=audit.get('sampled_forwards'), searches=audit.get('searches'),
                          issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips'),
-                         generic_migration_outcome=audit.get('migration_outcome'),
+                         actual_windows=audit.get('windows'),candidate_checks=audit.get('candidate_checks'),planned_pairs=audit.get('planned_pairs'),
+                         actual_stage_commit_host_ms=audit.get('host_ms'),generic_migration_outcome=audit.get('migration_outcome'),
                          generic_audit_warnings='; '.join(audit.get('warnings',[]))))
     write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows); write_csv(out/'migration-ranks.csv',rank_rows); write_csv(out/'cohort-observations.csv',cohort_rows);write_csv(out/'flash-index-topk.csv',index_rows)
     if (folder/'manifest.json').exists():
@@ -559,7 +560,9 @@ def formal_report(folder):
                              observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),
                              observed_p90_ttft_ms=requests[math.ceil(.9*len(requests))-1] if requests else '',
                              validated_requests_per_s=summary.get('requests_per_s') if paired else '',
-                             commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),eplb_updates=audit.get('eplb_updates')))
+                             commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),eplb_updates=audit.get('eplb_updates'),
+                             route_samples=audit.get('sampled_forwards'),planner_searches=audit.get('searches'),candidate_checks=audit.get('candidate_checks'),
+                             actual_stage_commit_host_ms=audit.get('host_ms'),staging_skips=audit.get('staging_skips')))
     write_csv(folder/'formal-summary.csv',rows)
     from model_commit_progress import report as commit_report
     try:commit_report(folder,folder/'formal-commit-progress.csv')
@@ -605,7 +608,7 @@ def add_previous_mismatch_traces(private, mid, config):
     # Select actual globally aligned native/AERO failures from earlier diagnostics,
     # then the adjacent submitted cohorts. Do not select by future corrected outputs.
     targets=set(config['traced'])
-    for session in ('01','02'):
+    for session in ('01','02','04','05'):
         folder=private/f'{mid}-fixed-cohort-{session}'
         if not (folder/'aero/done.json').exists():continue
         base=run.read(folder/'identity/outputs.json');actual=run.read(folder/'aero/outputs.json')
