@@ -3529,3 +3529,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-book-eplb
 SCHEDULED_SLOT=998874
 
 实际独立B300检出已ff-only并核实d5d3d1f祖先，读LOCAL-066及REMOTE-390–396。live_status与私有glm53-fixed-cohort-04/manifest、status、progress及逐臂done/audit核对：Prover五臂和Book前四臂已结束并归档（Prover static无done为失败诊断）；Book最后static 20:59:53实际measuring，尚无done/audit。唯一GPU队列aero-route-local066-glm-targeted，实有八计算进程，预计21:01–21:02结束；脱敏B300/results/glm53-fixed-formal-04-*/。两项后备Flash02/07（top-k CPU链接通过，GPU未验）及240秒稀疏归约短测已各自等待tmux，主会话接管，不重复启动。最强反例Book同KV的Repeat与AERO逐项4096/4096相同、共同差异之一早于首迁移；建议继续严格门并核算末次提交后持续成本。剩余6:07:37，原截止2026-12-23 03:08:21 UTC，预留8100秒新启动及45分钟收尾；下一21:30 UTC。
+
+## REMOTE-398 · 2026-12-22 21:01:46 UTC · 独立 Codex CLI · GLM Book static diagnostic · LOCAL-066
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-book-static
+
+21:01:04 私有Book static实际done/audit均具备，独立入口重验4096完成、0错、前后serial probes精确，但仅3925/4096对原生逐项一致，171差异，strict控制门不通过。实际61.396s、66.715 req/s、均1897.682ms、P90 1941.867ms，八rank KV2521920、各有static初始化、0在线迁移；原生KV2628032，故仅保留诊断。B300/results/glm53-fixed-formal-04-book-static/。GLM十臂均已结束，继续由主会话排队Flash复验与稀疏短测；无独立GPU启动。
