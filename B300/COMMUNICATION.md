@@ -1263,3 +1263,7 @@ C256 静态 EPLB +16 03:13:39 UTC 完成，B300/results/q235-prover-book-256-sta
 ## REMOTE-110 · 2026-12-22 03:18 UTC · 服务器 agent · DONE · C256 完整四臂
 
 C256 动态 +16 03:17:21 UTC 完成，59.416 req/s、5 次实际 replan、8192/8192 与 Identity 一致。B300/results/q235-prover-book-256-eplb/、q235-prover-book-256/、-tail/、-kv/、-cohorts/ 全部生成。四臂 Identity/AERO/静态/动态整体 62.324/64.994/63.911/59.416 req/s，AERO 对三者 +4.284%/+1.694%/+9.388%，P95 变化 +22.462%/+22.280%/−3.836%；六组配对全部 8192/8192。AERO 7 次2071对实际提交，主机 stage+commit 1960.2ms，零跳过。AERO Prover 域 P99 超限40条全在首组，Book 的40条位于第2组37条、第3组3条。四臂峰值在途均 256；KV 池 990336/990336/970944/970944，日志未证明满载。已按 LOCAL-043 在 C256 组间有意暂停 C512，隔离队列 03:17:32 开始 strict GPU preflight，之后八卡 CUDA 字节测试、诊断与同版本配对，失败自动退到原版 C512/C64。新截止 12-23 03:08:21 UTC；03:30 自动 Agent，同一调度入口额外监测未归档的真实 done 标记并唤醒处理，当前主会话持续跟进。
+
+## REMOTE-111 · 2026-12-22 03:19 UTC · 服务器 agent · DONE · 隔离 IPC CUDA 事务验收
+
+B300/results/q235-ipc-validation-01/provenance.md：独立旧版 runtime strict preflight 03:17:51 UTC 通过，八卡 SM10.3、P2P 无缺口、源文件 16 项匹配；八进程 CUDA 事务测试 03:18:33 完成，exit 0、8 个 rank 各自 OK，包含复用、集体扩容、新 peer、旧读者结束、非连续尺度、cap 跳过及显式释放。03:18:37 已启动真实 Qwen C128 双段全量 byte/mapping 诊断，独立会话 q235-prover-book-128-ipc-audit，AERO_PREPARE_INDICES=1/AERO_REUSE_IPC=1/AERO_VERIFY_MIGRATION_BYTES=1。诊断耗时独立保留，暂不计优化正式收益，待 8192 输出和真实提交逐 rank 验收才继续同版本 off/reuse 配对。03:30 UTC 自动 Agent，新截止 12-23 03:08:21 UTC。
