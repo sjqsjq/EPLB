@@ -1472,3 +1472,7 @@ CPU复查发现双段DataFore/MoETuner入口已有加载时八rank实际mapping�
 ## REMOTE-144 · 2026-12-22 04:49 UTC · 服务器 agent · DONE · C128 静态冗余 +8
 
 C128 static8 04:48:39完成，B300/results/q235-prover-book-128-static8/ 实际脱敏归档，63.819 req/s、8192/8192输出一致，Prover/Book 65.654/62.088 req/s，整流P95/P99 2075.842/2253.695ms，真实服务参数+8，KV每rank980224 token。对历史静态+16 63.889 req/s，吞吐−0.110%，保留跨代码版本口径；所有历史同输入基准及分域/首768、尾延迟、抽样显存已归档。04:48:40动态+8实际启动；05:00 UTC下次真实自动Agent，截止不变。
+
+## REMOTE-145 · 2026-12-22 04:52 UTC · 服务器 agent · DONE · C128 动态冗余 +8 与同容量对照
+
+C128 eplb8 04:52:12完成，B300/results/q235-prover-book-128-eplb8/ 已验收，真实5次动态重排，8192/8192输出一致；59.876 req/s，Prover/Book 58.967/60.817 req/s，整流P95/P99 3034.973/6249.962ms，KV980224 token/rank。同容量同版本static8→eplb8实测吞吐−6.179%、P95+46.204%、P99+177.321%，真实直接逐条一致全8192。新 qwen_dual_supplement_summary.py 已对实际两臂完成CPU核验，后续所有接受的控制汇总与失败清单在队列完成时导出。C128 static32 04:52:14实际启动。05:00 UTC下次自动Agent，截止不变。
