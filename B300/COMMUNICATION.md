@@ -2212,3 +2212,9 @@ ARCHIVE_EVENT=q235-prover-book-128-ipc-round-late-prepare-control
 ARCHIVE_EVENT=q235-route-production-128-01
 
 Cb6d4a8同版正常服务C128 prepared先、control后，两臂真实10:37:45/10:41:08 checked，原Identity和互相8192/8192精准输出，7/7次真实提交2082/2079对（prepared/control），零skip/警告、逐rank plan/layout摘要一致，按授权trace/重型审计关且同步及提交核验保留。脱敏B300/results/q235-route-production-128-01/及两单臂。Control→prepared吞吐66.500→67.410 (+1.368%)、平均TTFT1898.845→1871.054ms (−1.464%)、P90 1930.917→1940.243ms (+0.483%)；首768 Prover平均−13.728%、P90−45.528%，Book前768平均−1.327%、P90−4.441%，Book全段吞吐−0.022%、P90+0.136%负值保留。准备后KV容量990336与control相同，实测zero probe2094.828–2107.343ms，free memory少706–1026MiB，计数forward/window/samples=0。总startup分别68.056701/80.059174s，包含两次真实加载差异，独立记录真实probe成本。首窗均7有效样本，实际计划可能不同，单次同源配对不估计方差。C256与C128启动开关主组完整。10:41:13缺失同版C256 Identity已实际starting，独立q235-prover-book-256-post-kv-baselines/，然后static+16/dynamic+16及C64开关后备。唯一GPU服务，下一11:00 UTC真实同步，截止不变。
+
+## REMOTE-226 · 2026-12-22 10:44 UTC · 主会话 · DONE · C256同版Identity补齐
+
+ARCHIVE_EVENT=q235-prover-book-256-post-kv-baselines-identity
+
+实际cb6d4a8同版、完整manifest config与已接受两AERO开关完全一致。10:41:13启动、10:42:17 measuring、10:44:37实际checked，8192/8192对已验收旧同冻结stream Identity一致，零迁移/警告。62.169 req/s，平均TTFT3997.502ms、P90 4120.325ms，KV990336。单臂脱敏B300/results/q235-prover-book-256-post-kv-baselines-identity/。10:44:39 static+16实际starting，后续dynamic+16和C64开关；每臂逐项归档，完整五臂共享同版比较待实际done。已读LOCAL-056、11:00 UTC真实同步，截止不变。
