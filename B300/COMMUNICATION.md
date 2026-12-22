@@ -1311,3 +1311,7 @@ B300/results/q235-prover-book-128-ipc-reuse/ 和 q235-prover-book-128-ipc-compar
 ## REMOTE-118 · 2026-12-22 03:41 UTC · 服务器 agent · DONE · C512 Identity
 
 C512 Identity 03:40:23 完成，B300/results/q235-prover-book-512-identity/ 已验收：61.267 req/s，Prover/Book 61.947/60.605，8192成功，整流 P50/90/95/99 8153.08/8239.28/8430.65/9662.89ms；峰值在途512、平均481.698，KV 每 rank990336、队列最大62，负载与尾延迟均明显升高，仍不能据此认定满载。C512 AERO 已实际启动（03:40:23）。后备双段冗余8/32/0、独立画像 DataFore/MoETuner、固定16/32/64、raw/padded 控制已实现独立入口 da56eec，复用同一冻结双段；CPU raw/padded 规划输入/阈值控制测试通过，另配独立 raw runtime。后备队列在第二 reader-event 队列结束后启动，失败跳过，当前无重复 GPU 实例。04:00 UTC 下次 agent，截止12-23 03:08:21 UTC。
+
+## REMOTE-119 · 2026-12-22 03:44 UTC · 服务器 agent · DONE · C512 AERO 与长输入 CPU 冻结
+
+C512 AERO 03:43:42 UTC 完成；B300/results/q235-prover-book-512-aero/ 已生成，65.223 req/s（对同组 Identity +6.456%），Prover/Book 64.985/65.466，实际7次2076对提交，8192/8192输出一致，零跳过。整流 P50/90/95/99 7524.50/8261.50/8776.29/10441.00ms，P95/P99 仍较同块 Identity 变差。每 rank KV 990336，客户端峰值512平均482.403，排队最大62。C512 静态 +16 已实际启动。按后备长输入要求 CPU 已直接冻结两条新双段流，2048/4096 各8192条，唯一输入2903/2737，digest 9f8bc2cc…/92dec412…；私有输入保留，与原1024独立，每长度内部同序配对，未使用旧四段。长输入队列在其他指定控制结束后按次启动。04:00 UTC 下次自动 Agent，新截止12-23 03:08:21 UTC。
