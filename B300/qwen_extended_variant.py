@@ -3,6 +3,8 @@ import argparse
 from dataclasses import replace
 import fcntl
 import os
+import signal
+import sys
 from pathlib import Path
 import time
 
@@ -114,4 +116,5 @@ if __name__=='__main__':
     args=p.parse_args()
     args.root=args.root.resolve()
     os.umask(0o077)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     launch(args)
