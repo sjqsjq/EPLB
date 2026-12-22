@@ -20,6 +20,9 @@ from sglang.srt.managers.pb_oeplb.paper_planner import build_swap_plan
 ROOT = Path(os.environ['B300_NEAR_LAYER_DIR'])
 LAYERS = tuple(map(int, os.environ['B300_NEAR_LAYERS'].split(',')))
 COUNTS = dict.fromkeys(LAYERS, 0)
+SAMPLE_LIMIT = int(os.environ.get("B300_NEAR_SAMPLE_LIMIT", "3"))
+if not 1 <= SAMPLE_LIMIT <= 12:
+    raise ValueError("Near-layer forward limit must be between 1 and 12")
 NAMES = {'w13_weight', 'w2_weight', 'w13_weight_scale_inv', 'w2_weight_scale_inv'}
 REPEATS = 6
 _received = None
@@ -139,7 +142,7 @@ def emit(path, row):
 @torch.no_grad()
 def replay(block, hidden, topk, batch):
     layer = block.layer_id
-    if (layer not in COUNTS or COUNTS[layer] >= 3 or not (ROOT/'armed').exists() or not batch.is_extend_in_batch
+    if (layer not in COUNTS or COUNTS[layer] >= SAMPLE_LIMIT or not (ROOT/'armed').exists() or not batch.is_extend_in_batch
             or sum(batch.global_num_tokens_cpu or ()) < 1024):
         return block.experts(hidden_states=hidden, topk_output=topk)
     group = get_moe_ep_group()
