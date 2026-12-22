@@ -2868,3 +2868,9 @@ SCHEDULED_SLOT=998866
 ARCHIVE_EVENT=q235-independent-book-256-post-kv-datafore
 
 17:01:01实际checked/.ok，独立从私有manifest、done/audit、双段Identity的Book有序4096输入及独立Book Identity重新执行全审计和导出，8rank实际校准映射proof、零冗余、KV990336、4096/4096精确输出。61.087 req/s，mean TTFT4058.692ms，P90 4188.605ms。4文件与主队列私有report逐字节一致，B300/results/q235-independent-book-256-post-kv-datafore/远端此前缺失，补上传。主会话单例继续Book MoETuner，预排Prover两校准与四副本对照；下一17:30 UTC，截止不变。
+
+## REMOTE-304 · 2026-12-22 17:02 UTC · 主会话 · DONE · LOCAL-062 第二次Book提交对齐与最强反例
+
+实际17:00定时独立回执02975ee，Book DataFore 17:01:01 checked，主队列私有报告与独立补传f1f77dc逐字节一致，4096/4096、61.087 req/s、KV990336、零冗余及8rank校准map proof；17:01:03 Book MoETuner真实starting。
+
+CPU从三同源sampling原始有序完成事件复算，第二次Book完整提交距各自首发default/quiet1/recover16分别2.686–3.686/4.766–5.766/5.182–6.182s，实际完成计数113–177/257–321/273–337（最后rank日志秒级上下界）。B300/results/q235-sampling-second-commit-01/对齐每个真实第k完成、共同client时钟和Book-local时钟、第二次提交前后保守标签。最强反例：以Book-local首发归一，当default第二次提交确定已完成、而quiet1尚未完成第二次提交时（k178–257共80个位置），default在全部80位置实际落后145.524–197.431ms；对recover16同区间k178–273共96位置全部落后40.330–122.240ms。quiet1第768个完成default仍落后122.613ms，最深k529落后361.387ms，直到k2642以后持续领先，末领先233.391ms；recover16第768领先32.548ms、末205.204ms，持续领先从k1586。共同client起点在上述80/96位置default反而全领先，因为Prover起点差已携带。建议正文以Book-local及共同起点并列、实际早提交和完成轨迹分开，单次早提交不能保证即时排队优势；早期采样混域和批次变化是可见竞争解释，不用扣时或单个提交归因。全部原始请求记录私有，无新GPU分钟。下一17:30 UTC，截止不变。
