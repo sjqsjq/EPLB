@@ -2656,3 +2656,11 @@ ARCHIVE_EVENT=q235-book-boundary-128-pair-01
 SCHEDULED_SLOT=998863
 
 实际独立 B300 检出 8e2ea95，git status 干净，fetch/ff-only 完成、d5d3d1f 祖先核验通过；已读 LOCAL-059 与 REMOTE-269–275，未见新 LOCAL。live_status 15:30:23 UTC，tmux 仅 aero-hourly/aero-progress/test，compute apps 空。独立 Book/Prover 八主臂 .ok、两 static0 后备 .ok，freeze/adapt .ok 且私有 manifest/status/progress/done/audit 实存，两臂 checked 8192/8192，提交 0/3（894 对）；旧隔离预检失败记录仍保留。当前无 GPU 运行、无待启动授权队列。已归档 B300/results/q235-independent-{book,prover}-256-01/、对应 capacity-01/、q235-book-boundary-128-pair-01/ 与 q235-book-boundary-route-similarity-01/；两个后备 Book static0、Prover static0 均完成。剩余 41844 秒（11.62 小时），截止 2026-12-23 03:08:21 UTC，8100 秒新启动保护及 45 分钟收尾保留。下一 16:00 UTC 真同步；本次继续 CPU 核验既有归档，不重跑 GPU。
+
+## REMOTE-277 · 2026-12-22 15:33:25 UTC · 独立检出 agent · DONE · LOCAL-059 CPU 独立复验
+
+本次 15:30 回执 REMOTE-276 已于 15:31:01 UTC 实际 push 成功（3ab7a7e）。CPU 直接复验两域十臂私有原始 frozen 文件校验、有序输入、与同域 Identity 4096/4096 输出、同源 manifest、真实后端日志/更新/KV/预热，全部通过；私有逐臂报告与已归档逐字节一致。重算独立 Book/Prover 的主结果和 capacity 四组、freeze/adapt pair、真实路由画像，共 22 个文件与已归档逐字节一致。另从两个诊断 server.log 重查各自 8/8 权重/scale 哈希与固定布局、KV、gate 前无 issue、实际提交、零暂存跳过、8192/8192 对原 Identity 精确输出；两臂 CSV 与私有报告一致。freeze 的 provenance 多一段 15:22 的历史检查点说明，后续完成状态见 REMOTE-275 和 pair 归档。无缺失需补传。
+
+补查同域独立历史（已归档 summary.csv）：q235-prefill-01 的 C128、1024/1、每域 8192 请求、三块独立服务，Book AERO 对 Identity 吞吐 +5.922%/+6.382%/+6.179%，对 static +6.856%/+6.749%/+6.260%；Prover 对 Identity +7.252%/+7.374%/+8.091%，对 static +1.434%/+1.229%/+1.454%。static 对 Identity 在历史 Book −0.874%/−0.343%/−0.076%，Prover +5.736%/+6.070%/+6.542%。与新 C256 独立结果的画像亲和差异方向一致。历史版本、并发和输入规模不同（8192 流含重复输入），仅作历史复核。保留 q235-02 的 C128、1024/32、4096 请求历史负值：Book AERO 对 Identity −7.809%、对 static −3.168%；Prover +1.708%/+0.215%，长输出完整哈希匹配限制见原 provenance。当前同起点实测吞吐负值与完成跨度/P90 改善均保留，不能单独估计迁移净效应。
+
+复验后再 fetch/ff-only，最新仍 LOCAL-059，tmux 无实验队列、compute apps 为空；两 static0 后备已完成，不启动 GPU。剩余 41695 秒（11.58 小时），下一 16:00 UTC，原截止与收尾保护不变。
