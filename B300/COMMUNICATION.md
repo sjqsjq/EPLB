@@ -2404,3 +2404,9 @@ ARCHIVE_EVENT=q235-prover-book-128-post-kv-baselines-static
 ARCHIVE_EVENT=q235-prover-book-128-post-kv-baselines-eplb
 
 实际同版cb6d4a8、冻结双段，8192/8192精确, 59.666 req/s, 均TTFT 2117.232ms, P90 2136.402ms, KV 970944, EPLB更新 5, warning 0。脱敏归档 B300/results/q235-prover-book-128-post-kv-baselines-eplb/，私有步骤 route-multiconcurrency-steps/。已读LOCAL-057；后续缺失基准继续，截止不变。
+
+## REMOTE-245 · 2026-12-22 14:13:28 UTC · 独立 LOCAL-057 队列 · DONE · C128 五臂共享基准
+
+ARCHIVE_EVENT=q235-route-baseline-128-01
+
+实际同版五臂完整核验通过，8192有序输入与输出精确一致，复用两既有AERO开关，全部符号保留于 B300/results/q235-route-baseline-128-01/。已读LOCAL-057；下一并发档如有则继续，截止不变。
