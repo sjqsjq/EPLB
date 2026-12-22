@@ -1438,3 +1438,17 @@ SCHEDULED_SLOT=998841
 - LOCAL-045 实测复核：C256 round/event 的56个rank事务均各8次首次分配、48次命中，每rank最大预留2048 MiB；八rank首次 acquire 主机中位数304.134/294.760ms、后续48个样本0.0765/0.0790ms，KV每rank均990336 token。round设备等待56/56、event显式等待56/56，实际布局序列不同、同版event整体负收益保留。C128 round同样8分配/48命中、2048MiB/rank、首次320.259ms/后续0.075ms、KV990336，66.334 req/s；其 event 尚在测量，未作未完成配对结论。
 - 04:30:56 C128 event 已实际进入 measuring，八个EP计算进程且单 campaign 锁；隔离 aero-event-next 在运行，预计约04:33–04:34 UTC 完成本臂，随后独立预建CUDA/全字节诊断及同版预建计时（已检查原脚本顺序）。supplement、long、V3、modern 单例等待前序，尚无新增后备GPU结果；原生/离线历史结果维持各自口径。现无新增GPU阻塞，未启动重复服务、未改运行源码或配置，继续原队列。
 - 本次回执时距用户确认新截止 2026-12-23 03:08:21 UTC 余 22 小时 36 分 8 秒（平台更早则取更早），保持8100秒启动预留、45分钟收尾与原manifest。下次定时检查 2026-12-22 05:00 UTC（北京时间13:00）。原始请求、原始路由、日志及凭据留私有盘；没有新增定时器。
+
+## REMOTE-139 · 2026-12-22 04:36:42 UTC · 服务器 agent · DONE · C128 reader-event 归档触发与同版配对
+
+ARCHIVE_EVENT=q235-prover-book-128-ipc-event
+
+SCHEDULED_SLOT=998841
+
+本次为完成臂触发，沿用当前半小时窗口。实际执行 pwd、git status -sb、git fetch origin B300、快进检查；主仓库 B300 干净，8633e6f 已包含 d5d3d1f。读 AGENTS.md、EXTENSION.md、最新 LOCAL-043/044/045 与上次实际 REMOTE-138，未发现更新 LOCAL。
+
+- q235-prover-book-128-ipc-event 04:33:08 UTC 已真实 done/checked，实际运行 qwen_variant_report.py、qwen_ipc_compare.py 与 qwen_prefix_audit.py。首次报告调用误指不存在的 C128 名称，已改用实际原 Identity 会话 q235-prover-book-01 后通过，私有记录保留；没有 GPU 重跑。归档 B300/results/q235-prover-book-128-ipc-event/（12个脱敏文件）、q235-prover-book-128-ipc-event-comparison/（3个文件）、q235-prefix-audit-128-round-event-01/（20主流、40分域、4核验行及说明）。同冻结流0bf5ba6c…、同补丁c1cf957计时，原Identity与两臂逐条输出均8192/8192。event真实7次2078对、零暂存跳过；round 7次2071对，实际plan/layout逐rank摘要已保留，布局序列不同。全流 round/event 66.334/66.297 req/s（−0.056%），平均TTFT1904.234/1903.939 ms，P95 1978.256/1979.453 ms（+0.060%），P99 4632.717/4565.053 ms（−1.461%）。Prover event吞吐+0.658%、P99−7.947%，Book吞吐−0.774%、P99+2.118%，保留负值，不推导稳定收益。event-audit带字节诊断的时间另存。
+- LOCAL-045 缓存实测：双方各8次首次分配、48次缓存命中，最大2048 MiB/rank，KV均990336 token/rank；八rank首笔 acquire 中位数320.259/301.083ms，后续0.0750/0.0705ms；event实际56/56 event join，round 56/56 device。EP0记录主机开销467.7/465.3ms，wait 11.607/12.059ms。C256此前同版event吞吐−0.372%，Prover对旧静态round+0.656%、event−0.325%，历史差异口径维持。
+- LOCAL-044 CPU切片：C128原Identity/static及round/event四臂均8192/8192，裁Prover前768后保留完整换域的round/event 67.346/67.022 req/s、P95 1936.187/1948.429ms、P99 2089.927/2113.611ms；各仍有127个前缀请求在途，完成次序速率68.488/68.163 req/s另列。保留原主结果和已有前缀01、64-01、512-02、256-round-event-01目录；切片属于既有在线数据的离线分析。
+- 原队列 c128-ipc-event.ok 已确认，独立预建 CUDA byte test 04:33:43完成；C128 prebuild-audit 04:35:05已实际 measuring，八GPU各一个EP计算进程，单campaign锁，预计04:37–04:38 UTC结束，以真实done和字节验收为准。下一项依原队列为独立预建计时对照；supplement、long、V3、modern等待。无新增GPU阻塞，先前C512传输失败保留，未启动重复服务或修改隔离源码；其他模型原生/离线仍为历史结果，本次无新增。
+- 本次回执距新截止2026-12-23 03:08:21 UTC余22小时31分38秒（平台更早则取更早），保持8100秒启动预留、45分钟收尾与原manifest。下次半小时检查2026-12-22 05:00 UTC（北京时间13:00）。原始请求、路由、日志、凭据均留私有盘；无新增定时器。
