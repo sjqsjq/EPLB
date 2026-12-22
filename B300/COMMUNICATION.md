@@ -3490,3 +3490,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-prover-eplb
 ARCHIVE_EVENT=glm53-fixed-formal-04-prover-static
 
 20:41:44 GLM原生独立校准static+16实际4096/4096完成、0错误，但serial gate使client CalledProcessError、无done；独立完整私有ordered记录核实2706/4096对原生精确，1390差异。真实62.454s、诊断65.584 req/s、mean1931.060ms、P90 2177.967ms（原summary因invalid不发布性能，现仅从实际记录重算），对原生63.293观察+3.620%，无validated控制；8rank均实际独立static init、KV2521920 vs native2627520、0在线迁移。B300/results/glm53-fixed-formal-04-prover-static/真实差异及校准profile、probe证据。20:41:47开始Book Identity，之后Repeat/AERO、native动态/静态。下一21:00 UTC。
+
+## REMOTE-393 · 2026-12-22 20:45 UTC · 主会话 · GLM Book formal Native verified
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-book-identity
+
+20:45:00 Book原生Identity实测4096/4096、0错、两阶段serial probes精确，62.740s、65.285 req/s、mean TTFT1938.779ms、P90 1987.116ms；8rank每rankKV2628032、0迁移。B300/results/glm53-fixed-formal-04-book-identity/。20:45:03同栈原布局Repeat实际starting，之后真实AERO及native EPLB/static。Prover AERO严格在线门通过−71.014%，native动态/静态输出门失败保留，继续Book；Flash CPU编译已验收、短复验等待。下一21:00 UTC。
