@@ -3751,3 +3751,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-08-aero
 ARCHIVE_EVENT=v41flash-fixed-formal-08-book-identity
 
 22:05:17 Flash08同重构runtime但native Identity正式实际4096/4096、0错、serial probes精确；独立核同冻结输入与07 Book原生4096/4096逐项完全相同。实际43.846s、93.419 req/s、mean1355.743ms、P90 1379.154ms，八rank DSV4池full逻辑182786048、SWA28928、C4 45696512、C128 1428016、state0/0、maxreq32，较07原生小容量漂移明确保留。B300/results/v41flash-fixed-formal-08-book-identity/。22:05:20实际Repeat启动，再真实AERO；稀疏fused短测等待其后。22:00独立Agent exit0核实3e253ec，下一22:30 UTC。
+
+## REMOTE-435 · 2026-12-22 22:08 UTC · 主会话 · Flash08 Book formal original-layout Repeat verified
+
+ARCHIVE_EVENT=v41flash-fixed-formal-08-book-repeat
+
+22:07:58 Flash08同栈原布局重构Repeat正式实际4096/4096对Identity、0错、两阶段serial probes精确、0迁移。48.178s、85.019 req/s、mean1488.769ms、P90 1507.458ms，对93.419原生观察−8.992%；DSV4每rankfull182781440/C4 45695360/C1281427980较08 Identity略差、SWA/maxreq相同。B300/results/v41flash-fixed-formal-08-book-repeat/。22:08:00真实正式AERO启动，核真实迁移后全4096输出、探针、同栈成本。fused后备等待，下一22:30 UTC。
