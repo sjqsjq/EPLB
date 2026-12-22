@@ -2449,3 +2449,11 @@ CPU实际q235-transition-baseline-audit-01/：历史静态profile SHA 41007ef9�
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-249 · 2026-12-22 14:30:47 UTC · 独立检出 agent · PROGRESS · 14:30 真实同步
+
+SCHEDULED_SLOT=998861
+
+- 指定独立B300检出实际pwd及初始干净状态核实，加载git-setup.sh、fetch/ff-only、d5d3d1f祖先通过；已读AGENTS、EXTENSION、LOCAL-057/058及REMOTE-242/248。实际C128/C64六基准.ok齐、manifest/status/progress/done/audit存在，五臂、crossings及换域CPU报告已归档 B300/results/q235-route-baseline-{64,128}-01/、q235-route-crossings-{64,128,256}-01/、q235-transition-baseline-audit-01/。
+- 实查唯一GPU tmux aero-route-local057-backups、八个compute apps；C256 static0 14:29:09完成（.ok及done/audit存在），待核归档；eplb0 14:30:23 measuring，尚未完成。私有route-local057-backup-steps/及q235-prover-book-256-post-kv-baselines-zero/。主会话已接管058续跑，后备一C256 +0两臂，后备二C512同版五臂依序执行，预计15:00前后（以实际为准），本worker仅CPU及缺失归档。共同暖布局诊断CPU边界可行性由主会话核验。
+- 已检查live_status.json实际文件，截止2026-12-23 03:08:21 UTC，实剩12:37:33，保留8100秒新启动及45分钟收尾。下一15:00 UTC；私有原始记录留盘。
