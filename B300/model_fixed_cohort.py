@@ -599,7 +599,7 @@ def formal_report(folder):
 def formal(args, folder, private, end):
     streams=prepare_formal(args.root,private,args.model)
     for domain in ('prover','book'):
-        arms=('identity','repeat','aero','eplb','static') if args.reduction=='native-rank' else ('identity','aero','eplb','static')
+        arms=('identity','repeat','aero','eplb','static')
         for arm in arms:
             if end-time.time()<8100 or not current_local(private,args.expected_local):return
             if (folder/f'{domain}-{arm}'/'done.json').exists():continue

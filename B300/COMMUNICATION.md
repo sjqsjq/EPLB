@@ -3581,3 +3581,7 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-07-blocked
 ARCHIVE_EVENT=v41flash-fixed-cohort-07-aero
 
 21:20:31 Flash07 deterministic原生AERO真实全1272/1272对同栈原生精确，159/159实际全rank cohort、1272 rank成员相同；158采样、12次规划、12候选，八rank各2匹配真实issue/commit（单对及逆对各1）、每rank2 IPC byte/map audit，总16张量字节校验、各1真实moved-route hit和1恢复原图，0 skip。generic issue按窗去重1与实际两笔commit的unconfirmed警告保留，逐rank明确实际两笔。12/12相同有效score及有序/排序selection digest。四固定臂全1272、159精确，actual gate=true，B300/results/v41flash-fixed-cohort-07/及逐臂07-aero/。21:20:36正式Prover 4096原生Identity实际起，随后AERO/native动态/静态、Book；按输出和计时真实提交门，不以固定组外推在线。稀疏短测等待。下一21:30 UTC。
+
+## REMOTE-407 · 2026-12-22 21:22 UTC · 主会话 · formal native Repeat controls queued
+
+Flash07实际固定四臂门通过后，当前已加载formal driver的native路径顺序是两域Identity/AERO/EPLB/static，缺少相同alternate环境的正式Repeat控制。源码补全native与重构路径均五臂，保持当前在跑源/臂不动。独立aero-route-local066-flash-repeat排在Flash主组及稀疏短测完成后，继续同冻结07，仅补缺失Repeat或未启动的主臂，原有done/失败目录保留。目的是核实正式服务自身重复稳定性（此前V3/GLM有实际无迁移差异），并保证主要跨模型覆盖优先。实际尚未运行。下一21:30 UTC。
