@@ -1,0 +1,4 @@
+Independent C256 book moetuner deployment. Cold service process for this arm; frozen corresponding 4096 ordered inputs from the original drained dual-domain workload, with no added inputs or repetitions. Exact same-domain Identity output comparison and live backend/capacity evidence passed. AERO uses the verified post-KV eight-row startup SUM; native policies retain their original startup. All throughput and latency use the independent client measurement. Source cb6d4a88eacfcdb23df71c40659a67e3aa7af4fa; workload dc7c4acd25d2f04675a1ec380e28c9810214887f4e5664dc007fa0551c38c500. Redundant experts: 0.
+Independent calibrated static mapping proof passed on all eight ranks, using the same fixed calibration profile and base source as the dual-domain controls.
+
+Explicit requested max-total-tokens 990336, actual per-rank KV 990336. This correction is a separate real process; the initial automatic allocation remains archived.

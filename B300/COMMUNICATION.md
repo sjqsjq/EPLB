@@ -2938,3 +2938,10 @@ ARCHIVE_EVENT=q235-route-capacity-256-replicas-01
 17:19:43 static+32、17:23:24 eplb+32 均实际 checked，8192/8192 全有序一致，实际 KV 均952256，分别63.831/58.401 req/s；所有实际冗余8/16/32、静态/动态对照及 AERO、Identity 的实测容量和完整分域指标已汇总。17:23:28 Book MoETuner 等KV纠正实际 starting，目标990336（此前990400）。17:20:04 已实际建立单例后续队列 aero-route-local063-multimodel，等待上述两 tmux 结束再获得同锁，按 V3→GLM→Flash 顺序，预计17:26–17:29首模型启动；CPU 三模型不同输入及相邻分组已准备，实际历史差异并集5/8/118，选择85/83/159个八请求 cohort，精确旧批次成员、路由及归约顺序不可从历史日志恢复，新原生 DeepEP 路径收集实际 forward membership 与选定层/路由摘要，诊断独立于正式计时。B300/results/multi-model-fixed-cohort-alignment-01/。
 
 §5.6 已从三臂原始真实 commit 时间上下界及实际排序完成事件复算：78 个有至少两个确定位置的提交后区间，无一个绝对累积完成时间差单调缩小。最强端点反例 quiet1 第3次Prover提交后至下一提交前，对 recover16 全流 lead 从 +412.913ms 降至 −233.613ms（中间最小 −330.489ms），绝对差既收窄也扩大。各提交每一对臂的实际首尾/最大最小及变动次数 B300/results/q235-sampling-commit-progress-01/，未将时间先后解释为迁移单独因果。
+
+## REMOTE-313 · 2026-12-22 17:26 UTC · 主会话 · DONE/RUNNING · LOCAL-062 完成，LOCAL-063 V3 原生路径实际启动
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-moetuner-matched-kv
+ARCHIVE_EVENT=q235-independent-book-256-calibrated-matched-kv-01
+
+17:25:58 Book MoETuner 等KV纠正实际 checked，4096/4096 精确，61.142 req/s，mean TTFT4062.078ms、P90 4166.812ms、实际KV990336、零迁移。相同记录冻结输入与实际KV下 AERO65.319 req/s 对其 +6.832%，对 DataFore61.087 +6.928%；独立 Identity 实际990400，保留该容量差异。LOCAL-062 八臂和一次条件纠正全部实际完成。17:26:04 多模型队列已取得唯一锁、V3 identity 正常 native DeepEP 启动，私有 v3-fixed-cohort-01/identity/server.log（17:26:17 server args）。三模型原生固定 cohort 诊断依序运行，每臂600秒限制，单个异常保留并继续；新输入的CPU冻结队列并行运行。正式 4096×1024/1 C128 单域计时入口独立实现，需先通过同批成员、完整输出及真实全rank字节/映射迁移验收。下一次自动触发17:30 UTC。
