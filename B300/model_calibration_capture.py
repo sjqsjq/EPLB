@@ -28,7 +28,15 @@ from replay_routes import build_swap_plan
 def capture(root,mid,end,port):
     private=(root/'private').resolve();folder=private/f'{mid}-independent-calibration-01'
     model=(root/'models'/mid).resolve();index=check_model(model,mid)
-    pending=[domain for domain in ('prover','book') if not (folder/f'{domain}-profile.json').exists()]
+    pending=[]
+    for domain in ('prover','book'):
+        profile=folder/f'{domain}-profile.json';metadata=profile.with_suffix('.metadata.json')
+        if profile.exists():
+            if not metadata.exists():raise ValueError('Preserve incomplete calibration profile')
+            info=run.read(metadata)
+            if info.get('disjoint_from_test') is not True or info.get('profile_sha256')!=run.sha(profile):
+                raise ValueError('Independent calibration profile proof differs')
+        else:pending.append(domain)
     if not pending:return
     for domain in pending:
         prepare(root,mid,domain)

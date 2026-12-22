@@ -1,0 +1,92 @@
+"""Export independently checked single-domain formal arms and exact native pairing."""
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+import re
+
+import client
+import engine
+import run
+from v3_dual_canonical import probes
+
+
+def write_csv(path,rows):
+    if not rows:return
+    with path.open('w',newline='') as fp:
+        writer=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
+
+
+def evidence(path,method):
+    log=path/'server.log';ranks={r:dict(rank=r,issues=[],commits=[],kv=[],static_init=0) for r in range(8)}
+    if not log.exists():return [],False
+    for line in log.open(errors='replace'):
+        match=engine._RANK.search(line)
+        if not match:continue
+        e=ranks[int(match[1])]
+        if m:=engine._ISSUE.search(line):e['issues'].append(int(m[2]))
+        if m:=engine._COMMIT.search(line):e['commits'].append((int(m[1]),int(m[3])))
+        if m:=re.search(r'KV Cache is allocated\. #tokens:\s*(\d+)',line):e['kv'].append(int(m[1]))
+        e['static_init']+=int('init_expert_location from init_by_eplb' in line)
+    rows=[];valid=True
+    for rank,e in ranks.items():
+        issues=e['issues'];commits=e['commits'];pairs=[x[0] for x in commits]
+        same=issues==pairs and all(total==sum(pairs[:i+1]) for i,(_,total) in enumerate(commits))
+        if method=='aero' and (not pairs or not same or pairs!=[x[0] for x in ranks[0]['commits']]):valid=False
+        if method in ('identity','repeat','static') and (issues or commits):valid=False
+        rows.append(dict(rank=rank,issued=len(issues),committed=len(commits),committed_pairs=sum(pairs),
+                         ordered_issue_commit_equal=same,kv_tokens=e['kv'][-1] if e['kv'] else '',
+                         kv_allocation_events=len(e['kv']),native_static_initialization_records=e['static_init']))
+    return rows,valid
+
+
+def report(root,mid,session,domain,arm,out):
+    private=(root/'private').resolve();folder=private/f'{mid}-fixed-cohort-{session}';path=folder/f'{domain}-{arm}'
+    if not path.exists():raise FileNotFoundError('No actual formal arm')
+    summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {};launch=run.read(path/'launch.json') if (path/'launch.json').exists() else {}
+    reference=folder/f'{domain}-identity';manifest=run.read(folder/'manifest.json')
+    complete=bool((path/'done.json').exists() and summary.get('valid') and summary.get('completed')==4096 and summary.get('errors')==0)
+    exact=0;probes_exact=False;tail=None;rows=[]
+    if complete:
+        stream=private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl';jobs,config=client.prepare(stream)
+        if config['workload_sha256']!=summary['workload_sha256']:raise ValueError('Formal workload digest differs')
+        records=list(map(json.loads,(path/'requests.jsonl').open()));ref=list(map(json.loads,(reference/'requests.jsonl').open()))
+        if len(records)!=4096 or any(r['input_sha256']!=jobs[i][0]['input_sha256'] or r['index']!=i for i,r in enumerate(records)):
+            raise ValueError('Formal actual request order differs')
+        exact=int(client.agreement(records,ref)*4096)
+        probes_exact=probes(path) is not None and probes(path)==probes(reference)
+        vals=sorted(r['ttft_ms'] for r in records);tail=vals[math.ceil(.9*len(vals))-1]
+    audit=engine.audit(path/'server.log','identity' if arm=='repeat' else arm) if (path/'server.log').exists() else {}
+    ranks,rank_valid=evidence(path,arm)
+    actual_migration=bool(arm=='aero' and rank_valid and audit.get('active') and audit.get('sampled_forwards') and audit.get('searches')
+                          and audit.get('commits',0)>0 and audit.get('issued_pairs')==audit.get('committed_pairs') and not audit.get('staging_skips'))
+    valid=complete and exact==4096 and probes_exact and rank_valid and (arm!='aero' or actual_migration) and (arm!='eplb' or audit.get('eplb_updates',0)>0)
+    flags=launch.get('flags',{});runtime=Path(flags['PYTHONPATH']) if flags.get('PYTHONPATH') else None
+    source={}
+    if runtime:
+        for name in ('model_executor/model_runner.py','layers/moe/topk.py','layers/moe/moe_runner/deep_gemm.py','layers/moe/token_dispatcher/deepep.py','layers/moe/native_rank_reduce.py'):
+            f=runtime/'sglang/srt'/name
+            if f.is_file():source[name]=run.sha(f)
+    meta=dict(model=mid,model_revision=manifest['model_revision'],index_sha256=manifest['index_sha256'],runtime_version=manifest['runtime_version'],
+              domain=domain,method=arm,ep=8,concurrency=128,requests=4096,input_len=1024,output_len=1,probes=4,
+              workload_sha256=summary.get('workload_sha256',launch.get('workload_sha256')),canonical=flags.get('AERO_CANONICAL_MOE_SUM'),
+              original_rank=flags.get('AERO_NATIVE_RANK_REDUCE'),modern_aero=flags.get('B300_MODERN_AERO'),
+              source_sha256_at_report=source)
+    row=dict(domain=domain,method=arm,complete=complete,exact_outputs=exact if complete else '',serial_probes_exact=probes_exact,
+             actual_migration=actual_migration,rank_transaction_proof=rank_valid,scope='native' if valid and arm=='identity' else 'validated_online' if valid and arm=='aero' else 'validated_control' if valid else 'diagnostic',
+             observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),observed_p90_ttft_ms=tail,
+             observed_duration_s=summary.get('duration_s'),validated_requests_per_s=summary.get('requests_per_s') if valid else '',
+             actual_route_samples=audit.get('sampled_forwards'),planner_searches=audit.get('searches'),candidate_checks=audit.get('candidate_checks'),
+             actual_commits=audit.get('commits'),actual_pairs=audit.get('committed_pairs'),actual_stage_commit_host_ms=audit.get('host_ms'),
+             native_eplb_updates=audit.get('eplb_updates'),generic_warnings='; '.join(audit.get('warnings',[])))
+    out.mkdir(parents=True,exist_ok=True);write_csv(out/'summary.csv',[row]);write_csv(out/'rank-evidence.csv',ranks)
+    run.write(out/'manifest.json',meta)
+    if (path/'static-profile.json').exists():run.write(out/'static-profile.json',run.read(path/'static-profile.json'))
+    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks. Native EPLB must show real updates. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
+    return row
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--model',choices=('v3','glm53','v41flash'),required=True)
+    p.add_argument('--session',required=True);p.add_argument('--domain',choices=('prover','book'),required=True);p.add_argument('--arm',choices=('identity','repeat','aero','static','eplb'),required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();print(json.dumps(report(a.root,a.model,a.session,a.domain,a.arm,a.out)))
