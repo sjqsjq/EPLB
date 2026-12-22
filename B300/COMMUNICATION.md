@@ -2522,3 +2522,9 @@ ARCHIVE_EVENT=q235-route-baseline-512-01
 ## REMOTE-259 · 2026-12-22 14:55 UTC · 主会话 · PROGRESS · LOCAL-059 共同起点隔离工程门
 
 14:47–14:54 CPU隔离集成，未占GPU。沿用固定历史画像无副本布局d97cf897…；隔离实际cb6d4a8控制器/client补丁、source_audit 16个文件校验、编译通过。新增八真实CPU Gloo rank互锁测试通过：不同Prover旧调度状态清零到相同初态，单rank挂起/布局不同/权重digest不同均全rank拒绝。CPU权重为小型模拟张量；正式诊断将实际检查八rank完整路由FP8权重与scale字节哈希、共同映射、无挂起/IPC缓存及原始调度初态，client完全排空后marker在Book首forward核验，同一预热，两臂均Book原始规划，freeze仅禁止提交，adapt仅在实际匹配后允许提交。边界完整读回开销单列且保留在观测时长。代码B300/patch_freeze_book_boundary.py、test_freeze_book_boundary.py、qwen_freeze_book_diagnostic.py、qwen_freeze_route_similarity.py。实际隔离源/runtime路径local059-freeze-code/runtime；不改变正式运行源。已排队aero-route-local059-freeze等待独立两域结束，先实际strict preflight，随后freeze→adapt，每臂最多600s，单例锁和机时门；任一不一致停止该诊断，不复跑，以两域static+0为后备。CPU互锁已具备，真实实卡起点尚未验收。私有实际诊断按全流和Book单段保留，rank0仅该诊断记录真实采样逻辑expert计数，待冻结臂实际完成后CPU比较同一批1024-token输入两域与历史画像（首Prover窗排除、采样非全量）。不得认作正常服务。下一15:00 UTC，截止不变。
+
+## REMOTE-260 · 2026-12-22 14:55 UTC · 主会话 · DONE · 独立Book C256 Identity
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-identity
+
+实际14:54:17 checked/.ok，独立冷启动服务、对应冻结4096有序输入、同域Identity自校验4096/4096，61.606 req/s、均TTFT4033.473、P90 4142.800ms、实际KV990400，zero native/AERO更新、warning0。B300/results/q235-independent-book-256-post-kv-identity/，私有q235-independent-book-256-post-kv/。14:54:22已真实启动prepared AERO，其余两臂仍待测。独立结果不可用此前双域Book子集替代。下次15:00 UTC，截止不变。
