@@ -2996,3 +2996,7 @@ V3 17:35:51 四臂已实际完成。真实 AERO 114采样、7搜索、7提交164
 ARCHIVE_EVENT=glm53-fixed-cohort-01-identity
 
 GLM identity 17:38:04 measuring、17:39:20 done，664/664完整，83次明确原生DP批量消息，每组八请求、实际单rank8192输入token，8rank×83登记及83/83完整非空global forward成员证据，较V3原01可复核性明显改善。17:39:22 repeat实际starting；待独立重复确认成员及输出均一致。新独立 modern native-rank 重构的实际ep_gather kernel路径已CPU移植并通过源码编译，尚未GPU测试；现队列先完成3模型的原生直接路径，V3 atomic retry 已排，之后才有条件验证原始rank顺序重构及计时。此前V3与GLM固定原生部分和数值复算及原生归约差异记录保留。下一18:00 UTC。
+
+## REMOTE-321 · 2026-12-22 17:42 UTC · 主会话 · PREPARED · 后续原始rank精确数值路径及原生静态基线
+
+已建立条件单例队列 aero-route-local063-native-rank，等现三模型队列及 V3 pinned retry 完成，若某模型双单域 AERO 实测已验收则跳过，否则 V3→GLM→Flash 采用原始rank分组、真实原生 ep_gather kernel 和实际 source rank sum 的修复。现代两个模型共享独立 SGLang1.0.1 reconstructed 源，已完成CPU源码编译、接口核对；先以八rank真实 DeepEP CUDA synthetic test 验证迁移前后 native gather 等价，最多600s，失败保存并不启动两模型该修复服务。真实固定批次要求各个arm同完整global membership、native输出一致、真实全rank迁移/字节/映射；再独立正式测量。正式 native static 入口已准备：实际此前4阶段切换记录、仅完整落在各域的 forward（不重建跨边界计数），原生EPLB初始化逻辑计数及16冗余，动态原生EPLB同冗余，实际更新核验。三模型新4096单域冻结流和静态校准来源齐备。现 GLM repeat 17:41:25 实际 measuring，前置原生身份664完整。定时器17:41:34添加新逐臂/整组归档检测后已重启，保留17:30已验收slot998867，下一18:00 UTC。

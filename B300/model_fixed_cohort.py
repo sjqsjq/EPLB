@@ -20,8 +20,8 @@ import dual_output_agreement_audit as agreement
 import engine
 import modern
 import modern_pilot
-from v3_dual_canonical import probes
-from models import check_model
+from v3_dual_canonical import probes, verify_reduction_logs
+from models import MODELS as MODEL_SPECS, check_model
 from patch_native_rank_reduce import patch as patch_native_rank
 import run
 from workload import digest
@@ -349,11 +349,15 @@ def report(folder, out, only_arm=None):
         shutil.copyfile(folder/'cohorts.json',out/'cohorts.json')
     if (folder/'prior_disagreement.csv').exists():
         shutil.copyfile(folder/'prior_disagreement.csv',out/'prior_disagreement.csv')
+    for name in ('gate.json','formal-summary.csv','formal-provenance.md'):
+        if (folder/name).exists():shutil.copyfile(folder/name,out/name)
+    for name in ('prover-static','book-static'):
+        if (folder/name/'static-profile.json').exists():shutil.copyfile(folder/name/'static-profile.json',out/f'{name}-profile.json')
     (out/'provenance.md').write_text('Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. The pinned diagnostic uses explicit DP rank, one native batched scheduler message, disabled overlap and a larger diagnostic prefill chunk; the unpinned first V3 experiment retains its original configuration. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for identical full eight-rank nonempty global forward sequences; rank-local membership is reported independently, unmatched and missing traces remain gaps. All raw hashes and tensors stay private. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
     return rows
 
 
-def diagnostic_gate(folder, rows, config):
+def diagnostic_gate(folder, rows, config, mid, reduction):
     if len(rows) != len(ARMS):
         return False
     expected = len(config['cohorts'])*8
@@ -366,6 +370,13 @@ def diagnostic_gate(folder, rows, config):
         return False
     if run.read(folder/'identity/launch.json').get('pinned_dp') and any(r['atomic_batches']!=len(config['cohorts']) for r in rows):
         return False
+    if reduction=='native-rank':
+        spec=MODEL_SPECS[mid]
+        try:
+            for arm in ('repeat','blocked','aero'):
+                verify_reduction_logs(folder/arm,range(spec.dense_layers,spec.layers),True,True)
+        except ValueError:
+            return False
     # Every rank must have matching real issue/commit sequences and matching byte/map audits.
     log = (folder/'aero/server.log').read_text(errors='replace')
     for rank in range(8):
@@ -394,12 +405,51 @@ def prepare_formal(root, private, mid):
     return folder
 
 
+def static_profile(private, mid, domain):
+    """Use actual earlier switch-capture counts, excluding any boundary-crossing forward."""
+    from model_replay_costs import CAPTURES
+    import numpy as np
+    spec=MODEL_SPECS[mid]
+    path=private/CAPTURES[mid]/'routes.jsonl'
+    counts=np.zeros((spec.layers,spec.experts),dtype=np.int64)
+    cumulative=0; used=0; tokens=0; omitted=0
+    with path.open() as fp:
+        meta=json.loads(next(fp))
+        if meta['model_id']!=mid:raise ValueError('Wrong static calibration capture')
+        for line in fp:
+            row=json.loads(line);amount=row['tokens'];first=cumulative//(512*1024);last=(cumulative+amount-1)//(512*1024)
+            cumulative+=amount
+            if first!=last:
+                omitted+=1;continue
+            selected='prover' if first%2==0 else 'book'
+            if selected==domain:
+                values=np.asarray(row['counts'],dtype=np.int64)
+                if values.shape!=(spec.moe_layers,spec.experts) or not np.all(values.sum(axis=1)==amount*spec.top_k):
+                    raise ValueError('Invalid held-out trace count')
+                counts[spec.dense_layers:]+=values;used+=1;tokens+=amount
+    if cumulative!=2048*1024 or not used or np.any(counts[spec.dense_layers:].sum(axis=1)==0):
+        raise ValueError('Incomplete earlier four-phase calibration capture')
+    output=private/f'{mid}-fixed-formal-input-01'/f'{domain}-native-static-profile.json'
+    output.parent.mkdir(exist_ok=True)
+    run.write(output,dict(logical_count=counts.tolist()))
+    metadata=dict(source_capture=CAPTURES[mid],trace_sha256=run.sha(path),actual_forward_count=used,
+                  actual_input_tokens=tokens,omitted_boundary_forwards=omitted,profile_sha256=run.sha(output))
+    run.write(output.with_suffix('.metadata.json'),metadata)
+    return output,metadata
+
+
 def formal_arm(args, folder, domain, arm, stream, end):
     dest=folder/f'{domain}-{arm}';dest.mkdir()
     private=(args.root/'private').resolve()
     runtime=(reconstruction_runtime(private,args.model) if args.reduction=='native-rank' else
              private/'v3-native-gather-runtime/python' if args.model=='v3' else args.root/'runtime/modern-aero')
     model,cmd,flags=server_args(args.root,args.model,arm,args.port,False,runtime,args.reduction)
+    if arm=='static':
+        profile,metadata=static_profile(private,args.model,domain)
+        if '--ep-num-redundant-experts' in cmd:cmd[cmd.index('--ep-num-redundant-experts')+1]='16'
+        else:cmd+=['--ep-num-redundant-experts','16']
+        cmd+=['--init-expert-location',str(profile)]
+        run.write(dest/'static-profile.json',metadata)
     if args.model!='v3' and arm=='eplb':
         cmd += ['--enable-eplb','--ep-num-redundant-experts','16','--eplb-rebalance-num-iterations','100',
                 '--expert-distribution-recorder-buffer-size','32']
@@ -428,7 +478,7 @@ def formal_arm(args, folder, domain, arm, stream, end):
 def formal_report(folder):
     rows=[]
     for domain in ('prover','book'):
-        for arm in ('identity','aero','eplb'):
+        for arm in ('identity','repeat','aero','static','eplb'):
             path=folder/f'{domain}-{arm}'
             if not path.exists():continue
             summary=run.read(path/'summary.json') if (path/'summary.json').exists() else {}
@@ -436,7 +486,13 @@ def formal_report(folder):
             completed=(path/'done.json').exists() and summary.get('valid') and summary.get('completed')==4096
             exact=bool(completed and (arm=='identity' or (summary.get('reference_match_rate')==1 and probes(path)==probes(folder/f'{domain}-identity') and probes(path) is not None)))
             migration=bool(audit.get('commits',0)>0 and audit.get('issued_pairs')==audit.get('committed_pairs') and not audit.get('staging_skips'))
-            paired=exact and (arm!='aero' or migration)
+            paired=exact and (arm!='aero' or migration) and (arm!='eplb' or bool(audit.get('eplb_updates')))
+            if arm=='aero' and paired:
+                log=(path/'server.log').read_text(errors='replace')
+                for rank in range(8):
+                    issues=[int(m[2]) for line in log.splitlines() if (rank_match:=engine._RANK.search(line)) and int(rank_match[1])==rank and (m:=engine._ISSUE.search(line))]
+                    commits=[int(m[1]) for line in log.splitlines() if (rank_match:=engine._RANK.search(line)) and int(rank_match[1])==rank and (m:=engine._COMMIT.search(line))]
+                    if not issues or issues!=commits or sum(commits)!=audit['committed_pairs']:paired=False
             requests=sorted(r['ttft_ms'] for r in map(json.loads,(path/'requests.jsonl').open()) if 'error' not in r) if completed else []
             rows.append(dict(domain=domain,arm=arm,completed=summary.get('completed'),exact=exact,actual_migration=migration,
                              observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),
@@ -444,12 +500,14 @@ def formal_report(folder):
                              validated_requests_per_s=summary.get('requests_per_s') if paired else '',
                              commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),eplb_updates=audit.get('eplb_updates')))
     write_csv(folder/'formal-summary.csv',rows)
+    (folder/'formal-provenance.md').write_text('Independent original native paths and any specified native-rank reconstructed path; frozen single-domain 4096×1024/1 C128 EP8. Observed rates are directly timed without diagnostic hooks. Validated AERO rates require complete exact native ordered outputs and serial probes, actual matched per-rank issue/commit counts and no staging skip. Static uses the separately recorded native calibration profile with 16 redundant experts; dynamic EPLB must exhibit a real update. Unvalidated observations remain visible. Model revision, runtime source hashes and the diagnostic gate are recorded in the session manifest.\n')
 
 
 def formal(args, folder, private, end):
     streams=prepare_formal(args.root,private,args.model)
     for domain in ('prover','book'):
-        for arm in ('identity','aero','eplb'):
+        arms=('identity','repeat','aero','static','eplb') if args.reduction=='native-rank' else ('identity','aero','static','eplb')
+        for arm in arms:
             if end-time.time()<8100 or not current_local(private,args.expected_local):return
             try:
                 formal_arm(args,folder,domain,arm,streams/f'{domain}-4096-1024-1.jsonl',end)
@@ -527,7 +585,7 @@ def execute(args):
             finally:
                 signal.alarm(0)
         rows=report(folder,folder/'report')
-        passed=diagnostic_gate(folder,rows,config)
+        passed=diagnostic_gate(folder,rows,config,args.model,args.reduction)
         run.write(folder/'gate.json',dict(passed=passed))
         if passed:
             formal(args,folder,private,end)
