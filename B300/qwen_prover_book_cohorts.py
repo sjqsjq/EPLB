@@ -20,8 +20,8 @@ def pctl(values, p):
     return sorted(values)[math.ceil(p * len(values) / 100)-1]
 
 
-def audit(folder, archived, tails):
-    recovered = tail.summarize(folder, archived)
+def audit(folder, archived, tails, *, concurrency=128):
+    recovered = tail.summarize(folder, archived, concurrency=concurrency)
     published = {(r['method'], r['domain']): r for r in reads(tails / 'summary.csv')}
     for row in recovered:
         control = published[row['method'], row['domain']]
@@ -93,8 +93,9 @@ if __name__=='__main__':
     p.add_argument('archived',type=Path)
     p.add_argument('tails',type=Path)
     p.add_argument('out',type=Path)
+    p.add_argument("--concurrency",type=int,default=128)
     a=p.parse_args()
-    rows,events=audit(a.folder,a.archived,a.tails)
+    rows,events=audit(a.folder,a.archived,a.tails,concurrency=a.concurrency)
     a.out.mkdir(parents=True,exist_ok=False)
     pb.save(a.out/'summary.csv',list(rows[0]),rows)
     pb.save(a.out/'events.csv',list(events[0]),events)

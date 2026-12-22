@@ -1,0 +1,232 @@
+diff --git a/OEPLB/src/async_swapper.py b/OEPLB/src/async_swapper.py
+index 8a891f5..2d4f7a5 100644
+--- a/OEPLB/src/async_swapper.py
++++ b/OEPLB/src/async_swapper.py
+@@ -114,6 +114,16 @@ class _StagedPlan(NamedTuple):
+     done: torch.cuda.Event | None
+     stage_error: str | None
+     expected_hashes: dict | None
++    # Hold the pinned host tensor and its device copy through the transfer event.
++    indices: tuple[torch.Tensor, torch.Tensor] | None = None
++
++
++def _prepare_indices(moves, device):
++    """Prepare only immutable slot indices. Live maps and counts stay untouched."""
++    layers, destinations = zip(*moves) if moves else ((), ())
++    host = torch.tensor((layers, destinations, tuple(moves.values())),
++                        dtype=torch.long, device="cpu", pin_memory=device.type == "cuda")
++    return host, host.to(device, non_blocking=True)
+
+
+ def _tensor_digest(tensor):
+@@ -140,6 +150,7 @@ class _IpcMigration:
+         self.num_local = num_local
+         self.cap = cap
+         self.verify_bytes = os.getenv("AERO_VERIFY_MIGRATION_BYTES") == "1"
++        self.prepare_indices = os.getenv("AERO_PREPARE_INDICES") == "1"
+         if self.size != dist.get_world_size() or dist.get_backend(self.group) != "gloo":
+             raise ValueError("CUDA IPC migration requires the entire EP world and a Gloo CPU group")
+         # Ordinals may be private to a process. PCI bus IDs identify devices on a host.
+@@ -169,9 +180,8 @@ class _IpcMigration:
+         dist.all_gather_object(result, local, group=self.group)
+         return result
+
+-    def describe(self, plan, routed_weights):
++    def describe(self, plan, routed_weights, moves):
+         """Derive identical wire layouts. Transposed scales are packed on the sender."""
+-        moves = final_slot_sources(plan)
+         layers = sorted({layer for layer, slot in moves})
+         schema = []
+         for layer in layers:
+@@ -239,7 +249,8 @@ class _IpcMigration:
+         error = None
+         signature, sends, receives, size = None, [], [], 0
+         try:
+-            signature, sends, receives, size = self.describe(plan, routed_weights)
++            moves = final_slot_sources(plan)
++            signature, sends, receives, size = self.describe(plan, routed_weights, moves)
+         except Exception as exc:
+             error = str(exc)
+         specs = self.gather((error, signature, size))
+@@ -285,7 +296,7 @@ class _IpcMigration:
+             self.release(peers, pointer)
+             raise RuntimeError(f"Could not open CUDA IPC peer staging: {errors}")
+
+-        done = None
++        done = indices = None
+         try:
+             self.stream.wait_stream(torch.cuda.current_stream(self.device))
+             with torch.cuda.stream(self.stream):
+@@ -297,13 +308,16 @@ class _IpcMigration:
+                     target = pointer.value if peer == self.rank else peers[peer]
+                     self.cuda.copy(target + offset, tensor.data_ptr(),
+                                    tensor.numel() * tensor.element_size(), self.stream)
++                if self.prepare_indices:
++                    indices = _prepare_indices(moves, torch.device("cuda", self.device))
+                 done = self.stream.record_event()
+         except Exception as exc:
+             error = repr(exc)
+             logger.critical("[PB-OEPLB] staging failed on rank %d: %s", self.rank, error)
+         # No rendezvous after enqueue: the next forward can now start. Keep
+         # every export live even after an error until the ranks agree to stop.
+-        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error, expected_hashes)
++        return _StagedPlan(plan, pointer, peers, buffer, receives, sends, done, error,
++                           expected_hashes, indices)
+
+     def release(self, peers, pointer, error=None):
+         # CUDA IPC requires ALL importers to close before any owner frees an export.
+@@ -371,6 +385,11 @@ class AsyncSwapExecutor:
+     @property
+     def busy(self) -> bool:
+         return self.pending is not None
++
++    @property
++    def prepared_indices(self):
++        return self.pending.indices if isinstance(self.pending, _StagedPlan) else None
++
+     def _get_routed_weights(self):
+         """Model-agnostic access to routed expert weights."""
+         model = self.model_runner.model
+diff --git a/OEPLB/src/controller.py b/OEPLB/src/controller.py
+index 2ab6cd3..3c1594d 100644
+--- a/OEPLB/src/controller.py
++++ b/OEPLB/src/controller.py
+@@ -1303,6 +1303,8 @@ class PBOEPLBController:
+         # The overlapping forward still used the old physical placement.
+         self._flush_padded_work()
+         start = time.perf_counter()
++        # Keep both index buffers alive after try_finish retires the IPC ticket.
++        prepared = self.async_executor.prepared_indices
+         plan = self.async_executor.try_finish(force_wait=True)
+         if plan is None:
+             raise RuntimeError("A pending migration did not complete at the commit boundary")
+@@ -1310,22 +1312,27 @@ class PBOEPLBController:
+         # Apply the same composed permutation as the weight transfer. Read all
+         # sources before writing any destination, including cycles with reused
+         # slots. In-place writes preserve the buffers referenced by CUDA graphs.
+-        sources = final_slot_sources(plan)
+-        if sources:
+-            layers, destinations = zip(*sources)
+-            cpu_layers = torch.tensor(layers, dtype=torch.long, device="cpu")
+-            cpu_dest = torch.tensor(destinations, dtype=torch.long, device="cpu")
+-            cpu_src = torch.tensor(list(sources.values()), dtype=torch.long, device="cpu")
++        sources = final_slot_sources(plan) if prepared is None else None
++        if sources or (prepared is not None and prepared[0].numel()):
++            device = self.load.device
+             meta = self._fetch_metadata()
++            if prepared is None:
++                layers, destinations = zip(*sources)
++                cpu_layers = torch.tensor(layers, dtype=torch.long, device="cpu")
++                cpu_dest = torch.tensor(destinations, dtype=torch.long, device="cpu")
++                cpu_src = torch.tensor(list(sources.values()), dtype=torch.long, device="cpu")
++                gpu_layers = cpu_layers.to(device)
++                gpu_dest = cpu_dest.to(device)
++                gpu_src = cpu_src.to(device)
++            else:
++                (cpu_layers, cpu_dest, cpu_src), (gpu_layers, gpu_dest, gpu_src) = prepared
+             logical = meta.physical_to_logical_map_cpu[cpu_layers, cpu_src]
++            gpu_logical = (logical.to(device) if prepared is None else
++                           meta.physical_to_logical_map[gpu_layers, gpu_src])
+             meta.physical_to_logical_map_cpu[cpu_layers, cpu_dest] = logical
+             cpu_inverse = meta.logical_to_all_physical_map_cpu
+             cpu_inverse[cpu_layers, logical.long(), 0] = cpu_dest.to(cpu_inverse.dtype)
+
+-            device = self.load.device
+-            gpu_layers = cpu_layers.to(device)
+-            gpu_dest = cpu_dest.to(device)
+-            gpu_logical = logical.to(device)
+             meta.physical_to_logical_map[gpu_layers, gpu_dest] = gpu_logical
+             gpu_inverse = meta.logical_to_all_physical_map
+             gpu_inverse[gpu_layers, gpu_logical.long(), 0] = gpu_dest.to(gpu_inverse.dtype)
+@@ -1333,7 +1340,6 @@ class PBOEPLBController:
+             if dispatch is not None:
+                 dispatch[gpu_layers, gpu_logical.long()] = gpu_dest.to(dispatch.dtype)
+             # Includes physical counts collected by the intervening forward.
+-            gpu_src = cpu_src.to(device)
+             self.load[gpu_layers, gpu_dest] = self.load[gpu_layers, gpu_src]
+             if self._padded_load is not None:
+                 self._padded_load[gpu_layers, gpu_dest] = self._padded_load[gpu_layers, gpu_src]
+diff --git a/OEPLB/tests/test_migration_boundary.py b/OEPLB/tests/test_migration_boundary.py
+index 3b5de44..507bc3f 100644
+--- a/OEPLB/tests/test_migration_boundary.py
++++ b/OEPLB/tests/test_migration_boundary.py
+@@ -1,5 +1,6 @@
+ """CPU regressions for placement publication on the model worker."""
+
++from contextlib import nullcontext
+ from datetime import timedelta
+ from pathlib import Path
+ import sys
+@@ -12,7 +13,9 @@ import torch
+ import torch.distributed as dist
+
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+-from src.async_swapper import AsyncSwapExecutor, _IpcMigration, _tensor_digest, final_slot_sources
++from src.async_swapper import (
++    AsyncSwapExecutor, _IpcMigration, _prepare_indices, _tensor_digest, final_slot_sources,
++)
+ from src.controller import PBOEPLBController
+ from src.padding_work import PaddingWorkAccumulator
+ from src.rebalancer import SwapOp
+@@ -148,6 +151,61 @@ class MigrationBoundaryTest(unittest.TestCase):
+         raw, padded = ctrl._load_snapshot()
+         self.assertEqual((raw[1].sum().item(), padded[1].sum().item()), (52, 64))
+
++    def _mock_transport(self):
++        # Exercise real stage/install with an empty local payload, as on an idle rank.
++        ipc = self.executor.ipc = object.__new__(_IpcMigration)
++        self.executor.async_migration = True
++        ipc.device = ipc.rank = 0
++        ipc.cap, ipc.verify_bytes, ipc.prepare_indices = 256, False, True
++        ipc.cuda, ipc.stream = Mock(), Mock()
++        ipc.describe = Mock(return_value=(b"plan", [], [], 0))
++        ipc.gather = lambda value: [value]
++        return ipc
++
++    def test_prepared_indices_publish_once_including_intervening_counts(self):
++        ipc = self._mock_transport()
++        old = {key: val.data_ptr() for key, val in vars(self.meta).items()}
++        self.ctrl._padded_load = self.ctrl.load.clone() * 4
++
++        def prepare(moves, device):
++            self.assertEqual(device, torch.device("cuda", 0))
++            ipc.stream.record_event.assert_not_called()
++            return _prepare_indices(moves, torch.device("cpu"))
++
++        with patch("src.async_swapper.final_slot_sources", wraps=final_slot_sources) as compose, \
++                patch("src.controller.final_slot_sources", side_effect=AssertionError), \
++                patch("src.async_swapper._prepare_indices", side_effect=prepare), \
++                patch.object(torch.cuda, "current_stream"), patch.object(torch.cuda, "synchronize"), \
++                patch.object(torch.cuda, "stream", return_value=nullcontext()):
++            self.assertTrue(self.ctrl._issue_swap(self.plan))
++            torch.testing.assert_close(self.meta.physical_to_logical_map, self.mapping)
++            self.ctrl.load[1, 2] += 5
++            self.ctrl._padded_load[1, 2] += 8
++            self.ctrl.finish_pending_migration()
++            compose.assert_called_once_with(self.plan)
++        expected = torch.tensor([[0, 1, 2, 3], [3, 2, 0, 1]])
++        inverse = expected.argsort(dim=1)
++        for suffix in ("", "_cpu"):
++            torch.testing.assert_close(getattr(self.meta, "physical_to_logical_map" + suffix), expected)
++            reverse = getattr(self.meta, "logical_to_all_physical_map" + suffix)
++            torch.testing.assert_close(reverse[:, :, 0], inverse)
++        torch.testing.assert_close(self.meta.logical_to_rank_dispatch_physical_map, inverse)
++        self.assertEqual(old, {key: val.data_ptr() for key, val in vars(self.meta).items()})
++        self.assertEqual(self.ctrl.load[1].tolist(), [18, 12, 10, 11])
++        self.assertEqual(self.ctrl._padded_load[1].tolist(), [60, 48, 40, 44])
++
++    def test_index_preparation_failure_cannot_publish(self):
++        self._mock_transport()
++        with patch("src.async_swapper._prepare_indices", side_effect=RuntimeError("copy failed")), \
++                patch.object(torch.cuda, "current_stream"), \
++                patch.object(torch.cuda, "stream", return_value=nullcontext()), \
++                self.assertLogs("src.async_swapper", level="CRITICAL"):
++            self.assertTrue(self.ctrl._issue_swap(self.plan))
++        with self.assertRaisesRegex(RuntimeError, "before commit"):
++            self.ctrl.finish_pending_migration()
++        torch.testing.assert_close(self.meta.physical_to_logical_map, self.mapping)
++        self.assertEqual(self.ctrl.load[1].tolist(), [12, 10, 13, 11])
++
+     def test_one_peer_over_budget_skips_before_gpu_allocation(self):
+         transport = object.__new__(_IpcMigration)
+         transport.cap = 256

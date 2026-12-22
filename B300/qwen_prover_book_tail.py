@@ -11,14 +11,14 @@ else:
     import qwen_prover_book_report as pb
 
 
-def summarize(folder, archived):
+def summarize(folder, archived, *, concurrency=128):
     methods = {}
     reference = None
     for method in pb.METHODS:
         path = folder / "runs" / f"prefill-prover_book-01-{method}"
         record = export.read_run(path / "done.json")
         row, outputs, _ = record
-        pb.verify_service(path, row)
+        pb.verify_service(path, row, concurrency=concurrency)
         events = pb.timings(path, row)
         if reference is None:
             reference = (record, events)
@@ -34,6 +34,9 @@ def summarize(folder, archived):
         segments = {(r["method"], r["domain"]): r for r in csv.DictReader(fp) if r["part"] == "all"}
     result = []
     for method, (row, events) in methods.items():
+        if any(str(row[k]) != full[method][k] for k in
+               ("concurrency", "code_sha", "workload_sha256", "model_revision")):
+            raise ValueError("Archived setup differs from live records")
         for domain, start, end in (("full", 0, 8192), ("prover", 0, 4096), ("book", 4096, 8192)):
             values = sorted(r[2] for r in events[start:end])
             n = len(values)
@@ -56,7 +59,8 @@ if __name__=="__main__":
     parser.add_argument("folder",type=Path)
     parser.add_argument("archived",type=Path)
     parser.add_argument("out",type=Path)
+    parser.add_argument("--concurrency",type=int,default=128)
     args=parser.parse_args()
-    rows=summarize(args.folder,args.archived)
+    rows=summarize(args.folder,args.archived,concurrency=args.concurrency)
     args.out.mkdir(parents=True,exist_ok=False)
     pb.save(args.out/"summary.csv",list(rows[0]),rows)

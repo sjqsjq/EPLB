@@ -115,11 +115,12 @@ def timeline(path, events, row):
     return result
 
 
-def verify_service(path, row):
+def verify_service(path, row, *, concurrency=128):
+    check(type(concurrency) is int and 0 < concurrency <= 4096, "Invalid requested concurrency")
     method = row["method"]
     check(row["model_id"] == "q235" and row["suite"] == "prefill" and row["scenario"] == SCENARIO
           and (row["ep"],row["requests"],row["input_len"],row["output_len"],
-               row["concurrency"],row["probes"],row["block"]) == (8,8192,1024,1,128,0,1),
+               row["concurrency"],row["probes"],row["block"]) == (8,8192,1024,1,concurrency,0,1),
           "Expected the EP8 Prover/BookCorpus 8192-request prefill stream")
     actual = engine.audit(path/"server.log", method)
     check(actual["active"] and all(row[k] == actual[k] for k in export.CHECKS + ("migration_outcome",)),
@@ -140,19 +141,19 @@ def save(path, fields, records):
         writer.writerows(records)
 
 
-def report(folder, out):
+def report(folder, out, *, concurrency=128):
     if out.exists():
         raise FileExistsError("Choose a new report directory")
     group, samples, windows, trace = {}, {}, [], []
     for method in METHODS:
-        trial = run.Trial("prefill", 8, 8192, 1024, 1, 128, 1, SCENARIO, method)
+        trial = run.Trial("prefill", 8, 8192, 1024, 1, concurrency, 1, SCENARIO, method)
         path = folder/"runs"/trial.key
         if not (path/"done.json").is_file():
             continue
         record = export.read_run(path/"done.json")
         row = record[0]
         check(row["method"] == method, "Method and directory disagree")
-        verify_service(path, row)
+        verify_service(path, row, concurrency=concurrency)
         samples[method] = timings(path, row)
         if method == "aero":
             trace = timeline(path, samples[method], row)
@@ -189,7 +190,7 @@ def report(folder, out):
         f"Matched model revision `{rows[0]['model_revision']}`, code `{rows[0]['code_sha']}`.",
         f"Matched ordered input SHA-256 `{rows[0]['workload_sha256']}`.",
         f"All outputs match across methods — {agreement}. Exact one-token agreement is not task accuracy.",
-        "EP8, concurrency 128, 1024 input tokens and one generated token per request.",
+        f"EP8, concurrency {concurrency}, 1024 input tokens and one generated token per request.",
         "The client drained requests 1–4096 (Prover) before sending 4097–8192 (BookCorpus).",
         "Full throughput uses the original client duration, including the inter-domain gap.",
         "Segment rates divide cohort size by the span from its first send to its last completion.",
@@ -215,5 +216,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--concurrency", type=int, default=128)
     args = p.parse_args()
-    print("Completed methods, paired comparisons", report(args.folder, args.out))
+    print("Completed methods, paired comparisons", report(args.folder, args.out, concurrency=args.concurrency))

@@ -1,5 +1,9 @@
 # 给 B300 服务器 AI 的任务
 
+**12 月 22 日更新。** 本轮使用[追加一天的双段运行手册](B300/EXTENSION.md)及 LOCAL-043。旧截止与旧矩阵只供历史复核。后续禁用四段换域，使用已经冻结的 Prover → BookCorpus 双段。
+
+## 历史记录
+
 本轮唯一 GPU 任务为 [Prover → BookCorpus 双段复核](B300/PROVER_BOOK.md)。先读双方留言 LOCAL-030 和执行补充。旧矩阵暂停，避免重复启动。
 
 只用当前 B300 分支，在仓库根目录用 Bash 执行。读 [双方留言](B300/COMMUNICATION.md) 最后一条、[实验矩阵](B300/EXPERIMENTS.md)、[旧版安装](B300/INSTALL.md) 和[新版部署](B300/NEW_MODELS.md)。立即做可执行工作。无需等待每一步批准。

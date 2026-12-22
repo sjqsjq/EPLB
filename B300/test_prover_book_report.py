@@ -38,8 +38,8 @@ class ProverBookReportTest(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
 
-    def add(self, method, overlap=False, changed=False, distinct=False):
-        job = pb.run.Trial("prefill",8,8192,1024,1,128,1,"prover_book",method)
+    def add(self, method, overlap=False, changed=False, distinct=False, concurrency=128):
+        job = pb.run.Trial("prefill",8,8192,1024,1,concurrency,1,"prover_book",method)
         path = self.root/"runs"/job.key
         path.mkdir(parents=True)
         (path/"server.log").write_text(live_log(method))
@@ -61,7 +61,7 @@ class ProverBookReportTest(unittest.TestCase):
                              output_tokens=1, start_s=start, end_s=start+2,
                              ttft_ms=1000 if i < 4352 else 1050, tpot_ms=None,
                              first_chunk_tokens=1, private="not_for_upload"))
-        cfg = dict(count=8192, scenario="prover_book", probes=0, concurrency=128, input_len=1024,
+        cfg = dict(count=8192, scenario="prover_book", probes=0, concurrency=concurrency, input_len=1024,
                    output_len=1, unique_inputs=8192, workload_sha256=digest(keys))
         (path/"summary.json").write_text(json.dumps(client.summarize(cfg,rows,dict(duration_s=129))))
         (path/"requests.jsonl").write_text("".join(json.dumps(r)+"\n" for r in rows))
@@ -106,3 +106,21 @@ class ProverBookReportTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Output mismatch"):
             pb.report(self.root,self.root/"bad")
         self.assertIn("8191", (self.root/"bad/pairs.csv").read_text())
+
+    def test_extended_concurrency_preserves_128_row_alignment(self):
+        if __package__:
+            from . import qwen_prover_book_tail as tail
+        else:
+            import qwen_prover_book_tail as tail
+        for name in pb.METHODS:
+            self.add(name, concurrency=256)
+        with self.assertRaisesRegex(ValueError, "EP8"):
+            pb.report(self.root, self.root/"wrong")
+        out = self.root/"reported"
+        self.assertEqual(pb.report(self.root, out, concurrency=256), (4, 6))
+        self.assertIn("concurrency 256", (out/"provenance.md").read_text())
+        with (out/"summary.csv").open() as f:
+            rows = {r["method"]: r for r in csv.DictReader(f)}
+        self.assertEqual(rows["aero"]["alignment"], "128")
+        self.assertEqual(rows["aero"]["concurrency"], "256")
+        self.assertEqual(len(tail.summarize(self.root, out, concurrency=256)), 12)

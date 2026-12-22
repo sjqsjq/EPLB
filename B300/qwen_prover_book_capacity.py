@@ -1,4 +1,4 @@
-"""Recover logged KV capacity and sampled pressure from accepted C128 arms."""
+"""Recover logged KV capacity and sampled pressure from accepted two-domain arms."""
 import argparse
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,9 +17,10 @@ SCHED = re.compile(r"max_total_num_tokens=(\d+), chunked_prefill_size=(\d+), max
 PRESSURE = re.compile(r"Prefill batch, .*?token usage: ([0-9.]+), #running-req: (\d+), #queue-req: (\d+)")
 
 
-def read_arm(path, method):
+def read_arm(path, method, *, concurrency=128):
     row, _, _ = export.read_run(path/"done.json")
-    pb.verify_service(path,row)
+    pb.check(row["method"] == method, "Method differs from the directory")
+    pb.verify_service(path,row,concurrency=concurrency)
     events=pb.timings(path,row)
     meta=run.read(path/"summary.json")
     start=meta["start_unix_ns"]/1e9
@@ -87,10 +88,11 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder",type=Path)
     p.add_argument("out",type=Path)
+    p.add_argument("--concurrency",type=int,default=128)
     a=p.parse_args()
     summary,details=[],[]
     for method in pb.METHODS:
-        row,ranks=read_arm(a.folder/"runs"/f"prefill-prover_book-01-{method}",method)
+        row,ranks=read_arm(a.folder/"runs"/f"prefill-prover_book-01-{method}",method,concurrency=a.concurrency)
         summary.append(row)
         details.extend(ranks)
     a.out.mkdir(parents=True,exist_ok=False)
