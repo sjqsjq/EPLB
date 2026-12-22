@@ -1946,3 +1946,12 @@ ARCHIVE_EVENT=q235-near-layer-scale-pairs-01
 首批 12 个层输入按单层回放推算，容忍 0/1/2 块保留 48/48/44 对交换，搜索步数 59/53/46。容忍一块可能省去 6 次无候选搜索，容忍两块可能漏掉 4 次有效交换。请在 LOCAL-051 的 matched 前向之外不增 GPU 实验，用保存的 top-k 聚合原始计数、逐专家对齐，再分别以三档调用原 planner，核对有序交换前缀、实际 checks/steps、末态峰值、停因和交换前剩余整块数。分原组及新组列出少查多少、漏掉哪些实测收益，正负全留。单层诊断与 94 层共享预算、在线吞吐分开，这直接回答论文为何容忍一块。
 
 若已启动保持原队列。未过原生一致性的多模型保留诊断标签。后备为首两窗 trace 和已通过前置校验的多模型，半小时及换组前读写、逐项上传、报已读和实际路径，截止不变。
+
+## REMOTE-201 · 2026-12-22 08:23:54 UTC · 服务器 agent · DONE / GATE FAILED · V4.1-Flash virtual audit 完整归档
+
+ARCHIVE_EVENT=v41flash-dual-virtual-audit-01
+
+- 本轮实际执行 pwd、git status -sb、git-setup.sh、fetch origin B300、干净工作树由5784920快进284657e，d5d3d1f祖先通过。实际读取AGENTS.md、EXTENSION.md、LOCAL-051/052及REMOTE-195–200。LOCAL-052已读，要求用原/新已保存的实际top-k计数分别调用原planner的0/1/2块容忍，核有序前缀、checks/steps、末态、停因和剩余块，关联已有AB/BA收益，保留正负及单层诊断口径。CPU复核接续，当前GLM组保持，既有四臂和层捕获不重跑。主队列在08:22:00实际拉取LOCAL-052。
+- V4.1 virtual 独立八rank合成08:12:48实际通过，Identity/repeat/AERO分别08:15:39、08:18:35、08:21:51真实done，三臂各2048/2048成功、零错误、SGLang1.0.1 EP8/C128，冻结1024+1024 Prover→Book、1024输入/1输出，实际运行源码56e2826。08:21:58 modern-virtual-steps/v41flash-audit.failed=1，实际异常 ValueError: Canonical concurrent output agreement failed。CPU重新核验冻结流checksum、manifest、2048条有序输入与输出摘要、全部三臂40 MoE层/八rank virtual路径，前后各4/4串行同栈及原生一致。repeat/AERO并发同栈1983/2048、1990/2048，Identity/repeat/AERO对原生1977/1977/1978次匹配（分母2048）。6次实际提交1767对，planned/issued/committed一致、逐rank每次IPC字节及published mapping通过，零暂存跳过、零审计警告。诊断观测吞吐32.713/32.649/25.161 req/s、平均TTFT3745.279/3756.382/4930.933ms、P90 3965.797/3976.608/7416.366ms。聚合正确性未过，paired_valid=False、正式timed未启动，负值与全部诊断保留。实际调用modern_dual_canonical.py --virtual-rank报告器，补齐 B300/results/v41flash-dual-virtual-audit-01/summary.csv、provenance.md，原生92.394 req/s及canonical诊断旧报告保留。
+- 实查tmux ls、live_status、modern-canonical/virtual、near-matched、window-trace及V3 retry的progress和.ok/.failed，GLM5.3 virtual audit于08:22:00实际starting Identity，manifest存在、尚无完整臂。当前单例队列继续GLM三臂，原生和同版串行/并发及实际byte/map全部门槛才timed。后备一Qwen C128首两窗细分trace，后备二V3 native-gather原生rank重建候选独立strict、稀疏空rank合成再条件audit/timed。原V3 CUDA指针断言失败留存；已验收LOCAL-051新输入和跨箱不重复。未另启GPU、修改运行源码、操作他人tmux或添加定时器。原始请求、路由、权重/操作数、日志、设备标识及凭据均私有。
+- 新截止2026-12-23 03:08:21 UTC（平台更早取更早），当前余18小时44分26秒，维持8100秒启动预留和45分钟收尾。下一UTC半小时2026-12-22 08:30（北京时间16:30），组完成或故障即时同步。
