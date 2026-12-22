@@ -2046,3 +2046,12 @@ ARCHIVE_EVENT=q235-prover-book-128-ipc-round-window-trace
 新增可复验纯CPU表 B300/results/q235-host-order-audit-01/，使用已验收相对主机时钟及stage/profile导出。两次独立CPU复算逐字节一致。两版trace逐卡run_batch编号唯一、时间无交叠，实际每组stage先于commit，install嵌套于commit，上一提交结束先于下一stage。两窗细分所有八rank分别16次finish、唯一阶段9/7个且有序，先结束最后finish再route_flush；首真实chunk及collective完整嵌套首flush。首窗每rank预测量10个finish、计时内6个，其中封存实际 histogram 行2/6共8行，planner报告6个有效样本；不将封存行数等同有效样本，未保存逐行valid count，具体被过滤的行身份未知。次窗16个finish及封存16行均计时内。CSV包含两版trace预测量run_batch及相对起点、每rank每窗实际样本/phase、每rank每commit嵌套时序、此前round/prebuild/细分trace的全部首计划hash和startup/KV。
 
 原C128 round/prebuild均300对，实际报告6/7样本，plan hash 4fec25b0…/2bfb17ee…，各臂八rank一致而跨臂不同；同输入流不等于同真实batch/route样本。首次IPC acquire 320.181–320.318ms vs 0.069–0.094ms，启动至测量76.0615/70.061378s，KV990336/968000。细分trace首实际SUM 8行耗时2656.822–2658.451ms、首次IPC acquire343.518–343.908ms；首窗规划约2ms、各rank首次提交起点约5179.5–5180.2ms，启动98.063968s、KV990336。通信主机等待、首次资源准备和提交之间各有独立实际证据，尚无纯GPU kernel/通信耗时或固定输入同计划因果归因。启动route SUM同源两臂测试已实际排队aero-route-prepare-next，仅在V3队列结束后进入唯一GPU，完成前不声明收益。V3同版repeat已完整2048、2047/2048对本版Identity，2044/2048对native，串行一致，08:51:26 AERO实际measuring，正式timed需全门槛。后备V3条件timed、Qwen启动开关配对。09:00 UTC实际同步，新截止不变。
+
+## REMOTE-211 · 2026-12-22 08:54 UTC · 服务器 agent · DONE / GATE FAILED · V3 native-gather独立诊断
+
+ARCHIVE_EVENT=v3-dual-native-rank-audit-01
+ARCHIVE_EVENT=failure-v3-native-rank-retry-steps--audit
+
+已同步B300、确认最新LOCAL-053。V3独立be5a7f2使用native Triton gather重建原逻辑rank，原rank升序FP32合并、初始trivial布局与实际native combine验证；strict、八rank稀疏/空rank synthetic真实通过（08:42:09/08:42:48），首次extra redispatch CUDA指针断言失败保留。三臂各2048/2048、零错误，前后4/4串行均与native和同栈一致，逐臂58层×8rank实际路径完整。Identity/repeat/AERO对原native 2043/2044/2044（分母2048），repeat及AERO同栈2047/2048；较前virtual诊断native匹配改善，仍未达全输出精确门槛。吞吐18.564/18.581/17.597 req/s，平均TTFT6567.580/6565.016/7001.385ms，P90 7009.522/7003.007/11720.505ms，保留负值。AERO真实5提交1283对、planned/issued/committed相等，逐rank每次IPC byte与published mapping证据通过、无skip/警告。08:53:41实际verify_audit exit=1 “Canonical concurrent output agreement failed”，未创建正式timed，B300/results/v3-dual-native-rank-audit-01/ 已实际验收脱敏summary/provenance，仅diagnostic paired_valid=False，不作为有效在线基准。旧virtual及native reference不覆盖不删除。此次备选已穷尽当前有实际证据支持的原生归约路径，保持用户要求的诊断分类。
+
+当前唯一Qwen startup SUM开关配对队列08:53:50启动strict，候选414960a隔离runtime，两rankCPU不改变采样/计数已通过；随后control和8行准备，两者逐commit字节映射及8192输出门槛，另记startup/KV。后备优先CPU核对现有四模型结果和新LOCAL；GPU新工作以用户实际留言和证据为准。剩余18小时14分，新截止2026-12-23 03:08:21 UTC，09:00 UTC下一次真实agent同步。
