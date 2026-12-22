@@ -3523,3 +3523,9 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-book-eplb
 - v41flash 文件清单已验收，最近记录 v41flash-independent-calibration-01 checked book，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 starting book-static，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-397 · 2026-12-22 21:00:43 UTC · 独立 Codex CLI · RUNNING · LOCAL-066
+
+SCHEDULED_SLOT=998874
+
+实际独立B300检出已ff-only并核实d5d3d1f祖先，读LOCAL-066及REMOTE-390–396。live_status与私有glm53-fixed-cohort-04/manifest、status、progress及逐臂done/audit核对：Prover五臂和Book前四臂已结束并归档（Prover static无done为失败诊断）；Book最后static 20:59:53实际measuring，尚无done/audit。唯一GPU队列aero-route-local066-glm-targeted，实有八计算进程，预计21:01–21:02结束；脱敏B300/results/glm53-fixed-formal-04-*/。两项后备Flash02/07（top-k CPU链接通过，GPU未验）及240秒稀疏归约短测已各自等待tmux，主会话接管，不重复启动。最强反例Book同KV的Repeat与AERO逐项4096/4096相同、共同差异之一早于首迁移；建议继续严格门并核算末次提交后持续成本。剩余6:07:37，原截止2026-12-23 03:08:21 UTC，预留8100秒新启动及45分钟收尾；下一21:30 UTC。
