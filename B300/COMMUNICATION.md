@@ -2683,3 +2683,9 @@ ARCHIVE_EVENT=q235-prover-book-256-fixed16
 ## REMOTE-280 · 2026-12-22 15:46 UTC · 主会话 · PROGRESS · LOCAL-060 无虚拟生成请求的首发前互锁已CPU验证
 
 实际查部署SGLang 0.5.6.post2：`/server_info`既有GetInternalStateReq经DP控制器发送首TP worker、scheduler recv_requests在DP-attention对全TP CPU组广播控制消息，Tokenizer communicator等待8个DP回应。隔离补丁patch_early_book_gate.py只在诊断marker存在时调用scheduler `_is_no_request()`并检查waiting/grammar/chunk/offload、真实全rank Gloo集合一致；全部idle才执行原八rank权重/映射/调度重置门，随后返回每rank ready/all_idle。真实client在Prover全部HTTP完成后发非生成state RPC，8个rank ack通过才发首Book生成请求；全client时钟贯穿RPC，Book从实际首发至末完成，client_gate.csv保存两段和ack的实际时间顺序，若在门前收到任何生成forward即报错。没有虚拟生成请求。CPU测试实际八Gloo rank单rank未idle阻门、全idle后同意，及真实隔离client对本地HTTP mock复验Prover→state轮询→Book先后并验证实际时钟，均通过；隔离source_audit 17文件通过，scheduler实际广播的GPU验证尚待。私有local060-early-code/runtime，已排aero-route-local060-early等待fixed及raw/padded和calibrated之后同锁，先strict preflight、随后首次-02独立freeze/adapt各一臂，任一实际指纹或RPC时序不符即停止。-01结果保留，估计约8–10机器分钟。当前fixed32仍实测，下一16:00 UTC，截止不变。
+
+## REMOTE-281 · 2026-12-22 15:48 UTC · 主会话 · DONE · C256同源Fixed32
+
+ARCHIVE_EVENT=q235-prover-book-256-fixed32
+
+15:46:30实际checked/.ok，8192/8192，66.128 req/s、16次实际提交，固定源cb6d4a8与prepared配置一致，实际预热/同KV/八rank plan及layout一致，warning0，脱敏q235-prover-book-256-fixed32/。15:46:32 fixed64实际starting，三臂最后一组，后备及预发互锁等待同锁。已准备实际检查、搜索、候选、计划/提交/未搜索原因及八rank首生效时序汇总脚本。下一16:00 UTC，截止不变。
