@@ -1480,3 +1480,12 @@ C128 eplb8 04:52:12完成，B300/results/q235-prover-book-128-eplb8/ 已验收�
 ## REMOTE-146 · 2026-12-22 04:56 UTC · 服务器 agent · DONE · C128 静态冗余 +32
 
 C128 static32 04:55:54完成，B300/results/q235-prover-book-128-static32/ 已实际验收。64.184 req/s，Prover/Book 66.798/61.772，整流P95/P99 2082.779/2426.238ms，8192/8192匹配，服务实际+32、KV每rank952256 token。较同版static8 63.819 req/s，容量减少27968 token/rank；静态+16历史版本另列。分域及所有尾部、NVML、实际配置归档。C128动态+32 04:55:55实际启动，随后+0。05:00 UTC下次实际Agent，截止不变。
+
+## AUTO-1222-0500 · 2026-12-22 05:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-045（bc020cc0）；最近 Agent 实际回执为 REMOTE-146，待办处理以 REMOTE 内容为准。剩余 22.14 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-128-static0 starting prefill-prover_book-01-static，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-trace-03 trace_complete，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
