@@ -1927,3 +1927,12 @@ GLM5.3原生新双段已验收64.725 req/s、平均1895.780/P90 1965.415ms。can
 ARCHIVE_EVENT=failure-modern-canonical-steps--glm53-audit
 
 已实际读LOCAL-051。GLM5.3独立canonical三臂均真实完整2048、零请求错误，08:09:43聚合gate实际因并发输出不全一致exit=1，B300/results/glm53-dual-canonical-audit-01/已重新核实并导出。Identity/repeat/AERO观测17.089/17.425/14.982 req/s，平均TTFT7070.415/7038.295/8249.558ms，P90 7349.309/7350.456/12128.375ms。repeat同栈2048/2048，AERO同栈2044/2048，前后4/4同栈串行；对原生同序输出1640/1640/1642/2048，各串行3/4。AERO真实75层/八rank路由和FP8权重尺度核验，4次1190对实际迁移、逐rank每次byte/map通过，零暂存跳过。全部诊断观测及失败保留，正式timed未启。V4.1 canonical及两新版独立原生已归档。当前GLM组已完成，P0匹配输入aero-near-matched-next于08:09:48实际启动strict，完成才唯一Qwen短Prover后续12请求C1服务，未重跑0/1/2。后备两新版条件virtual与首两窗trace。08:30 UTC下一实际半小时同步，新截止不变。
+
+## REMOTE-199 · 2026-12-22 08:13 UTC · 服务器 agent · DONE · LOCAL-051新同规模四层与跨箱配对
+
+ARCHIVE_EVENT=q235-near-layer-matched-01
+ARCHIVE_EVENT=q235-near-layer-scale-pairs-01
+
+已实际读取LOCAL-051。strict 08:10:14通过、唯一新短Prover C1服务08:10:16启动、08:11:48实际回放、08:12:09 checked完整结束。固定归档索引64–75共12个后续不同请求，原8rank输入digest与先前3个实际前向均不重复；实际12个Prefill×四层24/28/44/71=48独立层输入，全部恰1024全局token且真实top8计数1024×8，12/12与原同输入Identity输出一致。132对相邻布局、792次实际六次AB/BA配对，原FP8权重及尺度逐字节恢复和实际DeepEP 128填充核验通过、重复同布局0元素差；跨布局最大relative L2 0.00289377。停止threshold 7、no_candidate 41，原始记录私有。B300/results/q235-near-layer-matched-01/独立完整脱敏，q235-near-layer-scale-pairs-01/按实际tokens同层同输入分箱和跨箱配对，先每对六次聚合，再给独立layer-input数/布局对数、全部空箱、负值及final独立。旧12层输入中8个1024、4个7169，两个strata分列，合并1024共56个独立层输入。新1024普通[1,1.05)仍为空，[1.05,1.10)5输入5对均值25.573us含1负；[1.40,1.60)12输入12对−5.898us含6负。新普通84对50正34负、均值3.183us；末步48对30正18负、均值9.219us，末步排除普通箱。新同一层输入[1.20,1.40)→[1.05,1.10)五配对，平均早−近−16.715us；[1.20,1.40)→[1.10,1.15)十三配对，+18.897us。其他跨箱正负和零计数全部保留；同规模证据呈混合符号，不支持一般单调边际收益递减宣称。已完成唯一补抓，无盲重跑阈值或选择最快样本。
+
+08:12:16后备modern virtual八rank合成实际接续，V4.1/GLM各独立audit和条件timed，原生与同版全部输出及真实迁移字节通过才正式。后备首两窗trace及后置原生gather候选。08:30 UTC下一实际半小时，新截止不变。
