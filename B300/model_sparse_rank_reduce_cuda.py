@@ -5,6 +5,7 @@ This is a separate eight-rank synthetic prototype. It has no serving integration
 import argparse
 import json
 import os
+import time
 from pathlib import Path
 
 import deep_ep
@@ -34,11 +35,11 @@ def exchange(destination, tensors, world):
 
 
 def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_rows, topk,
-                  verify_sources=None):
+                  verify_sources=None, validate=True):
     prefix, _, _, source_indices, _, _ = handle
     received_rows = contributions.local_ids.shape[0]
     boundaries = prefix[:, rank].contiguous()
-    if int(boundaries[-1]) != received_rows:
+    if validate and int(boundaries[-1]) != received_rows:
         raise ValueError('Unexpected DeepEP rank-prefix layout')
     source_ranks = torch.bucketize(torch.arange(received_rows, device='cuda', dtype=boundaries.dtype),
                                    boundaries, right=True).long()
@@ -47,7 +48,7 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
         # The synthetic input explicitly embeds these indices so the metadata
         # interpretation is independently checked before trusting the exchange.
         torch.testing.assert_close(source_ranks, verify_sources[:, 0].long(), rtol=0, atol=0)
-        torch.testing.assert_close(source_indices, verify_sources[:, 1].long(), rtol=0, atol=0)
+        torch.testing.assert_close(source_indices, verify_sources[:, 1].long()+128*verify_sources[:, 2].long(), rtol=0, atol=0)
     local_ids = contributions.local_ids
     row, slot = torch.where(local_ids >= 0)
     physical = local_ids[row, slot].long() + rank * slots
@@ -72,7 +73,7 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
     ids[inverse, key_slots] = 0
     index[inverse, key_slots] = torch.arange(len(all_keys), device='cuda', dtype=torch.int32)
     group_weights[inverse, key_slots] = all_weights
-    if int((ids>=0).sum()) != len(all_keys):
+    if validate and int((ids>=0).sum()) != len(all_keys):
         raise ValueError('Duplicate original group/source slot')
     partial = native_partial(all_values.contiguous(), ids, group_weights, index)
 
@@ -84,19 +85,20 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
     for original_rank in range(world):
         selected = final_keys[:, 1] == original_rank
         indices = final_keys[selected, 0]
-        if indices.unique().numel() != indices.numel():
+        if validate and indices.unique().numel() != indices.numel():
             raise ValueError('Duplicate original-rank partial for one source row')
         result.index_add_(0, indices, final_partials[selected].float())
-    return result.to(torch.bfloat16), int(moved.sum()), len(keys), len(groups)
+    return result.to(torch.bfloat16), int(moved.sum()) if validate else None, len(keys), len(groups)
 
 
-def case(buffer, rank, world, n, hidden, permutation, scenario):
+def case(buffer, rank, world, n, hidden, permutation, scenario, timed=False):
     slots, topk = 32, 8
     rows = torch.arange(n, device='cuda')
     columns = torch.arange(hidden, device='cuda')
     x = torch.sin((rows[:, None] * hidden + columns) / 31 + rank / 13).to(torch.bfloat16)
     x[:, 0] = rank
-    x[:, 1] = rows
+    x[:, 1] = rows % 128
+    x[:, 2] = rows // 128
     logical = (rows[:, None] * 13 + rank * 3 + torch.arange(topk, device='cuda')[None, :] * 7) % (world * slots)
     # Include multiple selected experts in an original rank and tokens with no
     # physical destination on certain ranks, unlike a uniform all-rank route.
@@ -125,14 +127,35 @@ def case(buffer, rank, world, n, hidden, permutation, scenario):
     dist.barrier()
     sparse, moved, routed, groups = sparse_reduce(handle,experts,permutation.argsort(),rank,world,slots,n,topk,received)
     torch.cuda.synchronize()
-    return dict(rank=rank,scenario=scenario,rows=n,hidden=hidden,moved_slots=moved,routed_slots=routed,
+    report=dict(rank=rank,scenario=scenario,rows=n,hidden=hidden,moved_slots=moved,routed_slots=routed,
                 original_groups=groups,output_elements=n*hidden,full_native_mismatches=int((full!=native).sum()),
                 sparse_native_mismatches=int((sparse!=native).sum()),sparse_full_mismatches=int((sparse!=full).sum()))
+    if timed:
+        mismatch=torch.tensor(sum(report[key] for key in ('full_native_mismatches','sparse_native_mismatches','sparse_full_mismatches')),device='cuda')
+        dist.all_reduce(mismatch)
+        if int(mismatch):return report
+        def reduce(mode):
+            if mode=='full':
+                return combine_native_rank(buffer,handle,experts,weights,logical.contiguous(),rank,world,slots,cc,True,dist.group.WORLD,False,direct=False)[0]
+            return sparse_reduce(handle,experts,permutation.argsort(),rank,world,slots,n,topk,validate=False)[0]
+        for _ in range(2):
+            reduce('full');reduce('sparse')
+        report['measurements']=[]
+        for iteration in range(5):
+            for mode in ('full','sparse') if iteration%2==0 else ('sparse','full'):
+                dist.barrier();torch.cuda.synchronize()
+                start=torch.cuda.Event(enable_timing=True);stop=torch.cuda.Event(enable_timing=True)
+                host=time.perf_counter();start.record()
+                result=reduce(mode)
+                stop.record();torch.cuda.synchronize()
+                report['measurements'].append(dict(mode=mode,iteration=iteration,gpu_ms=start.elapsed_time(stop),host_ms=(time.perf_counter()-host)*1000))
+    return report
 
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--out',required=True,type=Path)
+    parser.add_argument('--timed',action='store_true')
     args=parser.parse_args()
     rank,world,device=(int(os.environ[key]) for key in ('RANK','WORLD_SIZE','LOCAL_RANK'))
     if world!=8:raise ValueError('Expected eight ranks')
@@ -145,15 +168,17 @@ def main():
         sparse[7],sparse[99]=identity[99],identity[7]
         dense=identity.flip(0)
         tests=(('identity',identity),('sparse',sparse),('dense',dense))
+        cases=[(name,mapping,n) for n in (128,512) for name,mapping in tests[1:]] if args.timed else [(name,mapping,64) for name,mapping in tests]
         exact=True
-        for name,mapping in tests:
-            local=case(buffer,rank,world,64,7168,mapping,name)
+        for name,mapping,n in cases:
+            local=case(buffer,rank,world,n,7168,mapping,name,args.timed)
             all_ranks=[None]*world
             dist.all_gather_object(all_ranks,local)
             exact=exact and all(not r['full_native_mismatches'] and not r['sparse_native_mismatches'] and not r['sparse_full_mismatches'] for r in all_ranks)
             if rank==0:
                 args.out.mkdir(parents=True,exist_ok=True)
-                (args.out/f'{name}.json').write_text(json.dumps(all_ranks,indent=2)+'\n')
+                label=f'{name}-{n}' if args.timed else name
+                (args.out/f'{label}.json').write_text(json.dumps(all_ranks,indent=2)+'\n')
                 print(name, 'moved=',sum(r['moved_slots'] for r in all_ranks),'sparse mismatches=',sum(r['sparse_native_mismatches'] for r in all_ranks),flush=True)
             dist.barrier()
         if not exact:raise ValueError('Sparse or full reconstruction did not exactly match native output')

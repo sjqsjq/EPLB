@@ -3668,3 +3668,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-book-static
 ARCHIVE_EVENT=v3-sparse-rank-reduce-01
 
 21:41:46–21:42:55实际8×B300 V3形状BF16（64 source rows/rank、hidden7168/top8）稀疏归约原型成功：独立嵌入source rank/row核验实际DeepEP handle，按原归属只发跨rank迁出未加权slot，其余留原rank，用native gather原FP32 FMA/BF16分组partial再逐原rank合并。真实identity/稀疏2对cross-rank/全逆三case各4096路由slot、1296原rank组、3670016实际输出元素；实际迁出0/66/4096，三case原生direct vs full vs sparse逐元素差异均0。B300/results/v3-sparse-rank-reduce-01/每rank及汇总。真实合成正确性门通过，尚无性能/在线集成声明。21:43:01同冻结Flash07实际resume补原生正式Repeat，其后优先稀疏同输入同布局full/sparse实卡短计时，结果后决定是否值得集成；08条件后备保持。下一22:00 UTC。
+
+## REMOTE-421 · 2026-12-22 21:44 UTC · 主会话 · sparse exactness follow-up timing queued
+
+真实稀疏迁出槽正确性三种case通过2c8b5c9。已补实际同一dispatch handle/物理布局、V3形状hidden7168/top8、128/512每rank行，稀疏两对和全逆各case先独立全元素门，再关独立验证/重复检测计时，full重构和稀疏原归属路径5次交替，CUDA events及host时间两种、warmup及barrier在计时外。保留NCCL动态计数/元数据/原生ep_gather归属合并真实开销。aero-route-local066-sparse-timing等待现在的Flash正式Repeat后240s实卡短测，后续条件Flash08等待其结束（未抢当前GPU），不以原型正确性预定收益或集成。下一22:00 UTC。
