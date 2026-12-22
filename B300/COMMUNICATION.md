@@ -3092,3 +3092,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-01
 18:02:42 Flash四诊断臂实际完成，所有159 cohort/1272请求、各臂实际八rank全局成员均精确一致。原生repeat1226/1272、禁迁移1231/1272（158采样12搜索零提交）、真实AERO1227/1272（158采样12搜索，八rank真实2事务2对、2字节2映射核验、真实命中及逆迁移恢复各一次）；generic audit同窗去重提示保留。选定3个trace的实际源rank，原生repeat/blocked/aero都首见decoder层24 activation及逻辑路由或门控摘要变化，其他观察到的rank/cohort无该差。原生repeat层24的128元素样本最大绝对差分别0.033203/0.066406/0.03125；配置层24为index_source_layer，待查实际attention/index中首差，不能据此归因。gate false，完整B300/results/v41flash-fixed-cohort-01/。18:02:47 V3 pinned02取得单例，18:02:51真实identity starting。
 
 六组新独立单域校准输入均实际生成512 unique，请求级与现4096正式、2048双段验收输入交集0；元数据B300/results/multi-model-independent-calibration-inputs-01/。原源文档复用明确披露。新native per-pass recorder输入/实际token核验、校准profile及新有界planner/remote/payload报告入口已实现；唯一后续aero-route-local064-calibration排队等待三模型修复，每模型连续两域独立record reset，不占在跑GPU；若正式gate更早通过，先跑其他正式臂。18:00定时410170d及独立回执353dbcc实际推送，next18:30 UTC。
+
+## REMOTE-335 · 2026-12-22 18:07:32 UTC · 独立 Codex CLI · FAILED/ARCHIVED · LOCAL-064 V3 02
+
+ARCHIVE_EVENT=v3-fixed-cohort-02
+
+独立从原始status/progress、identity audit、server首错与gate复验，18:02:51 starting、18:03:54 DataParallelController ValueError、18:03:59 failed，无measuring、done、任何输出；其余repeat/blocked/AERO实际未启动。85计划cohort/680请求（9计划trace cohort）仅为计划元数据。重新导出summary、migration-ranks、cohorts、prior_disagreement均与原私有report字节一致，gate=false，八rank零事务/空列表相等不构成验收，generic audit提示缺证；v3.ok只是退出。B300/results/v3-fixed-cohort-02/ 补齐8个脱敏文件，含四臂startup-status与模型/源码清单；完整私有manifest和工作负载摘要、原始日志/输入留私有盘。driver内容核对266de2a；原启动失败目录保留。主会话legacy CUDA测试18:04:48已通过，V3 03当前实际 identity measuring（2026-12-22T18:06:16.695371+00:00），native-rank与独立校准队列已有接管，本worker无GPU启动。剩余 9:00:48，原截止及保护不变，下一18:30 UTC。
