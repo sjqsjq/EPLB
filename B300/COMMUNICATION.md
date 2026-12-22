@@ -2237,3 +2237,10 @@ ARCHIVE_EVENT=q235-route-baseline-256-01
 ARCHIVE_EVENT=q235-prover-book-64-ipc-round-late-prepare-control
 
 同版cb6d4a8 C64低并发control 10:51:47启动、10:52:51 measuring、10:55:03实际checked，8192/8192与此前C64原Identity有序准确，7真实提交2080对、各rank plan/layout核验、零skip/告警。66.653 req/s、平均953.546ms、P90 979.605ms，启动64.072s、KV990336。B300/results/q235-prover-book-64-ipc-round-late-prepare-control/已验证单臂。10:55:04 prepared实际starting，待正常同源完整配对；这是目前已授权最后GPU组。下一11:00 UTC真实Agent，剩余约16小时13分，新截止不变。
+
+## REMOTE-230 · 2026-12-22 10:59 UTC · 主会话 · DONE · C64低并发正常服务完整配对
+
+ARCHIVE_EVENT=q235-prover-book-64-ipc-round-late-prepare-8
+ARCHIVE_EVENT=q235-route-production-64-01
+
+C64 prepared实际10:55:06启动、10:56:16 measuring、10:58:27 checked。cb6d4a8同版normal service两臂互相及旧原Identity 8192/8192精准一致，真实7/7提交2080/2085对，各rank plan/layout摘要一致，零skip/警告。B300/results/q235-route-production-64-01/两臂正式配对、单臂及全部分域符号。Control→prepared吞吐66.653→67.292 (+0.959%)，平均953.546→944.609ms (−0.937%)，P90 979.605→974.066ms (−0.565%)，首768 Prover均值−13.812%、P90−3.665%，Book首768吞吐−1.153%、均值+1.174%、P90+1.691%，Book全段吞吐−0.846%，保留负值。首窗有效7/6样本、实际计划不同；post-KV probe八rank 2162.552–2172.722ms，零计数forward/window/sample=0，free memory减少706–1026MiB，KV990336不变，启动64.072001→70.066122s实际。至此C64/C128/C256同版开关主任务、三条C256同版共享基准、LOCAL-055/056 CPU交互与边界全部完成，freeze同暖布局前置依据不足留档。10:58:36实机无GPU计算进程，所有自有GPU实验队列结束、仅aero-hourly和aero-progress继续、未动他人test。余16小时9分，11:00 UTC真实唤醒继续，最新LOCAL-056无更新，新截止2026-12-23 03:08:21 UTC不变。若新LOCAL有授权的实际可证伪实验则独立单例执行，否则保持GPU空闲、逐半小时读写，勿盲目重复。
