@@ -14,6 +14,9 @@ def case(buffer,rank,world,permutation,serial,sparse,verify):
     logical=(torch.arange(n,device='cuda')[:,None]+torch.arange(topk,device='cuda')*3+rank)%total
     if sparse:logical=torch.arange(topk,device='cuda')[None,:].expand(n,topk)
     weights=torch.softmax(torch.cos(torch.arange(n*topk,device='cuda',dtype=torch.float32).reshape(n,topk)/7),dim=1)
+    if not n:
+        logical=logical.new_empty((0,topk))
+        weights=weights.new_empty((0,topk))
     physical=permutation[logical]
     dc=deep_ep.Buffer.get_dispatch_config(world);cc=deep_ep.Buffer.get_combine_config(world)
     per_rank,per_rdma,per_expert,in_rank,event=buffer.get_dispatch_layout(physical,total)
@@ -36,6 +39,7 @@ if __name__=='__main__':
     buffer=deep_ep.Buffer(dist.group.WORLD,512*1024**2,0,explicitly_destroy=True)
     try:
         for serial,sparse in ((False,False),(True,False),(False,True),(True,True)):
+            if rank==0:print(f"Native reconstruction test serial={serial}, sparse={sparse}",flush=True)
             first=case(buffer,rank,world,torch.arange(2*world,device='cuda'),serial,sparse,True)
             second=case(buffer,rank,world,torch.arange(2*world-1,-1,-1,device='cuda'),serial,sparse,False)
             torch.testing.assert_close(first,second,rtol=0,atol=0)

@@ -35,7 +35,15 @@ def combine_native_rank(buffer,physical_handle,contributions,weights,logical,gro
                         dispatch_config,combine_config,alignment,async_finish,group,verify_native=False):
     if weights.shape!=logical.shape or contributions.experts.dtype!=torch.bfloat16:
         raise ValueError('Original rank reconstruction requires matching BF16 contributions and source routes')
-    weights=weights.contiguous()
+    if not weights.shape[0]:
+        # Empty slices can retain non-null backing storage while a newly
+        # allocated empty tensor has a null pointer. DeepEP requires these
+        # two optional top-k pointers to be null or non-null together.
+        weights=weights.new_empty(weights.shape)
+        logical=logical.new_empty(logical.shape)
+    else:
+        weights=weights.contiguous()
+        logical=logical.contiguous()
     reference=None
     if verify_native:
         if contributions.local_weights is None:raise ValueError('Missing native local route weights')
