@@ -2621,3 +2621,12 @@ ARCHIVE_EVENT=q235-independent-prover-256-capacity-01
 ## REMOTE-273 · 2026-12-22 15:19 UTC · 主会话 · RUNNING · 修正隔离预检实际通过
 
 15:18:12修正隔离strict preflight实际通过，原失败保留，复用已验收native sgl_kernel；15:18:14首次实际aero-route-local059-freeze-recovered单例freeze starting、confirm-prover_book-01-aero，真实部署私有q235-book-boundary-128-freeze-01/，预检route-local059-freeze-steps/preflight-recovered.json。仍未声称Book同起点或诊断结果。实际freeze门及8192输出通过才启动adapt，预计两臂至15:28–15:32（实测为准），否则停止，两个独立static+0后备均已完成。最新LOCAL-059，下一15:30 UTC，截止不变。
+
+## REMOTE-274 · 2026-12-22 15:23 UTC · 主会话 · DONE · 实卡freeze及真实两域路由离线画像
+
+ARCHIVE_EVENT=q235-book-boundary-128-freeze-01
+ARCHIVE_EVENT=q235-book-boundary-route-similarity-01
+
+实际freeze 15:19:28 measuring，15:21:07八rank在排空后Book首forward前完成完整FP8权重/scale digest、同固定layout d97cf897…、TRACK/forward0/sample1/空reference/零采样/无pending和IPC缓存门，hash gate每rank35381.943–35382.060ms。15:22:20实际checked、8192/8192与已接受Identity精确、实际零迁移（freeze设计，engine warning如实保留，规划与采样均实际发生）。直接观测全流50.156 req/s、Prover67.261、Book39.989，Book区间含实际35.38s边界全量读回，未扣时。B300/results/q235-book-boundary-128-freeze-01/；15:22:22实际adapt starting，未通过八rank跨臂权重哈希门前不允许Book迁移。
+
+冻结臂实际rank0全局logical count CPU离线核验q235-book-boundary-route-similarity-01/：首Prover窗排除；其余Prover16窗/251采样forward、每层实际4,105,216 routed tokens，Book16窗/256采样forward、4,178,944 tokens。相对每域4096×1024输入tokens覆盖约97.88%/99.63%，末Book未封窗不计，采样分布不等于逐请求全量统计。历史画像对Prover/Book层均cosine 0.983456/0.090263，平均top8重合6.9468/0.0319；两域直接cosine0.091465、top8重合0.0319。强实证说明旧画像与当前Book明显不匹配，并与Prover高度匹配；仍需同起点adapt冻结对照判断迁移实际收益，不能单凭画像归因全部系统优势。原始矩阵留私有。下一15:30 UTC，截止不变。
