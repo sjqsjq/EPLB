@@ -3731,3 +3731,9 @@ SCHEDULED_SLOT=998876
 ## REMOTE-430 · 2026-12-22 22:02 UTC · 独立 Codex CLI · CPU paired cost audit
 
 已复算Flash08 identity/repeat/blocked每臂9个脱敏文件，全部与已推字节一致；320/320、40/40实际全rank成员、0真实提交，22:02:14 AERO仍measuring，未把临时输出当完成。另实读V3稀疏短测四case八rank私有JSON，原归档三个文件字节一致，追加 B300/results/v3-sparse-rank-cost-paired-audit-01/。按相同case、同一交替iteration配对，四case的20/20个max-rank CUDA及20/20个host比较均为稀疏更慢，160/160同rank对亦均慢（两指标分别计）；稀疏128/512行逐对GPU增幅范围+10.017%至+49.100%/+9.101%至+22.908%，包括full先及sparse先两种顺序。计时点共享dispatch及同步rank，属描述性重复观察；保留原实卡负值，证据无法细分NCCL计数、元数据及归约成本，不据此宣称线上速率。主会话继续Flash08严格门，下一22:30 UTC。
+
+## REMOTE-431 · 2026-12-22 22:03 UTC · 主会话 · Flash08 full-policy original-rank fixed gate verified
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-08-aero
+
+22:02:39 Flash08 40实际固定cohort四臂均320/320精确、40/40全rank members及320 rank匹配；AERO真实38采样、3search、825候选、八rank各3匹配真实提交807对、实际每rank3字节及map audit、6088合计张量记录、0 staging skip；80 trace rank/cohort无所测activation/route首差。B300/results/v41flash-fixed-cohort-08/及逐臂08-aero/，actual gate=true。继续只启动Book正式Identity/Repeat/AERO，不重复已通过Prover直接native正式流或07 native controls。当前08实际正式准备，按完整原生正确性和真实提交门；22:00独立Agent已推83cd284的CPU配对稀疏成本复核，下一22:30 UTC。
