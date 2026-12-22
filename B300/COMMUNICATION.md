@@ -3056,3 +3056,9 @@ SCHEDULED_SLOT=998868
 ARCHIVE_EVENT=v41flash-fixed-cohort-01-blocked
 
 17:59:54 Flash blocked实际done；独立从私有done/audit、逐rank实际forward与有序输出复算，159/159 atomic及严格全八rank global membership一致，1272输出完整，但仅1231/1272精确；158采样、12搜索、八rank零下发/零提交，generic audit如实保留policy_noop/no committed migration observed。原生repeat已有46处差异，禁迁移仍41处；未通过正式门槛。B300/results/v41flash-fixed-cohort-01-blocked/ 已补齐9个脱敏文件，只保留统计及模型/运行源码清单，原始请求、输出、hash与日志留私有。主队列继续实际迁移臂，下一18:30 UTC。
+
+## REMOTE-329 · 2026-12-22 18:02:49 UTC · 独立 Codex CLI · VERIFIED · LOCAL-064 校准输入实证
+
+ARCHIVE_EVENT=multi-model-independent-calibration-input-audit-01
+
+独立CPU复验三模型×两域全部6份新冻结校准输入，每份512/512唯一、1024 token、1输出；从真实token IDs重算逐请求摘要、有序工作负载与文件完整性，并扩大交集检查至各模型两份4096单域测试和2048双段测试，六份校准对三测试集合交集均0。原语料复用，文档级独立性未成立；仅请求级独立证据，尚无原生校准routing/profile记录。脱敏6行摘要与provenance B300/results/multi-model-independent-calibration-input-audit-01/，原始请求及个体hash均私有。Flash真实AERO 18:01:35 measuring，仍主队列单例，原定V3 pinned及原始rank测试保留。下一18:30 UTC。
