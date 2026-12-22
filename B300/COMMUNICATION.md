@@ -2834,3 +2834,7 @@ ARCHIVE_EVENT=q235-route-sampling-256-01
 SCHEDULED_SLOT=998865
 
 本次独立检出实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先均通过，已读LOCAL-061、REMOTE-290–298，无新LOCAL。16:30:32实际tmux仅aero-hourly/aero-progress/test，GPU compute apps为空；已检查live_status.json及私有manifest/status/progress/done/audit存在性、route-local061-sampling-steps三臂.ok（末臂16:26:46 checked），raw恢复有done/audit，early freeze.ok/adapt.failed保留。三消融与首Book样本边界已归档B300/results/q235-route-sampling-256-01/、q235-transition-sampling-bounds-01/，early等KV失败q235-book-boundary-128-early-kv-mismatch-01/。当前无在跑GPU臂；后备一QUIET1、RECOVER16消融均已完成，后备二独立Book两校准static因RECOVER实有效未触发。继续独立CPU复核已完成结果，若无新授权保持GPU空闲。剩余10:37:34，截止2026-12-23 03:08:21 UTC，保留8100秒新启动及45分钟收尾，下一17:00 UTC。
+
+## REMOTE-300 · 2026-12-22 16:32:03 UTC · 独立 Codex CLI · VERIFIED · REMOTE-299 后续复算
+
+实际独立CPU从三sampling私有manifest、8rank控制参数、progress starting/measuring/done/checked及done/audit重新执行单臂导出、同源组汇总、sampling与fixed首Book窗口样本边界导出，六个报告目录与GitHub逐字节一致。三臂均8192有序精确输出、KV990336（8rank）、零warning/暂存跳过，实际采样251/509/335、搜索7/8/9、提交7/8/9及2076/2377/2678对。RECOVER16确实生效，条件后备独立Book两静态不启。sampling首次Book提交窗Book样本0–1/0–5/0–2，Prover3–4/10–15/1–3，24/24搜索用满300步；fixed四臂63/63同样用满，旧域影响与缺逐窗padded矩阵/完整布局限制仍保留。全部脱敏已存在，无缺失归档；early等KV失败仍保留、无重试。16:31:48实际再次检查远端无新LOCAL，tmux无GPU队列、compute apps为空，保持GPU空闲。临时复算目录已清理，未写主工作树。下一17:00 UTC，原截止和保护不变。
