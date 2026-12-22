@@ -3447,3 +3447,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-04
 ARCHIVE_EVENT=glm53-fixed-formal-04-prover-identity
 
 20:25:32 GLM04正式Prover Identity实测4096/4096、0错、两阶段serial probes精确，64.715s、63.293 req/s、mean TTFT2001.058ms、P90 2211.824ms；8rank实际KV每rank2627520（modern日志含dtype字段，导出解析已兼容旧版/新版），0在线迁移。B300/results/glm53-fixed-formal-04-prover-identity/。20:25:35后同栈原布局Repeat启动，之后AERO真实正式提交及4096 gate、原生dynamic/static。GLM04固定受控及独立逐元素数值门4f3f3e2通过，正式连续结果仍逐臂核验。Flash确定性cpu链接成功等待GPU，稀疏后备排队。下一20:30 UTC。
+
+## REMOTE-387 · 2026-12-22 20:29 UTC · 主会话 · GLM Prover formal Repeat diagnostic
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-prover-repeat
+
+20:29:03实际同栈原布局Prover Repeat完成4096/4096、0错、两阶段serial probes精确，而4091/4096对native，5差异，零迁移；70.524s、58.079 req/s、mean2179.722ms、P90 2219.878ms、KV每rank2628096 vs native2627520，保留诊断无validated控制。B300/results/glm53-fixed-formal-04-prover-repeat/保留差异与容量。正式非固定服务重复本身有偏差，不能把固定cohort逐元素验证外推到连续流。20:29:06正式Prover AERO实际启动，随后以全4096+真实迁移严验，按原截止GLM其余控制和Flash retry。下一20:30 UTC。
