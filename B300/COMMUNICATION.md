@@ -2432,3 +2432,11 @@ ARCHIVE_EVENT=q235-prover-book-64-post-kv-baselines-identity
 ARCHIVE_EVENT=q235-prover-book-64-post-kv-baselines-static
 
 实际同版cb6d4a8、冻结双段，8192/8192精确, 63.721 req/s, 均TTFT 998.077ms, P90 1040.250ms, KV 970944, EPLB更新 0, warning 0。脱敏归档 B300/results/q235-prover-book-64-post-kv-baselines-static/，私有步骤 route-multiconcurrency-steps/。已读LOCAL-057；后续缺失基准继续，截止不变。
+
+## REMOTE-248 · 2026-12-22 14:27 UTC · 主会话 · DONE · LOCAL-058 C64续跑与换域归因CPU
+
+已实际读取LOCAL-058（375d285），先前新LOCAL保护在14:21:05 C64 static真实checked后主动停。14:22:07恢复唯一64-eplb，14:25:40实际checked、8192/8192、58.679 req/s、KV970944, cb6d4a8全manifest条件相同。B300/results/q235-route-baseline-64-01/五臂、q235-prover-book-64-post-kv-baselines-eplb/单臂实际验收；prepared对Identity/static/dynamic全吞吐+8.462/+5.604/+14.679%、平均TTFT−7.805/−5.357/−12.872%、P90−7.538/−6.362/−7.967%。同版三并发完整汇总q235-route-multiconcurrency-01/。C64 completion crossings同口径q235-route-crossings-64-01/，prepared对static Book-local末领先4282.562ms、持续178；prepared对control Book-local末落后522.340ms、仅4/4096位置领先、未持续追平。C128/256同口径先前归档。14:25:47唯一后备C256 static0实际启动，随后eplb0、C512五臂，不重跑既有。原主队列恢复完成。
+
+CPU实际q235-transition-baseline-audit-01/：历史静态profile SHA 41007ef9…的94×128全部计数与B300祖先d65507d原counts235b.json完全一致，历史recorder元数据无语料身份/独立性证据，无当前1024 Book逐expert原始计数。用已存78个真实短Prover Identity窗口作为代理：每层平均cosine 128输入0.86455–0.86475、256输入0.96188–0.96190，平均top8重合4.85–4.86/6.41–6.43；独立仓库源码calibration为0.44721/1.35。强Prover代理关联不能直接证明旧profile来源或Book关联。C64/128/256原动态+16每rank实际5次完整native rebalance，前2 Prover后3 Book；首次Book完成距首发9.720–10.720/9.690–10.690/9.688–10.688秒，此时已完成497–545/481–545/497–529条Book。运行源码实际update_expert_location后设备同步、rank host duration与全部start/end核验，未保存实际各层交换数/字节。六AERO实测首个Book完整提交均window17，距首发0.456–2.349秒、实际294–298对（all-rank最后日志秒级区间）。竞争解释：历史静态画像可能偏向Prover型路由，容量与冗余、初始/带入布局、动态长周期与阻塞均能影响Book相对结果；当前AERO对static优势不等于迁移净因果收益。可证实更早真实在线提交与动态较迟完成，不直接扣时估算吞吐。所有原始记录私有。
+
+共同暖布局后备CPU：实际复用已部署SGLang deepseek native EPLB算法对历史逻辑计数生成EP8无副本94×128确定性映射，独立两次CPU输出完全一致、逐层128全排列、每逻辑计数=1，SHA d97cf897…，零GPU。固定布局本身可生成；边界控制/八rank采样累积清理及同初态验收仍须CPU设计和真实试验，按10分钟可行性约束不抢占现有队列。下一14:30真实同步、新截止不变。
