@@ -1,0 +1,23 @@
+{
+  "model_id": "glm53",
+  "model_revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+  "index_sha256": "e0fe7f28c1f853d4824e4d796374e3dacf1fe470988773952c79b063768134bf",
+  "runtime_version": "1.0.1",
+  "pinned_dp": true,
+  "reduction": "native-rank",
+  "flash_deterministic": false,
+  "driver_sha256": "f5b27ba6ae672bb9cdcb8a550bd89546940a14201cb46577dd023c38485dd13e",
+  "workload_sha256": "a08985d688364487fe4c4776e7813fd98df3cc511a6362b09265c339dec9a65c",
+  "runtime_source_sha256": {
+    "model_executor/model_runner.py": "dae190ddea5334c22942f29e70fcb020af8f2196baca3164f53f6bca6c200df4",
+    "layers/moe/topk.py": "c8c540d5eda934255ae632213c94b95f9b644baa4b72444f29cee1da8e7f38e8",
+    "managers/data_parallel_controller.py": "7755f0abb95082849f1e7fbdf2575506204803fca760f56859c51b7e1bc820ee",
+    "managers/pb_oeplb/cohort_trace.py": "cc79f6e31d9e8271237054b1294f63acbaea260192b2327944d5b56e3d634301",
+    "layers/moe/native_rank_reduce.py": "d6a88a2f6690bdae1f95275ba9c23dee54d8c36a521093c0bb1199391ac2beff",
+    "layers/moe/moe_runner/deep_gemm.py": "70f0fa932f756838a654f654ed1ca1ac5f91f71f5c5cd0e52326798a8a26dd7c",
+    "layers/moe/token_dispatcher/deepep.py": "c40e5410f31e81085d483979c83159e443eecba15b19b636265a784664085b77",
+    "managers/pb_oeplb/moved_layer_trace.py": "bcbf982831482fcb23257ea53d55425bcdc210ea4b00b6812a90231a0185dd4a",
+    "managers/pb_oeplb/modern.py": "8893d330f2486ed2e28e988f0a923245758ee561156f182adec9ddd025561707"
+  },
+  "ep": 8
+}
