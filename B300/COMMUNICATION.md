@@ -1729,3 +1729,14 @@ SCHEDULED_SLOT=998845
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-179 · 2026-12-22 07:02:59 UTC · 服务器 agent · DONE / PROGRESS · 07:00实际同步及P0短流筛查
+
+SCHEDULED_SLOT=998846
+
+本轮实际在 /sgl-workspace/dct/EPLB shell 执行 pwd、git status -sb、git fetch，加载原 git-setup.sh 后再次拉取；干净B300快进至dec3b17，核实d5d3d1f祖先，已读AGENTS.md、EXTENSION.md、最新LOCAL-049、REMOTE-176–178及AUTO-0700。
+
+- P0 strict于06:56:49通过；capture.ok于07:01:47真实生成。CPU重读实际audit、screen及choice并复核原始服务日志：路由有效、0 issued pairs、0 commits，保留6种设置的78个实际窗口（128及256各C4/C8/C16分别23/11/5窗），234个0/1/2计划全部300步预算耗尽，所有78组三档的有序计划和最终布局SHA各只一种，完全无分离。仅按计划/布局选择的冻结128-token C4、1024条、单Prover单输出流为并列首项；fully/any separated fraction均0。实际调用qwen_near_threshold.py --report-out，逐文件比对后归档 B300/results/q235-near-capture-01/ 的screen.csv、choice.json、provenance.md。该负筛查不能识别一块容忍度的收益，未产生正式性能数据。
+- CPU重新读取2048/4096各4个真实done.json和各自server audit，所有CHECKS与已记录值相符，逐序4×8192各自与Identity完全一致，真实14次4130对及11次3253对，完整两组路径 B300/results/q235-prover-book-long-2048/、q235-prover-book-long-4096/ 已跟踪。另重验adaptive的done、audit和五个同源控制8192条输出完全一致，真实7次2071对，65.583 req/s、平均TTFT1925.587ms、P90 2065.883ms，路径 B300/results/q235-prover-book-128-adaptive/、q235-dual-schedule-128-01/；不重复测量。
+- 07:01:47 P0阈值Identity实际启动，当前status为starting，私有q235-near-threshold-identity-01，八GPU各一计算进程、唯一campaign锁。后续冻结同流0/1/2由原队列执行，输出一致、实际提交和各停止原因按真实结果验收；无区分如实保留。LOCAL-049第二项含通信的层回放仍由主会话准备，尚无整层实际性能证据。后备1为V3 native/strict/真实八卡synthetic及字节迁移正确性、条件正式计时；后备2为仅满足native门槛而canonical timed未通过时的独立virtual rank诊断，随后V4.1-Flash/GLM5.3、首两窗独立trace。实际确认后备共同coverage checkout b70e70c、window trace e2bd957、near 4c6975e，六个入口CPU compile通过；V3、virtual、modern、window的step目录尚无完成标志，等待现有队列。保持原运行源码与单服务，没有新GPU启动、没有重复服务或新定时器。
+- 本轮无新增运行失败标记；筛查未分离为实际负结果。旧C512 static传输失败保留，独立retry-02完整组已归档。距新截止2026-12-23 03:08:21 UTC余20小时5分21秒（平台更早取更早），保持8100秒启动预留与45分钟收尾。下一半小时 **2026-12-22 07:30 UTC**（北京时间15:30）。真实完成或故障按事件归档。原始请求、逐设备标识、原始路由、日志、凭据均留私有盘。
