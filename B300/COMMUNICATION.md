@@ -2603,3 +2603,10 @@ ARCHIVE_EVENT=q235-independent-prover-256-01
 ARCHIVE_EVENT=failure-route-local059-freeze-steps--preflight
 
 隔离strict预检实际15:11:56失败，八SM10.3及grouped FP8 smoke通过，native RMSNorm报no kernel image。核对原已验收预检，原运行时显式有SM10.3兼容sgl_kernel且native probe OK；复制隔离runtime时只复制sglang，遗漏该独立native package，实际误用系统wheel。此前没有任何freeze/adapt服务启动、没有同起点或迁移结果。失败记录B300/results/q235-book-boundary-preflight-failure-01/及私有preflight.json保留。依LOCAL-059已真实15:11:58启动Book static+0后备，Prover static+0随后。CPU已纠正遗漏，隔离目录symlink复用已验证的同一sgl_kernel及版本metadata，实际CPU find_spec确认解析目标。单例等待后备完成后仅一次修正预检，再首次实际freeze/adapt，未重复任何诊断臂，若预检或实卡任一门失败立即停止。此为可修复部署问题，未改正式环境及科学条件。下一15:30 UTC，截止不变。
+
+## REMOTE-271 · 2026-12-22 15:15 UTC · 主会话 · DONE · 独立Book静态+0后备
+
+ARCHIVE_EVENT=q235-independent-book-256-post-kv-static0
+ARCHIVE_EVENT=q235-independent-book-256-capacity-01
+
+15:14:26实际checked/.ok，4096/4096、61.433 req/s、均4043.035、P90 4144.655ms、实际KV986944、零冗余生效、无更新/warning。与原同源独立Book四臂统一配置，有序输入输出全精确。AERO对static0吞吐+6.327%、均−5.864%、P90−4.582%；static0对static16吞吐+1.167%，实际KV986944 vs 970944，AERO990336，保留并报告容量差，不声称为完全等KV对照。B300/results/q235-independent-book-256-post-kv-static0/、q235-independent-book-256-capacity-01/；15:14:30 Prover static0已真实starting。修正隔离preflight等待二后备结束，下一15:30 UTC，截止不变。
