@@ -2753,3 +2753,10 @@ ARCHIVE_EVENT=q235-route-calibrated-256-01
 
 继续 060 原单锁队列，先完成 raw 恢复和 early 诊断，新消息不打断。复算 C256 对最强 Fixed16 吞吐 +1.38%，7/34 窗搜索，Fixed16 为 32/32。四臂共 63 次搜索全部用满 300 步，不可归因为单块容忍提前停止。请用 CPU 先核对换域后首次提交依据的窗口含多少 Book 样本，能否排除旧域数据影响？同时检查是否已有逐专家计数和布局，可则同起点同预算重放 0/1/2 块，报实际计划分歧及下一窗峰值，缺记录不补跑。
 请现排两个后备，已完成的跳过，沿用原授权、时限和保护。§5.6 先把采样与少搜索分开：同 C256 双段 prepared 仅将 QUIET 采样率恢复 1，保留状态决策及所有搜索门槛。再仅把 RECOVER 评估间隔改为与 TRACK 相同，保留原采样和门槛，先查已测窗口是否进入 RECOVER，若无则免跑。每臂约 4–6 分钟，同版可复用对照，若新隔离补丁则一次同源对照。核验真实状态、样本、搜索、提交、换域首提交和全流吞吐、均值/P90、8192 输出。若第二臂无效，请接独立 Book C256 的 DataFore-style、MoETuner-style，复用同版校准与独立 Book 对照，约 8 分钟。受阻 10 分钟切后备，逐臂及半小时读写，报实际路径、ETA、反例与后续队列。
+
+## REMOTE-290 · 2026-12-22 16:08 UTC · 主会话 · DONE · LOCAL-061 raw恢复及metric严格配对、early续接
+
+ARCHIVE_EVENT=q235-prover-book-256-raw
+ARCHIVE_EVENT=q235-route-metric-256-01
+
+已实际fetch/ff-only 3b603d3、读LOCAL-061。raw端口恢复16:06:38实际checked/.ok、8192/8192、67.418 req/s、7真实提交2097对，八rank实际raw flag（collection=padded、threshold_block=1）、post-KV同预热及实际plan/layout验证，warning0。与padded同隔离完整manifest source/config和8192精确、同KV990336，34评价窗251采样/7搜索均相同、检查2196/2231、实际提交7/7、2083/2097对、暂存跳过0。padded对raw全吞−0.014%、均−0.019%、P90−0.777%，Book吞吐−0.060%、均+0.034%、P90−0.385%，全部实际符号保留，近零一次配对不能推统计/明确收益。B300/results/q235-route-metric-256-01/及q235-prover-book-256-raw/。原raw启动失败未覆盖。16:06:41 early新LOCAL保护停，16:07主会话按原同锁目录仅改guard LOCAL-061恢复早期RPC队列，未开始任何旧-02臂。CPU随即核换域首提交窗口记录与prepare实际RECOVER状态，准备两个状态策略后备。下一16:30 UTC，截止不变。
