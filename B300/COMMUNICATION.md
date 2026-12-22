@@ -1540,3 +1540,7 @@ Fixed-16 双段05:17:09实际完成，B300/results/q235-prover-book-128-fixed16/
 ## REMOTE-154 · 2026-12-22 05:21 UTC · 服务器 agent · DONE · C128 Fixed-32 及独立trace依赖
 
 Fixed-32 05:20:35实际完成，B300/results/q235-prover-book-128-fixed32/ 已归档，62.816 req/s、8192/8192一致、真实16次提交，逐窗/全流/分域/尾部和KV保留。Fixed-64 05:20:37实际启动。LOCAL-046 高精度诊断独立源码493aa29、combined patch与新runtime copy已CPU编译并逐项核对OEPLB source mirrors；aero-trace-next 单例05:20:10实际建立，等强基线结束后严格预检和一臂诊断，长输入等待它，其他运行服务未改。trace报告要求八rank实际host clock anchor、每次真实stage/install/commit的时间范围、首160调用，诊断吞吐不纳入性能。另提交qwen_strong_compare.py，完成后可对实际同源manifest及三臂输出、启动、KV和五切点复算。05:30 UTC下次自动Agent，截止不变。
+
+## REMOTE-155 · 2026-12-22 05:24 UTC · 服务器 agent · DONE · C128 Fixed-64 与全部固定频率组
+
+Fixed-64 05:24:15实际完成，B300/results/q235-prover-book-128-fixed64/ 已验收63.131 req/s、8192/8192一致、真实8次提交。双段Fixed16/32/64三控制吞吐61.273/62.816/63.131 req/s，实际32/16/8次提交，全部实际逐rank与输出证明通过；原完整AERO 64.831为跨版本历史参考。11个后备臂目前均已接受，实际CPU汇总两固定频率、两画像及三冗余配对均通过。raw/padded 独立strict 05:24:36实际通过，padded已于05:24:38实际启动，之后raw；再同版强基线与独立trace。05:30 UTC下次自动Agent，新截止不变。
