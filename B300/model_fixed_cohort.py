@@ -234,7 +234,7 @@ def fixed_requests(url, stream, config, dest, mid, pinned, session):
         marker = ('trace-' if cohort in config['traced'] else 'batch-') + str(cohort)
         (dest/'cohort').write_text(marker)
         body = dict(input_ids=payload, sampling_params=dict(temperature=0, max_new_tokens=1, ignore_eos=True), stream=False)
-        need_top2=mid=='glm53' and session=='03' and cohort in (8,9,10)
+        need_top2=mid=='glm53' and session in ('03','04') and cohort in (8,9,10)
         if need_top2:body.update(return_logprob=True,top_logprobs_num=2)
         if pinned:
             # Explicit native DP routing prevents rank rotation from changing the same cohort.
@@ -275,8 +275,9 @@ def one_arm(args, folder, runtime, arm, config, stream, end, operand_layer=None)
         else:
             cmd += ['--chunked-prefill-size','65536']
     flags['B300_COHORT_TRACE'] = str(dest)
-    if args.model=='glm53' and args.session=='03' and arm in ('aero','reference'):
+    if args.model=='glm53' and args.session in ('03','04') and arm in ('aero','reference'):
         flags['B300_MOVED_OPERANDS']='1'
+        if args.session=='04' and arm=='aero':flags['B300_COHORT_ONE_PAIR']='1'
         if operand_layer is not None:flags['B300_COHORT_OPERAND_LAYER']=str(operand_layer)
     run.write(dest/'launch.json', dict(argv=cmd, flags=flags, pinned_dp=args.pinned, reduction=args.reduction,
                                        driver_sha256=LOADED_DRIVER_SHA))
@@ -455,7 +456,7 @@ def report(folder, out, only_arm=None):
             _,gaps=fixed_report(folder,out/'fixed-commit-progress.csv')
         except ValueError as exc:gaps=[str(exc)]
         (out/'fixed-commit-progress-notes.md').write_text('Actual same-first-send elapsed times for recorded fixed cohort diagnostics, including diagnostic tracing and byte-check overhead. Latest-rank second bounds apply to each complete transaction; no unobserved timing is inferred.\n'+'\n'.join(gaps)+'\n')
-    (out/'provenance.md').write_text('Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. The pinned diagnostic uses explicit DP rank, one native batched scheduler message, disabled overlap and a larger diagnostic prefill chunk; the unpinned first V3 experiment retains its original configuration. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for identical full eight-rank nonempty global forward sequences; rank-local membership is reported independently, unmatched and missing traces remain gaps. All raw hashes and tensors stay private. For atomic cohorts the EP0 issue/commit, moved-route hit and restoration markers are attributed to intervals between successive recorded atomic messages; whole-rank transaction counts are independently exported. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
+    (out/'provenance.md').write_text('Native DeepEP eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. The pinned diagnostic uses explicit DP rank, one native batched scheduler message, disabled overlap and a larger diagnostic prefill chunk; the unpinned first V3 experiment retains its original configuration. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for identical full eight-rank nonempty global forward sequences; rank-local membership is reported independently, unmatched and missing traces remain gaps. All raw hashes and tensors stay private. For atomic cohorts the EP0 issue/commit, moved-route hit and restoration markers are attributed to intervals between successive recorded atomic messages; whole-rank transaction counts are independently exported. Byte audit is enabled for the migrating diagnostic arm. Modern one-pair mode, when enabled in the frozen runtime, performs one swap and inverse after a real moved expert is hit; full-policy traced runs may issue multiple swaps, as shown by rank transaction evidence. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
     return rows
 
 
@@ -488,6 +489,9 @@ def diagnostic_gate(folder, rows, config, mid, reduction):
         if (not issued or issued != committed or sum('IPC byte audit passed' in line for line in lines)!=len(committed)
                 or sum('published mapping audit passed' in line for line in lines)!=len(committed)):
             return False
+        if mid=='glm53' and folder.name.endswith('-04'):
+            if issued!=[1,1] or not any('original placement restored' in line for line in lines) or not any('post-commit physical routes verified' in line for line in lines):
+                return False
     return True
 
 
@@ -685,6 +689,10 @@ def execute(args):
         config=align(private,args.model,folder)
         if args.session!='01':
             config=add_previous_mismatch_traces(private,args.model,config)
+            if args.model=='glm53' and args.session=='04':
+                # Repeat only the original contiguous first planner window and the moved-hit context.
+                config['cohorts']=[c for c in config['cohorts'] if 0<=c<16]
+                config['traced']=[c for c in (0,8,9,10) if c in config['cohorts']]
             if args.model=='v41flash' and args.session=='06':
                 selected={c for center in (0,129,131) for c in (center-1,center,center+1) if c in config['cohorts']}
                 selected.update(c for c in (133,135,142) if c in config['cohorts'])
@@ -693,7 +701,7 @@ def execute(args):
     resuming=(folder/'manifest.json').exists()
     if resuming:
         # On handoff never rewrite any previously measured runtime file.
-        if args.reduction=='native-rank':runtime=private/f'{args.model}-rank-exact-cohort-runtime-03'
+        if args.reduction=='native-rank':runtime=private/f'{args.model}-rank-exact-cohort-runtime-{args.session}'
         elif args.model=='v3' and args.pinned:runtime=private/f'v3-fixed-cohort-pinned-runtime-{args.session}'
         elif args.model=='v41flash' and args.session in ('05','06'):runtime=private/f'v41flash-fixed-cohort-runtime-{args.session}'
         else:runtime=private/f'{args.model}-fixed-cohort-runtime-01'
@@ -701,9 +709,17 @@ def execute(args):
     else:
         if args.reduction=='native-rank':
             runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
-                                  private/f'{args.model}-rank-exact-cohort-runtime-03')
+                                  private/f'{args.model}-rank-exact-cohort-runtime-{args.session}')
             enable_native_direct(runtime/'sglang',run.HERE/'native_rank_reduce.py')
-            if args.model=='glm53':patch_moved_trace(runtime,run.HERE)
+            if args.model=='glm53':
+                patch_moved_trace(runtime,run.HERE)
+                if args.session=='04':
+                    control=runtime/'sglang/srt/managers/pb_oeplb/modern.py'
+                    source=control.read_text()
+                    marker='diagnostic = False  # Full policy; byte tracing remains an independent flag.'
+                    if source.count(marker)!=1:raise ValueError('Unexpected full-policy diagnostic marker')
+                    source=source.replace(marker,'diagnostic = os.getenv("B300_COHORT_ONE_PAIR") == "1"')
+                    compile(source,str(control),'exec');control.write_text(source)
         else:
             target=private/f'v41flash-fixed-cohort-runtime-{args.session}' if args.model=='v41flash' and args.session in ('05','06') else None
             runtime=patch_runtime(args.root,private,args.model,target_override=target)
@@ -763,7 +779,7 @@ def execute(args):
             finally:
                 signal.alarm(0)
         moved_exact=True
-        if args.model=='glm53' and args.session=='03':
+        if args.model=='glm53' and args.session in ('03','04'):
             moved_exact=False
             plan=folder/'aero/moved-plan-rank-0.json'
             if plan.exists() and (folder/'aero/done.json').exists() and current_local(private,args.expected_local):

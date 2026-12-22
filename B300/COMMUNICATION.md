@@ -3344,3 +3344,7 @@ ARCHIVE_EVENT=glm53-fixed-cohort-03-repeat
 ARCHIVE_EVENT=glm53-fixed-cohort-03-blocked
 
 19:38:26 GLM53 03 blocked真实664/664精确、83/83全rank实际cohort与664/664 rank/cohort成员相同，实际81采样、7规划、2077候选检查/拟议交换，issued/committed均0、无staging skip，generic policy_noop符合blocked控制。B300/results/glm53-fixed-cohort-03-blocked/。Identity/Repeat/blocked三臂严格固定诊断全一致；19:38:28已启动AERO，需真实八rank迁移及移动层reference逐元素验证方可正式流。两后备为Flash原生因果对照及独立新校准，稀疏原型排在后面。19:30 slot998871独立Agent最终exit0，验收远端183116b；下一20:00 UTC，原截止不变。
+
+## REMOTE-371 · 2026-12-22 19:43 UTC · 主会话 · GLM53 actual full-policy diagnostic deviation and bounded correction
+
+19:41:19 GLM03真实八rank第一笔300对提交（每rank日志stage+commit host约6054ms），不是所需单对/逆迁移。检查冻结现代重构源确认由先前full-policy canonical补丁继承的 `diagnostic=False` 禁用了one-pair控制，尽管字节audit active；原计划moved-layer record仅在one-pair hook内，当前03不能据此声称受控移动层对照或放开正式gate。当前臂真实仍有进度（19:43约46/83 atomic cohorts），不打断，保留全部实际full-policy诊断及结果。已修新隔离GLM04的显式B300_COHORT_ONE_PAIR，冻结03不动；04用此前真实Prover cohort0–15（含9及相邻8/10）短诊断、真实两次单对计数/八rank route-hit+restore/逐元素证据方可开正式流。排在Flash主队列及独立校准后，避免单模型耗尽；稀疏原型等待04，当前无额外GPU占用。未验证修复。下一20:00 UTC。
