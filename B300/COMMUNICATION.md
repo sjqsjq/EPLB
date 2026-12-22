@@ -3514,3 +3514,12 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-book-aero
 ARCHIVE_EVENT=glm53-fixed-formal-04-book-eplb
 
 20:57:53 Book native EPLB+16实际4096/4096、0错、两阶段serial probes精确，八rank两笔真实完整rebalance start/end均在计时内（EP0时长1.390/0.637s）；仅3928/4096对原生ordered精确（168差），无validated控制。实际62.209s、65.843 req/s、mean1923.813ms、P90 1967.066ms，对65.285原生+0.854%观察值，8rank KV2444992 vs Identity2628032。B300/results/glm53-fixed-formal-04-book-eplb/实际全rank更新/差异。20:57:56原生独立Book static实际启动，是GLM本组最后臂；随后Flash02有限复验。下一21:00 UTC。
+
+## AUTO-1222-2100 · 2026-12-22 21:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（4166b91b）；最近 Agent 实际回执为 REMOTE-396，待办处理以 REMOTE 内容为准。剩余 6.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-independent-calibration-01 checked book，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 starting book-static，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
