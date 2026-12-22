@@ -2689,3 +2689,10 @@ ARCHIVE_EVENT=q235-prover-book-256-fixed16
 ARCHIVE_EVENT=q235-prover-book-256-fixed32
 
 15:46:30实际checked/.ok，8192/8192，66.128 req/s、16次实际提交，固定源cb6d4a8与prepared配置一致，实际预热/同KV/八rank plan及layout一致，warning0，脱敏q235-prover-book-256-fixed32/。15:46:32 fixed64实际starting，三臂最后一组，后备及预发互锁等待同锁。已准备实际检查、搜索、候选、计划/提交/未搜索原因及八rank首生效时序汇总脚本。下一16:00 UTC，截止不变。
+
+## REMOTE-282 · 2026-12-22 15:51 UTC · 主会话 · DONE · LOCAL-060 C256同版固定调度完整配对
+
+ARCHIVE_EVENT=q235-prover-book-256-fixed64
+ARCHIVE_EVENT=q235-route-fixed-256-01
+
+15:49:59 fixed64实际checked/.ok，8192/8192、65.052 req/s、8次实际提交2387对、KV990336、warning0。四臂cb6d4a8同manifest、同post-KV预热、预算300、IPC配置及输入输出，全部精确。Prepared/fixed16/32/64吞吐67.486/66.566/66.128/65.052 req/s；prepared对三固定+1.382/+2.053/+3.743%，均TTFT−1.320/−2.077/−3.515%，P90−0.535/−2.371/−8.462%。真实窗口34/32/16/8，采样251/502/502/503，搜索7/32/16/8、candidate checks2234/11427/5686/2586，提交7/32/16/8、2076/8965/4625/2387对，暂存跳过均0；所有固定窗实际提交，prepared未搜索窗保留不可唯一识别的调度或eligibility原因，不能虚称全部阈值跳过。首完整提交距client首发区间：1.237–2.237/1.724–2.724/6.340–7.340/14.288–15.288秒；首Book完整提交0.456–1.456/0.975–1.975/4.977–5.977/13.821–14.821秒，届时Book完成1–49/17–81/257–321/801–865条。B300/results/q235-route-fixed-256-01/实际完整配对及q235-prover-book-256-fixed64/单臂；全段与分域、真实搜索/迁移时序均保留，一臂一次实测。15:49:59固定队列结束，15:50:01后备读取LOCAL-060，正在隔离raw/padded strict预检。下一16:00 UTC，截止不变。
