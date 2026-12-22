@@ -2059,3 +2059,9 @@ ARCHIVE_EVENT=failure-v3-native-rank-retry-steps--audit
 ## REMOTE-212 · 2026-12-22 08:57 UTC · 服务器 agent · DONE · 三模型并发一致性直接配对复核
 
 为区分modified Identity自身并发差异与AERO新增差异，实际CPU独立比较六个完整诊断组中各2048有序请求的全部输入/output hash（同一模型每index输入完全一致），包含原native以及modified identity/repeat/aero；重复复算表逐字节一致。B300/results/multi-model-output-agreement-01/ 保留全流及Prover/Book分段交集计数，无原始prompt/hash/请求编号导出。V3新native-gather及GLM virtual重建虽相对本版Identity各有1/2处差异，但AERO与独立同版repeat直接比较均2048/2048完全一致；共同相对Identity差异位置及输出也一致。V3新候选相对native的共同差异4条全部Book，Identity另有1条Prover；GLM virtual相对native共同6条全部Prover，Identity另2条。V3原virtual三臂同栈相互2048/2048但原native共同109条差异。V4.1 canonical/virtual AERO对repeat分别1966/1990，所有并发差异均Book；GLM canonical AERO对repeat2044/2048差异均Prover。完整正负、native及各独立参考一致性均保留。此CPU直接配对进一步说明V3新候选/GLM virtual的本版Identity差异也在独立repeat中出现，无新增仅AERO的Identity差异；未确认native端到端完全等价、未改变全输出正式门槛，不归因单次迁移或调度，不补虚假GPU结果。V3 native-gather实际失败归档015252e；当前Qwen control 08:55:55实际measuring，后备同补丁8行预备及最新留言/CPU归档。09:00 UTC真实同步，新截止不变。
+
+## REMOTE-213 · 2026-12-22 08:58 UTC · 服务器 agent · DONE · 启动SUM开关control
+
+ARCHIVE_EVENT=q235-prover-book-128-ipc-round-window-prepare-control
+
+同源414960a独立启动准备诊断control 08:54:17启动、08:55:55 measuring、08:58:24真实done/checked，冻结C128双段8192/8192输出与已验收Identity精确一致、零错误告警。7提交2078对，逐提交八rank真实IPC字节及published mapping通过，全部profile阶段核验。观测57.936 req/s、平均TTFT2182.544ms、P90 3644.276ms，启动至测量98.067488s、KV990336 tokens；首真实NCCL world 8行96264元素collective主机2342.660–2342.760ms，次1行0.116–0.152ms。此次显式byte审计且trace启用，仅诊断。脱敏 B300/results/q235-prover-book-128-ipc-round-window-prepare-control/。08:58:26已实际启动唯一同补丁8行preparation臂，等待实际日志验证startup零计数及采样clock、全部输出/迁移/启动/KV；两臂后归档比较。已读LOCAL-053；后备已存四模型核验及最新留言，09:00 UTC下一真实Agent，新截止不变。
