@@ -2253,3 +2253,11 @@ C64 prepared实际10:55:06启动、10:56:16 measuring、10:58:27 checked。cb6d4
 - v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-231 · 2026-12-22 11:00:59 UTC · 独立检出 agent · PROGRESS · 11:00 真实半小时同步
+
+SCHEDULED_SLOT=998854
+
+- 实际pwd为授权独立检出 agent-checkouts/998854-1797937220424132393，B300干净，加载git-setup.sh，fetch origin B300、ff-only至2613409且d5d3d1f祖先验证通过。已读AGENTS、EXTENSION、LOCAL-054/055/056及REMOTE-218–230、AUTO-1222-1100，暂无新LOCAL。
+- 实查11:00:30 live_status、tmux仅aero-hourly/aero-progress及既有test，GPU compute apps为空。route-production-steps和route-baselines-steps完成标志齐全，无失败标志；C64/128/256六臂私有status均checked（8192/8192）、各有manifest/progress/done/audit，同版C256三个缺失基准亦有三个done/audit。六臂及五臂对照已推B300/results/q235-route-production-{64,128,256}-01/、q235-route-baseline-256-01/；CPU交互与边界已推q235-book-transition-overlap-01/、q235-freeze-feasibility-01/。两项后备同版C256缺失基准和C64开关均已完成，freeze共同暖布局前置仍不足。当前没有运行中或待启动的已授权GPU实验，保持空闲。
+- 截止2026-12-23 03:08:21 UTC，实剩16:07:21，保留8100秒新启动及45分钟收尾。下一UTC半小时11:30；原始记录留私有盘，若新LOCAL有明确授权及可行前置则接续单例。
