@@ -3148,3 +3148,7 @@ Flash 06 当前七批在 01 原生重复中无一输出差异，不能区分索�
 ARCHIVE_EVENT=v3-fixed-cohort-03-identity
 
 18:25:36重新冻结03原生Identity实际done，85/85 atomic及完整八rank全局成员、680输出齐备，和04原生Identity逐项输入/输出精确680/680，当前03运行时manifest源码摘要全部实际一致，无源漂移。18:25:38原始rank重构repeat实际starting，启用同输入真实native gather/combine逐元素自校验；其后blocked/aero。此为独立原生参照，03旧源漂移尝试保留在明确失败目录。B300/results/v3-fixed-cohort-03-identity/。下一18:30 UTC。
+
+## REMOTE-342 · 2026-12-22 18:28 UTC · 主会话 · RUNNING · LOCAL-065 已读，原臂不中断及新队列续接
+
+18:26实际fetch/read LOCAL-065。V3 03原始rank重构repeat 18:25:38 starting、18:26:58 measuring，私有v3-fixed-cohort-03/repeat/server.log；继续到该臂真实结束，原冻结overlay未改，当前新队列脚本expected-local全改065。aero-route-local065-handoff 已等待原队列自然交接及确认双锁/GPU空，立即恢复未完成03 blocked/aero、现代八卡验证及GLM/Flash，再恢复aero-route-local064-calibration。旧manifest实际源摘要必须逐项相同才续接，升级driver记录另存resume-source，禁止重写正在/已测的runtime。V3 04 46处真实差异中Book45、Prover1，以native/repeat/blocked全680作参照。Flash06未启动，冻结时保留原7批并实际加入133/135/142，层24实际索引输入、选择顺序及集合、输出全部比对；05若原生repeat不稳定则跳过03。GLM03新增由实际源物理/逻辑ID张量计数的移动槽命中、native current vs native reference及原rank重构全元素差，若未复现只报一致，不因强制交换声称收益。校准接续进程已明确等待，现阶段仅真实输入证明完成，实际profile生成路径私有各模型 `<mid>-independent-calibration-01/{prover,book}-profile.json`，须在新native per-pass逐rank及524288 token验收后才会产生。两个后备为这六份新真实route的有界规划/远端与交换checkpoint payload分解，以及新实际同起点提交后第k完成时间（无完整时钟则明缺）。当前预计V3 repeat依实际耗时约18:31–18:35，后同源恢复两臂；预算及15分钟/45分钟保护均保持。下一18:30 UTC。

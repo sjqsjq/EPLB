@@ -439,7 +439,7 @@ def report(folder, out, only_arm=None):
         shutil.copyfile(folder/'cohorts.json',out/'cohorts.json')
     if (folder/'prior_disagreement.csv').exists():
         shutil.copyfile(folder/'prior_disagreement.csv',out/'prior_disagreement.csv')
-    for name in ('gate.json','formal-summary.csv','formal-provenance.md','moved-layer-report.json','formal-commit-progress.csv','formal-commit-progress-gap.md'):
+    for name in ('resume-source.json','gate.json','formal-summary.csv','formal-provenance.md','moved-layer-report.json','formal-commit-progress.csv','formal-commit-progress-gap.md'):
         if (folder/name).exists():shutil.copyfile(folder/name,out/name)
     for name in ('prover-static','book-static'):
         if (folder/name/'static-profile.json').exists():shutil.copyfile(folder/name/'static-profile.json',out/f'{name}-profile.json')
@@ -662,26 +662,36 @@ def execute(args):
             config=add_previous_mismatch_traces(private,args.model,config)
             if args.model=='v41flash' and args.session=='06':
                 selected={c for center in (0,129,131) for c in (center-1,center,center+1) if c in config['cohorts']}
+                selected.update(c for c in (133,135,142) if c in config['cohorts'])
                 config['cohorts']=config['traced']=sorted(selected)
             run.write(config_path,config)
-    if args.reduction=='native-rank':
-        runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
-                              private/f'{args.model}-rank-exact-cohort-runtime-03')
-        enable_native_direct(runtime/'sglang',run.HERE/'native_rank_reduce.py')
-        if args.model=='glm53':patch_moved_trace(runtime,run.HERE)
+    resuming=(folder/'manifest.json').exists()
+    if resuming:
+        # On handoff never rewrite any previously measured runtime file.
+        if args.reduction=='native-rank':runtime=private/f'{args.model}-rank-exact-cohort-runtime-03'
+        elif args.model=='v3' and args.pinned:runtime=private/f'v3-fixed-cohort-pinned-runtime-{args.session}'
+        elif args.model=='v41flash' and args.session in ('05','06'):runtime=private/f'v41flash-fixed-cohort-runtime-{args.session}'
+        else:runtime=private/f'{args.model}-fixed-cohort-runtime-01'
+        if not runtime.is_dir():raise FileNotFoundError('Missing frozen runtime on handoff')
     else:
-        target=private/f'v41flash-fixed-cohort-runtime-{args.session}' if args.model=='v41flash' and args.session in ('05','06') else None
-        runtime=patch_runtime(args.root,private,args.model,target_override=target)
-    if args.model=='v41flash' and args.session in ('03','05','06'):
-        patch_flash_index_trace(runtime)
-    if args.pinned:
-        if args.model=='v3' and args.reduction=='native':
-            target=private/f'v3-fixed-cohort-pinned-runtime-{args.session}'
-            if not target.exists():
-                shutil.copytree(runtime,target,ignore=shutil.ignore_patterns('__pycache__'))
-                shutil.copyfile(run.HERE/'model_fixed_cohort_hooks.py',target/'sglang/srt/managers/pb_oeplb/cohort_trace.py')
-            runtime=target
-        install_atomic_cohorts(runtime,args.model)
+        if args.reduction=='native-rank':
+            runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
+                                  private/f'{args.model}-rank-exact-cohort-runtime-03')
+            enable_native_direct(runtime/'sglang',run.HERE/'native_rank_reduce.py')
+            if args.model=='glm53':patch_moved_trace(runtime,run.HERE)
+        else:
+            target=private/f'v41flash-fixed-cohort-runtime-{args.session}' if args.model=='v41flash' and args.session in ('05','06') else None
+            runtime=patch_runtime(args.root,private,args.model,target_override=target)
+        if args.model=='v41flash' and args.session in ('03','05','06'):
+            patch_flash_index_trace(runtime)
+        if args.pinned:
+            if args.model=='v3' and args.reduction=='native':
+                target=private/f'v3-fixed-cohort-pinned-runtime-{args.session}'
+                if not target.exists():
+                    shutil.copytree(runtime,target,ignore=shutil.ignore_patterns('__pycache__'))
+                    shutil.copyfile(run.HERE/'model_fixed_cohort_hooks.py',target/'sglang/srt/managers/pb_oeplb/cohort_trace.py')
+                runtime=target
+            install_atomic_cohorts(runtime,args.model)
     stream=private/f'{args.model}-dual-input-01/prover_book-2048-1024-1.jsonl'
     info=check_model((args.root/'models'/args.model).resolve(),args.model)
     package=runtime/'sglang/srt'
@@ -697,8 +707,12 @@ def execute(args):
                   runtime_source_sha256={name:run.sha(package/name) for name in files},ep=8)
     if (folder/'manifest.json').exists():
         old=run.read(folder/'manifest.json')
-        if any(old[k]!=manifest[k] for k in ('model_revision','index_sha256','runtime_source_sha256','workload_sha256','pinned_dp','reduction','flash_deterministic')):
+        if any(old.get(k,False)!=manifest[k] for k in ('model_revision','index_sha256','workload_sha256','pinned_dp','reduction','flash_deterministic')):
             raise ValueError('Resume would alter fixed cohort configuration')
+        if any(run.sha(package/name)!=value for name,value in old['runtime_source_sha256'].items()):
+            raise ValueError('Resume would change earlier frozen runtime source')
+        run.write(folder/'resume-source.json',dict(driver_sha256=LOADED_DRIVER_SHA,
+                  runtime_source_sha256=manifest['runtime_source_sha256'],earlier_manifest=old['runtime_source_sha256']))
     else:run.write(folder/'manifest.json',manifest)
     with (private/'.campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

@@ -74,6 +74,9 @@ def compare(folder,out):
     expected=mapping.clone();i,j=plan['slot_a'],plan['slot_b'];expected[i],expected[j]=mapping[j],mapping[i]
     if not torch.equal(changed,expected) or int(a['layer'])!=plan['layer'] or int(b['layer'])!=plan['layer']:
         raise ValueError('Actual moved layer/placement at cohort 9 differs from the real recorded plan')
+    slot_hits=dict(slot_a=int((b['physical']==i).sum()),slot_b=int((b['physical']==j).sum()),
+                   logical_a=int((b['logical']==plan['logical_a']).sum()),logical_b=int((b['logical']==plan['logical_b']).sum()))
+    if slot_hits['slot_a']+slot_hits['slot_b']==0:raise ValueError('Actual moved slots were not hit by cohort 9')
     comparisons={name:compare_tensor(a[name],b[name]) for name in ('hidden','logical','weights')}
     slots_a,native_a,cpu_a,parts_a=reconstruct(ref,origin,a)
     slots_b,native_b,cpu_b,parts_b=reconstruct(aero,origin,b)
@@ -107,7 +110,8 @@ def compare(folder,out):
               'moved_native_current_rank_sum','reconstruction_vs_native_original','reconstructed_actual_rank_sum')
     exact=native_reference_matches and all(comparisons[k]['different']==0 for k in required) and all(r['different']==0 and r['outside_nonzero']==0 for r in partial_rows)
     result=dict(model='glm53',scope='moved_layer_numerical_diagnostic',cohort=9,source_rank=origin,
-                actual_plan=plan,source_tokens=a['physical'].shape[0],native_reference_exact_identity=native_reference_matches,
+                actual_plan=plan,actual_moved_slot_hits=slot_hits,source_tokens=a['physical'].shape[0],
+                reproduced_native_moved_difference=bool(comparisons['moved_native_current_vs_original']['different']),native_reference_exact_identity=native_reference_matches,
                 comparisons=comparisons,original_rank_partials=partial_rows,top2=top2,
                 activation_first_difference=first_activation(folder,'aero'),reconstructed_exact_native=exact)
     write(out,result);return result
