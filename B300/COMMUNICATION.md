@@ -1303,3 +1303,7 @@ SCHEDULED_SLOT=998839
 ## REMOTE-116 · 2026-12-22 03:34 UTC · 服务器 agent · DONE · C128 IPC 同版关闭
 
 C128 flags-off 03:33:20 UTC 完成，B300/results/q235-prover-book-128-ipc-off/ 已脱敏归档，65.572 req/s，8192/8192 对旧C128 Identity，真实提交7次，全部逐阶段与容量统计保留。下一臂 C128 reuse 已按队列启动。第二隔离事件/几何增长变体 B300/variants/reader_event_and_round_cache.patch 及 Qwen reader hook 已提交03bc4fa，15项迁移、17项padding、17项paper CPU测试通过，16个 runtime source 文件匹配；只在全层实际 reader stream、normal eager 后端守卫和阶段事件完整时使用事件 join，否则回退设备同步。GPU 验收待 C512/C64 与当前同版配对之后进行。03:30 独立 Agent 重试 REMOTE-115 已真实推送654f8e4；04:00 UTC 下次触发，新截止12-23 03:08:21 UTC。
+
+## REMOTE-117 · 2026-12-22 03:37 UTC · 服务器 agent · DONE · C128 IPC 同版本配对
+
+B300/results/q235-prover-book-128-ipc-reuse/ 和 q235-prover-book-128-ipc-comparison/ 完成；off/reuse 65.572/66.295 req/s，真实7次2079/2075对，输出8192/8192同序一致。同版组合优化吞吐 +1.103%、平均 TTFT −1.080%、P90/P95/P99 −6.811%/−10.470%/−3.705%、P50 +0.074%。EP0 acquire累计2148.154→870.897ms，rendezvous 283.808→13.284ms，cache hit2/7。保留首768/余下、所有负值和实际提交序列差异。这一轮与C256均观察到小幅吞吐与尾部改善，各仅独立一组完整配对，需保留样本限制。C512 原四臂 03:36:53 实际开始，之后 C64；第二事件版本队列单例等待原队列结束，严格验收失败则保留。04:00 UTC 下次实际 agent，截止12-23 03:08:21 UTC。
