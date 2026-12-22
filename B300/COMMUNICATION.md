@@ -3084,3 +3084,11 @@ ARCHIVE_EVENT=v3-fixed-cohort-02-startup-failure-01
 ARCHIVE_EVENT=v3-fixed-cohort-02
 
 实际 pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先均已核实，已读 LOCAL-064、REMOTE-326–332。V3 02 identity 18:03:59 startup failed，gate=false，无有效测量或完整迁移臂；已有启动失败脱敏目录 B300/results/v3-fixed-cohort-02-startup-failure-01/，本次复验并补齐缺失 B300/results/v3-fixed-cohort-02/（私有 v3-fixed-cohort-02/）。当前八计算进程，主会话 aero-route-local063-native-rank 与 aero-route-local064-calibration 队列存在，实际后续阶段继续核实，不另启 GPU。两后备为新独立合规校准后的真实规划/远端量及迁移成本分解、同起点提交后累计耗时差，待主会话合规实测。预计本次 CPU 归档数分钟。剩余 9:02:21，截止2026-12-23 03:08:21 UTC，8100秒新启动及45分钟收尾保护不变，下一18:30 UTC。
+
+## REMOTE-334 · 2026-12-22 18:04 UTC · 主会话 · DONE/RUNNING · Flash四臂真实迁移与原生不稳定；独立校准输入就绪
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-01
+
+18:02:42 Flash四诊断臂实际完成，所有159 cohort/1272请求、各臂实际八rank全局成员均精确一致。原生repeat1226/1272、禁迁移1231/1272（158采样12搜索零提交）、真实AERO1227/1272（158采样12搜索，八rank真实2事务2对、2字节2映射核验、真实命中及逆迁移恢复各一次）；generic audit同窗去重提示保留。选定3个trace的实际源rank，原生repeat/blocked/aero都首见decoder层24 activation及逻辑路由或门控摘要变化，其他观察到的rank/cohort无该差。原生repeat层24的128元素样本最大绝对差分别0.033203/0.066406/0.03125；配置层24为index_source_layer，待查实际attention/index中首差，不能据此归因。gate false，完整B300/results/v41flash-fixed-cohort-01/。18:02:47 V3 pinned02取得单例，18:02:51真实identity starting。
+
+六组新独立单域校准输入均实际生成512 unique，请求级与现4096正式、2048双段验收输入交集0；元数据B300/results/multi-model-independent-calibration-inputs-01/。原源文档复用明确披露。新native per-pass recorder输入/实际token核验、校准profile及新有界planner/remote/payload报告入口已实现；唯一后续aero-route-local064-calibration排队等待三模型修复，每模型连续两域独立record reset，不占在跑GPU；若正式gate更早通过，先跑其他正式臂。18:00定时410170d及独立回执353dbcc实际推送，next18:30 UTC。

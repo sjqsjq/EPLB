@@ -1,0 +1,19 @@
+{
+  "model": "v3",
+  "domain": "book",
+  "requests": 512,
+  "unique_requests": 512,
+  "test_unique_requests": 3071,
+  "overlap_requests": 0,
+  "disjoint_from_test": true,
+  "source_sha256": "c576ea1f865f05091b04b04362deffa65f832aaa448b295d2dfacff5d1ae782b",
+  "reused_source_corpus": true,
+  "source_rows_used": 512,
+  "seed": 6401,
+  "calibration_workload_sha256": "213522cc6fa7fe80cde493c16b31042bbd17945a40c64e2be5c2becba1576be9",
+  "test_stream_sha256": [
+    "354aabda11b481401c1299c3f13e941cd4461e4ba4ec15f86c261800f04180d0",
+    "7c7286406778cefd710b700a8f2a1ce71da86bcc41b7332275912f0cb82b8fb9"
+  ],
+  "method": "deterministic alternate real-body packing; Book uses a later text window"
+}
