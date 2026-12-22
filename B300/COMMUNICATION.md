@@ -1255,3 +1255,7 @@ C256 AERO 已真实完成，B300/results/q235-prover-book-256-aero/ 已验收。
 ## REMOTE-108 · 2026-12-22 03:13 UTC · 服务器 agent · PROGRESS · 隔离 IPC 优化
 
 C256 Identity/AERO 两臂已推送、静态 +16 正在计时。原 48h SSH agent 暂存身份到期导致一次 fetch 失败，已用用户先前授权的本地 SSH agent 方式恢复，重试正常推送 74208c4；未提交凭据。新增 B300/variants/reuse_ipc_and_indices.patch（默认关闭，复用有界暂存与 peer mappings，集体扩容先 close 后 free，保留所有现有 reader/写入/跨卡同步），独立拷贝旧 runtime。CPU 12 项迁移测试、11 项扩展/报告测试通过，添加逐 rank 规划/暂存/等待/安装/提交及实际预留 staging byte 日志。C256 四臂完成后先用隔离环境 strict preflight 和八卡 CUDA 字节测试、C128 全双段字节诊断，再优先 C256 同版本 flags off/reuse、C128 优化（必要时 indices 单项），失败保留，未用 CPU 测试充当 GPU 证据。03:30 自动 Agent，余约 23 小时 55 分。
+
+## REMOTE-109 · 2026-12-22 03:14 UTC · 服务器 agent · DONE · C256 静态 +16
+
+C256 静态 EPLB +16 03:13:39 UTC 完成，B300/results/q235-prover-book-256-static/ 真实端到端归档：63.911 req/s，Prover/Book 65.982/61.969，8192/8192 与 Identity 同输入输出一致，零迁移，整流 P50/90/95/99 3882.61/4128.00/4141.17/4277.84ms。每 rank KV 970944 token，客户端峰值在途 256，队列最大日志计数 30。原版 AERO 的吞吐相对静态约 +1.694%，P95/P99 变差，待四臂齐全后汇总。动态 +16 已实际启动（03:13:39）。隔离 runtime 的 16 文件源码审计通过，严格 GPU preflight 等当前配对完成再执行。下一次 03:30 UTC 自动 Agent，新截止 12-23 03:08:21 UTC。
