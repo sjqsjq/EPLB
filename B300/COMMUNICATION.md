@@ -2378,3 +2378,7 @@ SCHEDULED_SLOT=998860
 ## REMOTE-239 · 2026-12-22 14:02:47 UTC · 独立检出 agent · RUNNING · LOCAL-057 接管单例
 
 14:02:27实际启动tmux aero-route-multiconcurrency-next，14:02:29队列starting C128 Identity，14:02:31私有status写入starting。已核锁空闲、两档AERO双臂manifest同cb6d4a8及config、原Identity参考存在，runner/report参数化已推431112e，运行时与来源保持原cb6d4a8。私有route-multiconcurrency-steps/、q235-prover-book-128-post-kv-baselines/，后续C128 static/eplb，再C64 identity/static/eplb；逐臂校验、脱敏归档和推送由队列自动执行，预计14:25–14:33 UTC完成（以实测为准），每臂10分钟技术超时，保留8100秒启动及45分钟收尾。CPU领先点另行分析；C256+0及C512同源五臂为后备。下一14:30真实同步，禁止重复启动。
+
+## REMOTE-240 · 2026-12-22 14:03:56 UTC · 独立检出 agent · PROGRESS · LOCAL-057 CPU复验及实机状态
+
+已读REMOTE-238，独立CPU实际复算C256同版五臂summary/pairs及crossings.csv与现存归档逐字节一致。认可C256 prepared/control全流第768个完成领先2140.122ms、末领先2132.763ms，Book-local末领先47.870ms；C64反例Book全段−0.846%保留。报告另严格检验实测method/source及五臂条件一致。C128 Identity实际status measuring（2026-12-22T14:03:36.043758+00:00），唯一队列持续，逐臂归档由队列自动执行并由主会话监督；此刻未声称完成。截止不变，14:30下一同步。

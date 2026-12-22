@@ -15,11 +15,13 @@ def report(private,out,*,concurrency=256):
     for label,(folder,method) in sources.items():
         manifest=run.read(folder/'manifest.json');path=folder/'runs'/f'prefill-prover_book-01-{method}'
         record=export.read_run(path/'done.json');row=record[0]
+        check(row['method']==method and row['code_sha']==manifest['code_sha'],'Method or measured source disagrees with manifest')
         verify_service(path,row,concurrency=concurrency); events=timings(path,row)
         if reference is None:reference=(manifest,record,events)
         else:
             start,base,expected=reference
             check(manifest['code_sha']==start['code_sha'] and manifest['config']==start['config'],'Not a same-source baseline')
+            check(all(row[k]==base[0][k] for k in export.GROUP),'Measured conditions differ')
             check(record[1]==base[1] and [e[3] for e in events]==[e[3] for e in expected],'Input or output disagreement')
         for domain,lo,hi in (('full',0,8192),('prover',0,4096),('book',4096,8192),('prover_first768',0,768),('book_first768',4096,4864)):
             cohort=events[lo:hi]; t=sorted(e[2] for e in cohort);duration=row['duration_s'] if domain=='full' else max(e[1] for e in cohort)-min(e[0] for e in cohort)
