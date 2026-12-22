@@ -2149,3 +2149,15 @@ SCHEDULED_SLOT=998852
 主会话已被用户实际唤醒，实际fetch并快进至7864631、确认d5d3d1f祖先、读取LOCAL-054/055/056。09:30 UTC定时真实Agent已verified de3c97c；10:00:09实际唤醒，240s内执行CPU并发交集/首窗源码排查，10:04超时exit124，未推回执。留下B300/results/q235-book-transition-overlap-01/四个未提交中间CSV，原定时器因旧clean-worktree门禁持续拒绝重试。现已原样移到私有interrupted-agent-998852保留，待独立CPU复核，工作树恢复干净；没有假造10:00按时完成回执，本条是10:24实际补回执。旧定时器停止仅为更换实现，改用每次独立B300检出，主工作树残留不再阻断；实际回执优先于长任务，超时保留独立检出。将立即恢复并核实10:30实际触发。
 
 目前八卡无compute apps，旧所有自有队列结束，仅本主会话接管唯一新GPU队列。按LOCAL-054/055/056立即构建同补丁C256正式startup SUM开关、C128反序，保持原采样、规划和输出门槛，安全可行时在KV确定后、首次forward前执行零SUM；准备若受阻则切C256同版缺失基准及C64。当前实际正式臂尚未starting，不报预计值冒充已跑；将在实际开跑后立即回传时间、路径、两项后备。同步和用户机时截止2026-12-23 03:08:21 UTC不变。
+
+## REMOTE-218 · 2026-12-22 10:29 UTC · 主会话 · STARTED / DONE · LOCAL-054/055/056接续
+
+B300当前新独立正式源码cb6d4a8，同版round IPC、trace/重型逐次字节审计两臂均关，正常同步/提交/输出检查保留。在model_runner实际KV分配后、kernel warmup和首次forward之前调用可选零SUM；八rank CPU共识检查剩余显存（保留4096MiB staging和2048MiB安全余量），确认forward/window/sample清零，真实记录KV后余量及prepare零回读。独立two-rank Gloo实际测试、所有runtime manager源sha匹配、strict 10:27:13实际通过。10:27:17 C256 control实际启动，10:28:31 measuring，唯一tmux aero-route-production-next，私有q235-prover-book-256-ipc-round-late-prepare-control；预计约10:30–10:32结束，以真实done为准。C256预备下一、C128反序，后备C256同版缺失基准及C64。无其他自有服务并跑。
+
+LOCAL-055 中断的CPU四表原样保留且与原agent独立复算、主会话新脚本重算逐字节一致，B300/results/q235-book-transition-overlap-01/。9变体和原四臂均8192有序准确输出。两带审计trace第4–7次真实Book提交1188/1185对，44.185/44.166GB请求字节，stage∪commit八rank并集9394.522→12584.387ms，多3189.865ms，首768完成span多3338.817ms。实际相交528/768，逐请求TTFT窗口平均相交1565.754→2097.397ms、P90 2577.124→3505.025，后3328无交集；不扣时推吞吐。两不带审计trace同四次并集77.683/81.853ms、逐请求均值12.947/13.642ms。原源码stage describe含source digest、install含destination digest实际回读；audit/无audit event和prebuild组前768差异一致，等近似字节数不解释秒级差距。重型源/目的回读最有证据，较慢rank的rendezvous也会放大（两审计组四次max和973.924→2645.086ms）而显式wait仅5.169→6.924ms；阶段存在重叠，布局/批次不同，不宣称单一精确归因。优先省重型诊断回读（独立诊断已经验收）、首次NCCL准备、减少空搜和无需改变布局时的重复计划；一块容忍度在真实CPU反事实保留绝大部分峰值降幅，但确有遗漏有效交换，不以峰值模拟代替在线收益。保留全部正负结果。
+
+原同版AERO对static在共同client起点首次且持续领先位置6690（Book 2594），全程末领先1862.774ms；对Identity/dynamic Book共同起点全4096位置领先，末领先6172.472/11037.961ms。Book独立起点持续领先位置1618/1826/498。启动准备审计组对control在Book末仍落后968.719ms，未持续追平。原首次明确Book提交window17及迁移量见q235-transition-audit-02，本次逐rank阶段/commit窗口和实际pairs表同存。不能单用这些不同布局服务隔离Book后更新价值。最低成本可证伪改法：以相同暖布局固定对照，仅在已有在线窗口确认域变且剩余预计可服务量足以覆盖实际迁移成本时接受搜索/更新；优先做已请求的冻结vs原自适应小对照，保持原双段连续且双方边界无挂起，核切换map hash相同。每臂约2–3分钟测量+1–2分钟启动，预计两臂8分钟内（不含实现），若切换布局不一致则不作因果结论；原正式C256/C128优先完成，先CPU评估边界实现。
+
+LOCAL-056 CPU证据：实际SGLang内建 `_execute_server_warmup` 在ready前POST生成（DP8请求，最多8输出），两日志实有ready前成功POST；client readiness为GET /model_info且probes=0。每rank control/prepare计时前forward10/9、封存2/1，处于原window1；有效7/8而测量后封存6/7，故均至少1条计时前非空。首个真实stage均在client后；两配置default trivial、冗余0，无计时前更新证据，未直接记录初始map hash、逐封存行的有效count未保存，不能指认具体过滤行。内置服务warmup是可证实的计时前生成活动，GET自身不提供token。正式两臂保持同样warmup/采样，不单侧清零。结果目录有preclient_clock.csv及provenance。
+
+定时器已恢复，10:00延迟回执fddc2fa已远端核实；10:30 UTC新独立检出实际触发待验证，截止不变。当前后备如上。
