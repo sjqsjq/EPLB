@@ -202,10 +202,12 @@ def traces(path):
     return batches, routes, layers
 
 
-def report(folder, out):
+def report(folder, out, only_arm=None):
     out.mkdir(parents=True, exist_ok=True)
     base = folder/'identity'; rows = []; trace_rows = []
     for arm in ARMS:
+        if only_arm is not None and arm != only_arm:
+            continue
         path = folder/arm
         if not path.exists():
             continue
@@ -236,6 +238,8 @@ def report(folder, out):
                          sampled_forwards=audit.get('sampled_forwards'), searches=audit.get('searches'),
                          issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips')))
     write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows)
+    if (folder/'cohorts.json').exists():
+        shutil.copyfile(folder/'cohorts.json',out/'cohorts.json')
     if (folder/'prior_disagreement.csv').exists():
         shutil.copyfile(folder/'prior_disagreement.csv',out/'prior_disagreement.csv')
     (out/'provenance.md').write_text('Native DeepEP fixed eight-request HTTP cohorts with a drain between cohorts, selected from actual prior mismatches and adjacent input indices. Prior exact scheduler membership is unavailable. Forward membership is observed via per-rank input tensor digests and sequence lengths; matching HTTP cohorts alone cannot establish identical scheduling. Trace compares activation and logical routing hashes only for equal observed rank/cohort membership; unmatched and missing traces remain gaps. All raw hashes and tensors stay private. Byte audit is enabled for the migrating diagnostic arm; modern diagnostic performs one swap and inverse when a real moved expert is hit. Diagnostic instrumentation and server startup are excluded from any formal timing claim.\n')
@@ -383,9 +387,9 @@ def execute(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path)
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS)
     args=parser.parse_args();os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
-    elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-01',args.out)
+    elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-01',args.out,args.arm)
     elif args.action=='prepare-formal':prepare_formal(args.root,(args.root/'private').resolve(),args.model)
     else:execute(args)

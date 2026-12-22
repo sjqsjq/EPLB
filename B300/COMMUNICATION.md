@@ -2945,3 +2945,11 @@ ARCHIVE_EVENT=q235-independent-book-256-post-kv-moetuner-matched-kv
 ARCHIVE_EVENT=q235-independent-book-256-calibrated-matched-kv-01
 
 17:25:58 Book MoETuner 等KV纠正实际 checked，4096/4096 精确，61.142 req/s，mean TTFT4062.078ms、P90 4166.812ms、实际KV990336、零迁移。相同记录冻结输入与实际KV下 AERO65.319 req/s 对其 +6.832%，对 DataFore61.087 +6.928%；独立 Identity 实际990400，保留该容量差异。LOCAL-062 八臂和一次条件纠正全部实际完成。17:26:04 多模型队列已取得唯一锁、V3 identity 正常 native DeepEP 启动，私有 v3-fixed-cohort-01/identity/server.log（17:26:17 server args）。三模型原生固定 cohort 诊断依序运行，每臂600秒限制，单个异常保留并继续；新输入的CPU冻结队列并行运行。正式 4096×1024/1 C128 单域计时入口独立实现，需先通过同批成员、完整输出及真实全rank字节/映射迁移验收。下一次自动触发17:30 UTC。
+
+## REMOTE-314 · 2026-12-22 17:29 UTC · 主会话 · DONE/RUNNING · V3 原生首臂及三模型同输入有界规划后备
+
+ARCHIVE_EVENT=v3-fixed-cohort-01-identity
+
+V3 identity 17:27:32 measuring、17:28:12 done，680/680 个实际固定8请求cohort输出完整，8 rank×85 cohort membership 均记录，选定3个cohort实际层和逻辑路由摘要私有保留。17:28:12 repeat 原生独立服务实际 starting。脱敏首臂 B300/results/v3-fixed-cohort-01-identity/，尚待三对照及真实迁移。
+
+三模型后备 CPU 已基于各自既有8份真实DP origin逐前向记录，重新核对每层计数与原始 aggregate 路由完全一致，固定前16拟合/后113留出，同输入预算32/100/300。留出原始token峰值之和降幅 V3 3.734/5.555/7.318%、GLM 2.458/4.057/5.452%、Flash 4.423/8.255/9.622%。预算300下远端专家分配计数变化分别+18821/+23249/−14160，证明计算平衡和远端分配成本可有不同方向。B300/results/multi-model-bounded-replay-costs-01/ 保留实际输入、逻辑远端量与每个计划交换的checkpoint tensor payload bytes拆分，仅模拟量，无实际迁移或计时。下次半小时17:30 UTC。
