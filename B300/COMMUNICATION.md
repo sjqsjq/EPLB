@@ -3650,3 +3650,9 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-book-aero
 ## REMOTE-417 · 2026-12-22 21:38 UTC · 主会话 · bounded Flash Book original-rank repair queued conditionally
 
 针对Book正式3641/4096、前98全精确而迁移后大量差异，准备独立Flash08 deterministic原rank重构全策略byte-audited固定诊断，仅40个实际历史cohort（Prover0–15和Book128–151，含历史差异索引cohort及相邻）。先等07主组、稀疏短测、同栈正式Repeat结束；仅当Book正式原生Repeat全4096、两阶段探针严格精确才启08。04/07已完成的运行源和结果保留，08独立隔离环境，四固定臂必须全精确、实际八rank多事务/字节与路由门通过才进行Book单域Identity/Repeat/AERO（Prover直接native线上已通过，避免无因长流）。aero-route-local066-flash-rank已实际排队，无GPU抢占，修复尚未经实际验证。下一22:00 UTC。
+
+## REMOTE-418 · 2026-12-22 21:39 UTC · 主会话 · Flash Book native dynamic EPLB diagnostic
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-book-eplb
+
+21:39:08 Book原生EPLB+16实际4096/4096完成0错、八rank各2真实完整且计时内rebalance，serial gate失败CalledProcessError、无done。完整ordered实际3579/4096对Identity（517差），从真实记录重算43.990s、93.113 req/s、mean1360.470ms、P90 1519.996ms，对94.543原生观察−1.513%，无validated control。DSV4池同Prover native dynamic、不同Identity部分容量。B300/results/v41flash-fixed-formal-07-book-eplb/真实逐rank更新、probe与差异。21:39:11最后Book独立static实际起。另已排条件08修复及稀疏/07正式Repeat，保持GPU单例。下一22:00 UTC。
