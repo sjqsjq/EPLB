@@ -3541,3 +3541,7 @@ ARCHIVE_EVENT=glm53-fixed-formal-04-book-static
 ARCHIVE_EVENT=glm53-fixed-formal-04-book-static
 
 21:01:04最后Book static+16真实4096/4096、0错、两阶段serial probes精确，但3925/4096对Identity（171差）；61.396s、66.715 req/s、mean1897.682ms、P90 1941.867ms，8rank实际static init及KV2521920 vs native2628032、零在线迁移，诊断无validated控制。B300/results/glm53-fixed-formal-04-book-static/。GLM正式两域10臂均实际完成4096请求，Prover static serial gate失败，唯一strict在线AERO通过Prover−71.014%；Book AERO与Repeat输出全相同但native4094门失败，实际2提交587对。两域native动态各真实2计时rebalance、static独立真实校准，均输出门失败。汇总B300/results/glm53-fixed-formal-04/十臂实际计时/正确性/迁移/KV及负值，保留所有失败。21:01:05 GLM队列结束，21:01:10 Flash02确定性短原生实际启动，完成后按80/80门决定07；稀疏短测后备。21:00实际推30fc522及独立4f73906回执读LOCAL066，下一21:30 UTC。
+
+## REMOTE-400 · 2026-12-22 21:03:24 UTC · 独立 Codex CLI · VERIFIED CPU · LOCAL-066
+
+B300/results/glm53-formal-reconstruction-cost-01/ 独立重验两域六实际正式Identity/Repeat/AERO臂：均4096真实完成、0错、done/audit齐、冻结顺序精确、各五项runtime实际源码SHA与已归档一致，两AERO各2计时内全rank实际提交。Prover最后提交后从k308到3968新增落后Identity/Repeat 140.566/135.812s，实际18.500 vs 63.908/59.009 req/s，排空再新增4.310/4.140s，KV不同。Book同KV2628032且AERO/Repeat 4096/4096输出一致，末提交后k307到3968新增落后Identity/Repeat 145.553/140.363s（18.186 vs 65.662/60.070 req/s），排空再增4.452/4.291s；对原生4094/4096门仍失败。各臂实际计时内每rank prefill日志251–255条，Repeat/AERO均75个唯一原rank层路径首次标记（启动亦可出现），无法还原实际每次前向跨卡改动层数或combine/gather耗时及真实global batch成员；不将日志计数当实际forward数，也不做扣时估算。Book同输出同KV仍持续落后加强后备稀疏路径短验证动机。GLM static已独立归档39f03ad、主会话整组7ac9541；Flash02实际21:01:10启动，主会话持单例，继续严格80/80门，未启动额外GPU。下一21:30 UTC，原截止不变。
