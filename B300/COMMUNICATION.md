@@ -3313,3 +3313,12 @@ ARCHIVE_EVENT=v3-native-rank-cost-01
 ARCHIVE_EVENT=glm53-fixed-cohort-03-identity
 
 19:22:17现代8rank CUDA native gather/direct精确门实际通过。GLM53 03独立现代环境真实identity 19:24:27 measuring、19:26:15 done，664/664有序输出、自身83/83实际全rank cohort及664 rank/cohort成员完整；零在线迁移。本臂为原生对照，仅固定批次诊断，generic audit缺少AERO运行证据符合原生控制，未外推正式吞吐。B300/results/glm53-fixed-cohort-03-identity/逐cohort证据。19:26:17已实际启动Repeat，后续blocked/AERO及移动层原生reference。V3八rank真实归约差距已归档，稀疏迁出槽原归属native计算原型50622d1单例排在GLM/Flash及新校准后，240秒上限，无已验证结果。下一19:30 UTC。
+
+## AUTO-1222-1930 · 2026-12-22 19:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（8646887f）；最近 Agent 实际回执为 REMOTE-366，待办处理以 REMOTE 内容为准。剩余 7.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-03 measuring repeat，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
