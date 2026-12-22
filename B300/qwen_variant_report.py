@@ -1,5 +1,7 @@
 """Export profiled IPC variant transactions, using only verified aggregate data."""
 import argparse
+from datetime import datetime
+import json
 import re
 from pathlib import Path
 
@@ -14,6 +16,7 @@ STAGE = re.compile(r'\[AERO-IPC-PROF\] stage rank=(\d+) describe_ms='+NUM+r' acq
 CACHE = re.compile(r'\[AERO-IPC-PROF\] (cache_hit|cache_allocate) rank=(\d+) requested=(\d+) capacity=(\d+)')
 INSTALL = re.compile(r'\[AERO-IPC-PROF\] install rank=(\d+) wait_ms='+NUM+r' install_ms='+NUM+r' rendezvous_ms='+NUM+r'(?: wait_mode=(event|device))?')
 COMMIT = re.compile(r'\[AERO-IPC-PROF\] commit stage_ms='+NUM+r' weight_commit_ms='+NUM+r' metadata_ms='+NUM+r'(?: layout_sha256=([a-f0-9]{64}))?')
+PREBUILD = re.compile(r'\[AERO-IPC-PROF\] prebuild rank=(\d+) capacity=(\d+) host_ms='+NUM)
 PLAN = re.compile(r'\[AERO-IPC-PROF\] plan window=(\d+) plan_ms='+NUM+r' pairs=(\d+)')
 
 
@@ -65,6 +68,30 @@ def profile(path, commits, reuse, events):
     return result,plans
 
 
+def startup(folder,path,prebuild,cap):
+    records={}
+    with (path/'server.log').open(errors='replace') as logfile:
+        for line in logfile:
+            if m:=PREBUILD.search(line):
+                rank=pb.engine._RANK.search(line)
+                pb.check(rank and int(rank[1])==int(m[1]) and int(m[1]) not in records,
+                         'Duplicate or mismatched startup allocation')
+                records[int(m[1])]=(int(m[2]),float(m[3]))
+    if prebuild:
+        pb.check(set(records)==set(range(8)) and all(size==cap for size,_ in records.values()),
+                 'Prebuild did not reserve configured cap on all ranks')
+    else:
+        pb.check(not records,'Unexpected prebuilt allocation')
+    with (folder/'progress.jsonl').open() as logfile:
+        events=[json.loads(line) for line in logfile]
+    begin=next(r for r in events if r['action']=='starting')
+    measured=next(r for r in events if r['action']=='measuring')
+    elapsed=(datetime.fromisoformat(measured['time'])-datetime.fromisoformat(begin['time'])).total_seconds()
+    return [dict(rank=rank,prebuild_enabled=prebuild,prebuild_reserved_bytes=records.get(rank,(0,None))[0],
+                 prebuild_host_ms=records.get(rank,(0,None))[1],start_to_measuring_s=elapsed)
+            for rank in range(8)]
+
+
 def report(folder,out,reference):
     info=run.read(folder/'variant.json')
     c=info['concurrency']
@@ -74,13 +101,18 @@ def report(folder,out,reference):
     phases,plans=profile(path,row['commits'],info['flags']['AERO_REUSE_IPC']=='1',events)
     pb.save(out/'profile.csv',list(phases[0]),phases)
     pb.save(out/'planning.csv',list(plans[0]),plans)
+    prebuild=info['flags'].get('AERO_PREBUILD_IPC')=='1'
+    starts=startup(folder,path,prebuild,int(row['staging_mib'])*1024**2)
+    if prebuild:
+        pb.check(all(r['cache_event']=='cache_hit' for r in phases),'Prebuilt mappings were unexpectedly replaced')
+    pb.save(out/'startup.csv',list(starts[0]),starts)
     if info['flags']['AERO_VERIFY_MIGRATION_BYTES']=='1':
         variant.audit_bytes(path,row['commits'])
     with (out/'provenance.md').open('a') as fp:
         fp.write(f'\nVariant flags `{info["flags"]}`, isolated patch SHA-256 `{info["patch_sha256"]}`.\n'
                  'Phase samples are per-rank host durations, with overlap and collective wait; they do not measure GPU idle time. '
                  'The allocation bytes column records the actual reserved IPC staging allocation, including packed noncontiguous tensors, not the general GPU peak. '
-                 'All-rank profiles cover each actual commit. Byte-check run is diagnostic and excluded from timed comparison.\n')
+                 'All-rank profiles cover each actual commit. Startup allocation is separately recorded and occurs before measuring; the prebuild capacity is the configured cap. Byte-check run is diagnostic and excluded from timed comparison.\n')
     hits=sum(r['cache_event']=='cache_hit' for r in phases)
     return row,comparison,hits
 

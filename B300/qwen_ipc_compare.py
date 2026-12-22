@@ -24,9 +24,13 @@ def compare(off,on,off_report,on_report,out):
     event_pair=(old_flags['AERO_REUSE_IPC']==new_flags['AERO_REUSE_IPC']=='1' and
                 old_flags.get('AERO_IPC_CACHE_ROUND')==new_flags.get('AERO_IPC_CACHE_ROUND')=='1' and
                 old_flags.get('AERO_FORWARD_EVENT')=='0' and new_flags.get('AERO_FORWARD_EVENT')=='1')
+    prebuild_pair=(old_flags['AERO_REUSE_IPC']==new_flags['AERO_REUSE_IPC']=='1' and
+                   old_flags.get('AERO_IPC_CACHE_ROUND')==new_flags.get('AERO_IPC_CACHE_ROUND')=='1' and
+                   old_flags.get('AERO_FORWARD_EVENT')==new_flags.get('AERO_FORWARD_EVENT')=='0' and
+                   old_flags.get('AERO_PREBUILD_IPC')=='0' and new_flags.get('AERO_PREBUILD_IPC')=='1')
     pb.check(old_flags['AERO_VERIFY_MIGRATION_BYTES']==new_flags['AERO_VERIFY_MIGRATION_BYTES']=='0' and
-             (reuse_pair or event_pair),'Expected matched timed reuse or reader-event comparison')
-    old_label,new_label=('round','event') if event_pair else ('off','reuse')
+             (reuse_pair or event_pair or prebuild_pair),'Expected matched timed reuse or reader-event comparison')
+    old_label,new_label=('round','prebuild') if prebuild_pair else ('round','event') if event_pair else ('off','reuse')
     results=[]; timelines=[]
     for folder in (off,on):
         path=folder/'runs/prefill-prover_book-01-aero'
@@ -55,11 +59,20 @@ def compare(off,on,off_report,on_report,out):
     phases=[]
     for mode,folder in ((old_label,off_report),(new_label,on_report)):
         profile=load_csv(folder/'profile.csv')
+        startup_rows={int(r['rank']):r for r in load_csv(folder/'startup.csv')} if (folder/'startup.csv').is_file() else {}
+        kv_rows={int(r['rank']):r for r in load_csv(folder/'kv_ranks.csv')} if (folder/'kv_ranks.csv').is_file() else {}
         for rank in range(8):
             records=[r for r in profile if int(r['rank'])==rank]
             pb.check(records,'Missing rank profile')
             aggregate=dict(mode=mode,rank=rank,transactions=len(records),
                 cache_hits=sum(r['cache_event']=='cache_hit' for r in records),
+                cache_allocations=sum(r['cache_event']=='cache_allocate' for r in records),
+                first_acquire_ms=float(records[0]['acquire_ms']),
+                subsequent_acquire_ms_mean=statistics.mean(float(r['acquire_ms']) for r in records[1:]) if len(records)>1 else None,
+                prebuild_reserved_bytes=startup_rows.get(rank,{}).get('prebuild_reserved_bytes',''),
+                prebuild_host_ms=startup_rows.get(rank,{}).get('prebuild_host_ms',''),
+                start_to_measuring_s=startup_rows.get(rank,{}).get('start_to_measuring_s',''),
+                kv_pool_tokens=kv_rows.get(rank,{}).get('kv_pool_tokens',''),
                 event_waits=sum(r.get('wait_mode')=='event' for r in records),
                 max_requested_bytes=max(int(r['requested_bytes']) for r in records),
                 max_allocated_staging_bytes=max(int(r['allocated_staging_bytes']) for r in records))

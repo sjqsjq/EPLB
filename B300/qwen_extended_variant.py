@@ -15,16 +15,17 @@ else:
 
 original = extension.original
 run, pb, export = extension.run, extension.pb, extension.export
-FLAGS = {'off': ('0','0','0','0','0'), 'indices': ('1','0','0','0','0'),
-         'reuse': ('1','1','0','0','0'), 'audit': ('1','1','1','0','0'),
-         'round': ('1','1','0','1','0'), 'event': ('1','1','0','1','1'),
-         'event-audit': ('1','1','1','1','1')}
+FLAGS = {'off': ('0','0','0','0','0','0'), 'indices': ('1','0','0','0','0','0'),
+         'reuse': ('1','1','0','0','0','0'), 'audit': ('1','1','1','0','0','0'),
+         'round': ('1','1','0','1','0','0'), 'event': ('1','1','0','1','1','0'),
+         'event-audit': ('1','1','1','1','1','0'),
+         'prebuild': ('1','1','0','1','0','1'), 'prebuild-audit': ('1','1','1','1','0','1')}
 
 
 def variant_flags(name):
     values=FLAGS[name]
     return dict(zip(('AERO_PREPARE_INDICES','AERO_REUSE_IPC','AERO_VERIFY_MIGRATION_BYTES',
-                     'AERO_IPC_CACHE_ROUND','AERO_FORWARD_EVENT'),values),
+                     'AERO_IPC_CACHE_ROUND','AERO_FORWARD_EVENT','AERO_PREBUILD_IPC'),values),
                 AERO_PROFILE_MIGRATION='1')
 
 
