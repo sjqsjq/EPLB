@@ -1,0 +1,3 @@
+# Original rank rounding CPU counterfactual
+
+Existing private V3 and GLM first-changing-layer operand traces were reused. Their original layouts are verified trivial maps, with unchanged logical routing, FP32 gates and unweighted BF16 expert outputs for the recorded probe. Actual native rank-partial reductions are revalidated before simulating per-original-logical-rank FP32 fused accumulation, BF16 partial rounding and rank-ordered final sum. The counterfactual keeps original rank grouping even when the experts have migrated. Only aggregate element mismatch counts are exported. This is first-layer CPU evidence; no new model serving run, full-network equivalence or performance conclusion follows from it. Raw operands remain private.
