@@ -12,6 +12,7 @@ else:
 CLOCK = re.compile(r'\[AERO-HOST-CLOCK\] perf_ns=(\d+) wall_ns=(\d+)')
 SCHED = re.compile(r'\[AERO-SCHED-TRACE\] op=(\w+) forward=(\d+) begin_ns=(\d+) end_ns=(\d+) queue=(\d+) idle_calls=(\d+)')
 MIGRATE = re.compile(r'\[AERO-MIGRATION-TRACE\] op=(\w+) begin_ns=(\d+) end_ns=(\d+)')
+WINDOW = re.compile(r'\[AERO-WINDOW-TRACE\] window=(\d+) op=(\w+) begin_ns=(\d+) end_ns=(\d+)')
 
 
 def report(folder,out):
@@ -39,14 +40,17 @@ def report(folder,out):
                 clocks[rank] = int(m[2])-int(m[1])-wall_offset
                 continue
             if m := SCHED.search(line):
-                op,forward,begin,end,queue,idle = m.groups()
+                op,forward,begin,end,queue,idle = m.groups(); window=None
             elif m := MIGRATE.search(line):
-                op,begin,end = m.groups(); forward=queue=idle=None
+                op,begin,end = m.groups(); forward=queue=idle=window=None
+            elif m := WINDOW.search(line):
+                window,op,begin,end=m.groups();forward=queue=idle=None
+                op='window_'+op
             else:
                 continue
             begin,end = (int(begin)-origin)/1e6,(int(end)-origin)/1e6
             pb.check(end>=begin,'Invalid host interval')
-            rows.append(dict(rank=rank,op=op,forward=forward,start_ms=begin,end_ms=end,duration_ms=end-begin,
+            rows.append(dict(rank=rank,op=op,forward=forward,window=window,start_ms=begin,end_ms=end,duration_ms=end-begin,
                              queue=queue,idle_calls=idle,overlap_client_gap_ms=max(0,min(end,hi)-max(begin,lo))))
     pb.check(set(clocks)==set(range(8)) and all(abs(n)<50_000_000 for n in clocks.values()),'Host clock anchors disagree')
     groups = collections.defaultdict(list)
@@ -56,6 +60,9 @@ def report(folder,out):
         for op in ('stage','install','commit'):
             pb.check(len(groups[(rank,op)])==row['commits'],'Missing actual migration host intervals')
         pb.check(groups[(rank,'run_batch')],'Missing scheduler forward trace')
+        if config['flags'].get('AERO_WINDOW_PHASE_TRACE')=='1':
+            for op in ('route_flush','metadata_readback','logical_readback','headroom_policy','search','clear_counts'):
+                pb.check(len(groups[(rank,'window_'+op)])==2,'Missing first two window phase intervals')
     rank_rows=[]
     for (rank,op), records in groups.items():
         first = [r for r in records if r['start_ms']<=boundary and r['end_ms']>=0]
@@ -77,6 +84,9 @@ def report(folder,out):
                                      idle_calls_delta=int(b['idle_calls'])-int(a['idle_calls'])))
     out.mkdir(parents=True,exist_ok=False)
     pb.save(out/'events.csv',list(rows[0]),rows)
+    window_rows=[r for r in rows if r['window'] is not None]
+    if window_rows:
+        pb.save(out/'window_phases.csv',list(window_rows[0]),window_rows)
     pb.save(out/'rank_summary.csv',list(rank_rows[0]),rank_rows)
     if forward_gaps:
         pb.save(out/'forward_gaps.csv',list(forward_gaps[0]),forward_gaps)

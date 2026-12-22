@@ -75,6 +75,40 @@ def patch(code, package):
     text = replace_once(text,anchor,anchor+'        if os.getenv("AERO_FIRST_WAVE_TRACE") == "1":\n'
                         '            logger.info("[AERO-MIGRATION-TRACE] op=commit begin_ns=%d end_ns=%d",\n'
                         '                        int(start*1e9), int(commit_end*1e9))\n')
+    # The first two real policy windows distinguish route reduction, readback,
+    # live view validation and the planner. No synthetic routing or GPU fence.
+    begin=text.index('    def _evaluate_aero_window(')
+    end=text.index('    def _update_sensitivity_calibration(',begin)
+    window=text[begin:end]
+    anchor='        self.window_count += 1\n'
+    window=replace_once(window,anchor,anchor+'''        phase_enabled = os.getenv("AERO_WINDOW_PHASE_TRACE") == "1" and self.window_count <= 2
+        phase_begin = time.perf_counter_ns()
+
+        def phase(name):
+            nonlocal phase_begin
+            if phase_enabled:
+                now = time.perf_counter_ns()
+                logger.info("[AERO-WINDOW-TRACE] window=%d op=%s begin_ns=%d end_ns=%d",
+                            self.window_count, name, phase_begin, now)
+                phase_begin = time.perf_counter_ns()
+
+''')
+    for anchor,name in (('        raw, padded = self._load_snapshot()\n','route_flush'),
+                        ('        samples, blocks = self._padding_work.take_window_metadata()\n','metadata_readback'),
+                        ('        work = padded.cpu().numpy()\n','logical_readback'),
+                        ('        self._sample_interval = self._aero.sample_interval\n','headroom_policy'),
+                        ('        self._clear_loads()\n','clear_counts')):
+        window=replace_once(window,anchor,anchor+f'        phase("{name}")\n')
+    anchor='            errors = self.async_executor.ipc.gather(error)\n'
+    weight_start=window.index('        if getattr(self, "_qwen_fp8", False)')
+    left,right=window[:weight_start],window[weight_start:]
+    right=replace_once(right,anchor,'            phase("live_weight_views")\n'+anchor+'            phase("weight_rendezvous")\n')
+    window=left+right
+    anchor='        stats = compute_headroom(work, self.ep_size, blocks)\n'
+    window=replace_once(window,anchor,'        phase("audit_remainder")\n'+anchor)
+    anchor='        self._clear_loads()\n'
+    window=replace_once(window,anchor,'        phase("search")\n'+anchor)
+    text=text[:begin]+window+text[end:]
     compile(text,str(controller),'exec'); controller.write_text(text)
     for file in (swap, controller):
         shutil.copyfile(file,package/'srt/managers/pb_oeplb'/file.name)
