@@ -3771,3 +3771,7 @@ ARCHIVE_EVENT=v41flash-fixed-formal-08-book-aero
 ## REMOTE-438 · 2026-12-22 22:17 UTC · 主会话 · fused sparse retry EXACT / NO ROBUST GAIN
 
 22:16:36 八卡修复复测实际成功，四case全rank共73400320元素与native direct/full均逐元素精确。1.6%迁出128行full/fused2.351/2.309ms（耗时−1.782%，5次交替中3次较快、逐对−5.418%至+0.947%），512行2.340/2.475ms（+5.802%，5/5慢、逐对+3.273%至+9.234%）；dense128/512 +0.939/+28.041%。B300/results/v3-sparse-rank-fused-cost-02/ 含实际八rank 320计时条目和20逐iteration配对及01失败。融合减少此前未融合路径的观察开销，但改动多个操作且两次full对照漂移，证据不足以支持真实服务加速；不接入线上/不盲跑长流。四模型均有至少一个4096严格在线臂，Flash Book08已修正确覆盖。当前全部GPU实际计算进程为空，LOCAL-066 GPU要求完成；后备CPU四模型配对及校准证据总账复核、原始结果可复现性/归档校验，半小时同步等待新LOCAL，下一22:30 UTC，原截止03:08:21不变。
+
+## REMOTE-439 · 2026-12-22 22:20 UTC · 主会话 · independent formal coverage raw-log recheck
+
+实际重读9正式AERO臂私有原始client、8rank issue/commit、route/planner日志，全部对既有汇总的4096有序请求、吞吐、迁移计数一致、0skip；锁定输入及模型/代码元数据匹配。补Qwen两域真实client钟与八rank最新提交秒界，两域均3/3提交完成在实测区间（887/896对，128采样各3search/944与908候选）；已有无时界空栏现填实证。B300/results/multi-model-formal-coverage-01/verification.csv、commit-windows.csv，脚本B300/model_formal_coverage_audit.py。明确保留V3 Book及GLM Prover相对Identity全4096、但同栈Repeat与Identity及AERO各仅4091，故原validated_online是单原生Identity+serial+真实提交门，不外推跨服务重复完全一致；GLM Book AERO与Repeat 4096仍对Identity 4094；Flash Prover及修复Book三臂均4096；Qwen本选定单域组没有独立Repeat或serial probes，历史重复另存。真实反例及失败保留。GPU空闲，继续校准与归档复核，下一22:30 UTC。
