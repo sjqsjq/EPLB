@@ -100,6 +100,13 @@ def verify(folder,group):
         matching=[p for p in pairs if key(p)==(layer,sample)]
         if len(matching)!=row['planned_swaps']*6 or len({(p['swap'],p['repeat']) for p in matching})!=len(matching):
             raise ValueError('Incomplete interleaved pair repetitions')
+        expected_pairs = {
+            (swap, repeat, 'AB' if repeat % 2 == 0 else 'BA')
+            for swap in range(1, row['planned_swaps'] + 1)
+            for repeat in range(6)
+        }
+        if {(p['swap'], p['repeat'], p['order']) for p in matching} != expected_pairs:
+            raise ValueError('Incorrect ordered AB/BA repetitions')
         if any(p['final_step']!=(p['swap']==row['planned_swaps']) or p['padded_peak_after']>=p['padded_peak_before'] for p in matching):
             raise ValueError('Invalid ordered layout pair')
     if any(len(v)!=3 for v in seen.values()):raise ValueError('Three actual distinct forwards not established')
@@ -134,7 +141,7 @@ def report(folder,group,out):
     bins=[]
     bounds=(1,1.05,1.10,1.15,1.20,1.40,1.60,1.80,float('inf'))
     for label,rs in [(f'{a:.2f}-{b:.2f}',[r for r in summary if not r['final_step'] and a<=r['padded_after']<b]) for a,b in zip(bounds,bounds[1:])]+[('final_step',[r for r in summary if r['final_step']])]:
-        bins.append(dict(resulting_padded_skew=label,pairs=len(rs),mean_median_wall_saving_us=statistics.mean(r['median_wall_saving_us'] for r in rs) if rs else None,
+        bins.append(dict(resulting_padded_skew=label,independent_layer_inputs=len({key(r) for r in rs}),pairs=len(rs),mean_median_wall_saving_us=statistics.mean(r['median_wall_saving_us'] for r in rs) if rs else None,
                          mean_median_cuda_saving_us=statistics.mean(r['median_cuda_saving_us'] for r in rs) if rs else None))
     write(out/'bins.csv',bins)
     (out/'provenance.md').write_text(f"Qwen3-235B-A22B-FP8, source {manifest['code_sha']}, model revision {manifest['config']['index']['revision']}. Actual Identity service EP8 DeepEP normal, both real FP8 projections and combine. Three distinct actual prefill forwards per layer {GROUPS[group]}, original 1024-token fixed Prover inputs. Same frozen hidden states, selected logical experts and gate coefficients; byte-checked weight and inverse-scale swaps, old layout restored and checked on all eight ranks. Per-pair one warmup each, six AB/BA interleaved repetitions, maximum synchronized host wall and CUDA event times across eight ranks; route remap, weight transfer, clone, barrier, padding and output checks outside measured interval. Actual dispatch padded counts checked. Layer output element differences, relative L2 and repeated same-layout output differences are preserved. Diagnostic service {check['matching_reference']}/{check['requests']} tokens match accepted Identity. {len(summary)} adjacent pairs, last step excluded from regular bins and listed separately. Scope is the timed MoE-layer replay diagnostic only. Original tensors, route/gate and output data are private.\n")
