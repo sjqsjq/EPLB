@@ -171,6 +171,16 @@ def install_atomic_cohorts(runtime, mid):
     compile(source,str(path),'exec');path.write_text(source)
 
 
+def patch_flash_index_trace(runtime):
+    srt=runtime/'sglang/srt';helper=srt/'managers/pb_oeplb/flash_index_trace.py'
+    shutil.copyfile(run.HERE/'model_flash_index_trace.py',helper)
+    shutil.copyfile(run.HERE/'model_fixed_cohort_hooks.py',helper.with_name('cohort_trace.py'))
+    path=srt/'layers/attention/dsv4/v41_indexer/selector.py';source=path.read_text()
+    if 'flash_index_trace.install(TopKSelector)' not in source:
+        source+='\nfrom sglang.srt.managers.pb_oeplb import flash_index_trace\nflash_index_trace.install(TopKSelector)\n'
+        compile(source,str(path),'exec');path.write_text(source)
+
+
 def reconstruction_runtime(private, mid):
     if mid=='v3':
         target=private/'v3-native-rank-exact-runtime-03'
@@ -189,7 +199,7 @@ def reconstruction_runtime(private, mid):
     return target
 
 
-def server_args(root, mid, arm, port, trace, runtime, reduction='native'):
+def server_args(root, mid, arm, port, trace, runtime, reduction='native', flash_deterministic=False):
     model = (root/'models'/mid).resolve()
     active = arm in ('blocked', 'aero')
     if mid == 'v3':
@@ -202,6 +212,9 @@ def server_args(root, mid, arm, port, trace, runtime, reduction='native'):
         cmd = modern_pilot.command(mid, model, port)
         flags = modern_pilot.flags('diagnostic' if arm == 'aero' and trace else 'aero' if active else 'identity', mid)
         flags['B300_COHORT_BLOCK'] = str(int(arm == 'blocked'))
+        if mid=='v41flash' and flash_deterministic:
+            cmd+=['--dsa-topk-backend','flashinfer']
+            flags.update(SGLANG_DSA_TOPK_FLASHINFER_DETERMINISTIC='1',SGLANG_DSA_TOPK_FLASHINFER_TIE_BREAK='small')
     flags.update(PYTHONPATH=str(runtime), AERO_CANONICAL_MOE_SUM='0', AERO_VIRTUAL_RANK_SUM='0',
                  AERO_NATIVE_RANK_REDUCE='0', AERO_VERIFY_NATIVE_RANK='0')
     if reduction=='native-rank' and arm in ('repeat','blocked','aero'):
@@ -254,7 +267,7 @@ def one_arm(args, folder, runtime, arm, config, stream, end, operand_layer=None)
     if dest.exists():
         raise FileExistsError('Preserve previous arm')
     dest.mkdir()
-    model, cmd, flags = server_args(args.root, args.model, arm, args.port, True, runtime,args.reduction)
+    model, cmd, flags = server_args(args.root, args.model, arm, args.port, True, runtime,args.reduction,args.flash_deterministic)
     if args.pinned:
         cmd += ['--disable-overlap-schedule','--enable-tokenizer-batch-encode']
         if '--chunked-prefill-size' in cmd:
@@ -300,7 +313,7 @@ def traces(path):
                 global_batches[(row['cohort'],row['forward'])][rank]=entry+(row.get('is_extend',row['mode']=='1'),)
             elif row['kind'] == 'route':
                 routes[key+(row['forward'],row['layer'])] = (row['route_sha256'],row['weight_sha256'],row['physical_sha256'])
-            else:
+            elif row['kind']=='layer':
                 layers[key+(row['forward'],row['layer'])] = (row['sha256'],row.get('sample'))
     global_membership=defaultdict(list); forward_ids=defaultdict(list)
     for (cohort,fid),ranks in sorted(global_batches.items()):
@@ -311,9 +324,19 @@ def traces(path):
     return batches, routes, layers, global_membership, forward_ids
 
 
+def index_topk_rows(path):
+    data=defaultdict(list)
+    for rank in range(8):
+        file=path/f'rank-{rank}.jsonl'
+        if not file.exists():continue
+        for row in map(json.loads,file.open()):
+            if row['kind']=='index_topk':data[(rank,row['cohort'])].append(row)
+    return data
+
+
 def report(folder, out, only_arm=None):
     out.mkdir(parents=True, exist_ok=True)
-    base = folder/'identity'; rows = []; trace_rows = []; rank_rows=[];cohort_rows=[]
+    base = folder/'identity'; rows = []; trace_rows = []; rank_rows=[];cohort_rows=[];index_rows=[]
     for arm in ARMS:
         if only_arm is not None and arm != only_arm:
             continue
@@ -329,6 +352,15 @@ def report(folder, out, only_arm=None):
         keys = set(bt)|set(bb); common=set(bt)&set(bb)
         rank_same = sum(bt[k]==bb[k] for k in common)
         equal_cohorts={cohort for cohort in gt.keys()&gb.keys() if gt[cohort]==gb[cohort] and all(all(entry is not None for entry in step) for step in gt[cohort])}
+        it,ib=index_topk_rows(path),index_topk_rows(base)
+        for key in sorted(it.keys()|ib.keys()):
+            if key[1] not in equal_cohorts:continue
+            a,b=it.get(key,[]),ib.get(key,[])
+            for k,(x,y) in enumerate(zip(a,b)):
+                index_rows.append(dict(arm=arm,rank=key[0],cohort=key[1],call=k,method=x['method'],
+                                       same_call=x['method']==y['method'],same_score_and_index_inputs=x['inputs']==y['inputs'],
+                                       same_ordered_selection=x['ordered']==y['ordered'],same_selection_set=x['sorted']==y['sorted'],
+                                       actual_calls=len(a),reference_calls=len(b)))
         # Compare trace only if actual forward membership is identical; use within-cohort order rather than global forward id.
         for k in sorted(common):
             if k[1] not in equal_cohorts or not k[1].startswith('trace-'):
@@ -399,7 +431,7 @@ def report(folder, out, only_arm=None):
                          issued_pairs=audit.get('issued_pairs'), staging_skips=audit.get('staging_skips'),
                          generic_migration_outcome=audit.get('migration_outcome'),
                          generic_audit_warnings='; '.join(audit.get('warnings',[]))))
-    write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows); write_csv(out/'migration-ranks.csv',rank_rows); write_csv(out/'cohort-observations.csv',cohort_rows)
+    write_csv(out/'summary.csv', rows); write_csv(out/'trace_comparison.csv',trace_rows); write_csv(out/'migration-ranks.csv',rank_rows); write_csv(out/'cohort-observations.csv',cohort_rows);write_csv(out/'flash-index-topk.csv',index_rows)
     if (folder/'manifest.json').exists():
         shutil.copyfile(folder/'manifest.json',out/'manifest.json')
     if (folder/'cohorts.json').exists():
@@ -467,7 +499,7 @@ def formal_arm(args, folder, domain, arm, stream, end):
     private=(args.root/'private').resolve()
     runtime=(reconstruction_runtime(private,args.model) if args.reduction=='native-rank' else
              private/'v3-native-gather-runtime/python' if args.model=='v3' else args.root/'runtime/modern-aero')
-    model,cmd,flags=server_args(args.root,args.model,arm,args.port,False,runtime,args.reduction)
+    model,cmd,flags=server_args(args.root,args.model,arm,args.port,False,runtime,args.reduction,args.flash_deterministic)
     if arm=='static':
         independent=private/f'{args.model}-independent-calibration-01'/f'{domain}-profile.json'
         if not independent.is_file():
@@ -583,12 +615,35 @@ def add_previous_mismatch_traces(private, mid, config):
     return config
 
 
+def formal_domains_valid(folder):
+    file=folder/'formal-summary.csv'
+    if not file.is_file():return False
+    with file.open() as fp:
+        domains={r['domain'] for r in csv.DictReader(fp) if r['arm']=='aero' and r.get('validated_requests_per_s')}
+    return domains=={'prover','book'}
+
+
 def execute(args):
     private=(args.root/'private').resolve(); end=run.deadline(args.until)
     if args.model=='v3' and args.session=='03' and not (private/'v3-fixed-cohort-04/gate.json').exists():
         retry=argparse.Namespace(**vars(args));retry.session='04';retry.reduction='native'
         execute(retry)
-        if not current_local(private,args.expected_local):return
+        if not current_local(private,args.expected_local) or formal_domains_valid(private/'v3-fixed-cohort-04'):return
+    if args.model=='v41flash' and args.session=='03':
+        for session in ('06','05'):
+            trial=private/f'v41flash-fixed-cohort-{session}'
+            if not (trial/'gate.json').exists():
+                retry=argparse.Namespace(**vars(args));retry.session=session;retry.reduction='native';retry.flash_deterministic=session=='05'
+                execute(retry)
+            if not current_local(private,args.expected_local):return
+        if formal_domains_valid(private/'v41flash-fixed-cohort-05'):return
+        stable=private/'v41flash-fixed-cohort-05/report/summary.csv'
+        rows=list(csv.DictReader(stable.open())) if stable.exists() else []
+        repeat=next((r for r in rows if r['arm']=='repeat'),None)
+        if repeat is None or repeat['complete']!='True' or repeat['outputs']!=repeat['matching_identity']:
+            run.write(private/'v41flash-rank-exact-deferred-03.json',dict(reason='Native alternate top-k baseline is not exactly repeatable'))
+            return
+        args.flash_deterministic=True
     folder=private/f'{args.model}-fixed-cohort-{args.session}'
     folder.mkdir(exist_ok=True)
     config_path=folder/'cohorts.json'
@@ -598,6 +653,9 @@ def execute(args):
         config=align(private,args.model,folder)
         if args.session!='01':
             config=add_previous_mismatch_traces(private,args.model,config)
+            if args.model=='v41flash' and args.session=='06':
+                selected={c for center in (0,129,131) for c in (center-1,center,center+1) if c in config['cohorts']}
+                config['cohorts']=config['traced']=sorted(selected)
             run.write(config_path,config)
     if args.reduction=='native-rank':
         runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
@@ -605,7 +663,10 @@ def execute(args):
         enable_native_direct(runtime/'sglang',run.HERE/'native_rank_reduce.py')
         if args.model=='glm53':patch_moved_trace(runtime,run.HERE)
     else:
-        runtime=patch_runtime(args.root,private,args.model)
+        target=private/f'v41flash-fixed-cohort-runtime-{args.session}' if args.model=='v41flash' and args.session in ('05','06') else None
+        runtime=patch_runtime(args.root,private,args.model,target_override=target)
+    if args.model=='v41flash' and args.session in ('03','05','06'):
+        patch_flash_index_trace(runtime)
     if args.pinned:
         if args.model=='v3' and args.reduction=='native':
             target=private/f'v3-fixed-cohort-pinned-runtime-{args.session}'
@@ -618,21 +679,24 @@ def execute(args):
     info=check_model((args.root/'models'/args.model).resolve(),args.model)
     package=runtime/'sglang/srt'
     files=['model_executor/model_runner.py','layers/moe/topk.py','managers/data_parallel_controller.py','managers/pb_oeplb/cohort_trace.py']
+    if args.model=='v41flash' and args.session in ('03','05','06'):
+        files+=['layers/attention/dsv4/v41_indexer/selector.py','managers/pb_oeplb/flash_index_trace.py']
     if args.reduction=='native-rank':
         files+=['layers/moe/native_rank_reduce.py','layers/moe/moe_runner/deep_gemm.py','layers/moe/token_dispatcher/deepep.py']
         if args.model=='glm53':files+=['managers/pb_oeplb/moved_layer_trace.py','managers/pb_oeplb/modern.py']
     manifest=dict(model_id=args.model,model_revision=info['revision'],index_sha256=info['index_sha256'],
-                  runtime_version=importlib.metadata.version('sglang'),pinned_dp=args.pinned,reduction=args.reduction,
+                  runtime_version=importlib.metadata.version('sglang'),pinned_dp=args.pinned,reduction=args.reduction,flash_deterministic=args.flash_deterministic,
                   driver_sha256=LOADED_DRIVER_SHA,workload_sha256=client.prepare(stream)[1]['workload_sha256'],
                   runtime_source_sha256={name:run.sha(package/name) for name in files},ep=8)
     if (folder/'manifest.json').exists():
         old=run.read(folder/'manifest.json')
-        if any(old[k]!=manifest[k] for k in ('model_revision','index_sha256','runtime_source_sha256','workload_sha256','pinned_dp','reduction')):
+        if any(old[k]!=manifest[k] for k in ('model_revision','index_sha256','runtime_source_sha256','workload_sha256','pinned_dp','reduction','flash_deterministic')):
             raise ValueError('Resume would alter fixed cohort configuration')
     else:run.write(folder/'manifest.json',manifest)
     with (private/'.campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        for arm in ARMS:
+        arms=('identity','repeat') if args.model=='v41flash' and args.session=='06' else ARMS
+        for arm in arms:
             if end-time.time()<8100 or not current_local(private,args.expected_local):
                 run.event(folder,'handoff',trial=arm)
                 break
@@ -679,8 +743,8 @@ def execute(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=('align','run','report','prepare-formal','prepare-rank'))
     parser.add_argument('--root',type=Path,required=True);parser.add_argument('--model',choices=MODELS,required=True)
-    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03','04'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
-    args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
+    parser.add_argument('--until');parser.add_argument('--port',type=int,default=31400);parser.add_argument('--out',type=Path);parser.add_argument('--arm',choices=ARMS);parser.add_argument('--session',choices=('01','02','03','04','05','06'),default='01');parser.add_argument('--pinned',action='store_true');parser.add_argument('--expected-local',default='LOCAL-063');parser.add_argument('--reduction',choices=('native','native-rank'),default='native')
+    args=parser.parse_args();args.pinned=args.pinned or args.model!='v3';args.flash_deterministic=args.model=='v41flash' and args.session in ('03','05');os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='align':align((args.root/'private').resolve(),args.model,args.out)
     elif args.action=='report':report(args.root/'private'/f'{args.model}-fixed-cohort-{args.session}',args.out,args.arm)
     elif args.action=='prepare-formal':prepare_formal(args.root,(args.root/'private').resolve(),args.model)

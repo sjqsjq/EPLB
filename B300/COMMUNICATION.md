@@ -3120,3 +3120,7 @@ ARCHIVE_EVENT=v3-fixed-cohort-04-identity
 ARCHIVE_EVENT=v3-fixed-cohort-04-repeat
 
 18:15:13 V3 pinned04 原生独立repeat实际done，85/85 atomic及完全相同的八rank实际global forward成员，680/680精确，72个选定rank/cohort的层激活及逻辑路线/门控记录均无差异。源固定、native warmup fallback修复与原生批次控制已经实际验证；18:15:15 blocked真实starting，后真实AERO。B300/results/v3-fixed-cohort-04-repeat/。Flash原生第24层自重复差异时的实际resolved topk为sgl-kernel、deterministic inference false，层24为真实index source；准备同一新原生attention topk配置的确定性选项追踪，需用独立native重复验证。新校准输入进一步与两域正式4096及此前双段2048全部请求联合交集核对，六组均512 unique、0交集，旧有界回放保留历史并标LOCAL064排除于新校准。定时器18:14新增04和独立校准事件，保留18:00已验收slot，下一18:30 UTC。
+
+## REMOTE-338 · 2026-12-22 18:18 UTC · 主会话 · PREPARED · Flash层24索引子路径修复诊断
+
+从已实际运行Flash 01的resolved args确认dsa_topk_backend=sgl-kernel、deterministic=false；layer24为本模型真正index source，V4.1 sparse selector默认BF16 top-k路径无deterministic参数。不能据此认定首差成因，已准备短06两原生固定批次独立臂，覆盖当前三trace及相邻输入，直接记录层24 index scores/有效长度/候选映射与实际选择有序及集合摘要。随后05同冻结组使用当前SGLang原生支持的FlashInfer topk、deterministic=1、small index tie break，原生Identity和repeat先验，后blocked/aero；若其原生重复仍不精确，明确保存并跳过昂贵03重构，若重复稳定而迁移仍差则03同topk配置再测原始rank还原。配置变更前后的native结果单独保留，所有计时对比同配置。未实际执行新GPU路径，现唯一V3 blocked 18:16:33 measuring；下一真实迁移。下一18:30 UTC。
