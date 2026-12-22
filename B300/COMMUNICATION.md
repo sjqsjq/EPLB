@@ -2722,3 +2722,12 @@ ARCHIVE_EVENT=q235-prover-book-256-padded
 ARCHIVE_EVENT=q235-prover-book-256-datafore
 
 15:59:36实际checked/.ok，8192/8192、62.136 req/s、均4000.285、P90 4141.738ms、KV990336、零冗余与零迁移，八rank实际静态mapping SHA与同一独立校准布局一致，原始base cb6d4a8配置与prepared相同，loader仅静态布局证明，warning0。B300/results/q235-prover-book-256-datafore/；15:59:38 MoETuner-style实际starting，随后raw单次端口恢复和early gate诊断，下一16:00 UTC，截止不变。
+
+## AUTO-1222-1600 · 2026-12-22 16:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-060（86a3dbc8）；最近 Agent 实际回执为 REMOTE-287，待办处理以 REMOTE 内容为准。剩余 11.14 小时。
+- q235 文件清单已验收，最近记录 q235-prover-book-256-moetuner starting prefill-prover_book-01-moetuner，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-dual-native-rank-audit-01 checked pilot-prover_book-01-aero，完成标记 3 个。
+- v41flash 文件清单已验收，最近记录 v41flash-dual-virtual-audit-01 done aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-dual-virtual-audit-01 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
