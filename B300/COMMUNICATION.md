@@ -3366,3 +3366,12 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-06-identity
 ARCHIVE_EVENT=v41flash-fixed-cohort-06-repeat
 
 19:49:54默认原生Repeat实际80/80完成，76/80对Identity精确，4差异indices1062/1063/1136/1143，10/10实际全rank cohort与80/80 rank成员均相同，0迁移。10/10实际索引sparse top-k call的原始score/index输入digest、有效屏蔽后score digest（每call4198400元素）、valid lengths、auxiliary input均相同，但每call整张输出的排序后selected set digest和有序selected digest均不同；10个实际source rank/cohort首activation、首logical-route/weight差异均层24。明确真实native重复的索引输出不稳定反例，证据不能进一步定位具体tie/kernel线程根因；并非每token均不同。B300/results/v41flash-fixed-cohort-06/和逐臂06-repeat/保留真实。该组gate=false；19:49:59真实启动Flash05 deterministic FlashInfer top-k原生Identity，后repeat，若仍不稳定跳过重构正式迁移。剩余7h18m、下一20:00 UTC。
+
+## AUTO-1222-2000 · 2026-12-22 20:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（a9e5ab95）；最近 Agent 实际回执为 REMOTE-374，待办处理以 REMOTE 内容为准。剩余 7.13 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-05 starting identity，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-03 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
