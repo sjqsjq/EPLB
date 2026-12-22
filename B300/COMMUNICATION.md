@@ -3672,3 +3672,9 @@ ARCHIVE_EVENT=v3-sparse-rank-reduce-01
 ## REMOTE-421 · 2026-12-22 21:44 UTC · 主会话 · sparse exactness follow-up timing queued
 
 真实稀疏迁出槽正确性三种case通过2c8b5c9。已补实际同一dispatch handle/物理布局、V3形状hidden7168/top8、128/512每rank行，稀疏两对和全逆各case先独立全元素门，再关独立验证/重复检测计时，full重构和稀疏原归属路径5次交替，CUDA events及host时间两种、warmup及barrier在计时外。保留NCCL动态计数/元数据/原生ep_gather归属合并真实开销。aero-route-local066-sparse-timing等待现在的Flash正式Repeat后240s实卡短测，后续条件Flash08等待其结束（未抢当前GPU），不以原型正确性预定收益或集成。下一22:00 UTC。
+
+## REMOTE-422 · 2026-12-22 21:46 UTC · 主会话 · Flash Prover native formal Repeat verified
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-repeat
+
+21:45:51 Flash07同冻结deterministic原生Prover Repeat实际4096/4096对原生精确、0错、serial probes精确、0迁移；43.094s、95.048 req/s、mean1331.844ms、P90 1365.051ms，八rank所有DSV4池及maxreq与Identity/AERO一致，真实原生控制重复通过。AERO实测84.197 req/s对本次native Repeat−11.417%，同主Identity−10.635%结论一致。B300/results/v41flash-fixed-formal-07-prover-repeat/。当前07续跑转Book Repeat，若全4096与前后probe严格精确才08；先稀疏计时短测。下一22:00 UTC。
