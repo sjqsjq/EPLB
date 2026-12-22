@@ -9,13 +9,17 @@ from qwen_prover_book_capacity import read_arm
 from qwen_prover_book_report import check, export, run, save, timings, verify_service
 
 
-def report(private,out):
+def report(private,out,all_replicas=False):
     base=private/'q235-prover-book-256-post-kv-baselines'
     zero=private/'q235-prover-book-256-post-kv-baselines-zero'
     arms=[('identity',base,'identity',0),('static16',base,'static',16),('eplb16',base,'eplb',16),
           ('static0',zero,'static',0),('eplb0',zero,'eplb',0),
           ('control',private/'q235-prover-book-256-ipc-round-late-prepare-control','aero',0),
           ('prepared',private/'q235-prover-book-256-ipc-round-late-prepare-8','aero',0)]
+    if all_replicas:
+        for count in (8,32):
+            for method in ('static','eplb'):
+                label=method+str(count);arms.append((label,private/f'q235-prover-book-256-{label}',method,count))
     rows=[];reference=None;capacity=[]
     for label,folder,method,redundant in arms:
         path=folder/'runs'/f'prefill-prover_book-01-{method}';manifest=run.read(folder/'manifest.json')
@@ -34,11 +38,17 @@ def report(private,out):
     pairs=[]
     for domain in sorted({r['domain'] for r in rows}):
         group={r['arm']:r for r in rows if r['domain']==domain}
-        for a,b in [('static0','static16'),('eplb0','eplb16'),('control','static0'),('control','eplb0'),('prepared','static0'),('prepared','eplb0')]:
+        comparison=[('static0','static16'),('eplb0','eplb16'),('control','static0'),('control','eplb0'),('prepared','static0'),('prepared','eplb0')]
+        if all_replicas:
+            for method in ('static','eplb'):
+                comparison.extend(('prepared',method+str(n)) for n in (8,16,32))
+                comparison.extend((method+str(n),method+'16') for n in (8,32))
+                comparison.extend((method+str(n),method+'0') for n in (8,16,32))
+        for a,b in comparison:
             pairs.append(dict(arm=a,baseline=b,domain=domain,**{k+'_change_pct':100*(group[a][k]/group[b][k]-1) for k in ('req_s','mean_ttft_ms','p90_ttft_ms')}))
     out.mkdir(parents=True,exist_ok=False);save(out/'summary.csv',list(rows[0]),rows);save(out/'pairs.csv',list(pairs[0]),pairs);save(out/'capacity.csv',list(capacity[0]),capacity)
-    (out/'provenance.md').write_text('The seven C256 arms share the identical pinned service runtime, frozen inputs and all 8192 exact outputs. The two extra native EPLB controls explicitly set zero redundant experts and verify the effective server arguments and native update/placement evidence. Capacity compares logged actual KV tokens and recorded native updates or AERO commits. Changing redundant expert count changes both possible placement/replication and memory allocation, so comparisons describe the observed same-source policies at zero and +16 redundancy rather than an intervention on KV capacity alone. All signed observed full/segment metrics are retained; historical different-source runs are excluded.\n')
+    (out/'provenance.md').write_text(('The eleven C256 arms' if all_replicas else 'The seven C256 arms')+' share the identical pinned service runtime, frozen inputs and all 8192 exact outputs. The two extra native EPLB controls explicitly set zero redundant experts and verify the effective server arguments and native update/placement evidence. Capacity compares logged actual KV tokens and recorded native updates or AERO commits. Changing redundant expert count changes both possible placement/replication and memory allocation, so comparisons describe the observed same-source policies at '+('zero, +8, +16 and +32 redundancy. These measurements do not isolate KV capacity alone.' if all_replicas else 'zero and +16 redundancy rather than an intervention on KV capacity alone.')+' All signed observed full/segment metrics are retained; historical different-source runs are excluded.\n')
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('private',type=Path);p.add_argument('out',type=Path);a=p.parse_args();report(a.private,a.out)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('private',type=Path);p.add_argument('out',type=Path);p.add_argument('--all-replicas',action='store_true');a=p.parse_args();report(a.private,a.out,a.all_replicas)
