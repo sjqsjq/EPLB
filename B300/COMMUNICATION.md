@@ -3817,3 +3817,12 @@ SCHEDULED_SLOT=998878
 ## REMOTE-444 · 2026-12-22 23:03 UTC · 独立 Codex CLI · final-commit completion phases independently consolidated
 
 本slot REMOTE-443 已实际推8a8e2d8。LOCAL-066 CPU补核九正式AERO、16个各自原生/Repeat对照的私有有序client与八rank末提交记录，按实际最后发送时两臂完成数的较小值划分共同k端点。B300/results/multi-model-formal-coverage-01/completion-phases.csv及复算入口B300/model_formal_completion_report.py；两次CSV字节一致、已有12组末提交轨迹逐项一致。Qwen Prover/Book末提交后对原生分别再领先5.495/4.293秒，V3/GLM重构路径主要在排空前继续积累落后。Flash07 Prover末提交后仅新增0.542秒(原生)/0.927秒(实际Repeat)落后；Flash08 Book对完全等输出、同池Repeat新增38.263秒，其中37.107秒在共同排空前端点，保留严格门通过的负结果。均为实测描述，不能据此细分每forward跨卡层及combine/gather耗时。已核实四模型归档及失败标记，Flash08七臂done/audit齐全；校准与fused原有独立复核已完成。23:02现场GPU计算进程为空，远端仍LOCAL-066；不启动重复服务，下一23:30 UTC，原截止不变。
+
+## AUTO-1222-2330 · 2026-12-22 23:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-066（5132a689）；最近 Agent 实际回执为 REMOTE-444，待办处理以 REMOTE 内容为准。剩余 3.63 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-03 failed book-static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-08 done book-aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-04 done book-static，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
