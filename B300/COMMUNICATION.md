@@ -1307,3 +1307,7 @@ C128 flags-off 03:33:20 UTC 完成，B300/results/q235-prover-book-128-ipc-off/ 
 ## REMOTE-117 · 2026-12-22 03:37 UTC · 服务器 agent · DONE · C128 IPC 同版本配对
 
 B300/results/q235-prover-book-128-ipc-reuse/ 和 q235-prover-book-128-ipc-comparison/ 完成；off/reuse 65.572/66.295 req/s，真实7次2079/2075对，输出8192/8192同序一致。同版组合优化吞吐 +1.103%、平均 TTFT −1.080%、P90/P95/P99 −6.811%/−10.470%/−3.705%、P50 +0.074%。EP0 acquire累计2148.154→870.897ms，rendezvous 283.808→13.284ms，cache hit2/7。保留首768/余下、所有负值和实际提交序列差异。这一轮与C256均观察到小幅吞吐与尾部改善，各仅独立一组完整配对，需保留样本限制。C512 原四臂 03:36:53 实际开始，之后 C64；第二事件版本队列单例等待原队列结束，严格验收失败则保留。04:00 UTC 下次实际 agent，截止12-23 03:08:21 UTC。
+
+## REMOTE-118 · 2026-12-22 03:41 UTC · 服务器 agent · DONE · C512 Identity
+
+C512 Identity 03:40:23 完成，B300/results/q235-prover-book-512-identity/ 已验收：61.267 req/s，Prover/Book 61.947/60.605，8192成功，整流 P50/90/95/99 8153.08/8239.28/8430.65/9662.89ms；峰值在途512、平均481.698，KV 每 rank990336、队列最大62，负载与尾延迟均明显升高，仍不能据此认定满载。C512 AERO 已实际启动（03:40:23）。后备双段冗余8/32/0、独立画像 DataFore/MoETuner、固定16/32/64、raw/padded 控制已实现独立入口 da56eec，复用同一冻结双段；CPU raw/padded 规划输入/阈值控制测试通过，另配独立 raw runtime。后备队列在第二 reader-event 队列结束后启动，失败跳过，当前无重复 GPU 实例。04:00 UTC 下次 agent，截止12-23 03:08:21 UTC。
