@@ -7,15 +7,15 @@ from pathlib import Path
 from qwen_prover_book_report import check, export, run, save, timings, verify_service
 
 
-def report(private,out):
-    baselines=private/'q235-prover-book-256-post-kv-baselines'
+def report(private,out,*,concurrency=256):
+    baselines=private/f'q235-prover-book-{concurrency}-post-kv-baselines'
     sources={name:(baselines,name) for name in ('identity','static','eplb')}
-    sources.update({name:(private/f'q235-prover-book-256-ipc-round-late-prepare-{flag}','aero') for name,flag in (('control','control'),('prepared','8'))})
+    sources.update({name:(private/f'q235-prover-book-{concurrency}-ipc-round-late-prepare-{flag}','aero') for name,flag in (('control','control'),('prepared','8'))})
     reference=None; rows=[]
     for label,(folder,method) in sources.items():
         manifest=run.read(folder/'manifest.json');path=folder/'runs'/f'prefill-prover_book-01-{method}'
         record=export.read_run(path/'done.json');row=record[0]
-        verify_service(path,row,concurrency=256); events=timings(path,row)
+        verify_service(path,row,concurrency=concurrency); events=timings(path,row)
         if reference is None:reference=(manifest,record,events)
         else:
             start,base,expected=reference
@@ -33,8 +33,8 @@ def report(private,out):
             for base in ('identity','static','eplb'):
                 pairs.append(dict(arm=method,baseline=base,domain=domain,**{k+'_change_pct':100*(groups[method][k]/groups[base][k]-1) for k in ('req_s','mean_ttft_ms','p90_ttft_ms')}))
     pairs.sort(key=lambda r:(r['domain'],r['arm'],r['baseline'])); save(out/'pairs.csv',list(pairs[0]),pairs)
-    (out/'provenance.md').write_text('All five actual C256 arms use identical pinned source/config, complete 8192 frozen ordered inputs and exact output agreement. Identity has zero redundant experts; static and dynamic EPLB have +16, as specified in the original trial. Two AERO normal-service control/prepared arms differ by startup route SUM only. Baseline arms use the identical runtime without enabling AERO. Each point is a single measured run; historical different-source results remain separate. All signed throughput and TTFT differences are retained.\n')
+    (out/'provenance.md').write_text(f'All five actual C{concurrency} arms use identical pinned source/config, complete 8192 frozen ordered inputs and exact output agreement. Identity has zero redundant experts; static and dynamic EPLB have +16, as specified in the original trial. Two AERO normal-service control/prepared arms differ by startup route SUM only. Baseline arms use the identical runtime without enabling AERO. Each point is a single measured run; historical different-source results remain separate. All signed throughput and TTFT differences are retained.\n')
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('private',type=Path);p.add_argument('out',type=Path);a=p.parse_args(); report(a.private,a.out)
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('private',type=Path);p.add_argument('out',type=Path);p.add_argument('--concurrency',type=int,choices=(64,128,256,512),default=256);a=p.parse_args(); report(a.private,a.out,concurrency=a.concurrency)
