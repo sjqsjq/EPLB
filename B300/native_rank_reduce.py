@@ -35,10 +35,10 @@ def native_partial(experts,ids,weights,index):
 
 
 def combine_native_rank(buffer,physical_handle,contributions,weights,logical,group_rank,world,slots,
-                        combine_config,async_finish,group,verify_native=False,debug=False,direct=False):
+                        combine_config,async_finish,group,verify_native=False,debug=False,direct=False,observer=None):
     if weights.shape!=logical.shape or contributions.experts.dtype!=torch.bfloat16:
         raise ValueError('Original rank reconstruction requires matching BF16 contributions and source routes')
-    if direct and not verify_native:
+    if direct and not verify_native and observer is None:
         if contributions.local_weights is None:
             raise ValueError('Native fast path requires actual local route weights')
         partial=native_partial(contributions.experts,contributions.local_ids,contributions.local_weights,contributions.output_index)
@@ -59,11 +59,13 @@ def combine_native_rank(buffer,physical_handle,contributions,weights,logical,gro
                   f"logical_pointer_present={bool(logical.data_ptr())}, weight_pointer_present={bool(weights.data_ptr())}",flush=True)
     phase('route preparation')
     reference=None
-    if verify_native:
+    if verify_native or observer is not None:
         if contributions.local_weights is None:raise ValueError('Missing native local route weights')
         previous=native_partial(contributions.experts,contributions.local_ids,contributions.local_weights,contributions.output_index)
         reference,_=bare_combine(buffer,physical_handle,previous,combine_config,async_finish)
         reference=reference.clone()
+        if observer is not None:observer('native_current',previous,reference)
+        if not verify_native:reference=None
         phase('native reference combine')
     # Return the real unweighted expert slots to their source, as in the
     # independently verified virtual-rank diagnostic.
@@ -84,10 +86,12 @@ def combine_native_rank(buffer,physical_handle,contributions,weights,logical,gro
     for rank in range(world):
         ids=torch.where(groups==rank,0,-1).to(torch.int64)
         partial=native_partial(flat,ids,weights,index)
+        if observer is not None:observer('original_partial',rank,partial)
         result.add_(partial.float())
         phase(f'native gather of original rank {rank}')
     result=result.to(torch.bfloat16)
     phase('source original-rank sum')
+    if observer is not None:observer('reconstructed',result,flat.reshape(n,k,hidden))
     if reference is not None:
         local=torch.tensor([int((result!=reference).sum()),result.numel()],device=result.device,dtype=torch.int64)
         dist.all_reduce(local,group=group)

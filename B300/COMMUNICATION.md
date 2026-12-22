@@ -3108,3 +3108,9 @@ ARCHIVE_EVENT=v3-fixed-cohort-02
 ARCHIVE_EVENT=v3-fixed-cohort-03-source-drift-01
 
 V3 pinned02 18:03:59 startup失败：启用legacy batch tokenization后原生健康检查批未显式指定DP rank，新的诊断handler错误拒绝。保留此前失败记录。18:04:06–18:04:48 实际八GPU legacy native gather/DeepEP还原及未移动层direct快路径测试已全部通过（8 rank exact marker）。18:04:50 后的03原生identity已启动时，18:05把未显式DP批恢复原生逐请求调度的补丁写入了此诊断overlay，造成manifest DP-controller摘要与启动后文件不一致。该identity 18:07:58完成680/680、85/85实际global cohort，但明确排除这份源状态不确定的配对；在其结束后停队列，仍存活的下一repeat startup于18:08:19终止，未进入测量，完整私有原记录保留，B300/results/v3-fixed-cohort-03-source-drift-01/。18:08:30八卡空及双锁空确认，18:08:45恢复后续队列，先新的固定源native pinned04重试，再原始rank重构03；不复用失败或源漂移臂。GLM/Flash及新独立校准队列仍等待同锁。18:00独立回执已验证，下一18:30 UTC。
+
+## REMOTE-336 · 2026-12-22 18:13 UTC · 主会话 · RUNNING/PREPARED · V3原生固定批次恢复；GLM移动层逐元素核验准备
+
+ARCHIVE_EVENT=v3-fixed-cohort-04-identity
+
+18:08:55 V3 04新冻结source的原生identity starting、18:10:13 measuring、18:11:54 done，实际85 atomic/85全局八rank完整cohort，680/680响应；manifest各运行时源码摘要重新实际一致。18:11:56独立repeat实际starting；下一blocked/aero保持同一冻结overlay，已排后续native-rank。V3之前02失败及03源不确定证据原样保留。GLM03的移动实际plan记录、cohort9各rank真实dispatch输入/逻辑路由/门控/本地未加权专家输出与BF16部分和、实际native-current combine、按原rank逐个真实ep_gather部分和及重构结果全元素比较入口已实现。在完成AERO后以其实际移动层另起同批原生Identity reference，真实两个请求74/78返回top2 logprob间距；如果任一数据缺失或原生重构不精确，正式gate不通过。仅03诊断专用，在此前同组8/9/10记录全层激活/路线，重型操作数不参与正式计时。新代码编译通过，等待实际8GPU测试，尚无新结果。后续首次发送统一起点的逐cohort实际完成时间已加记录，历史缺失保留空值。静态profile仅新disjoint native采集，其他正式臂先执行，若gate通过且未齐实际采集再做静态。下一18:30 UTC。

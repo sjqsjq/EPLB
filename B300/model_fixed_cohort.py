@@ -24,11 +24,13 @@ import modern_pilot
 from v3_dual_canonical import probes, verify_reduction_logs
 from models import MODELS as MODEL_SPECS, check_model
 from patch_native_rank_reduce import patch as patch_native_rank, enable_native_direct
+from patch_moved_layer_trace import patch as patch_moved_trace
 import run
 from workload import digest
 
 MODELS = ('v3', 'glm53', 'v41flash')
 ARMS = ('identity', 'repeat', 'blocked', 'aero')
+LOADED_DRIVER_SHA=run.sha(Path(__file__))
 
 
 def write_csv(path, rows):
@@ -208,37 +210,46 @@ def server_args(root, mid, arm, port, trace, runtime, reduction='native'):
     return model, cmd, flags
 
 
-def fixed_requests(url, stream, config, dest, mid, pinned):
+def fixed_requests(url, stream, config, dest, mid, pinned, session):
     jobs, _ = client.prepare(stream)
     opener = run.build_opener(run.ProxyHandler({}))
     results = []
+    origin=time.perf_counter();run.write(dest/'client-clock.json',dict(origin_epoch_ns=time.time_ns()))
     for cohort in config['cohorts']:
         indices = range(cohort*8, cohort*8+8)
         payload = [json.loads(jobs[i][1])['input_ids'] for i in indices]
         marker = ('trace-' if cohort in config['traced'] else 'batch-') + str(cohort)
         (dest/'cohort').write_text(marker)
         body = dict(input_ids=payload, sampling_params=dict(temperature=0, max_new_tokens=1, ignore_eos=True), stream=False)
+        need_top2=mid=='glm53' and session=='03' and cohort in (8,9,10)
+        if need_top2:body.update(return_logprob=True,top_logprobs_num=2)
         if pinned:
             # Explicit native DP routing prevents rank rotation from changing the same cohort.
             body['data_parallel_rank' if mid=='v3' else 'routed_dp_rank'] = cohort % 8
         req = Request(url+'/generate', json.dumps(body).encode(), {'Content-Type':'application/json'})
-        begin = time.time()
+        begin = time.perf_counter()-origin
         with opener.open(req, timeout=120) as response:
             outputs = json.load(response)
+        finished=time.perf_counter()-origin
         if not isinstance(outputs, list) or len(outputs) != len(payload):
             raise ValueError('Unexpected batch response')
         for index, output in zip(indices, outputs):
             ids = output['output_ids']; meta = output['meta_info']
             if not client.token_ids(ids) or len(ids) != 1 or meta['prompt_tokens'] != 1024:
                 raise ValueError('Incomplete cohort output')
-            results.append(dict(index=index, cohort=cohort, input_sha256=jobs[index][0]['input_sha256'],
-                                output_sha256=digest(ids), duration_s=time.time()-begin))
+            record=dict(index=index,cohort=cohort,input_sha256=jobs[index][0]['input_sha256'],
+                        output_sha256=digest(ids),duration_s=finished-begin,start_s=begin,end_s=finished)
+            if need_top2:
+                top=meta.get('output_top_logprobs')
+                if not top or len(top[0])<2:raise ValueError('Missing actual top-2 output probabilities')
+                record['top2_logprobs']=[float(top[0][i][0]) for i in range(2)]
+            results.append(record)
         run.write(dest/'outputs.json', results)
     (dest/'cohort').unlink(missing_ok=True)
     return results
 
 
-def one_arm(args, folder, runtime, arm, config, stream, end):
+def one_arm(args, folder, runtime, arm, config, stream, end, operand_layer=None):
     dest = folder/arm
     if dest.exists():
         raise FileExistsError('Preserve previous arm')
@@ -251,8 +262,11 @@ def one_arm(args, folder, runtime, arm, config, stream, end):
         else:
             cmd += ['--chunked-prefill-size','65536']
     flags['B300_COHORT_TRACE'] = str(dest)
+    if args.model=='glm53' and args.session=='03' and arm in ('aero','reference'):
+        flags['B300_MOVED_OPERANDS']='1'
+        if operand_layer is not None:flags['B300_COHORT_OPERAND_LAYER']=str(operand_layer)
     run.write(dest/'launch.json', dict(argv=cmd, flags=flags, pinned_dp=args.pinned, reduction=args.reduction,
-                                       driver_sha256=run.sha(run.HERE/'model_fixed_cohort.py')))
+                                       driver_sha256=LOADED_DRIVER_SHA))
     run.event(folder, 'starting', trial=arm)
     url = f'http://127.0.0.1:{args.port}'
     with (dest/'server.log').open('wb') as log:
@@ -264,7 +278,7 @@ def one_arm(args, folder, runtime, arm, config, stream, end):
             else:
                 modern.ready(proc, url, model, limit, dest/'server.log')
             run.event(folder, 'measuring', trial=arm)
-            fixed_requests(url, stream, config, dest, args.model, args.pinned)
+            fixed_requests(url, stream, config, dest, args.model, args.pinned,args.session)
         finally:
             run.stop(proc)
             run.write(dest/'audit.json', engine.audit(dest/'server.log', 'aero' if arm in ('blocked','aero') else 'identity'))
@@ -368,7 +382,11 @@ def report(folder, out, only_arm=None):
         for cohort,records in sorted(by_cohort.items()):
             cohort_same=sum(r['index'] in expected_by_index and r['output_sha256']==expected_by_index[r['index']]['output_sha256'] for r in records)
             actual=cohort_events[cohort] if atomic_count==len(configured) else ['', '', '', '']
+            end_s=records[-1].get('end_s');ref_end=expected_by_index.get(records[-1]['index'],{}).get('end_s')
             cohort_rows.append(dict(arm=arm,cohort=cohort,outputs=len(records),matching_identity=cohort_same,
+                                    actual_elapsed_from_first_send_s=end_s,
+                                    identity_elapsed_from_first_send_s=ref_end,
+                                    elapsed_delta_ms=1000*(end_s-ref_end) if end_s is not None and ref_end is not None else '',
                                     identical_global_membership=f'trace-{cohort}' in equal_cohorts or f'batch-{cohort}' in equal_cohorts,
                                     ep0_issues_between_atomic_markers=actual[0],ep0_commits_between_atomic_markers=actual[1],
                                     moved_route_hit_between_markers=actual[2],restoration_between_markers=actual[3]))
@@ -388,7 +406,7 @@ def report(folder, out, only_arm=None):
         shutil.copyfile(folder/'cohorts.json',out/'cohorts.json')
     if (folder/'prior_disagreement.csv').exists():
         shutil.copyfile(folder/'prior_disagreement.csv',out/'prior_disagreement.csv')
-    for name in ('gate.json','formal-summary.csv','formal-provenance.md'):
+    for name in ('gate.json','formal-summary.csv','formal-provenance.md','moved-layer-report.json'):
         if (folder/name).exists():shutil.copyfile(folder/name,out/name)
     for name in ('prover-static','book-static'):
         if (folder/name/'static-profile.json').exists():shutil.copyfile(folder/name/'static-profile.json',out/f'{name}-profile.json')
@@ -517,12 +535,15 @@ def formal_report(folder):
 def formal(args, folder, private, end):
     streams=prepare_formal(args.root,private,args.model)
     for domain in ('prover','book'):
-        arms=('identity','repeat','aero','static','eplb') if args.reduction=='native-rank' else ('identity','aero','static','eplb')
+        arms=('identity','repeat','aero','eplb','static') if args.reduction=='native-rank' else ('identity','aero','eplb','static')
         for arm in arms:
             if end-time.time()<8100 or not current_local(private,args.expected_local):return
             if (folder/f'{domain}-{arm}'/'done.json').exists():continue
             if (folder/f'{domain}-{arm}').exists():continue
             try:
+                if arm=='static' and not (private/f'{args.model}-independent-calibration-01'/f'{domain}-profile.json').exists():
+                    from model_calibration_capture import capture
+                    capture(args.root,args.model,end,args.port+10)
                 formal_arm(args,folder,domain,arm,streams/f'{domain}-4096-1024-1.jsonl',end)
             except Exception as exc:
                 run.event(folder,'failed',trial=f'{domain}-{arm}',error=type(exc).__name__)
@@ -582,6 +603,7 @@ def execute(args):
         runtime=patch_runtime(args.root,private,args.model,reconstruction_runtime(private,args.model),
                               private/f'{args.model}-rank-exact-cohort-runtime-03')
         enable_native_direct(runtime/'sglang',run.HERE/'native_rank_reduce.py')
+        if args.model=='glm53':patch_moved_trace(runtime,run.HERE)
     else:
         runtime=patch_runtime(args.root,private,args.model)
     if args.pinned:
@@ -595,10 +617,13 @@ def execute(args):
     stream=private/f'{args.model}-dual-input-01/prover_book-2048-1024-1.jsonl'
     info=check_model((args.root/'models'/args.model).resolve(),args.model)
     package=runtime/'sglang/srt'
-    files=('model_executor/model_runner.py','layers/moe/topk.py','managers/data_parallel_controller.py','managers/pb_oeplb/cohort_trace.py')
+    files=['model_executor/model_runner.py','layers/moe/topk.py','managers/data_parallel_controller.py','managers/pb_oeplb/cohort_trace.py']
+    if args.reduction=='native-rank':
+        files+=['layers/moe/native_rank_reduce.py','layers/moe/moe_runner/deep_gemm.py','layers/moe/token_dispatcher/deepep.py']
+        if args.model=='glm53':files+=['managers/pb_oeplb/moved_layer_trace.py','managers/pb_oeplb/modern.py']
     manifest=dict(model_id=args.model,model_revision=info['revision'],index_sha256=info['index_sha256'],
                   runtime_version=importlib.metadata.version('sglang'),pinned_dp=args.pinned,reduction=args.reduction,
-                  driver_sha256=run.sha(run.HERE/'model_fixed_cohort.py'),workload_sha256=client.prepare(stream)[1]['workload_sha256'],
+                  driver_sha256=LOADED_DRIVER_SHA,workload_sha256=client.prepare(stream)[1]['workload_sha256'],
                   runtime_source_sha256={name:run.sha(package/name) for name in files},ep=8)
     if (folder/'manifest.json').exists():
         old=run.read(folder/'manifest.json')
@@ -627,8 +652,25 @@ def execute(args):
                     break
             finally:
                 signal.alarm(0)
+        moved_exact=True
+        if args.model=='glm53' and args.session=='03':
+            moved_exact=False
+            plan=folder/'aero/moved-plan-rank-0.json'
+            if plan.exists() and (folder/'aero/done.json').exists() and current_local(private,args.expected_local):
+                try:
+                    if not (folder/'reference/done.json').exists():
+                        signal.alarm(600)
+                        one_arm(args,folder,runtime,'reference',config,stream,end,run.read(plan)['layer'])
+                    from model_moved_layer_report import compare
+                    moved=compare(folder,folder/'moved-layer-report.json')
+                    moved_exact=moved['reconstructed_exact_native']
+                except Exception as exc:
+                    run.event(folder,'failed',trial='moved-layer-reference',error=type(exc).__name__)
+                    print('moved-layer reference',type(exc).__name__,str(exc),flush=True)
+                finally:signal.alarm(0)
         rows=report(folder,folder/'report')
-        passed=diagnostic_gate(folder,rows,config,args.model,args.reduction)
+        pristine=all(run.sha(package/name)==value for name,value in manifest['runtime_source_sha256'].items())
+        passed=pristine and moved_exact and diagnostic_gate(folder,rows,config,args.model,args.reduction)
         run.write(folder/'gate.json',dict(passed=passed))
         if passed:
             formal(args,folder,private,end)

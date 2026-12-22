@@ -11,6 +11,7 @@ rank = None
 stage = None
 serial = None
 current_layer = None
+global_extend = False
 
 
 def digest(tensor):
@@ -44,13 +45,15 @@ def layer_hook(index):
 
 
 def begin(runner, batch):
-    global stage, rank, serial, current_layer
+    global stage, rank, serial, current_layer, global_extend
     stage = None
     current_layer = None
+    global_extend = False
     flag = root / 'cohort'
     if not flag.exists():
         return
     mode = batch.forward_mode
+    global_extend = bool(batch.is_extend_in_batch)
     rank = torch.distributed.get_rank()
     serial = runner.forward_pass_id
     stage = flag.read_text().strip()

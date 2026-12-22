@@ -14,13 +14,12 @@ from urllib.request import Request
 
 import numpy as np
 
-import client
 import engine
 import modern
 import modern_pilot
 import run
 from convert_native_routes import convert
-from model_independent_calibration import input_hashes, prepare
+from model_independent_calibration import prepare
 from models import MODELS, check_model
 from model_replay_costs import actual_counts, metrics, payload_sizes, BUDGETS, FIT
 from replay_routes import build_swap_plan
