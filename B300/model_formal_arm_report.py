@@ -28,7 +28,7 @@ def evidence(path,method):
         e=ranks[int(match[1])]
         if m:=engine._ISSUE.search(line):e['issues'].append(int(m[2]))
         if m:=engine._COMMIT.search(line):e['commits'].append((int(m[1]),int(m[3])))
-        if m:=re.search(r'KV Cache is allocated\. #tokens:\s*(\d+)',line):e['kv'].append(int(m[1]))
+        if m:=re.search(r'KV Cache is allocated\..*?#tokens:\s*(\d+)',line):e['kv'].append(int(m[1]))
         e['static_init']+=int('init_expert_location from init_by_eplb' in line)
     rows=[];valid=True
     for rank,e in ranks.items():

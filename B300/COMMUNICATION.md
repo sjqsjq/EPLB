@@ -3441,3 +3441,9 @@ ARCHIVE_EVENT=glm53-fixed-cohort-04-aero
 ARCHIVE_EVENT=glm53-fixed-cohort-04
 
 20:21:57实际独立原生reference完成，128/128对原生Identity，CPU真实操作数逐元素报告及固定gate实际passed=true。layer21真实同cohort9、source rank1、8192 token、单对195/69实际slot69命中4198，逻辑路由映射一致；源hidden50331648、logical/weights各65536、实际unweighted expert slots402653184及transported slots402653184元素均0差；原生原布局和移动后原生各自rank sum均精确。关键直接反例：相同操作数，移动后原生rank合并相对原归属50331648中7705000元素差（最大0.000244140625），恢复原rank归约50331648/50331648逐元素精确，八原rank partial分别全部精确且无outside非零，实际重构rank sum精确。128/128固定四臂与reference、实际单对及逆迁移/numerical门均通过。原先差异index74/78本次五臂top2 gap一致2.125/1.125、输出精确；未外推正式流。B300/results/glm53-fixed-cohort-04/脱敏数值证据。20:22:06正式单域Prover Identity实际启动，继续4096配对及真正在线提交核验。Flash deterministic CPU模块已完成，仍等待GLM正式队列后有限复验；稀疏后备保持。下一20:30 UTC。
+
+## REMOTE-386 · 2026-12-22 20:25 UTC · 主会话 · GLM Prover formal Native verified
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-prover-identity
+
+20:25:32 GLM04正式Prover Identity实测4096/4096、0错、两阶段serial probes精确，64.715s、63.293 req/s、mean TTFT2001.058ms、P90 2211.824ms；8rank实际KV每rank2627520（modern日志含dtype字段，导出解析已兼容旧版/新版），0在线迁移。B300/results/glm53-fixed-formal-04-prover-identity/。20:25:35后同栈原布局Repeat启动，之后AERO真实正式提交及4096 gate、原生dynamic/static。GLM04固定受控及独立逐元素数值门4f3f3e2通过，正式连续结果仍逐臂核验。Flash确定性cpu链接成功等待GPU，稀疏后备排队。下一20:30 UTC。
