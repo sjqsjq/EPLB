@@ -119,7 +119,7 @@ async def measure(url, jobs, concurrency, output_len, timeout, *, scenario=None)
     rows = []
     failed = False
 
-    async def worker(queue):
+    async def worker(queue, session):
         nonlocal failed
         while not failed:
             job = next(queue, None)
@@ -140,18 +140,22 @@ async def measure(url, jobs, concurrency, output_len, timeout, *, scenario=None)
             rows.append(row)
 
     n = min(len(jobs), concurrency)
-    async with aiohttp.ClientSession(headers={"Content-Type": "application/json"},
-                                     connector=aiohttp.TCPConnector(limit=n),
-                                     timeout=aiohttp.ClientTimeout(total=timeout)) as session:
-        start_ns = time.time_ns()
-        start = time.perf_counter()
-        for batch in batches:
+    for phase, batch in enumerate(batches):
+        # A fully drained phase may leave early-completing HTTP connections
+        # idle beyond the server's keep-alive timeout. Retire only the client
+        # pool at the phase boundary; service state and clock stay continuous.
+        async with aiohttp.ClientSession(headers={"Content-Type": "application/json"},
+                                         connector=aiohttp.TCPConnector(limit=n),
+                                         timeout=aiohttp.ClientTimeout(total=timeout)) as session:
+            if phase == 0:
+                start_ns = time.time_ns()
+                start = time.perf_counter()
             queue = iter(batch)
-            await asyncio.gather(*(worker(queue) for _ in range(min(n, len(batch)))))
-            if failed:
-                break
-        elapsed = time.perf_counter() - start
-        end_ns = time.time_ns()
+            await asyncio.gather(*(worker(queue, session) for _ in range(min(n, len(batch)))))
+            elapsed = time.perf_counter() - start
+            end_ns = time.time_ns()
+        if failed:
+            break
     return sorted(rows, key=lambda r: r["index"]), dict(start_unix_ns=start_ns,
                                                       end_unix_ns=end_ns, duration_s=elapsed)
 

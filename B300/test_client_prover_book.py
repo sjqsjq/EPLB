@@ -23,7 +23,7 @@ def jobs():
 
 class ClientBarrier(unittest.IsolatedAsyncioTestCase):
     async def exercise(self, scenario, fail=False):
-        submitted, done = [], []
+        submitted, done, opened = [], [], []
         slow = asyncio.Event()
         first_drained = asyncio.Event()
 
@@ -49,6 +49,7 @@ class ClientBarrier(unittest.IsolatedAsyncioTestCase):
 
         @contextlib.asynccontextmanager
         async def session(**kwargs):
+            opened.append((list(submitted), sorted(done)))
             yield SimpleNamespace(post=post)
 
         transport = SimpleNamespace(ClientSession=session, TCPConnector=lambda **k: None,
@@ -72,6 +73,8 @@ class ClientBarrier(unittest.IsolatedAsyncioTestCase):
                     slow.set()
                 summary = await asyncio.wait_for(task,1)
             rows = [json.loads(line) for line in (Path(d)/"requests.jsonl").read_text().splitlines()]
+        self.assertEqual(opened, [([], []), ([0,1,2], [0,1,2])]
+                         if scenario=="prover_book" and not fail else [([], [])])
         return submitted, rows, summary
 
     async def test_single_clock_includes_drain(self):

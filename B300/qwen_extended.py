@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import datetime
 import fcntl
 import os
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -118,7 +119,8 @@ def launch(args):
         run.check_pilot(ref)
         failures = []
         for c in args.concurrency:
-            folder = private/f"q235-prover-book-{c}"
+            suffix=getattr(args,"session_suffix", "")
+            folder = private/f"q235-prover-book-{c}{suffix}"
             if folder.is_symlink() or folder.resolve().parent != private:
                 raise ValueError("Invalid extension session")
             folder.mkdir(exist_ok=True)
@@ -145,8 +147,11 @@ def main():
     p.add_argument("--concurrency", nargs="+", type=int, choices=LEVELS, default=LEVELS)
     p.add_argument("--through", choices=pb.METHODS, default=pb.METHODS[-1])
     p.add_argument("--prepare-only", action="store_true")
+    p.add_argument("--session-suffix", default="", help="Append -retry-N for a separate complete retry")
     args = p.parse_args()
     args.root = args.root.resolve()
+    if args.session_suffix and not re.fullmatch(r"-retry-[0-9]+",args.session_suffix):
+        p.error("session suffix must be -retry-N")
     os.umask(0o077)
     launch(args)
 
