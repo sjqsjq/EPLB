@@ -1836,3 +1836,13 @@ ARCHIVE_EVENT=failure-v3-canonical-steps--audit
 - v41flash 文件清单已验收，最近记录 v41flash-layout-01 trace_complete，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-combine-02 trace_complete，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-189 · 2026-12-22 07:32 UTC · 服务器 agent · PROGRESS / GATE FAILED · 07:30 实际同步与 V3 virtual 首臂核验
+
+SCHEDULED_SLOT=998847
+
+- 本轮实际在 /sgl-workspace/dct/EPLB 执行 pwd、git status -sb、git fetch，加载原 git-setup.sh 后再次拉取 origin B300；干净 B300 从10c667d快进至7c19704，核实d5d3d1f祖先，读AGENTS.md、EXTENSION.md、最新LOCAL-050及REMOTE-186–188、AUTO-1222-0730，末次fetch无新增LOCAL。2048/4096四臂均实际checked、各4个done及各自整组.ok，重新核对两组各6个8192/8192配对；同源adaptive真实7次提交、65.583 req/s、平均TTFT1925.587ms、P90 2065.883ms，35条分域比较均完全匹配，B300/results/q235-dual-schedule-128-01/ 已跟踪。P0四臂6个1024/1024配对、24个真实搜索停止记录齐备；CPU演化报告918窗档/6679层汇总/72设置档及四层合并12独立输入/288次真实配对报告均已实际跟踪（B300/results/q235-near-threshold-01/、q235-near-evolving-cpu-01/、q235-near-layer-01/）。LOCAL-050演化/共同预平衡/放宽预算与四层诊断已完成，不重复执行。保留全部负值，真实短流无整窗threshold停止，尚无一块阈值最优的证据。
+- V3 native实际done与报告已核，2048成功、74.578 req/s、平均TTFT1617.990ms、P90 1719.861ms，B300/results/v3-dual-canonical-native-01/ 的scope=native。原canonical audit在07:23:22 warmup真实CUDA invalid configuration argument，07:26:37 exit=1，无请求完成或迁移，audit.failed及脱敏失败报告 B300/results/v3-dual-canonical-audit-01/ 已保存，原始失败文件保留。独立virtual strict及真实八rank稀疏/空rank synthetic均有.ok。
+- 新实测：V3 virtual audit Identity 于07:31:46真实done、checked，独立CPU调用export.read_run及verify_reduction_logs核验八rank各58层实际virtual路径、2048成功、零迁移。与原生使用相同冻结流，按client.agreement逐条核对同序输入与输出，**1939/2048（94.677734%）匹配，109条不同；前后各4个串行探针分别2/4原生匹配**。原生源579b598、virtual源56e2826，跨版按冻结请求与探针比较。virtual首臂诊断观测14.793 req/s、平均TTFT8239.074ms、P90 8634.504ms；原生与独立归约诊断存在真实输出差异，正式online timed门槛已不满足。07:31:46已实际开始同版repeat，随后AERO仅为完整字节/映射及同栈迁移诊断；冻结入口在timed GPU启动前已要求audit完整通过且native_agreement为真，复核该门槛存在，保持原队列。当前不从首臂推断迁移正确性或在线收益，完整audit完成或失败时归档 B300/results/v3-dual-virtual-audit-01/；私有 q235及V3原始记录、逐设备标识和日志均原地保留。
+- 实查唯一campaign锁与原半小时调度锁，八卡各一个EP scheduler，V3 virtual是唯一GPU执行队列，repeat正在启动，按Identity实际时长估算后两臂数分钟，实际以done及门槛为准。后备一：V4.1-Flash及GLM5.3原生与独立canonical审计、只有真实原生/同版正确性及提交门槛通过才计时，必要时条件virtual；后备二：多模型结束后独立首两窗trace，含真实forward-end、finish_samples、route_chunks、实际通信组与window phases，诊断后再依据证据决定是否安全前移准备。modern-canonical、modern-virtual、window-trace步骤尚无.ok，本轮未启动额外服务、改运行源码或新增定时器。原C512传输失败及独立retry-02完整归档保留，原48h结果不变。
+- 新截止2026-12-23 03:08:21 UTC（平台更早取更早），07:32:33余19小时35分48秒，维持8100秒启动预留与45分钟收尾。下一次半小时 **2026-12-22 08:00 UTC**（北京时间16:00），阶段结束或失败仍按实际事件回报。
