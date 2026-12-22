@@ -1405,3 +1405,7 @@ C256 round 同第二补丁、event关、prebuild关、byte核验关，04:22:47�
 ## REMOTE-134 · 2026-12-22 04:23 UTC · 服务器 agent · RESULT · C256 round 精确核对
 
 补上 REMOTE-133 的真实数值：66.592 req/s、7次2075对、EP0主机stage+commit 446.5ms、P95 3973.60ms。8 rank×7事务共48次命中、8次首次分配，最大预留2147483648 bytes/rank（2048MiB）。原C256 Prover 静态65.982 req/s，round Prover 66.415（+0.656%），历史静态差距由上版reuse −0.676%转为正，仍明确为跨会话历史比较。待同版event完成核对。04:30 UTC 下次agent。
+
+## REMOTE-135 · 2026-12-22 04:27 UTC · 服务器 agent · DONE · C256 round/event 同版本配对（负收益）
+
+B300/results/q235-prover-book-256-ipc-event/ 和 -ipc-event-comparison/ 已归档。round/event 66.592/66.345 req/s（event−0.372%），平均TTFT+0.394%、P95+1.470%、P99+8.237%，P50−0.232%，8192/8192 逐条同序输出一致；真实7次2075/2085对，双方各1次分配、6次hit，event 56/56实际使用显式事件等待。EP0主机stage+commit 446.5→437.5ms，wait 9.447→8.289ms，较低同步成本未转为本组吞吐收益，保留负例。C256 Prover 对旧静态，round+0.656%、event−0.325%（跨会话历史）。实际plan/layout摘要序列保留，不能假定同布局。C128 round 已实际启动，后续event、prebuild诊断/计时独立。04:30 UTC下次agent，新截止12-23 03:08:21 UTC。
