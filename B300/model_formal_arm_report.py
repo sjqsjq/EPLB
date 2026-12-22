@@ -1,6 +1,7 @@
 """Export independently checked single-domain formal arms and exact native pairing."""
 import argparse
 import csv
+import datetime as dt
 import json
 import math
 from pathlib import Path
@@ -42,6 +43,33 @@ def evidence(path,method):
     return rows,valid
 
 
+def native_eplb_evidence(path, summary):
+    events={rank:{'start':[], 'end':[]} for rank in range(8)}
+    rows=[]
+    if not (path/'server.log').is_file():return rows,0,0
+    first=summary.get('start_unix_ns');duration=summary.get('duration_s')
+    for line in (path/'server.log').open(errors='replace'):
+        rank_match=engine._RANK.search(line)
+        event=re.search(r'\[EPLBManager\] rebalance (start|end)(?: time=([0-9.]+)s)?',line)
+        stamp=re.match(r'\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})',line)
+        if not rank_match or not event or not stamp:continue
+        rank=int(rank_match[1]);kind=event[1]
+        timestamp=dt.datetime.strptime(stamp[1],'%Y-%m-%d %H:%M:%S').replace(tzinfo=dt.timezone.utc).timestamp()
+        lower=timestamp-first/1e9 if first is not None else None
+        upper=lower+1 if lower is not None else None
+        events[rank][kind].append(timestamp)
+        rows.append(dict(rank=rank,event=kind,ordinal=len(events[rank][kind]),timestamp_utc=stamp[1],
+                         lower_s_from_first_send=lower,upper_s_from_first_send=upper,reported_duration_s=event[2]))
+    counts={len(e['start']) for e in events.values()}|{len(e['end']) for e in events.values()}
+    if len(counts)!=1:return rows,0,0
+    count=next(iter(counts));timed=0
+    for index in range(count):
+        starts=[e['start'][index] for e in events.values()];ends=[e['end'][index] for e in events.values()]
+        if any(b<a for a,b in zip(starts,ends)):return rows,0,0
+        if first is not None and duration is not None and min(starts)>=first/1e9 and max(ends)+1<=first/1e9+duration:timed+=1
+    return rows,count,timed
+
+
 def report(root,mid,session,domain,arm,out):
     private=(root/'private').resolve();folder=private/f'{mid}-fixed-cohort-{session}';path=folder/f'{domain}-{arm}'
     if not path.exists():raise FileNotFoundError('No actual formal arm')
@@ -69,13 +97,14 @@ def report(root,mid,session,domain,arm,out):
         if observed_mean is None:observed_mean=sum(vals)/len(vals)
     audit=engine.audit(path/'server.log','identity' if arm=='repeat' else arm) if (path/'server.log').exists() else {}
     ranks,rank_valid=evidence(path,arm)
+    eplb_events,eplb_full_rank,eplb_timed=native_eplb_evidence(path,summary) if arm=='eplb' else ([],0,0)
     actual_migration=bool(arm=='aero' and rank_valid and audit.get('active') and audit.get('sampled_forwards') and audit.get('searches')
                           and audit.get('commits',0)>0 and audit.get('issued_pairs')==audit.get('committed_pairs') and not audit.get('staging_skips'))
     timed_commits=[]
     if all_observed and actual_migration:
         events=commit_bounds(path/'server.log',summary['start_unix_ns']/1e9)
         timed_commits=[event for event in events if event[3] is not None and event[3]>=0 and event[4]<=summary['duration_s']]
-    valid=complete and exact==4096 and probes_exact and rank_valid and (arm!='aero' or bool(timed_commits)) and (arm!='eplb' or audit.get('eplb_updates',0)>0)
+    valid=complete and exact==4096 and probes_exact and rank_valid and (arm!='aero' or bool(timed_commits)) and (arm!='eplb' or (audit.get('eplb_updates',0)>0 and eplb_timed>0))
     flags=launch.get('flags',{});runtime=Path(flags['PYTHONPATH']) if flags.get('PYTHONPATH') else None
     source={}
     if runtime:
@@ -94,12 +123,12 @@ def report(root,mid,session,domain,arm,out):
              observed_duration_s=summary.get('duration_s'),validated_requests_per_s=summary.get('requests_per_s') if valid else '',
              actual_route_samples=audit.get('sampled_forwards'),planner_searches=audit.get('searches'),candidate_checks=audit.get('candidate_checks'),
              actual_commits=audit.get('commits'),actual_pairs=audit.get('committed_pairs'),actual_stage_commit_host_ms=audit.get('host_ms'),
-             native_eplb_updates=audit.get('eplb_updates'),generic_warnings='; '.join(audit.get('warnings',[])))
-    out.mkdir(parents=True,exist_ok=True);write_csv(out/'summary.csv',[row]);write_csv(out/'rank-evidence.csv',ranks);write_csv(out/'mismatch-positions.csv',mismatches)
+             native_eplb_updates=audit.get('eplb_updates'),native_eplb_full_rank_updates=eplb_full_rank,native_eplb_definitely_timed_updates=eplb_timed,generic_warnings='; '.join(audit.get('warnings',[])))
+    out.mkdir(parents=True,exist_ok=True);write_csv(out/'summary.csv',[row]);write_csv(out/'rank-evidence.csv',ranks);write_csv(out/'mismatch-positions.csv',mismatches);write_csv(out/'native-eplb-rank-events.csv',eplb_events)
     if (path/'recovery.json').exists():run.write(out/'recovery.json',run.read(path/'recovery.json'))
     run.write(out/'manifest.json',meta)
     if (path/'static-profile.json').exists():run.write(out/'static-profile.json',run.read(path/'static-profile.json'))
-    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. For a client marked invalid solely by a serial-probe failure but with all 4096 ordered output records, diagnostic request rate and mean are recomputed directly from actual client duration and request TTFT; no done marker or validated metric is synthesized. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks, with at least one full commit definitely within the actual client timing interval. Native EPLB must show real updates. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
+    (out/'provenance.md').write_text('Single-domain native serving at fixed 4096×1024/1 C128 EP8, after a separately accepted fixed-cohort migration diagnostic. Actual measurement is outside heavy route/operand/byte tracing. All available observed metrics are retained even if native ordered output or serial probe equality fails. For a client marked invalid solely by a serial-probe failure but with all 4096 ordered output records, diagnostic request rate and mean are recomputed directly from actual client duration and request TTFT; no done marker or validated metric is synthesized. AERO validated timing additionally requires complete actual route collection, planning and matched live transaction sequence on each of eight ranks, with at least one full commit definitely within the actual client timing interval. Native EPLB must show an actual complete all-rank rebalance definitely within the client measurement interval; per-rank start and end log seconds and durations are included where present. Rank KV allocations are actual logged capacities where available. The runtime source digest was checked at reporting time; raw records and logs remain private.\n')
     return row
 
 

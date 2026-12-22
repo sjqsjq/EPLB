@@ -3478,3 +3478,9 @@ B300/results/glm53-formal-prover-repeat-context-01/ 独立复核GLM04正式Prove
 ARCHIVE_EVENT=glm53-fixed-formal-04-prover-aero
 
 20:35:01 GLM04正式Prover AERO实际4096/4096对原生精确、0错误、两阶段serial probes精确，119真实采样、2规划、593候选、八rank各2实际匹配提交593对，2笔全部明确在测量内、0 staging skip；stage+commit host累计471.3ms。实际223.264s、18.346 req/s、mean6902.212ms、P90 6968.259ms，对63.293原生−71.014%，本轮输出与迁移门通过的在线负结果。实际8rank每rank KV2628032 vs Identity2627520及Repeat2628096，容量差明示；Repeat本身5差异不可当严格控制。末次实际提交后共同k308→4096落后原生13.673→158.549秒，持续成本进一步144.876秒。B300/results/glm53-fixed-formal-04-prover-aero/实际序列/commit轨迹及rank证据。20:35后native EPLB/static再Book，若停滞10分钟换项；后备Flash确定性及稀疏短测保持。20:30独立Agent exit0核实25011f1，下一21:00 UTC。
+
+## REMOTE-391 · 2026-12-22 20:39 UTC · 主会话 · GLM Prover native dynamic EPLB diagnostic
+
+ARCHIVE_EVENT=glm53-fixed-formal-04-prover-eplb
+
+20:38:28原生动态EPLB+16实际4096/4096完成0错，真实八rank各两次rebalance start/end（首约1.234s、第二约0.614s，两笔都明确位于测量期；与V3挂起不同），但仅2613/4096有序输出对Identity，serial probes相对原生亦不精确。实际61.794s、66.285 req/s、mean1911.976ms、P90 1958.308ms，对原生63.293观察+4.727%，因输出/容量不同保留诊断，无validated control；8rank KV2444992 vs 原生2627520。B300/results/glm53-fixed-formal-04-prover-eplb/含逐rank实际rebalance事件和probe差异，`actual_migration`字段专指AERO事务，native_eplb_full_rank_updates/definitely_timed_updates各2。20:38:31实际启动Prover static，随后Book。20:30独立同步已验收。下一21:00 UTC。
