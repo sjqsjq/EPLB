@@ -3706,3 +3706,9 @@ ARCHIVE_EVENT=v41flash-fixed-cohort-08-identity
 ARCHIVE_EVENT=v41flash-fixed-cohort-08-repeat
 
 21:56:02 Flash08重构同原布局Repeat真实320/320对原生精确、40/40全rank实际cohort及320 rank成员相同、0迁移。B300/results/v41flash-fixed-cohort-08-repeat/实际固定对照。21:56:04 blocked实际starting，之后full-policy AERO真实迁移及严格门。四模型正式覆盖及稀疏负收益均已推，下一22:00 UTC。
+
+## REMOTE-428 · 2026-12-22 21:59 UTC · 主会话 · Flash08 blocked control verified
+
+ARCHIVE_EVENT=v41flash-fixed-cohort-08-blocked
+
+21:59:19 Flash08 blocked实际320/320对原生精确、40/40实际全rank cohort及320 rank成员同，36真实采样/3search/880候选/876拟议对、0 issued/committed、0 staging skip，policy_noop。B300/results/v41flash-fixed-cohort-08-blocked/。21:59:20 full-policy原rank AERO实际启动，待真实全rank迁移、byte/map及输出核验，严格固定gate才Book正式。下一22:00 UTC。
