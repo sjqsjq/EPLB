@@ -145,15 +145,18 @@ def main():
         sparse[7],sparse[99]=identity[99],identity[7]
         dense=identity.flip(0)
         tests=(('identity',identity),('sparse',sparse),('dense',dense))
+        exact=True
         for name,mapping in tests:
             local=case(buffer,rank,world,64,7168,mapping,name)
             all_ranks=[None]*world
             dist.all_gather_object(all_ranks,local)
+            exact=exact and all(not r['full_native_mismatches'] and not r['sparse_native_mismatches'] and not r['sparse_full_mismatches'] for r in all_ranks)
             if rank==0:
                 args.out.mkdir(parents=True,exist_ok=True)
                 (args.out/f'{name}.json').write_text(json.dumps(all_ranks,indent=2)+'\n')
                 print(name, 'moved=',sum(r['moved_slots'] for r in all_ranks),'sparse mismatches=',sum(r['sparse_native_mismatches'] for r in all_ranks),flush=True)
             dist.barrier()
+        if not exact:raise ValueError('Sparse or full reconstruction did not exactly match native output')
     finally:
         buffer.destroy();dist.destroy_process_group()
 
