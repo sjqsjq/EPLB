@@ -3596,4 +3596,10 @@ ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-identity
 
 ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-aero
 
-21:25:51 deterministic Flash07正式Prover AERO实际4096/4096对同栈原生精确、0错误、两阶段serial probes精确，145真实采样/4search/2002候选检查，八rank各4匹配真实提交1174对，全4笔明确在测量内、零skip，stage+commit host累计1623.8ms。实际48.648s、84.197 req/s、mean1505.731ms、P90 1720.187ms，原生94.216 req/s，真实在线严格门通过的−10.634%观察负结果；八rank全DSV4各池及max_num_reqs与Identity实际一致。末次提交后k905→4096累计落后原生4.632→5.174秒（再增0.542秒，比V3/GLM重构持续慢显著不同，模型/路径不同本身不能直接因果归因）。B300/results/v41flash-fixed-formal-07-prover-aero/实际rank与累计轨迹。21:25:53原生dynamic EPLB实际启动，随后static和Book；之后稀疏微测及同栈正式Repeat补组。下一21:30 UTC。
+21:25:51 deterministic Flash07正式Prover AERO实际4096/4096对同栈原生精确、0错误、两阶段serial probes精确，145真实采样/4search/2002候选检查，八rank各4匹配真实提交1174对，全4笔明确在测量内、零skip，stage+commit host累计1623.8ms。实际48.648s、84.197 req/s、mean1505.731ms、P90 1720.187ms，原生94.216 req/s，真实在线严格门通过的−10.635%观察负结果；八rank全DSV4各池及max_num_reqs与Identity实际一致。末次提交后k905→4096累计落后原生4.632→5.174秒（再增0.542秒，比V3/GLM重构持续慢显著不同，模型/路径不同本身不能直接因果归因）。B300/results/v41flash-fixed-formal-07-prover-aero/实际rank与累计轨迹。21:25:53原生dynamic EPLB实际启动，随后static和Book；之后稀疏微测及同栈正式Repeat补组。下一21:30 UTC。
+
+## REMOTE-410 · 2026-12-22 21:29 UTC · 主会话 · Flash Prover native dynamic EPLB verified control
+
+ARCHIVE_EVENT=v41flash-fixed-formal-07-prover-eplb
+
+21:28:35 Flash07 native EPLB+16正式实际4096/4096对同栈原生精确、0错、两阶段serial probes精确，八rank2笔真实完整计时rebalance（EP0 0.652/0.358秒），严格输出/真实native更新门通过。实际43.467s、94.232 req/s、mean1344.678ms、P90 1370.127ms，原生94.216 req/s，观察+0.017%；DSV4每rankfull逻辑171455488、SWA28928、C4 42863872、C128 1339496、state0/0、max_requests32，与Identity部分池容量不同，保留。B300/results/v41flash-fixed-formal-07-prover-eplb/实际多池与逐rank更新记录。21:28:38原生独立static+16实际启动。下一21:30 UTC。
