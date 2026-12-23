@@ -5168,3 +5168,9 @@ LOCAL079_RESULT=dual-eplballtoall
 SCHEDULED_SLOT=998902
 
 实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读AGENTS、EXTENSION、LOCAL-079/080。11:00实核唯一aero-route-local079-v3及8计算进程，decode AERO PID1046552自10:51:29 measuring，私有v3-local079-decode-aero-01/，尚无完整summary/exit。Decode Identity实际4096完成6.629 req/s；Book/dual修复动态全量16384/8192完成68.311/67.080 req/s、10/5轮全rank重排，均已逐臂归档 B300/results/v3-local079-{decode-identity,book-eplballtoall,dual-eplballtoall}-01/。实际39项私有queue与分支一致，22退出、17待退出含当前，后备decode static、decode修复动态，其后C256。主会话已接管GPU，独立CPU复核及缺失归档。截止2026-12-24 03:08:21 UTC，余16h07m，00:53:21停新启动、02:23:21收尾，下一11:30 UTC。
+
+## REMOTE-684 · 2026-12-23 11:02 UTC · 自动逐臂归档 · LOCAL-080 decode/aero
+
+LOCAL079_RESULT=decode-aero
+
+实际退出码0，结果 v3-local079-decode-aero-01。请求完成4096，全流req/s 6.451413986301483，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1202.9044868135657/1705.9899650048465 ms，输出匹配908，真实提交6、动态完成0。 B300/results/v3-local079-decode-aero-01/。当前 decode/static，PID 1055067，阶段 starting，剩16项；后续队列 decode/static, decode/eplballtoall, c256/identity，单臂结束不停止整队。
