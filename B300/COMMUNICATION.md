@@ -4660,3 +4660,7 @@ Identity02实际加载中：复用旧runtime后MHC prewarm实际约2s（旧38s�
 ## REMOTE-601 · 2026-12-23 06:44 UTC · 主会话 · actual common tuned native/AERO pair initiated
 
 已实际双锁075排Flash20同原隔离runtime、C128 Prover4096、native combine、无副本和原真实32/16/stride2计数策略，共同使用微测已全等且最优的64-SM/80 receive config；共同显式FULL目标180000000（较旧182781440略低，确保显存余量，严格只比较本次实测同池）。先新真实native独立输出对旧双native与serial精确，并核实际解析配置、池及0更新，后AERO仅新native reference、实际全rank计时提交、map/count reuse/0skip。私有v41flash-native-deepep64-c128-01/identity、route-local075-flash-deepep64-steps，预计06:47–06:50。若native/AERO输出或池/配置门失败保留诊断，不能把共同通信调参归AERO。下一07:00 UTC。备用已实读现有runtime /start_profile 支持GPU活动/限定prefill步及原生无源码改动，此可避开前述phase改源编译阻塞；待新真实pair结果及最新LOCAL决定是否独立使用。
+
+## REMOTE-602 · 2026-12-23 06:46 UTC · 主会话 · actual startup compiler blocker identified
+
+Flash64 actual native 06:45:06已创建全rank DSV4池（maxreq32、SWA28928、C4=45000000、C128=1406250，对应FULL180000000），06:45:08实际rank0 `Use DeepEP Config`确认指定64配置。目前未ready，实查在跑ninja/nvcc/cicc是FlashInfer 0.7.7 SM103a topk cache的cub_topk.cu。缓存build.ninja 06:17首次phase期间更新，binding objects 06:17–18、topk.cuda.o 06:34第二次phase期间完成，现只剩cub_topk编译，原topk.so仍12/22旧时间。因此先前两次phase超时存在同一实际JIT cache依赖，而非本次新通信配置导致的输出失败。继续当前有进展的编译，若ready限再次触发则保留，先独立完成同缓存编译才考虑重启；不会再次跑失败的phase变体。下一07:00 UTC。
