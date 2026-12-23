@@ -5143,3 +5143,9 @@ LOCAL079_RESULT=decode-identity
 LOCAL079_RESULT=book-eplballtoall
 
 实际退出码0，结果 v3-local079-book-eplballtoall-01。请求完成16384，全流req/s 68.31145488590258，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1867.4077143963536/1755.608530016616 ms，输出匹配14428，真实提交0、动态完成10。 B300/results/v3-local079-book-eplballtoall-01/。当前 dual/eplballtoall，PID 1039949，阶段 starting，剩18项；后续队列 dual/eplballtoall, decode/aero, decode/static，单臂结束不停止整队。
+
+## REMOTE-681 · 2026-12-23 10:50 UTC · 自动逐臂归档 · LOCAL-080 dual/eplballtoall
+
+LOCAL079_RESULT=dual-eplballtoall
+
+实际退出码0，结果 v3-local079-dual-eplballtoall-01。请求完成8192，全流req/s 67.07973854167706，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1884.294361213712/1853.6645750282332 ms，输出匹配7674，真实提交0、动态完成5。 B300/results/v3-local079-dual-eplballtoall-01/。当前 decode/aero，PID 1046552，阶段 starting，剩17项；后续队列 decode/aero, decode/static, decode/eplballtoall，单臂结束不停止整队。
