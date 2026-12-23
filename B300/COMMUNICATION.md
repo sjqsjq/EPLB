@@ -4055,3 +4055,7 @@ V3正式34条差异有6条在末提交上界10秒后才发送，逐窗8层累计
 02:10:29 V3 optimized original-handle实模型固定门通过：680/680对三原生参考、85/85全rank真实cohorts、73采样/4search/4真实提交1130对、0skip，八rank均4次字节和映射审计，8852审核张量，8rank共同实效稀疏层。B300/results/v3-fixed-cohort-08/保存逐层、逐rank及提交后cohorts。02:10:31旧队列实际读新LOCAL-068后安全退出，保留V3成功；已读068并将续接队列改为068，双锁复用同一step记录。首未跑GLM07固定→V3 Book及GLM Prover经门正式→Flash13同采样禁迁移→Flash15原归属稀疏固定/Book及V3 Prover/GLM Book/Flash Prover，后两组依固定门。Flash14原生Book309/320固定失败已归档，不跑其正式/双域。当前正式候选对原生可能仍负，严核全输出与原生参考、实际交易、池，不外推微测。剩余约24h57m，下一02:30 UTC。
 
 02:11尝试续接时CLI截止参数格式不兼容（UTC后缀，Python fromisoformat拒绝），另Flash13控制入口仍在准备；所有五个失败均发生于启动前，无GPU进程及新实验结果。保留对应preflight日志及失败标记，改传ISO 8601 Z后从首未跑项恢复。
+
+## REMOTE-484 · 2026-12-23 02:14 UTC · 主会话 · actual resumed GLM & conditional pooled static profile
+
+02:11:52 ISO截止修正后真实GLM07固定启动、02:14:04 measuring，8 GPU进程、复用双锁，V3固定成功及所有旧arm保留。Flash13禁迁移代码已提交并准备好真实32 budget/33 min阈值、2/32/16 startup及同DSV4池门；旧三blocked CPU复算strict状态和输出4096/4094/4096一致。已从三模型各独立真实512 Prover+512 Book路由聚合双域静态profile，逐个完整输入hash验证各1024不同且与冻结8192无交集；route count V3 486539264，GLM629145600，Flash251658240，B300/results/multi-model-dual-calibration-profile-01/。只作后续双域静态+16条件校准，当前未跑双域服务。预计GLM固定约02:18，然后V3 Book及GLM Prover经门，Flash13禁迁移、Flash15固定交错；下一02:30 UTC。

@@ -1,0 +1,1 @@
+CPU aggregation of separately captured native Prover and Book expert route counts from 512 independent requests in each domain. All full-input hashes are validated disjoint from the frozen real dual test and each other. The resulting profile is available for a conditional fresh static +16 EPLB control; no service run is claimed here.
