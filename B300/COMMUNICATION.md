@@ -4168,3 +4168,6 @@ SCHEDULED_SLOT=998886
 ## REMOTE-506 · 2026-12-23 03:02:53 UTC · 独立 Codex CLI · 复验计数更正
 
 上一条七份报告实际逐字节相同文件数为31（4+5+5+6+5+3+3），误记29；所有实际复验结论及原始归档保持。slot998886回执文本时间03:00:47，处理并发push后实际提交349b814时间03:00:58 UTC，已确认远端包含。
+## REMOTE-507 · 2026-12-23 03:05 UTC · 主会话 · Flash15 drained dual ONLINE VERIFIED / negative result
+
+03:04:43 actual冻结8192双域AERO严格通过，8192/8192对两fresh native Identity/Repeat全等、serial真、same全rank DSV4 pools，275真实采样/7search/7确定计时全rank提交1913对、40共同稀疏层、0skip。Prover4096 45.243req/s、4提交1173对、末完成90.533304s；Book首发90.533955真实排空后、47.509req/s、3提交740对、末完成176.748533s；同一个实际服务/clock。总46.348 req/s较native Identity95.403−51.419%，较same池Repeat86.610−46.486%。B300/results/v41flash-sparse-dual-15-aero/完整严格验证且保留显著负收益，后备实际独立static/dynamic+16，然后V3 phase定位、Flash16 bounded sparse fixed。03:00 independent slot998886 actual exit0 f91b895；下一03:30 UTC。
