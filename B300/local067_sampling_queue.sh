@@ -5,8 +5,12 @@ ulimit -c 0
 P=/sgl-workspace/dct/aero-b300-private
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 end_utc=${1:?authorized cutoff required}
+shift
+sessions=("$@")
+if ((${#sessions[@]}==0));then sessions=(10 11);fi
 end=$(date -d "$end_utc" +%s)
 steps="$P/route-local067-sampling-steps"
+if [[ "${sessions[0]}" == 12 ]];then steps="$P/route-local067-sampling-corrected-steps";fi
 mkdir -p "$steps"
 status(){ printf '%s %s\n' "$(date -u +'%FT%TZ')" "$*" | tee -a "$steps/progress.log"; }
 status 'Flash lower sampling and independent longer-window controls queued after native V3 and GLM'
@@ -14,11 +18,17 @@ while tmux has-session -t =aero-route-local067-native-other 2>/dev/null || tmux 
  if ((end-$(date +%s)<8100));then status 'startup reserve';exit 0;fi
  sleep 5
 done
+if [[ "${sessions[0]}" == 12 ]];then
+ while tmux has-session -t =aero-route-local067-v3-domain 2>/dev/null;do
+  if ((end-$(date +%s)<8100));then status 'startup reserve';exit 0;fi
+  sleep 5
+ done
+fi
 exec 8>"$P/route-baselines-next.lock";flock -n 8 || { status 'route lock busy';exit 1; }
 exec 9>"$P/.campaign.lock";flock -n 9 || { status 'campaign lock busy';exit 1; }
 cd "$repo" || exit 1
 source "$P/git-setup.sh"
-for session in 10 11;do
+for session in "${sessions[@]}";do
  for arm in fixed formal;do
   if ((end-$(date +%s)<8100));then status 'startup reserve';exit 0;fi
   git fetch origin B300 || exit 1
