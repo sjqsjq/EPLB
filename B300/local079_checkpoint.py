@@ -52,7 +52,7 @@ def publish(flag):
         preserve_local_archive(out,sha);(STEPS/f'{flow}-{arm}.published').write_text(sha+'\n');return
     queue_path=STEPS/'queue.pending-handoff' if (STEPS/'queue.pending-handoff').exists() else STEPS/'queue'
     queue_lines=queue_path.read_text().splitlines()
-    if flow=='prover' and arm in ('eplbcontig','eplbcontig2') and result.get('actual_complete') and result.get('actual_backend_verified') and result.get('actual_same_target_pool'):
+    if flow=='prover' and arm in ('eplbcontig','eplbcontig2','eplballtoall') and result.get('actual_complete') and result.get('actual_backend_verified') and result.get('actual_same_target_pool'):
         for next_flow in ('book','dual','decode','c256'):
             row=f'{next_flow} {arm}';preceding=f'{next_flow} static'
             if row not in queue_lines:queue_lines.insert(queue_lines.index(preceding)+1,row)

@@ -5035,3 +5035,7 @@ LOCAL079_RESULT=book-static
 LOCAL079_RESULT=prover-eplbcontig2
 
 实际退出码0，结果 v3-local079-prover-eplbcontig2-01。请求完成7809，全流req/s None，真实后端门False，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT None/1777.1098510129377 ms，输出匹配None，真实提交0、动态完成0。 B300/results/v3-local079-prover-eplbcontig2-01/。当前 book/datafore，PID 972243，阶段 starting，剩23项；后续队列 book/datafore, book/moetuner, dual/identity，单臂结束不停止整队。
+
+## REMOTE-664 · 2026-12-23 09:57 UTC · 主会话 · 修复动态四轮真实成功，第五轮仍阻塞；核心队列继续
+
+09:56:27 actual eplbcontig2完整流失败，7809/16384完成、128 timeout、8447未提交、真实4轮全8canary与routed map/inverse一致、每轮实际end；第5轮09:54:06全8start但0 end，7卡实际287逐层return、1卡288，未出现非连续警告。因此原生P2P连续化/同步确实改善但未解决后期传输挂起，不能报有效动态吞吐。B300/results/v3-local079-prover-eplbcontig2-01/partial-rebalance-evidence.json保留实际4轮正证据及全流失败；旧通用统计对未完成末轮返回0，已修匹配完整全rank前缀，完整流门仍须全请求。09:56:30实际自动接Book DataFore，下一Book MoETuner、dual identity；已在dual核心静态后加独立eplballtoall候选，同原生planner/replica/source-dst消息顺序、仅替换实际仍阻塞的P2P运输为逐layer全rank真实字节计数交换+contiguous all-to-all，保留canary/58层map门及运输字节记录。失败原native、contig、collective候选分别记录；其他动态依实际全流通过才补。下一10:00 UTC。

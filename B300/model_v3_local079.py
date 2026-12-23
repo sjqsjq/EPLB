@@ -127,11 +127,58 @@ def patch_search_timing(cfg):
     text=text[:match.start()]+replacement+text[match.end():];compile(text,str(controller),'exec');tmp=controller.with_suffix('.new');tmp.write_text(text);tmp.replace(controller)
 
 
+def patch_eplb_alltoall(cfg):
+    updater=cfg/'sglang/srt/eplb/expert_location_updater.py';text=updater.read_text()
+    start=text.index('        if len(p2p_ops) == 0:',text.index('    def _execute_p2p_ops'))
+    end=text.index('    def _execute_buffer2weight_copies',start)
+    replacement="""        # Keep the exact native per-peer message ordering and replica planner.
+        # Use one all-rank count exchange and a contiguous all-to-all payload
+        # instead of the repeatedly stalled peer-by-peer NCCL grouping.
+        world = torch.distributed.get_world_size()
+        device = routed_experts_weights[0].device
+        sends, receives = [[] for _ in range(world)], [[] for _ in range(world)]
+        for op in p2p_ops:
+            (sends if op.op == torch.distributed.isend else receives)[op.peer].append(op.tensor)
+        def padded_size(tensor):
+            n = tensor.numel() * tensor.element_size()
+            return (n + 15) // 16 * 16
+        send_sizes = [sum(padded_size(t) for t in peer) for peer in sends]
+        recv_sizes = [sum(padded_size(t) for t in peer) for peer in receives]
+        announced = torch.tensor(send_sizes, device=device, dtype=torch.int64)
+        observed = torch.empty_like(announced)
+        torch.distributed.all_to_all_single(observed, announced)
+        if observed.cpu().tolist() != recv_sizes:
+            raise RuntimeError('Native EPLB actual per-peer send/receive byte counts differ')
+        send = torch.empty(sum(send_sizes), device=device, dtype=torch.uint8)
+        recv = torch.empty(sum(recv_sizes), device=device, dtype=torch.uint8)
+        offset = 0
+        for peer in sends:
+            for tensor in peer:
+                data = tensor.contiguous().reshape(-1).view(torch.uint8)
+                send[offset:offset + data.numel()].copy_(data)
+                offset += padded_size(tensor)
+        torch.distributed.all_to_all_single(recv, send, output_split_sizes=recv_sizes, input_split_sizes=send_sizes)
+        offset = 0
+        for peer in receives:
+            for tensor in peer:
+                n = tensor.numel() * tensor.element_size()
+                payload = recv[offset:offset + n].view(tensor.dtype).reshape(tensor.shape)
+                tensor.copy_(payload)
+                offset += padded_size(tensor)
+        torch.cuda.current_stream().synchronize()
+        logger.info('[B300-LOCAL079-EPLB] rank=%d p2p_ops=%d packed=%d bytes=%d', rank, len(p2p_ops),
+                    sum(not op.tensor.is_contiguous() for op in p2p_ops),
+                    sum(op.tensor.numel() * op.tensor.element_size() for op in p2p_ops))
+
+"""
+    text=text[:start]+replacement+text[end:];compile(text,str(updater),'exec');tmp=updater.with_suffix('.new');tmp.write_text(text);tmp.replace(updater)
+
+
 def execute(root,flow,arm,end):
     private,folder=paths(root,flow,arm);folder.mkdir(exist_ok=False)
     stream=stream_path(private,flow);jobs,config=client.prepare(stream);concurrency=256 if flow=='c256' else 128
     prior=private/'v3-fixed-cohort-06';src=run.read(prior/('prover-aero' if arm in ('aero','oneshot','fixed16','fixed32','fixed64','near') else 'prover-repeat')/'launch.json');cmd,flags=src['argv'],src['flags']
-    runtime_kind='near' if arm=='near' else ('static' if arm in ('static','datafore','moetuner') else ('aero-timing' if arm in ('aero','fixed16','fixed32','fixed64','near') else (arm if arm in ('eplbcontig','eplbcontig2','eplbdiag') else 'native')))
+    runtime_kind='near' if arm=='near' else ('static' if arm in ('static','datafore','moetuner') else ('aero-timing' if arm in ('aero','fixed16','fixed32','fixed64','near') else (arm if arm in ('eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else 'native')))
     cfg=(private/'v3-local079-runtimes/oneshot-timing' if arm=='oneshot' else private/'v3-local079-runtimes'/runtime_kind)
     fresh_runtime=not cfg.exists()
     if fresh_runtime:
@@ -139,7 +186,7 @@ def execute(root,flow,arm,end):
     (folder/'runtime').symlink_to(cfg,target_is_directory=True)
     flags.update(PYTHONPATH=str(cfg),AERO_VERIFY_MIGRATION_BYTES='0')
     if any(flags[k]!='0' for k in ('AERO_CANONICAL_MOE_SUM','AERO_NATIVE_RANK_REDUCE','AERO_VIRTUAL_RANK_SUM')):raise ValueError('Native combine required')
-    proof={};redundancy=16 if arm in ('static','eplb','eplbcontig','eplbcontig2','eplbdiag') else 0
+    proof={};redundancy=16 if arm in ('static','eplb','eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else 0
     cmd[cmd.index('--ep-num-redundant-experts')+1]=str(redundancy)
     cmd[cmd.index('--mem-fraction-static')+1]='0.84' if redundancy else '0.801'
     cmd.extend(('--max-total-tokens',str(CAP)))
@@ -156,13 +203,14 @@ def execute(root,flow,arm,end):
         cmd.extend(('--init-expert-location',str(profile)))
         if fresh_runtime:
             patch_location(cfg)
-    elif arm in ('eplb','eplbcontig','eplbcontig2','eplbdiag'):
+    elif arm in ('eplb','eplbcontig','eplbcontig2','eplballtoall','eplbdiag'):
         cmd.extend(('--enable-eplb','--eplb-rebalance-num-iterations','100','--expert-distribution-recorder-buffer-size','32'))
-        if arm in ('eplbcontig','eplbcontig2'):
+        if arm in ('eplbcontig','eplbcontig2','eplballtoall'):
             flags['SGLANG_EXPERT_LOCATION_UPDATER_CANARY']='1'
             if fresh_runtime:
                 patch_eplb_contiguous(cfg)
-                if arm=='eplbcontig2':patch_eplb_map_scope(cfg)
+                if arm in ('eplbcontig2','eplballtoall'):patch_eplb_map_scope(cfg)
+                if arm=='eplballtoall':patch_eplb_alltoall(cfg)
         elif arm=='eplbdiag':
             flags['B300_EPLB_DIAG_DIR']=str(folder/'diagnostic');(folder/'diagnostic').mkdir()
             if fresh_runtime:patch_eplb_diagnostic(cfg)
@@ -189,7 +237,7 @@ def execute(root,flow,arm,end):
     run.write(folder/'launch.json',dict(argv=cmd,flags=flags,workload_sha256=config['workload_sha256']))
     runtime_files=('eplb/expert_location.py','eplb/eplb_manager.py','eplb/expert_location_updater.py','managers/pb_oeplb/controller.py','managers/pb_oeplb/async_swapper.py','layers/moe/token_dispatcher/deepep.py')
     run.write(folder/'manifest.json',dict(flow=flow,arm=arm,workload=config,profile=proof,requested_pool=CAP,redundancy=redundancy,runtime_source_sha256={name:run.sha(cfg/'sglang/srt'/name) for name in runtime_files}))
-    url='http://127.0.0.1:'+cmd[cmd.index('--port')+1];kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplbdiag') else arm))
+    url='http://127.0.0.1:'+cmd[cmd.index('--port')+1];kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else arm))
     run.event(folder,'starting',trial=arm)
     with (folder/'server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,env=dict(os.environ,**flags),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
@@ -226,10 +274,22 @@ def window_ledger(folder,out,summary):
         write_csv(out/'aero-commit-bounds.csv',[dict(ordinal=b[0],actual_pairs=b[1],cumulative_pairs=b[2],latest_rank_time_lower_s=b[3],latest_rank_time_upper_s=b[4],definitely_timed=bool(b[3]>=0 and b[4]<=summary['duration_s'])) for b in bounds])
 
 
+def eplb_matched_prefix(events,duration):
+    ranks={r:{'start':[],'end':[]} for r in range(8)}
+    for event in events:ranks[event['rank']][event['event']].append(event)
+    complete=min(min(len(v['start']),len(v['end'])) for v in ranks.values())
+    timed=0
+    for i in range(complete):
+        starts=[v['start'][i]['lower_s_from_first_send'] for v in ranks.values()]
+        ends=[v['end'][i]['upper_s_from_first_send'] for v in ranks.values()]
+        if all(x is not None for x in starts+ends) and min(starts)>=0 and max(ends)<=duration:timed+=1
+    return complete,timed,sum(len(v['start'])>len(v['end']) for v in ranks.values())
+
+
 def report(root,flow,arm,out):
     private,folder=paths(root,flow,arm);out.mkdir(exist_ok=False,parents=True)
     summary=run.read(folder/'summary.json') if (folder/'summary.json').exists() else {};audit=run.read(folder/'audit.json') if (folder/'audit.json').exists() else {};manifest=run.read(folder/'manifest.json') if (folder/'manifest.json').exists() else {}
-    kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplbdiag') else arm))
+    kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else arm))
     ranks,rank_ok=evidence(folder,kind);rows=[json.loads(x) for x in (folder/'requests.jsonl').open()] if (folder/'requests.jsonl').exists() else []
     ok=bool(summary.get('valid') and summary.get('completed')==manifest.get('workload',{}).get('count') and not summary.get('errors'))
     actual=[r['kv_tokens'] for r in ranks];same=len(actual)==8 and all(x==CAP for x in actual)
@@ -239,7 +299,7 @@ def report(root,flow,arm,out):
     if ok and refsum.get('workload_sha256')==summary.get('workload_sha256'):
         refs=[json.loads(x) for x in (ref/'requests.jsonl').open()];exact=round(len(rows)*client.agreement(rows,refs))
     ttft=sorted(r['ttft_ms'] for r in rows if 'error' not in r and r.get('ttft_ms') is not None)
-    start=summary.get('start_unix_ns');duration=summary.get('duration_s');dynamic_rows=[];dynamic_events=timed_dynamic=timed_commits=timed_pairs=0
+    start=summary.get('start_unix_ns');duration=summary.get('duration_s');dynamic_rows=[];dynamic_events=timed_dynamic=timed_commits=timed_pairs=dynamic_unfinished=0
     maps={};installs={};static_ranks=set();static_digests={};native_maps={};native_p2p=[];actual_plan_times=[]
     if (folder/'server.log').exists():
         for line in (folder/'server.log').open(errors='replace'):
@@ -252,7 +312,8 @@ def report(root,flow,arm,out):
             if m:=re.search(r'\[B300-(?:LOCAL079|ONE-SHOT)\] live map rank=(\d+) digest=([a-f0-9]{64}) changed=(\d+) at_ns=(\d+)',line):maps.setdefault(int(m[1]),[]).append((m[2],int(m[3]),int(m[4])))
             if m:=re.search(r'\[B300-(?:LOCAL079|ONE-SHOT)\] installed rank=(\d+) tensors=(\d+) sent_bytes=(\d+) received_bytes=(\d+) sampled_live_tensors=(\d+)',line):installs.setdefault(int(m[1]),[]).append(tuple(map(int,m.groups()[1:])))
         if start and duration:
-            if arm in ('eplb','eplbcontig','eplbcontig2','eplbdiag'):dynamic_rows,dynamic_events,timed_dynamic=native_eplb_evidence(folder,summary)
+            if arm in ('eplb','eplbcontig','eplbcontig2','eplballtoall','eplbdiag'):
+                dynamic_rows,_,_=native_eplb_evidence(folder,summary);dynamic_events,timed_dynamic,dynamic_unfinished=eplb_matched_prefix(dynamic_rows,duration)
             if arm in ('aero','oneshot','fixed16','fixed32','fixed64','near'):
                 bounds=commit_bounds(folder/'server.log',start/1e9);timed=[c for c in bounds if c[3]>=0 and c[4]<=duration];timed_commits=len(timed);timed_pairs=sum(c[1] for c in timed)
     rank_maps=bool(set(maps)==set(range(8)) and len({tuple(x[0] for x in v) for v in maps.values()})==1)
@@ -265,8 +326,8 @@ def report(root,flow,arm,out):
     native_map_ok=bool(set(native_maps)==set(range(8)) and len({tuple(v) for v in native_maps.values()})==1 and all(len(v)==dynamic_events for v in native_maps.values()))
     near_policy_ok=bool(arm=='near' and static_map_ok and audit.get('states',{}).get('QUIET',0)>0 and ((audit.get('migration_outcome')=='policy_noop' and audit.get('commits')==0) or (timed_commits>0 and rank_maps and weight_verified)))
     if near_policy_ok and audit.get('commits')==0:rank_ok=bool(len(ranks)==8 and all(r['issued']==r['committed']==0 for r in ranks))
-    real=bool(audit.get('active') and rank_ok and (arm not in ('eplb','eplbcontig','eplbcontig2','eplbdiag') or timed_dynamic>0) and (arm not in ('aero','oneshot','fixed16','fixed32','fixed64','near') or near_policy_ok or (timed_commits>0 and rank_maps and weight_verified)) and (arm not in ('datafore','moetuner') or static_map_ok) and (arm not in ('eplbcontig','eplbcontig2') or (native_map_ok and native_p2p)))
-    result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),actual_errors=summary.get('errors'),actual_unsubmitted=summary.get('unsubmitted'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'),actual_all_rank_eplb_events=dynamic_events,actual_timed_eplb_events=timed_dynamic,actual_dynamic_start_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='start'}),actual_dynamic_end_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='end'}),actual_timed_aero_commits=timed_commits,actual_timed_aero_pairs=timed_pairs,actual_map_digest_all_ranks=rank_maps,actual_staged_live_weight_verified=weight_verified,actual_sent_bytes=sent,actual_received_bytes=received,actual_static_init_ranks=len(static_ranks),actual_static_map_all_rank_verified=static_map_ok,actual_native_canary_map_verified=native_map_ok,actual_native_p2p_bytes=sum(x[3] for x in native_p2p),actual_native_packed_ops=sum(x[2] for x in native_p2p),actual_plan_wall_ms=sum(actual_plan_times) if actual_plan_times else (0 if audit.get('searches')==0 else None),actual_native_rebalance_host_s=sum(float(r['reported_duration_s']) for r in dynamic_rows if r['rank']==0 and r['event']=='end' and r['reported_duration_s'] is not None),actual_near_policy_stop_verified=near_policy_ok,actual_aero_states=audit.get('states'),reference_arm='moetuner' if arm=='near' else 'identity')
+    real=bool(audit.get('active') and rank_ok and (arm not in ('eplb','eplbcontig','eplbcontig2','eplballtoall','eplbdiag') or timed_dynamic>0) and (arm not in ('aero','oneshot','fixed16','fixed32','fixed64','near') or near_policy_ok or (timed_commits>0 and rank_maps and weight_verified)) and (arm not in ('datafore','moetuner') or static_map_ok) and (arm not in ('eplbcontig','eplbcontig2','eplballtoall') or (native_map_ok and native_p2p)))
+    result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),actual_errors=summary.get('errors'),actual_unsubmitted=summary.get('unsubmitted'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'),actual_all_rank_eplb_events=dynamic_events,actual_timed_eplb_events=timed_dynamic,actual_dynamic_unfinished_ranks=dynamic_unfinished,actual_dynamic_start_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='start'}),actual_dynamic_end_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='end'}),actual_timed_aero_commits=timed_commits,actual_timed_aero_pairs=timed_pairs,actual_map_digest_all_ranks=rank_maps,actual_staged_live_weight_verified=weight_verified,actual_sent_bytes=sent,actual_received_bytes=received,actual_static_init_ranks=len(static_ranks),actual_static_map_all_rank_verified=static_map_ok,actual_native_canary_map_verified=native_map_ok,actual_native_p2p_bytes=sum(x[3] for x in native_p2p),actual_native_packed_ops=sum(x[2] for x in native_p2p),actual_plan_wall_ms=sum(actual_plan_times) if actual_plan_times else (0 if audit.get('searches')==0 else None),actual_native_rebalance_host_s=sum(float(r['reported_duration_s']) for r in dynamic_rows if r['rank']==0 and r['event']=='end' and r['reported_duration_s'] is not None),actual_near_policy_stop_verified=near_policy_ok,actual_aero_states=audit.get('states'),reference_arm='moetuner' if arm=='near' else 'identity')
     if ok and flow=='dual':
         phase_rows=[];start_book=None
         for phase in (0,1):
