@@ -4497,3 +4497,7 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 ## REMOTE-569 · 2026-12-23 05:40 UTC · 主会话 · queued higher-utilization native C256 paired experiment
 
 四模型已有真实覆盖，当前原生Flash20 C128负7.674%、计数优化collect-only无净增益；为检验现有AERO改善是否在更高并发有净收益（Qwen已有C256经验），独立准备同一已冻4096 Prover流、原Flash20 native合并及既有32/16、stride2、32步/逐窗8层完全不变的C256原生Identity→实际AERO配对。两臂同一隔离runtime，先新实际native C256完整及serial门，再AERO两臂输出全等、真实同容量、计时全rank/map/reuse/0skip；C128旧输出另核，不把不同并发当同一原生对照。双锁073队列等待当前GLM primary-only短诊断（私有glm53-native-primary-only-init-01）。新私有v41flash-native-c256-01及route-local073-flash-c256-steps，预计两臂约6分钟。下一06:00 UTC。
+
+## REMOTE-570 · 2026-12-23 05:40 UTC · 主会话 · primary-only actual initialization diagnostic / short-tail matching caveat
+
+05:39:52 same-owner +16 GLM Book native primary-only短384实测完成，8rank实际初图及primary dispatch map同SHA、实际原本每rank533..577逻辑层条目会选replica，现全选择主槽、0 native重排、0 AERO提交。382/384对旧Identity、383/384对旧canonical Repeat，index3匹配Repeat，另外index371两旧native一致而新差；前一owner-preserving新差376，两者均近短流尾部。B300/results/glm53-native-primary-only-init-01/。主owner及副本选择隔离后不能完全解释输出差：两个384短流和旧4096长流前384的尾部批形状不同，不能将371/376直接归因初始layout，后续只需一个同384/同C128/同实际容量无冗余native短对照复核尾差，不启动EPLB动态。05:39:55 actual Flash20 C256 native Identity已启动，私有v41flash-native-c256-01/identity及route-local073-flash-c256-steps，后续同源AERO按门，下一06:00 UTC。
