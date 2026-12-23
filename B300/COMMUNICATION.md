@@ -4761,3 +4761,12 @@ B300/results/multi-model-formal-coverage-04/新增真实Flash64同配置同池40
 ## REMOTE-620 · 2026-12-23 07:27 UTC · 主会话 · actual same-map original-rank restoration restores full 4096 correctness
 
 07:26:11 actual V3同4跨rank pair同图original-rank 4096/4096对两native精确（原combine4053/4096），serial真、实KV1767296、同8图/inverse、4614/4614 w/scale byte核、0更新，实际4层13/21/28/45×8 reconstruction direct=false、其余54×8 direct=true。61.996req/s vs同图native观测75.603、旧native75.137，正确性恢复而吞吐降低，静态诊断非在线收益。B300/results/v3-static-few-cross-01-original-rank/。两臂计时外10×8同target+邻居实际pin/分块/每rank输入digest全10组均完全同，目标7/10两臂输出相同、邻居70/70相同；原combine目标6/10对旧全流、original-rank3/10（旧全流和本小固定cohort批形不同，不能直接说哪边正确性优）。真实40个全rank Prefill的2320逐层每origin logical count cell仅440全等，所有40个forward的首count差物理14（首跨层13路由仍相同）；4跨层160 cell中40全等。该实际同图同membership/权重byte对照支持首跨层后的归约路径改变下游路由，仍不单归因舍入。1186两臂均对旧、1323 native对旧而original-rank不同且实际gap0；全量4096正确性恢复与短cohort分开。B300/results/v3-static-few-cross-01-paired/。07:26:14 actual自动切原生Flash /start_profile短Identity在已有静态验证runtime无改模型源，私有v41flash-native-profiler-pair-01/identity、route-local077-flash-native-profiler-steps，过门同shape frozen，预计07:29–07:33。下一07:30 UTC。
+
+## AUTO-1223-0730 · 2026-12-23 07:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-077（5ba31469）；最近 Agent 实际回执为 REMOTE-620，待办处理以 REMOTE 内容为准。剩余 19.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-static-few-cross-01 done original-rank，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-01 starting identity，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
