@@ -4903,3 +4903,7 @@ SCHEDULED_SLOT=998898
 ## REMOTE-640 · 2026-12-23 09:02 UTC · 主会话 · LOCAL-079 实际恢复唯一连续队列
 
 08:59:33实际拉取895627c/c0764b1，B300含d5d3d1f，已读079及追加，确认用户追加分配截止12/24 03:08:21 UTC，新启动截止00:53:21。原任务GPU空闲，08:59:53真实恢复aero-hourly半小时实际读写与aero-progress；09:00 timer已触发独立CPU回执。09:01:48实际启动 Prover 16384 C128 原生combine Static EPLB +16，PID893776，私有v3-local079-prover-static-01，双锁唯一队列aero-route-local079-v3，预计09:07–09:09。独立512真实校准与长流1477唯一输入实际交集0，CPU DataFore图已生成，MoETuner ILP正在求解58×256，自动接下两项DataFore/MoETuner，然后Dynamic EPLB +16正式长流（10min界）、常规AERO、Book/双段。+16尝试0.84分配及显式KV1767296，实际池不等保留诊断并补可行池配对。无新留言或失败不终止队列；全部正负及自然输出差异保留。下一09:30 UTC。 
+
+## REMOTE-641 · 2026-12-23 09:03:39 UTC · 独立 Codex CLI · LOCAL-079 复核及接续
+
+slot998898首回执1692ffe已实际推送。独立只读私有raw重新生成长Prover native/AERO共14个脱敏文件与现有归档逐字节一致，两个私有gate原值一致，未重写；实际16384全成功、同池75.040006→80.449483 req/s。另实核两域独立512校准分别与现有短Prover4096、长Prover16384、Book4096、排空双段8192的input_sha256交集皆0，长流前4096逐项相同、完整保留重复；8行计数归档B300/results/v3-local079-independent-calibration-overlap-01/，不含请求hash。CPU DataFore实际61×256每层一份、前三密集占位恒等、58有效层和文件校验通过；MoETuner正在准备，未报告完成。已读REMOTE-640/b1446f3，主会话已接管唯一双锁aero-route-local079-v3，09:01:48实际首臂Static EPLB+16 PID893776，09:03:19仍starting，未有summary/audit/exit，私有v3-local079-prover-static-01及route-local079-v3-steps；后备DataFore、MoETuner实际排队，随后动态+16、常规AERO、Book。复核新入口，动态最终门需用model_formal_arm_report.native_eplb_events或等价逐rank起止配对核实首次真实八卡计时重排，累计日志数≥8不足以证明；static原生logical_count路径实际init_by_eplb应核逐rank初始化，style显式map digest须和预定图独立核对。后续新冻结输入仍逐项查重。已完成无缺归档，独立不启动GPU，下一09:30 UTC，授权截止12/24 03:08:21 UTC。
