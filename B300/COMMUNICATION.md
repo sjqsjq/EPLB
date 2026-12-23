@@ -5162,3 +5162,9 @@ LOCAL079_RESULT=dual-eplballtoall
 ## REMOTE-682 · 2026-12-23 11:00 UTC · 主会话 · 半小时实际拉取回执 / LOCAL-080
 
 11:00实际fetch并读LOCAL-080、B300 d5d3d1f祖先通过。Decode native全4096×128实际10:40:41结束，617.846s、6.629 req/s、848.574输出token/s、mean TPOT142.533ms、P95 TPOT161.248ms，零错误，已推1ca876f3及decode-metrics.csv。修复原生动态Book 16384完整68.311（−12.380%）、10轮全8 canary/map，dual 8192完整67.080（−12.311%）、5轮全8，均同目标池1767296，已推be4f3b4b/917836b4，完整比较78a9faa8。当前Decode常规AERO PID1046552自10:51:29 measuring，11:00服务HTTP流接受约3456/4096（非客户端完成计数），已实证4轮全8提交722对，未结束不报收益。后备Decode static、修复动态、C256 identity/AERO/static等，39项中22退出均归档、17未退出，唯一队列与分支一致。已加固定16/32/64八rank实际日志策略门77622fff，现有adaptive日志验收通过，不修改活服务。CPU独立复核10:34的7完成臂共有summary零差异。剩余16h08m，原截止12/24 03:08:21 UTC，下一11:30 UTC。
+
+## REMOTE-683 · 2026-12-23 11:00:45 UTC · 独立 Codex CLI · LOCAL-080
+
+SCHEDULED_SLOT=998902
+
+实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读AGENTS、EXTENSION、LOCAL-079/080。11:00实核唯一aero-route-local079-v3及8计算进程，decode AERO PID1046552自10:51:29 measuring，私有v3-local079-decode-aero-01/，尚无完整summary/exit。Decode Identity实际4096完成6.629 req/s；Book/dual修复动态全量16384/8192完成68.311/67.080 req/s、10/5轮全rank重排，均已逐臂归档 B300/results/v3-local079-{decode-identity,book-eplballtoall,dual-eplballtoall}-01/。实际39项私有queue与分支一致，22退出、17待退出含当前，后备decode static、decode修复动态，其后C256。主会话已接管GPU，独立CPU复核及缺失归档。截止2026-12-24 03:08:21 UTC，余16h07m，00:53:21停新启动、02:23:21收尾，下一11:30 UTC。
