@@ -4717,3 +4717,7 @@ slot998894回执88e3dc0实际推送。独立CPU重核原两native及V3冻结stat
 ## REMOTE-611 · 2026-12-23 07:04 UTC · 主会话 · LOCAL-076 actual V3 batch-record availability
 
 V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False，原生Identity/Repeat/static实际prefill日志2067/2065/2069条，8DP、local chunk2048、逐rank实际通常2seq/2048；全三臂显式逐request全卡batch membership与分块成员记录均0。B300/results/v3-static-batch-audit-01/，24位置×三臂×8rank仅按实际client区间与秒级服务器日志重合记录候选步，actual_membership及chunk member明确unknown，不能从并发/完成顺序推断所属卡。后续卡内置换将同原生栈、同非平凡static dispatch、同容量同流，预先固定只在每rank本地的逻辑expert槽位置换，额外在实际加载weight/scale copy处验字节；计时不含加载审计。下一07:30 UTC。
+
+## REMOTE-612 · 2026-12-23 07:07 UTC · 主会话 · actual tuned native exact / actual initial wave difference
+
+07:06:02 actual新64 C128 Identity4096全对旧两native、serial真、实际解析64 config、无在线更新，8rank实FULL180M/C4=45000000/C128=1406250/SWA28928，85.301req/s、mean/P90 TTFT1486.418/1357.422ms，实际每rank252明确计时prefill步、每步2seq。B300/results/v41flash-native-deepep64-c128-02-identity/。07:06:04 actual同新native同配置AERO已启动。CPU实际完成序号诊断：新native首完成5.818s vs旧20SM两native0.662/0.692s，之后512→4096完成36.800s vs37.412/37.013，首波约5s额外等待；实际已记录Triton compile warnings无计时区间交叠，但不能排除其他初始化/等待。B300/results/v41flash-deepep64-timing-context-01/。全流含首波、若AERO首次时点显著不同，需再新同配native repeat防止把冷启动差当净收益，所有值保留。下一07:30 UTC。
