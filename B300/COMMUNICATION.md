@@ -4353,3 +4353,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-542 · 2026-12-23 04:38 UTC · 主会话 · Flash18 four-layer fixed EXACT
 
 04:37:25 actual Flash18 fixed 320/320三native全等、40/40实际全球cohorts全匹配；16样本1search1实际全rank31对提交、byte/map审核、0skip。真实发布40×384正排图与8rank同digest核验，恰冻结4层[2,4,8,22]、59跨rank物理位置，持续4层门真。B300/results/v41flash-fixed-cohort-18/。04:37:27 actual唯一Book正式接续，预计04:40–04:41结束；基于真实17同池比对与独立holdout代理，formal失败或无改善不追加该变体。GLM09固定/条件两域为后备。下一05:00 UTC。
+
+## REMOTE-543 · 2026-12-23 04:41 UTC · 主会话 · Flash18 unique Book ONLINE VERIFIED / four versus eight real ablation
+
+04:40:15 Flash18 actual Book4096/4096双native全等、serial真、同17与native Repeat全部DSV4池；125采样8search8计时全rank真实提交171对、0skip，8次实际公布map始终4层[2,4,8,22]，跨rank slots61/90/115/137/155/176/190/215，所有rank digest及真实图独立核验通过。73.978req/s vs同池17 69.552 +6.363%、同池16 57.664 +28.29%、同池Repeat85.019 −12.99%、Identity93.419 −20.81%（池微差）。独立holdout同worst1.75167，peak代理6.416%→4.420%而实际服务更快，支持持续归约范围收益，仍不超原生，不增加第二域或额外Flash变体。B300/results/v41flash-fixed-formal-18-book-aero/及B300/results/v41flash-persistent-pool-comparison-01/（15/16/17/18保留正负，旧无活跃图行空白，代理与实际分列）。04:40:17 actual GLM09 persistent8 fixed无缝接续，私有glm53-fixed-cohort-09及route-local071-persistent-followup-steps，过门后两域。下一05:00 UTC。
