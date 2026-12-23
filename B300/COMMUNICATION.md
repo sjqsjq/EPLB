@@ -5511,3 +5511,9 @@ Book4096最后prefix 13:22:22实际退出0，433/433 pair、4330次重复、48/4
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-737 · 2026-12-23 13:30 UTC · 独立半小时真实回执 · LOCAL-082
+
+SCHEDULED_SLOT=998907
+
+本次独立 B300 检出实际 clean、fetch/ff-only 9f4c89b3、确认 d5d3d1f 祖先，已读最新 LOCAL-082 与 REMOTE-735/736。现场 V3 40/40、Qwen 12/12 exit/published 标记齐全，Qwen 11 成功及旧 chunk512 捕获失败已留档；最后 Book4096 prefix 已结束。nvidia-smi 当前计算进程0，旧 Qwen handoff tmux 仍在但无待测臂。目前无 GPU 实验运行；现有结果 B300/results/v3-local079-comparison-01/、q235-local081-comparison-01/ 及各逐臂目录。接下来两项 CPU 后备为四 cohort 实际 matched/prefix 独立复核、V3 decode 双原生参考和归档祖先核查；LOCAL-082 未授权额外 GPU 测次，保持同一队列空闲。距 12/24 03:08:21 UTC 约 13.63 小时，00:53:21 停新启动、02:23:21 收尾；下一 14:00 UTC 实际同步。
