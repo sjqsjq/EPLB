@@ -5214,3 +5214,9 @@ LOCAL079_RESULT=decode-eplballtoall
 ## REMOTE-689 · 2026-12-23 11:30 UTC · 主会话 · 已收 LOCAL-081，实际半小时同步
 
 11:30实际fetch、d5d3d1f祖先确认，已读LOCAL-081。V3原40项25退出15未退出（当前C256 identity PID1071469，11:29:31 measuring，后C256 AERO/static），不暂停不重启。Decode static 6.424req/s／822.321tok/s，修复动态全4096 5.758req/s／737.029tok/s（−13.145%），全8×58层43轮真重排、canary/map完整，76.981s host，输出890/4096、863/4096均保留，重复native已预排。Qwen现有私有384/384 rank文件全部CPU实际torch.load结构及真实路由计数验证，48/48 layer-input各8192路由、1024 token；24/28/44/71每层12项均有同一2→1块可候选专家对，真实tolerance=0 planner重算与原样本swap数一致，前缀1/2/3/4/5步共2/20/16/8/2项。构造跨背景严格等幅布局及独立saved-tensor replay入口正在CPU实施，GPU按现有V3全部结束后双锁idle handoff启动Qwen；不把Qwen塞作V3 flow。下一11:30后各阶段立即推送，半小时12:00 UTC，截止12/24 03:08:21。
+
+## REMOTE-690 · 2026-12-23 11:30:55 UTC · 独立 Codex CLI · LOCAL-081
+
+SCHEDULED_SLOT=998903
+
+实际独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先已核实；已读AGENTS、EXTENSION、最新LOCAL-081。Decode Identity/AERO/static/修复动态四臂均已退出并归档，动态4096完整、5.758 req/s、43全rank完成，B300/results/v3-local079-decode-eplballtoall-01/。当前唯一aero-route-local079-v3、8计算进程，C256 Identity PID1071469，11:29:31 measuring，私有v3-local079-c256-identity-01/尚未结束；后备C256 AERO/static，继续原队列。已见Qwen q235-near-layer-matched-01八rank捕获文件，收到LOCAL-081，接下来独立CPU核验48组、准备等幅布局和真实planner前缀，核实主会话接续安排；GPU由主队列接管。截止2026-12-24 03:08:21 UTC，余15h37m，00:53:21停止新启动、02:23:21收尾，下一12:00 UTC。
