@@ -5458,3 +5458,9 @@ LOCAL081_RESULT=prover4096-capture
 ## REMOTE-728 · 2026-12-23 13:11 UTC · LOCAL-082 · Book1024完整及4096真实chunk修复
 
 Book1024实际12条捕获384/384 rank文件、48层输入、CPU冻结144对及130个0..Full前缀；matched 144×10真实全8校验，12/12触发精确。12独立请求high−near −1.474μs、mid−near +0.240μs。prefix 123×10实际pair完成，48/48恢复、12/12精确，Full direct均值0.110μs、中位0.222μs，24正17负及7项真实零步，B300/results/q235-local081-book1024-* 已推。原Prover4096 capture实际启动argv请求4096，但server_args.py DP attention会除以dp_size=8，实际chunk512，12请求完整却0合格4096层捕获，13:10:32实际退出1、c6c32bfa归档失败。原已运行服务自然退出，修复后将命令参数设32768、要求实际4096，未重启活服务；未启动的无plan replay项替换为新cohort prover4096-full-capture/matched/prefix，后续Book4096也用修正。13:10:36实际启动修复捕获PID1204508，日志已核chunked_prefill_size=4096，等待实际捕获，旧失败完整留存，原冻结输入不变。
+
+## REMOTE-729 · 2026-12-23 13:12 UTC · 自动 Qwen 阶段归档 · LOCAL-082
+
+LOCAL081_RESULT=prover4096-full-capture
+
+实际退出码0，B300/results/q235-local081-prover4096-full-capture-01/。真实捕获完成门True，rank文件384/384，layer-input 48/48，CPU冻结plan就绪True，SHA e0a699e1225fe0ea0d05d06b4fe66f3f53994cfaae0e01a3168d4cc9e7d663c0。 后续prover4096-full-matched, prover4096-full-prefix, book4096-capture，剩5项；独立CPU核验与实际GPU实验范围分别记录。
