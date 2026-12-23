@@ -1,0 +1,28 @@
+{
+  "model": "v41flash",
+  "session": "15",
+  "workload_sha256": "20e08651249769fe868eb733f9881a41e545643149b09ffe6a9eed76903d665d",
+  "model_manifest": {
+    "model": "v41flash",
+    "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+    "index_sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8",
+    "runtime_version": "1.0.1",
+    "fixed_native_reference": "v41flash-fixed-cohort-08",
+    "formal_reference": "v41flash-fixed-cohort-08",
+    "fixed_expected_outputs": 320,
+    "mode": "optimized",
+    "micro_proof_sha256": "0d7ef3bffa708aa628a318253fc2c38eb61b242f1e5183089846bff31285ebe9",
+    "patched_runtime_sha256": {
+      "fixed-runtime": {
+        "token_dispatcher/deepep.py": "aebd3733c4a12a1c971760e50493a1566919aa7d3a410020aaa510624479c556",
+        "sparse_native_reduce.py": "b0719fc5c689cafad674afed2fa62b03d610a7cf0ea02fd40d8ac8fe273d2bbe",
+        "sparse_exchange.py": "f641323629b4650fa47558f607f3d2a7fd2a65b6fd5cc4fc65f9a2327ee3fd31"
+      },
+      "formal-runtime": {
+        "token_dispatcher/deepep.py": "aebd3733c4a12a1c971760e50493a1566919aa7d3a410020aaa510624479c556",
+        "sparse_native_reduce.py": "b0719fc5c689cafad674afed2fa62b03d610a7cf0ea02fd40d8ac8fe273d2bbe",
+        "sparse_exchange.py": "f641323629b4650fa47558f607f3d2a7fd2a65b6fd5cc4fc65f9a2327ee3fd31"
+      }
+    }
+  }
+}

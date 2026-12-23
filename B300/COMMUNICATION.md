@@ -4137,3 +4137,7 @@ SCHEDULED_SLOT=998885
 ## REMOTE-501 · 2026-12-23 02:54 UTC · 主会话 · count extreme/zero-moved exact with negative case; dual actual start
 
 02:52:57 counts极端单源/零目的及全局zero-moved 9案例全部实际逐元素和计时复核精确；6非零移动较原optimized GPU median −6.89%至−13.29%，3全局零移动反例+7.81%至+10.04%耗时，原sum early exit可更快，保留负例B300/results/v3-sparse-native-handle-counts-single-source-04/。02:53:07两域Flash15 strict实际门通过后fresh drained dual Identity真实启动，原冻结8192同服务、后备Repeat/AERO/static/dynamic+16经证据；私有v41flash-sparse-dual-15/。V3 explicit phase短诊断已排双域后；后续准备Flash低budget/半采样与count优化的独立实模型固定门，不直接改已有结果路径。下一03:00 UTC。
+
+## REMOTE-502 · 2026-12-23 02:56 UTC · 主会话 · Flash15 frozen drained dual native Identity complete
+
+02:56:20实际8192 native Identity完成、0error/unsubmitted、serial真、8rank无迁移及同主池。Prover 4096首发0.000501/末完成43.368558秒94.447req/s，Book首发43.369116在真实全排空之后、末完成85.866857秒96.382req/s，总95.403 req/s；同服务同clock。B300/results/v41flash-sparse-dual-15-identity/。02:56:22新同栈Repeat真实接续，严格精确后AERO及static/dynamic+16。已CPU冻结Flash16 bounded sparse count独立fixed/formal runtime（13的32budget/8层/stride2/32-16窗、15精确原rank和count合成门），队列在双域及V3 phase后才开始固定，未外推收益。下一03:00 UTC。
