@@ -270,7 +270,7 @@ def report(root, mode, out):
     unexpected_pairs=sum(bool(value) for key,value in by_pair.items() if key not in expected_keys)
     result=dict(mode=mode,cohort=cohort,domain=domain,input_tokens=tokens,plan_sha=plan_sha,expected_pairs=expected_count,actual_pair_repetitions=len(measured),
                 verified_pairs=len(valid),restored_layer_inputs=len(restored),unexpected_pair_keys=unexpected_pairs,
-                actual_complete=(len(valid)==expected_count and len(restored)==len(checked)==48 and not unexpected_pairs
+                actual_complete=(expected_count>0 and len(valid)==expected_count and len(restored)==len(checked)==48 and not unexpected_pairs
                                  and client_check.get('completed')==12 and client_check.get('identity_active') is True and status.get('action')=='done'),
                 client_check=client_check,status=status)
     run.write(out/'summary.json',result)

@@ -13,6 +13,14 @@ from local079_checkpoint import git, recover_owned_server
 P=Path(os.environ['P']);STEPS=P/'route-local081-qwen-steps';END=dt.datetime(2026,12,24,3,8,21,tzinfo=dt.timezone.utc)
 
 
+def preserve(out,revision):
+    target=P/'local081-published-archives'/out.name
+    if not out.is_dir() or target.exists() or git('ls-files','--',out):return
+    files=list(out.iterdir())
+    if files and all(file.is_file() and subprocess.check_output(['git','show',f'{revision}:{file}'],timeout=20)==file.read_bytes() for file in files):
+        target.parent.mkdir(exist_ok=True);shutil.move(str(out),str(target))
+
+
 def publish(flag):
     mode=flag.stem;label=f'q235-local081-{mode}-01';out=Path('B300/results')/label;marker=f'LOCAL081_RESULT={mode}'
     rc=int(flag.read_text());recover_owned_server(flag,P/label)
@@ -25,7 +33,7 @@ def publish(flag):
         (out/'failure.json').write_text(json.dumps(failure,indent=2)+'\n')
     git('fetch','origin','B300');base=git('rev-parse','origin/B300');doc=git('show',f'{base}:B300/COMMUNICATION.md')
     if marker in doc.splitlines():
-        (STEPS/f'{mode}.published').write_text(base+'\n');return
+        preserve(out,base);(STEPS/f'{mode}.published').write_text(base+'\n');return
     number=max(map(int,re.findall(r'^## REMOTE-(\d+)',doc,re.M)))+1;now=dt.datetime.now(dt.timezone.utc)
     latest=re.findall(r'^## LOCAL-\d+',doc,re.M)[-1].removeprefix('## ')
     line=f'\n\n## REMOTE-{number:03d} · {now:%Y-%m-%d %H:%M UTC} · 自动 Qwen 阶段归档 · {latest}\n\n{marker}\n\n实际退出码{rc}，B300/results/{label}/。'
@@ -50,9 +58,7 @@ def publish(flag):
     blob=git('hash-object','-w','--stdin',data=doc+line);git('update-index','--add','--cacheinfo',f'100644,{blob},B300/COMMUNICATION.md',env=env)
     tree=git('write-tree',env=env);commit=git('-c','user.name=B300 experiment agent','-c','user.email=b300-agent@users.noreply.github.com','commit-tree',tree,'-p',base,'-m',f'B300: actual {label} stage archive')
     git('push','origin',commit+':refs/heads/B300')
-    target=P/'local081-published-archives'/label
-    if not git('ls-files','--',out) and not target.exists() and all(subprocess.check_output(['git','show',f'{commit}:{file}'],timeout=20)==file.read_bytes() for file in out.iterdir()):
-        target.parent.mkdir(exist_ok=True);shutil.move(str(out),str(target))
+    preserve(out,commit)
     (STEPS/f'{mode}.published').write_text(commit+'\n');print(now,commit,label,flush=True)
 
 
