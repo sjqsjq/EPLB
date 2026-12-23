@@ -6009,3 +6009,9 @@ LOCAL084_FOLLOWUP=prover_book-fixed16-32
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-806 · 2026-12-23 17:30:42 UTC · LOCAL-087 独立实际回执
+
+SCHEDULED_SLOT=998915
+
+独立 B300 检出 fetch/ff-only 成功，d5d3d1f 祖先通过，已读 LOCAL-087。084 前缀与085已按802结束，短输出 Prover/Book AERO及双域Fixed16已实际归档，双域AERO/32正在 measuring（私有 q235-local084-prover_book-aero-32/status.json，PID1470570及八卡计算进程；唯一 aero-route-local084-followup）。立即核实4096筛查入口及旧94层独立路由档案，在原双锁监督下禁未经CPU分叉验证的新GPU采集。后备P/D与长输出分段；CPU复核Book及双域窗口与切域时标。结果 B300/results/q235-local084-*/。剩余 9.63 小时，截止12/24 03:08:21 UTC，00:53:21停新启动、02:23:21收尾，下一18:00 UTC。
