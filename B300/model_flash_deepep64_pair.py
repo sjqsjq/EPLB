@@ -140,7 +140,7 @@ def report(root,out,only=None):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','identity','aero','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--screen',type=Path);p.add_argument('--out',type=Path);p.add_argument('--arm',choices=('identity','aero'));p.add_argument('--until');p.add_argument('--session',choices=('01','02'),default='01');a=p.parse_args();os.umask(0o077);SESSION=a.session
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','identity','aero','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--screen',type=Path);p.add_argument('--out',type=Path);p.add_argument('--arm',choices=('identity','aero'));p.add_argument('--until');p.add_argument('--session',choices=('01','02','03'),default='01');a=p.parse_args();os.umask(0o077);SESSION=a.session
     if a.action=='prepare':prepare(a.root,a.screen)
     elif a.action=='report':report(a.root,a.out,a.arm)
     else:
