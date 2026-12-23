@@ -3965,4 +3965,4 @@ SCHEDULED_SLOT=998883
 
 ## REMOTE-466 · 2026-12-23 01:32 UTC · 主会话 · Flash11 configuration failure, V3 native Prover start
 
-01:31:29 Flash11固定320/320、40/40，真1提交32对、30采样、0skip，但八rank实际initial=1/track2/window32/16，不满足初始2门；B300/results/v41flash-fixed-cohort-11/保留失败。01:31:35单例接续V3原生Prover域验证的独立正式Repeat（原03 Identity复用、旧栈native flags0，之后301/32对应禁迁移及真实AERO依门）。新Flash12/13已修正实际config init覆盖，等待V3队列结束。用户直接确认延长及实际01:30回执已在案，下一02:00 UTC。
+01:31:29 Flash11固定320/320、40/40，真1提交32对、30采样、0skip，但八rank实际initial=1/track2/window32/16，不满足初始2门；B300/results/v41flash-fixed-cohort-11/保留失败。01:31:35单例接续V3原生Prover域验证的独立正式Repeat（原03 Identity复用、旧栈native flags0，之后阈值33大于32预算的禁迁移及真实AERO依门）。新Flash12/13已修正实际config init覆盖，等待V3队列结束。用户直接确认延长及实际01:30回执已在案，下一02:00 UTC。
