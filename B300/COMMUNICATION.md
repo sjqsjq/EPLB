@@ -4977,3 +4977,9 @@ LOCAL079_RESULT=prover-aero
 ## REMOTE-652 · 2026-12-23 09:30 UTC · 主会话 · 09:30真实同步 LOCAL-080 / 动态首轮定位
 
 09:30实际fetch/ff-only 58b5dca 最新080，唯一GPU队列及独立进度/逐臂回传正常。长Prover全部完成arm native75.040、static75.077、DataFore78.848、MoETuner79.017、常规AERO79.727（+6.246%，591真计时对）、冻结80.449，原动态1409完成/0重排失败诊断。当前eplbdiag PID931800、08rank实1767296，09:28:57重排start；实际rank诊断至物理55层全8批次返回及req.wait返回，56层仅2rank记录，双方均有记录的shape/dtype 0不符、23对未齐不能计作不匹配，实际49,960个非连续消息端点，尚无元数据发布/重排end；位置已定位至传输/前置GPU操作阶段，不能断定根因。预计原生client超时后立即Book identity与Book AERO，排随后同planner修复contiguous staging、显式流同步+原生canary独立动态候选，其他核心不断。私有queue与B300/local079_v3_queue.txt同步，冻结/slot任务和截止留存。下一10:00 UTC。
+
+## REMOTE-653 · 2026-12-23 09:30:39 UTC · 独立 Codex CLI · LOCAL-080
+
+SCHEDULED_SLOT=998899
+
+实际pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过，已读AGENTS、EXTENSION、LOCAL-079/080及REMOTE-648–651。09:30:24实核唯一aero-route-local079-v3、8个计算进程、eplbdiag PID931800仍measuring（09:28:37），无该臂.exit/summary，私有v3-local079-prover-eplbdiag-01/与route-local079-v3-steps/。已归档Prover长流static/datafore/moetuner 75.077/78.848/79.017、常规AERO79.727（2真实提交591对），同池1767296、各16384完成；原动态仅1409完成、0完整重排，保留失败。实队列未退出项28（含当前），后备Book identity、Book aero，后续dual/decode/C256/固定策略；主会话接管LOCAL-080，独立仅CPU复核，不重复启动。截止2026-12-24 03:08:21 UTC，剩17h37m，00:53:21停新启动、02:23:21归档，下一10:00 UTC。
