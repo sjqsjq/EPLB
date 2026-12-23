@@ -2,3 +2,5 @@ v3 native DeepEP fixed diagnostic with a 32-step per-window planner budget and n
 Only the last quarter of model layers is eligible for planning; actual selected IDs must obey the recorded layer floor.
 
 Actual V3 late-quarter native fixed run ended 01:54:27 UTC. All 680 outputs and 85 matched global cohorts observed, but only 663/680 exact against each prior native control (improved from 638/680 under unrestricted cap8). Seven real all-rank commits total 221 pairs, 81 samples, seven searches and zero skip. All live selected IDs are at least layer46, actual cap8/32 enforced. Overall fixed gate fails, no formal measurement attributed to this configuration. The domain split is independently checked without relabeling the full failed experiment.
+
+Actual matched native trace recheck: 72 matched rank/cohort rows, 9 with observed activation difference, first observed activation locations ['(0, 46)']. These are only the previously selected traced cohorts, not all forwards.

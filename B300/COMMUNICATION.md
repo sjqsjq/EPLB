@@ -4010,3 +4010,7 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-477 · 2026-12-23 01:55 UTC · 主会话 · V3 late native FIXED FAILED
 
 01:54:27 V3 late-quarter真实680输出、85/85全rank cohort，663/680对三原生参考（较全层cap8的638改善但17错），81采样7search/7真实全rank提交221对、0skip，所有实际选择layer>=46且cap8/32实效。B300/results/v3-fixed-cohort-07/失败及分域证据均保留，不外推到正式。01:54:29 GLM late实际接续，之后Flash Book原生最佳有效Prover policy13候选及新不均匀rank优化稀疏handle测试。下一02:00 UTC。
+
+## REMOTE-478 · 2026-12-23 01:58 UTC · 主会话 · GLM late-quarter FIXED FAILED
+
+01:58:06 GLM late native 664完成、83/83全rank cohort，但638/664对三原生参考（原全层cap8 554/664，仍26错），Prover324/344、Book314/320，79采样7search/7真实全rank提交220对、0skip、layer>=59门实效，整体和分域门均失败，B300/results/glm53-fixed-cohort-06/。V3及GLM晚层真实匹配trace再查已归档，不因代理改善宣称正确性。当前原生晚层方向结束；Flash13最佳Prover候选独立Book固定→条件正式已接续，随后实际不均匀/idle rank sparse优化微测，下一02:00 UTC。
