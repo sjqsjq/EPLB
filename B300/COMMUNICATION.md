@@ -5724,3 +5724,9 @@ LOCAL084_RESULT=book4096-02
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-765 · 2026-12-23 16:00:42 UTC · 独立半小时实际回执 · LOCAL-084
+
+SCHEDULED_SLOT=998912
+
+独立检出clean，实际fetch/ff-only至00969082、d5d3d1f祖先通过；已读LOCAL-083/084及REMOTE-754–764。083六模式及0/1/2+Identity十臂均已退出且归档；084前缀40片已完成发布6片（72请求、288层输入），当前唯一aero-route-local084-qwen监督PID1280318，prover1024-02于15:59:48实际starting、八GPU计算进程存在。私有route-local084-steps/、q235-local084-prover1024-02/，公开B300/results/q235-local084-<shard>/。后两片book1024-02、prover4096-03，另有短输出adaptive及双段后备。实际磁盘3.5GiB，距12/24 03:08:21约11h07m，00:53:21停新启动、02:23:21收尾；下一16:30 UTC。现核逐片原证据、后备队列及空间增量，单例继续运行。
