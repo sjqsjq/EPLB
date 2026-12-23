@@ -124,6 +124,7 @@ def pair(root,out):
     _,_,folder=paths(root);out.mkdir(parents=True,exist_ok=False)
     with TemporaryDirectory(dir=folder) as tmp:
         a=arm_report(root,'identity',Path(tmp)/'identity');b=arm_report(root,'static',Path(tmp)/'static')
+        context(Path(tmp)/'identity',Path(tmp)/'static',out)
     rows=[]
     metrics=('actual_gpu_span_ms','actual_all_kernel_union_ms','actual_grouped_expert_union_ms','actual_communication_union_ms','actual_expert_permutation_union_ms','actual_grouped_expert_communication_overlap_ms','actual_other_kernel_union_ms')
     for i,(x,y) in enumerate(zip(a,b)):
@@ -142,6 +143,42 @@ def pair(root,out):
         'For each arm separately the rank with the greatest associated GPU span is selected, and all measured category unions are from that one rank. '
         'Overlapping intervals are retained; no phase maxima across different ranks are added. Actual per-request membership is not implied by matching shape. '
         'Short profiler evidence only, no full-stream service throughput comparison.\n')
+
+def context(identity,static,out):
+    """Compare matched rank geometry and retain kernel-uncovered GPU span separately."""
+    def rank_steps(folder):
+        groups=defaultdict(list)
+        with (folder/'rank-step.csv').open() as fp:
+            for row in csv.DictReader(fp):groups[int(row['actual_forward_id'])].append(row)
+        return [sorted(group,key=lambda r:int(r['rank'])) for _,group in sorted(groups.items())
+                if {int(r['rank']) for r in group}==set(range(8))]
+    old,new=rank_steps(identity),rank_steps(static);rows=[]
+    for ordinal,(a,b) in enumerate(zip(old,new)):
+        same=[r['actual_step_geometry'] for r in a]==[r['actual_step_geometry'] for r in b]
+        if not same:continue
+        row=dict(ordinal=ordinal,actual_same_geometry=True,all_rank_two_sequence=all(r['actual_stage']=='EXTEND' and int(r['actual_batch_size'])==2 for r in a))
+        for label,ranks in (('identity',a),('static',b)):
+            slow=max(ranks,key=lambda r:float(r['actual_gpu_span_ms']))
+            row[f'{label}_slow_rank']=int(slow['rank'])
+            row[f'{label}_span_uncovered_by_assigned_kernels_ms']=float(slow['actual_gpu_span_ms'])-float(slow['actual_all_kernel_union_ms'])
+            for metric in ('actual_grouped_expert_union_ms','actual_communication_union_ms','actual_all_kernel_union_ms'):
+                selected=max(ranks,key=lambda r:float(r[metric]))
+                row[f'{label}_max_rank_{metric}']=float(selected[metric]);row[f'{label}_max_rank_{metric}_rank']=int(selected['rank'])
+        rows.append(row)
+    write_csv(out/'rank-context.csv',rows)
+    summaries=[]
+    for scope,selected in (('all',rows),('all_rank_two_sequence',[r for r in rows if r['all_rank_two_sequence']])):
+        for metric in ('span_uncovered_by_assigned_kernels_ms','max_rank_actual_grouped_expert_union_ms','max_rank_actual_communication_union_ms','max_rank_actual_all_kernel_union_ms'):
+            a=[r[f'identity_{metric}'] for r in selected];b=[r[f'static_{metric}'] for r in selected]
+            changes=[100*(y/x-1) for x,y in zip(a,b) if x>0]
+            summaries.append(dict(scope=scope,metric=metric,actual_steps=len(selected),identity_median_ms=median(a) if a else None,
+                static_median_ms=median(b) if b else None,median_paired_change_pct=median(changes) if changes else None))
+    write_csv(out/'rank-context-summary.csv',summaries)
+    (out/'rank-context-provenance.md').write_text('Separate rank maxima are selected for each phase; these may be different devices and are never added. '
+        'The span uncovered by assigned GPU kernels is the full associated-kernel span minus the union of assigned kernels on the slowest-span rank. '
+        'It can include unassigned kernels, memory operations and idle intervals; it cannot identify host wait or causal overhead by itself. '
+        'The same actual per-rank geometry is required; the steady subset requires two EXTEND sequences on every rank.\n')
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--arm',choices=('identity','static'));a=p.parse_args()
