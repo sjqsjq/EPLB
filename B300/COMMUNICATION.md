@@ -5464,3 +5464,9 @@ Book1024实际12条捕获384/384 rank文件、48层输入、CPU冻结144对及13
 LOCAL081_RESULT=prover4096-full-capture
 
 实际退出码0，B300/results/q235-local081-prover4096-full-capture-01/。真实捕获完成门True，rank文件384/384，layer-input 48/48，CPU冻结plan就绪True，SHA e0a699e1225fe0ea0d05d06b4fe66f3f53994cfaae0e01a3168d4cc9e7d663c0。 后续prover4096-full-matched, prover4096-full-prefix, book4096-capture，剩5项；独立CPU核验与实际GPU实验范围分别记录。
+
+## REMOTE-730 · 2026-12-23 13:14 UTC · 自动 Qwen 阶段归档 · LOCAL-082
+
+LOCAL081_RESULT=prover4096-full-matched
+
+实际退出码0，B300/results/q235-local081-prover4096-full-matched-01/。真实完成门True，已验证配对144/144，实际重复1440，完成恢复校验layer-input 48，触发服务{'requests': 12, 'matching_reference': 12, 'request_start': 64, 'workload_sha256': '92dec41224365aeca7898cf87eaae6b8b6ccd943ccca6c1dc0e58935ce6ac78f', 'subset_sha256': 'e0b6f1e715905f149420925be7bbf33c9f3b6ae6612e4de5eda5f849b8c9b449', 'actual_chunked_prefill_size': 4096, 'completed': 12, 'identity_active': True}。 后续prover4096-full-prefix, book4096-capture, book4096-matched，剩4项；独立CPU核验与实际GPU实验范围分别记录。
