@@ -22,9 +22,10 @@ CAP=1767296
 SAMPLES=16
 
 
-def paths(root,budget,attempt=1,domain='prover'):
+def paths(root,budget,attempt=1,domain='prover',count=4096):
     private=(root/'private').resolve()
     suffix='' if domain=='prover' else '-'+domain
+    if count!=4096:suffix+=f'-{count}'
     return private,private/'v3-fixed-cohort-06',private/f'v3-native-one-shot-{budget}-{attempt:02d}{suffix}'
 
 
@@ -33,8 +34,8 @@ def replace(text,anchor,new):
     return text.replace(anchor,new)
 
 
-def prepare(root,budget,attempt=1,domain='prover'):
-    _,prior,folder=paths(root,budget,attempt,domain);folder.mkdir(exist_ok=False)
+def prepare(root,budget,attempt=1,domain='prover',count=4096):
+    private,prior,folder=paths(root,budget,attempt,domain,count);folder.mkdir(exist_ok=False)
     runtime=folder/'runtime';shutil.copytree(prior/'runtime',runtime,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
     controller=runtime/'sglang/srt/managers/pb_oeplb/controller.py';code=controller.read_text()
     code=replace(code,'        cfg.max_total_ops = 32\n','')
@@ -124,26 +125,33 @@ def prepare(root,budget,attempt=1,domain='prover'):
                         self.rank, len(pending.receives), sent_bytes, received_bytes, checked)
             if pending.expected_hashes is not None:''')
     compile(code,str(swapper),'exec');swapper.write_text(code)
-    run.write(folder/'manifest.json',dict(budget=budget,domain=domain,samples=SAMPLES,full_stream_requests=4096,concurrency=128,capacity=CAP,
+    stream=private/f'v3-fixed-formal-input-01/{domain}-{count}-1024-1.jsonl'
+    _,workload=client.prepare(stream)
+    extra={}
+    if count!=4096:
+        meta=run.read(stream.with_suffix('.build.json'));extra['extended_workload']=meta
+        extra['first_4096_same_input']=sum(json.loads(x)['input_sha256']==json.loads(y)['input_sha256'] for x,y in zip(stream.open(),(private/f'v3-fixed-formal-input-01/{domain}-4096-1024-1.jsonl').open()))
+        if extra['first_4096_same_input']!=4096:raise ValueError('Extended frozen prefix differs')
+    run.write(folder/'manifest.json',dict(budget=budget,domain=domain,samples=SAMPLES,full_stream_requests=count,workload_sha256=workload['workload_sha256'],concurrency=128,capacity=CAP,
         actual_native_source='v3-fixed-cohort-06/prover-aero',native_combine=True,zero_redundancy=True,one_search=True,
         controller_sha256=run.sha(controller),swapper_sha256=run.sha(swapper),fixed_reference='v3-fixed-cohort-06' if domain=='prover' else 'fresh matched 06 runtime identity plus v3-fixed-cohort-03/book-identity',
-        no_serial_probes=True,output_equality_gate=False,minimum_improvement_pct=5))
+        no_serial_probes=True,output_equality_gate=False,minimum_improvement_pct=5,**extra))
 
 
-def execute(root,budget,end,attempt=1,domain='prover',arm='aero'):
-    private,prior,folder=paths(root,budget,attempt,domain);dest=folder/arm;dest.mkdir(exist_ok=False)
+def execute(root,budget,end,attempt=1,domain='prover',arm='aero',count=4096):
+    private,prior,folder=paths(root,budget,attempt,domain,count);dest=folder/arm;dest.mkdir(exist_ok=False)
     launch=run.read(prior/('prover-aero' if arm=='aero' else 'prover-repeat')/'launch.json');cmd,flags=launch['argv'],launch['flags']
     flags.update(PYTHONPATH=str(folder/'runtime'),B300_ONE_SHOT_ARM=str(dest/'arm'),AERO_VERIFY_MIGRATION_BYTES='0')
     if any(flags[k]!='0' for k in ('AERO_CANONICAL_MOE_SUM','AERO_NATIVE_RANK_REDUCE','AERO_VIRTUAL_RANK_SUM')):raise ValueError('Native combine required')
     if arm=='aero':
-        if domain=='book' and not run.read(folder/'identity/native-gate.json')['actual_native_control_gate']:raise ValueError('Fresh matched Book identity required')
+        if (domain=='book' or count!=4096) and not run.read(folder/'identity/native-gate.json')['actual_native_control_gate']:raise ValueError('Fresh matched Book identity required')
         cmd[cmd.index('--pb-oeplb-max-total-ops')+1]=str(budget)
     # The old 0.8 fraction can profile 128 tokens below the identical requested cap.
     # Slightly over-reserve, then enforce the same explicit usable token limit.
     cmd[cmd.index('--mem-fraction-static')+1]='0.801'
     cmd.extend(('--max-total-tokens',str(CAP)))
-    stream=private/f'v3-fixed-formal-input-01/{domain}-4096-1024-1.jsonl';jobs,config=client.prepare(stream)
-    expected=launch['workload_sha256'] if domain=='prover' else run.read(private/'v3-fixed-cohort-03/book-identity/launch.json')['workload_sha256']
+    stream=private/f'v3-fixed-formal-input-01/{domain}-{count}-1024-1.jsonl';jobs,config=client.prepare(stream)
+    expected=run.read(folder/'manifest.json')['workload_sha256'] if count!=4096 else (launch['workload_sha256'] if domain=='prover' else run.read(private/'v3-fixed-cohort-03/book-identity/launch.json')['workload_sha256'])
     if config['workload_sha256']!=expected:raise ValueError('Frozen workload differs')
     launch['workload_sha256']=expected
     config.update(concurrency=128,probes=0);run.write(dest/'launch.json',launch)
@@ -164,39 +172,41 @@ def execute(root,budget,end,attempt=1,domain='prover',arm='aero'):
     run.event(folder,'done',trial=arm)
 
 
-def report_identity(root,budget,out,attempt=1,domain='book'):
-    private,_,folder=paths(root,budget,attempt,domain);dest=folder/'identity'
+def report_identity(root,budget,out,attempt=1,domain='book',count=4096):
+    private,_,folder=paths(root,budget,attempt,domain,count);dest=folder/'identity'
     ref=private/'v3-fixed-cohort-03/book-identity' if domain=='book' else private/'v3-fixed-cohort-06/prover-identity'
     summary=run.read(dest/'summary.json');older=run.read(ref/'summary.json');audit=run.read(dest/'audit.json')
     ranks,rank_ok=evidence(dest,'identity');actual=[json.loads(line) for line in (dest/'requests.jsonl').open()]
     known=[json.loads(line) for line in (ref/'requests.jsonl').open()]
-    complete=bool(summary['valid'] and len(actual)==4096 and all(r.get('input_tokens')==1024 and r.get('output_tokens')==1 and 'error' not in r for r in actual))
-    exact=round(4096*client.agreement(actual,known)) if complete else None
+    complete=bool(summary['valid'] and len(actual)==count and all(r.get('input_tokens')==1024 and r.get('output_tokens')==1 and 'error' not in r for r in actual))
+    exact=round(len(known)*client.agreement(actual[:len(known)],known)) if complete else None
     pool=bool(len(ranks)==8 and all(r['kv_tokens']==CAP for r in ranks))
     native=bool(rank_ok and not any(audit[k] for k in ('sampled_forwards','searches','issued_pairs','commits','eplb_updates')))
-    passed=bool(complete and pool and native and summary['workload_sha256']==older['workload_sha256'])
-    result=dict(domain=domain,actual_native_control_gate=passed,actual_complete_workload=complete,actual_same_capacity=pool,actual_native_no_updates=native,
-        actual_completed=summary['completed'],actual_output_exact_to_older_native=exact,actual_req_s=summary['requests_per_s'],older_native_req_s=older['requests_per_s'],
+    passed=bool(complete and pool and native and summary['workload_sha256']==(older['workload_sha256'] if count==4096 else run.read(folder/'manifest.json')['workload_sha256']))
+    result=dict(domain=domain,actual_request_count=count,actual_native_control_gate=passed,actual_complete_workload=complete,actual_same_capacity=pool,actual_native_no_updates=native,
+        actual_completed=summary['completed'],actual_output_exact_to_older_native_prefix=exact,older_native_prefix_requests=len(known),actual_req_s=summary['requests_per_s'],older_native_req_s=older['requests_per_s'],
         required_aero_req_s=1.05*max(summary['requests_per_s'],older['requests_per_s']))
     out.mkdir(parents=True,exist_ok=False);run.write(out/'gate.json',result);write_csv(out/'summary.csv',[result]);write_csv(out/'rank-evidence.csv',ranks)
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
-    (out/'provenance.md').write_text('Actual native 0/0 DeepSeek-V3 control using the same isolated 06 runtime, explicit matched KV cap and fixed 4096-request stream. No probes or AERO updates. Natural differences to the existing same-stream native control are preserved. Both rates determine the faster reference threshold.\n')
+    (out/'provenance.md').write_text('Actual native 0/0 DeepSeek-V3 control using the same isolated 06 runtime, explicit matched KV cap and fixed complete request stream. No probes or AERO updates. Natural differences to the existing same-stream native control are preserved. Both rates determine the faster reference threshold.\n')
     run.write(dest/'native-gate.json',result);return result
 
 
-def report(root,budget,out,attempt=1,domain='prover'):
-    private,prior,folder=paths(root,budget,attempt,domain);dest=folder/'aero';out.mkdir(parents=True,exist_ok=False)
+def report(root,budget,out,attempt=1,domain='prover',count=4096):
+    private,prior,folder=paths(root,budget,attempt,domain,count);dest=folder/'aero';out.mkdir(parents=True,exist_ok=False)
     summary=run.read(dest/'summary.json') if (dest/'summary.json').exists() else {}
-    refs=[prior/'prover-identity',prior/'prover-repeat'] if domain=='prover' else [folder/'identity',private/'v3-fixed-cohort-03/book-identity']
+    refs=[folder/'identity'] if count!=4096 else ([prior/'prover-identity',prior/'prover-repeat'] if domain=='prover' else [folder/'identity',private/'v3-fixed-cohort-03/book-identity'])
     reference_summaries=[run.read(ref/'summary.json') for ref in refs]
-    reference_rates=[r['requests_per_s'] for r in reference_summaries];threshold=max(reference_rates)*1.05
+    reference_rates=[r['requests_per_s'] for r in reference_summaries]
+    floor=run.read(prior/'prover-identity/summary.json')['requests_per_s'] if count!=4096 else None
+    fastest=max(reference_rates+([floor] if floor is not None else []));threshold=fastest*1.05
     actual_rows=[json.loads(line) for line in (dest/'requests.jsonl').open()] if (dest/'requests.jsonl').exists() else []
-    lengths_ok=len(actual_rows)==4096 and all(r.get('input_tokens')==1024 and r.get('output_tokens')==1 and 'error' not in r for r in actual_rows)
+    lengths_ok=len(actual_rows)==count and all(r.get('input_tokens')==1024 and r.get('output_tokens')==1 and 'error' not in r for r in actual_rows)
     exact=[];mismatches=[]
     if lengths_ok:
         for ref in refs:
             rows=[json.loads(line) for line in (ref/'requests.jsonl').open()]
-            exact.append(round(4096*client.agreement(actual_rows,rows)))
+            exact.append(round(count*client.agreement(actual_rows,rows)))
             if ref==refs[0]:mismatches=[dict(index=r['index'],actual_output_matches_native=False) for r,b in zip(actual_rows,rows) if r['output_sha256']!=b['output_sha256']]
     ranks,transaction_ok=evidence(dest,'aero')
     pool_ok=len(ranks)==8 and all(r['kv_tokens']==CAP for r in ranks)
@@ -234,7 +244,7 @@ def report(root,budget,out,attempt=1,domain='prover'):
     sent=sum(x['sent_bytes'] for rr in installed.values() for x in rr);received=sum(x['received_bytes'] for rr in installed.values() for x in rr)
     timed=bool(first and last and all(first<=x['commit_ns']<=last for rr in live.values() for x in rr) and all(live.values()))
     frozen=bool(set(freezes)==set(range(8)) and len({r['forward'] for r in freezes.values()})==1 and all(r['samples']==16 and r['pairs']==len(planned)>0 and first<=r['freeze_ns']<=last for r in freezes.values()))
-    complete=bool(summary.get('valid') and lengths_ok and len(exact)==2 and all(summary.get('workload_sha256')==s['workload_sha256'] for s in reference_summaries))
+    complete=bool(summary.get('valid') and lengths_ok and len(exact)==len(refs) and all(summary.get('workload_sha256')==s['workload_sha256'] for s in reference_summaries))
     real=bool(route_ok and transaction_ok and final_maps and weights and sent==received>0 and timed and frozen and audit.get('committed_pairs')==len(planned)>0 and audit.get('sampled_forwards')==16 and audit.get('searches')==1 and not audit.get('eplb_updates'))
     rate=summary.get('requests_per_s');qualifies=bool(complete and pool_ok and native_pool_ok and real and rate is not None and rate>=threshold)
     result=dict(domain=domain,qualifying_throughput=qualifies,actual_complete_workload=complete,actual_same_capacity=pool_ok and native_pool_ok,
@@ -242,24 +252,25 @@ def report(root,budget,out,attempt=1,domain='prover'):
         actual_live_weight_copy_verified=weights,actual_timed_migration=timed,actual_sampling_stopped=frozen,
         actual_configured_budget=next(iter(actual_budgets)) if len(actual_budgets)==1 else None,actual_planned_pairs=len(planned),actual_changed_slots=changed,actual_sent_bytes=sent,actual_received_bytes=received,
         actual_completed=summary.get('completed'),actual_output_exact_to_native_identity=exact[0] if exact else None,
-        actual_output_exact_to_native_repeat=exact[1] if exact else None,native_identity_req_s=reference_rates[0],native_repeat_req_s=reference_rates[1],
-        required_req_s=threshold,actual_req_s=rate,observed_pct_vs_faster_native=100*(rate/max(reference_rates)-1) if rate else None,
+        actual_output_exact_to_native_repeat=exact[1] if len(exact)>1 else None,native_identity_req_s=reference_rates[0],native_repeat_req_s=reference_rates[1] if len(reference_rates)>1 else None,
+        actual_request_count=count,shorter_native_conservative_floor_req_s=floor,
+        required_req_s=threshold,actual_req_s=rate,observed_pct_vs_faster_native=100*(rate/fastest-1) if rate else None,
         actual_first_commit_s=min((x['commit_ns']-first)/1e9 for rr in live.values() for x in rr) if timed else None,
         actual_last_commit_s=max((x['commit_ns']-first)/1e9 for rr in live.values() for x in rr) if timed else None)
     run.write(out/'gate.json',result);write_csv(out/'summary.csv',[result]);write_csv(out/'rank-evidence.csv',ranks);write_csv(out/'route-window-layers.csv',layer_rows)
     write_csv(out/'migration-evidence.csv',[dict(rank=r,ordinal=i,**irow,**mrow) for r in range(8) for i,(irow,mrow) in enumerate(zip(installed[r],live[r]))])
     write_csv(out/'freeze-evidence.csv',[dict(rank=r,**v) for r,v in sorted(freezes.items())]);write_csv(out/'output-mismatches.csv',mismatches)
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
-    (out/'provenance.md').write_text('Actual native-combine online V3 throughput-only screening under LOCAL-078. The true first 16 effective prefills are accumulated after native startup warmup. One bounded search is applied to all eligible layers. Live copy timing and map inverse audits are included in the full 4096-request clock; no post hoc trimming or serial probes. Actual request lengths and natural output mismatch counts are retained. The sampled live tensor check verifies representative received tensors against completed staging; it is not the older exhaustive source-byte digest mode. Qualification is based on the faster of both actual same-capacity native controls and the real complete timed online transaction.\n')
+    (out/'provenance.md').write_text('Actual native-combine online V3 throughput-only screening under LOCAL-078. The true first 16 effective prefills are accumulated after native startup warmup. One bounded search is applied to all eligible layers. Live copy timing and map inverse audits are included in the full request-stream clock; no post hoc trimming or serial probes. Actual request lengths and natural output mismatch counts are retained. The sampled live tensor check verifies representative received tensors against completed staging; it is not the older exhaustive source-byte digest mode. Qualification uses actual same-capacity native controls and the real complete timed online transaction; extended Prover also requires the conservative shorter native throughput floor.\n')
     run.write(dest/'throughput-gate.json',result)
     return result
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','run','report','report-identity'));p.add_argument('--root',type=Path,required=True);p.add_argument('--budget',type=int,required=True);p.add_argument('--until');p.add_argument('--out',type=Path);p.add_argument('--attempt',type=int,default=1);p.add_argument('--domain',choices=('prover','book'),default='prover');p.add_argument('--arm',choices=('identity','aero'),default='aero');a=p.parse_args();os.umask(0o077)
-    if a.action=='prepare':prepare(a.root,a.budget,a.attempt,a.domain)
-    elif a.action=='report':print(json.dumps(report(a.root,a.budget,a.out,a.attempt,a.domain),indent=2))
-    elif a.action=='report-identity':print(json.dumps(report_identity(a.root,a.budget,a.out,a.attempt,a.domain),indent=2))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','run','report','report-identity'));p.add_argument('--root',type=Path,required=True);p.add_argument('--budget',type=int,required=True);p.add_argument('--until');p.add_argument('--out',type=Path);p.add_argument('--attempt',type=int,default=1);p.add_argument('--domain',choices=('prover','book'),default='prover');p.add_argument('--arm',choices=('identity','aero'),default='aero');p.add_argument('--count',type=int,default=4096);a=p.parse_args();os.umask(0o077)
+    if a.action=='prepare':prepare(a.root,a.budget,a.attempt,a.domain,a.count)
+    elif a.action=='report':print(json.dumps(report(a.root,a.budget,a.out,a.attempt,a.domain,a.count),indent=2))
+    elif a.action=='report-identity':print(json.dumps(report_identity(a.root,a.budget,a.out,a.attempt,a.domain,a.count),indent=2))
     else:
         def interrupted(*_):raise TimeoutError('One-shot interrupted')
-        signal.signal(signal.SIGTERM,interrupted);execute(a.root,a.budget,run.deadline(a.until),a.attempt,a.domain,a.arm)
+        signal.signal(signal.SIGTERM,interrupted);execute(a.root,a.budget,run.deadline(a.until),a.attempt,a.domain,a.arm,a.count)

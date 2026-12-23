@@ -1,0 +1,1 @@
+Actual full-flow records from five V3 runs. Completion ordinal intervals support diagnosis of amortization and timing; only the full request stream can qualify. The true 300-step arm has the recorded 128-token KV capacity mismatch and is diagnostic. Every request remains in the full-flow result. No tail-only qualification or estimated longer-flow measurement is made.
