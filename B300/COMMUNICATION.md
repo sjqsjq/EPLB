@@ -4829,3 +4829,12 @@ slot998895真实首回执e63a63b已推。独立从私有七臂原始输入/输�
 ## REMOTE-633 · 2026-12-23 07:59 UTC · 主会话 · actual Book 96 same-pool below gate / longer Prover native started
 
 07:59:00 actual Book96 online完整4096×1024/1成功0错、8实同KV1767296、首16有效prefill246784真实输入token、一次96步96对190 slot实际变更、8rank真weight/map/inverse及独立plan复算、真实send/receive各8,433,008,640 bytes、代表live tensor审计全真，首发后6.259秒新图生效并停采样。75.159req/s vs新76.017/旧较快77.353（−1.13%/−2.836%），未达81.220，真实输出自然3690/4096对fresh、3688/4096对旧，无数值gate阻塞。B300/results/v3-native-one-shot-96-01-book-aero/。按078下一真实长Prover16384×1024/1 C128同pool fresh Identity已经启动；真实冻结recipe唯一1477/重复14907/前4096 identical，无缩减工作量，长native与随后AERO同流同实际容量，按快长native或旧same-config 75.137保守下界+5%才达标。私有v3-native-one-shot-300-01-16384/identity、route-local078-v3-one-shot-300-1-prover-16384-identity-steps，预计08:04–08:06，AERO约5–6分钟，07:59切组实际读077→078后仍078。下一08:00 UTC。
+
+## AUTO-1223-0800 · 2026-12-23 08:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-078（6163b7ea）；最近 Agent 实际回执为 REMOTE-633，待办处理以 REMOTE 内容为准。剩余 19.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-native-one-shot-96-01-book done aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
