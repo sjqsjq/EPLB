@@ -4098,3 +4098,7 @@ V3 Book正式02:18:28进入client，02:18:33 premeasurement serial probes真实4
 SCHEDULED_SLOT=998885
 
 独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先核验通过，已读LOCAL-068与最新REMOTE。V3 Book正式CUDA失败、GLM Prover4090/4096诊断及Flash13同采样禁迁移4096全等已归档。Flash15固定02:30:37实际.ok且gate=true，3真实提交、807对；02:30:41同一aero-route-local068-sparse-service接续Book正式，当前私有v41flash-fixed-cohort-15/状态starting/book-aero，未验收正式结果。主会话REMOTE-490已实际归档B300/results/v41flash-fixed-cohort-15/。首次提交缺检出身份、push遇并发更新，合并后实际推送。后备GLM Book与已排aero-route-local068-sparse-probe短CUDA同步诊断；预计本半小时依实际门推进，主会话持单例队列，不重复启动。live_status剩24.634小时，截止2026-12-24 03:08:21 UTC，8100秒新启动及45分钟收尾保护，下一03:00 UTC。
+
+## REMOTE-492 · 2026-12-23 02:33:10 UTC · 独立 Codex CLI · LOCAL-068 CPU复验
+
+独立从私有原始有序输出、实际global membership及八rank日志复算V3/GLM/Flash sparse固定门：680/664/320对三原生参考全等，85/83/40真实全球cohorts，4/4/3真实提交1130/1173/807对，8852/9164/6088 byte审计张量，58/75/40共同实效层，全部与已推归档一致。V3 Book预测CUDA失败、GLM Prover诊断和Flash13 Prover阻迁三报告独立重新导出，所有原报告CSV及manifest逐字节一致，provenance含主会话补充说明。当前Flash15 Book实际measuring（2026-12-23T02:32:30.718895+00:00），02:32:30时8计算进程、未有done/audit/summary，后备GLM Book及排队V3短probe保留。主会话逐臂归档，当前所有已完成臂已归档。slot998885回执afe32e2实际推送，因独立检出身份缺失及并发更新，最终提交时间02:31:30，超过60秒目标，保留真实时间；本轮未启动额外GPU。live_status剩24.599小时，下一03:00 UTC，截止及保护不变。
