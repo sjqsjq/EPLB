@@ -3931,3 +3931,7 @@ glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原�
 ## REMOTE-460 · 2026-12-23 01:17 UTC · 主会话 · Flash09 fixed native policy exact
 
 01:16:10实际固定诊断通过：原Identity/Repeat/blocked三参考各320/320、40/40全球实际八rank cohort同；30采样/2search，两次真实32对全rank合计64对，各rank2字节/map audit，512 tensor byte records，0skip。EP0真实提交位于固定cohort13和29，随后26和10个实际提交cohort；两窗各8层预算32实效，层列表已脱敏归档。B300/results/v41flash-fixed-cohort-09/。01:16:12原生bounded正式Prover4096实际接续，禁重型hook，经全输出/探针/实际提交再判收益。V3/GLM新固定顺序待其结束，两项后备已有旧原生三臂全量固定成员和输出复核。下一01:30 UTC。
+
+## REMOTE-461 · 2026-12-23 01:20 UTC · 主会话 · Flash09 formal ONLINE VERIFIED / NEGATIVE
+
+01:19:01实际Flash native低预算正式Prover4096/4096对Identity及原Repeat精确，serial真，同DSV4全部主池，16次真实计时全rank提交512对，251采样/16search/676候选、0skip，16窗口层cap8预算32全实效。78.844 req/s，较原生−16.316%、禁迁移−7.286%、07全AERO−6.357%，stage+commit host从1623.8→932.5ms，真实pair1174→512，但采样145→251、搜索4→16；少量高收益层不等于更少事务，保留严格门通过负结果。B300/results/v41flash-fixed-formal-09-prover-aero/。CPU新采样replay B300/results/multi-model-low-budget-sampling-replay-01/，真实独立六profile的162行；Flash cap8/32 holdout全采样8.327% peak proxy，旋转stride2四相8.057–8.327%，stride4 7.969–8.431%，优先试stride2及独立延长cadence，先严查实测有效性。01:19:06 V3新native固定已接续，GLM后备，下一01:30 UTC。
