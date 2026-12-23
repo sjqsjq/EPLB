@@ -1,0 +1,150 @@
+"""Same-runtime 1024/32 fixed/adaptive controls on frozen single and drained dual streams."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+
+import client
+import engine
+import export
+import run
+from qwen_local083_modes import setup, save
+
+
+def path(private,domain,mode,length):
+    return private/f'q235-local084-{domain}-{mode}-{length}'
+
+
+def prepare(private):
+    target=private/'q235-local084-controls-inputs'
+    target.mkdir(exist_ok=True)
+    dual=target/'prover_book-8192-1024-32.jsonl'
+    if not dual.exists():
+        with dual.open('x') as fp:
+            for phase,domain in enumerate(('prover','book')):
+                src=private/'q235-02/inputs'/f'{domain}-4096-1024-32.jsonl'
+                if run.sha(src)!=src.with_suffix('.sha256').read_text().strip():
+                    raise ValueError('Frozen source changed')
+                for i,row in enumerate(map(json.loads,src.open())):
+                    row.update(scenario='prover_book',count=8192,index=phase*4096+i,phase=phase)
+                    print(json.dumps(row,separators=(',',':')),file=fp)
+        dual.with_suffix('.sha256').write_text(run.sha(dual))
+        _,meta=client.prepare(dual)
+        run.write(dual.with_suffix('.metadata.json'),meta)
+    if run.sha(dual)!=dual.with_suffix('.sha256').read_text().strip():
+        raise ValueError('Frozen dual input changed')
+    print('Frozen 8192-request drained dual 1024/32; existing single streams reused')
+
+
+def execute(a):
+    strict,package,previous,model=setup(a.private)
+    a.model=model
+    end=run.deadline(a.until)
+    if end-run.time.time()<8100 or shutil.disk_usage(a.private).free<1024**3:
+        raise RuntimeError('Startup budget or disk')
+    root=path(a.private,a.domain,a.mode,a.length)
+    root.mkdir(exist_ok=False)
+    count=8192 if a.domain=='prover_book' else 4096
+    job=run.Trial('main',8,count,1024,32,128,1,a.domain,a.mode)
+    base=(a.private/'q235-local084-controls-inputs' if a.domain=='prover_book' else a.private/'q235-02/inputs')
+    source=base/job.stream
+    if run.sha(source)!=source.with_suffix('.sha256').read_text().strip():
+        raise ValueError('Frozen stream changed')
+    (root/'inputs').mkdir()
+    for suffix in ('.jsonl','.sha256','.metadata.json'):
+        os.link(source.with_suffix(suffix),root/'inputs'/source.with_suffix(suffix).name)
+    os.environ.update(PYTHONPATH=str(package.parent),PYTHONDONTWRITEBYTECODE='1',AERO_PREPARE_INDICES='1',
+                      AERO_REUSE_IPC='1',AERO_VERIFY_MIGRATION_BYTES='0',AERO_IPC_CACHE_ROUND='1',
+                      AERO_FORWARD_EVENT='0',AERO_PREBUILD_IPC='0',AERO_PROFILE_MIGRATION='1',
+                      AERO_FIRST_WAVE_TRACE='0',AERO_WINDOW_PHASE_TRACE='0',AERO_LATE_ROUTE_PREPARE_ROWS='8')
+    manifest=dict(created=run.utc(),code_sha=subprocess.check_output(['git','log','-1','--format=%H','--','B300/qwen_local084_followup_controls.py'],text=True).strip(),
+                  end=end,runtime_code_sha=previous['code_sha'],config=previous['config'],strict_source_sha256=strict['source_sha256'])
+    run.write(root/'manifest.json',manifest)
+    original=run.command
+    def command(job,model,port):
+        kind,argv,env=original(job,model,port)
+        argv.extend(('--max-total-tokens','990336'))
+        return kind,argv,env
+    run.command=command
+    run.event(root,'starting',trial=job.key)
+    try:
+        run.run_one(a,root,job,manifest)
+    except BaseException as exc:
+        run.event(root,'failed',trial=job.key,error=type(exc).__name__)
+        raise
+    finally:
+        run.command=original
+
+
+def report(a):
+    root=path(a.private,a.domain,a.mode,a.length)
+    out=a.out;out.mkdir(parents=True,exist_ok=False)
+    paths=list((root/'runs').glob('*/done.json'))
+    if len(paths)!=1:
+        status=run.read(root/'status.json') if (root/'status.json').exists() else {}
+        (out/'provenance.md').write_text(f'No complete actual arm. State {status.get("action","preflight_failed")}; {status.get("error","unknown")}. Private evidence retained.\n')
+        print(json.dumps(dict(actual_complete=False,status=status.get('action','preflight_failed'))));return
+    item=export.read_run(paths[0]);row=item[0];local=paths[0].parent
+    audit=engine.audit(local/'server.log','aero')
+    if not audit['active'] or any(row[k]!=audit[k] for k in export.CHECKS):
+        raise ValueError('Actual backend audit differs')
+    lines=(local/'server.log').read_text(errors='replace').splitlines()
+    ranks=[];expected=None
+    for rank in range(8):
+        logs=[line for line in lines if f' EP{rank}]' in line]
+        kv=[int(m[1]) for line in logs if (m:=re.search(r'KV Cache is allocated\. #tokens: (\d+)',line))]
+        issues=[(int(m[1]),int(m[2])) for line in logs if (m:=engine._ISSUE.search(line))]
+        commits=[(int(m[1]),int(m[3])) for line in logs if (m:=engine._COMMIT.search(line))]
+        fixed=sum(line.endswith('[B300] variant=fixed16') for line in logs)
+        if len(kv)!=1 or not any('qwen audit passed' in line for line in logs) or fixed!=int(a.mode=='fixed16') or not any('TRACK: window=16 recovery=8 budget=300 min_swaps=8' in line for line in logs):
+            raise ValueError('Actual rank policy, live weights or KV unverified')
+        if commits!=[(n,sum(p[1] for p in issues[:i+1])) for i,(_,n) in enumerate(issues)] or (expected is not None and issues!=expected):
+            raise ValueError('Rank actual commit sequence differs')
+        expected=issues
+        ranks.append(dict(rank=rank,kv_tokens=kv[0],mode=a.mode,commits=len(commits),pairs=sum(p[1] for p in issues)))
+    if len(set(r['kv_tokens'] for r in ranks))!=1 or len(expected)!=row['commits'] or sum(p[1] for p in expected)!=row['committed_pairs']:
+        raise ValueError('Actual allrank counts differ')
+    times=sorted(json.loads(line)['ttft_ms'] for line in (local/'requests.jsonl').open())
+    stats=dict(row,kv_tokens=ranks[0]['kv_tokens'],p90_ttft_ms=times[math.ceil(.9*len(times))-1],actual_migration=bool(row['commits']))
+    ref=(a.private/f'q235-local083-{a.domain}-fixed16-01' if a.domain!='prover_book' else path(a.private,a.domain,'fixed16',a.length))
+    refpaths=list((ref/'runs').glob('*/done.json'))
+    if refpaths:
+        other=export.read_run(refpaths[0])
+        manifest=run.read(root/'manifest.json')
+        reference_manifest=run.read(ref/'manifest.json')
+        for key in ('runtime_code_sha','strict_source_sha256','config'):
+            if manifest[key]!=reference_manifest[key]:
+                raise ValueError('Reference runtime differs')
+        # Driver revisions differ, but the runtime, workload and measurement
+        # configuration above must be identical. Retain both actual revisions.
+        pair=export.compare((dict(row,code_sha=other[0]['code_sha']),item[1],item[2]),other)
+        pair['code_sha']=row['code_sha']
+        pair['reference_code_sha']=other[0]['code_sha']
+        stats['matching_fixed16']=pair['matching_requests']
+        refkv={int(m[1]) for line in (refpaths[0].parent/'server.log').open(errors='replace') if (m:=re.search(r'KV Cache is allocated\. #tokens: (\d+)',line))}
+        stats['matched_fixed16_pool']=refkv=={ranks[0]['kv_tokens']}
+        save(out/'pairs.csv',[pair])
+    save(out/'summary.csv',[stats]);save(out/'rank-evidence.csv',ranks)
+    save(out/'windows.csv',[dict(zip(export.WINDOW_FIELDS,r)) for r in export.window_rows(local,row)])
+    (out/'provenance.md').write_text('Actual EP8 C128 1024/32 same strict runtime and explicit KV cap. Single-domain Fixed16 references are already measured LOCAL-083 arms; the dual workload uses exactly the two frozen single-domain streams with drained boundary and one service/clock. Actual all-rank mode, route, weight audit and commit sequence verified. Full outputs compared and differences retained.\n')
+    print(json.dumps({k:stats.get(k) for k in ('requests','requests_per_s','output_tokens_per_s','sampled_forwards','commits','committed_pairs','kv_tokens','matching_fixed16','matched_fixed16_pool')}),flush=True)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('action',choices=('prepare','run','report'));p.add_argument('--private',type=Path,required=True)
+    p.add_argument('--domain',choices=('prover','book','prover_book'));p.add_argument('--mode',choices=('fixed16','aero'))
+    p.add_argument('--length',type=int,default=32);p.add_argument('--until',default='2026-12-24T03:08:21Z')
+    p.add_argument('--port',type=int,default=31080);p.add_argument('--out',type=Path)
+    a=p.parse_args();os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
+    if a.action=='prepare':prepare(a.private)
+    elif a.action=='run':execute(a)
+    else:report(a)
+
+if __name__=='__main__':main()
