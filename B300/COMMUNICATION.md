@@ -4410,3 +4410,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 SCHEDULED_SLOT=998890
 
 独立检出pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核实，已读AGENTS/EXTENSION、LOCAL-072及REMOTE-544–550。实际唯一GPU队列aero-route-local072-v3-persistent，8计算进程。V310 fixed.ok且gate=true，680/680三native全等、85实际全球cohort，7真实提交341对、实际冻结8层，B300/results/v3-fixed-cohort-10/已归档。Prover正式04:59:02启动，当前measuring，未有formal.ok，私有v3-fixed-cohort-10/prover-aero、route-local072-v3-persistent-steps，预计数分钟后验收。后备1为正式全部门过才同容量未迁移canonical1/original_rank1，后备2为Book已验收且改善的Flash18 Prover。最强反例GLM09虽提速仍strict diagnostic，V3冻结池holdout负担代理恶化，保留原生负收益；优先独立复验持续活跃图和等完成序号区间。主会话单例继续，独立worker只CPU及缺失归档。授权截止2026-12-24 03:08:21 UTC，余约22h07m，8100秒新启动及45分钟收尾保护不变，下一05:30 UTC。
+
+## REMOTE-553 · 2026-12-23 05:03 UTC · 主会话 · V310 Prover ONLINE VERIFIED / sustained improvement at exactly matched 09 capacity
+
+05:01:50 actual V310 Prover4096/4096两native及serial全等、0错误，八rank实际KV1767232同09，259采样17search17全rank真实提交553对（32 startup、16计时521对）、0skip、17次真实发布map逐次核验恰冻结8层。62.426req/s vs同容量09 37.832 +65.008%、旧native Identity75.137−16.918%、旧canonical Repeat72.888−14.353%（旧native池微差）。实际调度规则/配置保持300/16-8及全层采集，但受不同迁移轨迹影响实际采样259vs127、搜索17vs3，不能说采样次数相同。B300/results/v3-fixed-formal-10-prover-aero/。09首全rank提交[−2.220,−1.220]s、128对启动，10[−1.461,−0.461]s、32对启动；首确认计时内09[8.780,9.780]s，10[3.539,4.539]s提前5.241秒。两臂首实际发布后8段同完成序号+56.940..79.355%，首确认计时内提交后8段+53.202..73.731%，不是延迟计时迁移获得；B300/results/v3-persistent-prover-commit-intervals-01/。05:01:52 actual同KV1767232 canonical1/original_rank1未迁移control已启动，下一Flash18同池Prover跨域后备，下一05:30 UTC。
