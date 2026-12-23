@@ -1,6 +1,9 @@
 """Paired native Flash20 Prover service at C256 on the frozen workload and policy."""
 import argparse
 import json
+import datetime as dt
+import math
+import re
 import os
 from pathlib import Path
 import signal
@@ -87,7 +90,9 @@ def assess(root,arm):
     exact_old=round(4096*client.agreement(actual,old)) if complete else None
     native=folder/'identity'
     actual_pool=capacity(path,'aero' if arm=='aero' else 'identity')
+    p90=sorted(r['ttft_ms'] for r in actual)[math.ceil(.9*4096)-1] if complete else None
     result=dict(arm=arm,actual_completed=summary.get('completed'),observed_requests_per_s=summary.get('requests_per_s'),
+        observed_mean_ttft_ms=summary.get('mean_ttft_ms'),observed_p90_ttft_ms=p90,
         actual_capacity_complete=actual_pool is not None,actual_c128_identity_exact=exact_old,actual_native_rank_proof=rank_proof)
     if arm=='identity':
         inherited=probes(path)==probes(previous/'prover-identity') and probes(path) is not None
@@ -108,15 +113,39 @@ def assess(root,arm):
     return passed
 
 
+def prefill_evidence(path,arm):
+    summary=run.read(path/'summary.json') if (path/'summary.json').is_file() else {}
+    start=summary.get('start_unix_ns');duration=summary.get('duration_s')
+    ranks={r:[] for r in range(8)}
+    for line in (path/'server.log').open(errors='replace'):
+        rank=engine._RANK.search(line)
+        match=re.search(r'Prefill batch, #new-seq: (\d+), #new-token: (\d+)',line)
+        stamp=re.match(r'\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})',line)
+        if rank and match and stamp:
+            t=dt.datetime.strptime(stamp[1],'%Y-%m-%d %H:%M:%S').replace(tzinfo=dt.timezone.utc).timestamp()
+            timed=start is not None and duration is not None and t-start/1e9>=0 and t-start/1e9+1<=duration
+            ranks[int(rank[1])].append((int(match[1]),int(match[2]),timed))
+    rows=[]
+    for rank,steps in ranks.items():
+        timed=[s for s in steps if s[2]];seq=sorted(s[0] for s in timed)
+        rows.append(dict(arm=arm,rank=rank,all_logged_prefill_steps=len(steps),definitely_timed_prefill_steps=len(timed),
+            definitely_timed_new_sequences=sum(s[0] for s in timed),definitely_timed_new_tokens=sum(s[1] for s in timed),
+            mean_sequences_per_timed_step=sum(seq)/len(seq) if seq else None,
+            p90_sequences_per_timed_step=seq[math.ceil(.9*len(seq))-1] if seq else None,
+            max_sequences_per_timed_step=max(seq) if seq else None))
+    return rows
+
+
 def report(root,out,arm=None):
     _,previous,folder=paths(root);out.mkdir(parents=True,exist_ok=False)
-    rows=[];ranks=[]
+    rows=[];ranks=[];prefill=[]
     for name in ('identity','aero'):
         path=folder/name
         if not (path/'server.log').is_file():continue
         assess(root,name)
         if (path/'gate.json').is_file():rows.append(run.read(path/'gate.json'))
         rank_rows,_=evidence(path,'aero' if name=='aero' else 'identity');ranks.extend(dict(arm=name,**r) for r in rank_rows)
+        prefill.extend(prefill_evidence(path,name))
         for file in ('active-layer-history.csv','layout-count-runtime.csv'):
             if (path/file).is_file():
                 import shutil
@@ -126,13 +155,14 @@ def report(root,out,arm=None):
         run.write(out/'failure.json',dict(actual_formal_outputs=None,strict_gate=False,reason='client rejected reference with different concurrency before formal measurement'))
     if rows:write_csv(out/'summary.csv',[{key:row.get(key) for key in sorted(fields)} for row in rows])
     write_csv(out/'rank-evidence.csv',ranks)
+    write_csv(out/'prefill-rank-evidence.csv',prefill)
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
     (out/'provenance.md').write_text('Actual C256 native DeepEP Identity and frozen Flash20 AERO under the same isolated runtime, '
         'same 4096 Prover prompts and unchanged 32-step stride2 native policy. The freshly measured C256 native control '
         'provides the paired output and actual capacity reference. C128 output equality is also reported independently; '
         'different concurrency may change native batching. Strict online validation requires actual timed all-rank '
         'transactions, exact ordered C256 native output and serial probes, same capacity, zero skips and real mapping '
-        'and count reuse evidence.\n')
+        'and count reuse evidence. Prefill step and batch metrics are actual per-rank log records; definite timed steps exclude one-second boundary ambiguity. Client concurrency does not establish realized GPU load.\n')
 
 
 if __name__=='__main__':
