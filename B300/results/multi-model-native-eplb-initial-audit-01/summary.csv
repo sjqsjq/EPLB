@@ -1,0 +1,12 @@
+model,domain,arm,redundant_experts,rebalance_interval,initial_layout_config,ordered_successful_outputs,exact_to_native,mismatches,first_any_rank_rebalance_start_lower_s,first_all_rank_rebalance_end_upper_s,completed_before_first_rebalance,mismatches_before_first_rebalance,submitted_after_first_rebalance,mismatches_after_first_rebalance,actual_allrank_rebalances,definitely_timed_rebalances,observed_req_s
+v3,prover,eplb,16,100,trivial,1282,1272,10,17.468560457229614,,1234,10,,,0,0,
+v3,prover,static,16,,frozen_profile,4096,4062,34,,,,,,,0,0,75.31322926778498
+v3,book,static,16,,frozen_profile,4096,3596,500,,,,,,,0,0,
+glm53,prover,eplb,16,100,trivial,4096,2613,1483,20.928029775619507,22.928029775619507,1345,476,2575,946,2,2,66.28508368681301
+glm53,prover,static,16,,frozen_profile,4096,2706,1390,,,,,,,0,0,
+glm53,book,eplb,16,100,trivial,4096,3928,168,20.433868885040283,23.433868885040283,1331,70,2541,90,2,2,65.84275770516543
+glm53,book,static,16,,frozen_profile,4096,3925,171,,,,,,,0,0,66.71465269103365
+v41flash,prover,eplb,16,100,trivial,4096,4096,0,14.689016819000244,15.689016819000244,1355,0,2591,0,2,2,94.23230525337915
+v41flash,prover,static,16,,frozen_profile,4096,4096,0,,,,,,,0,0,95.63130318656589
+v41flash,book,eplb,16,100,trivial,4096,3579,517,14.500831127166748,16.500831127166748,1314,158,2542,318,2,2,
+v41flash,book,static,16,,frozen_profile,4096,3494,602,,,,,,,0,0,
