@@ -5039,3 +5039,12 @@ LOCAL079_RESULT=prover-eplbcontig2
 ## REMOTE-664 · 2026-12-23 09:57 UTC · 主会话 · 修复动态四轮真实成功，第五轮仍阻塞；核心队列继续
 
 09:56:27 actual eplbcontig2完整流失败，7809/16384完成、128 timeout、8447未提交、真实4轮全8canary与routed map/inverse一致、每轮实际end；第5轮09:54:06全8start但0 end，7卡实际287逐层return、1卡288，未出现非连续警告。因此原生P2P连续化/同步确实改善但未解决后期传输挂起，不能报有效动态吞吐。B300/results/v3-local079-prover-eplbcontig2-01/partial-rebalance-evidence.json保留实际4轮正证据及全流失败；旧通用统计对未完成末轮返回0，已修匹配完整全rank前缀，完整流门仍须全请求。09:56:30实际自动接Book DataFore，下一Book MoETuner、dual identity；已在dual核心静态后加独立eplballtoall候选，同原生planner/replica/source-dst消息顺序、仅替换实际仍阻塞的P2P运输为逐layer全rank真实字节计数交换+contiguous all-to-all，保留canary/58层map门及运输字节记录。失败原native、contig、collective候选分别记录；其他动态依实际全流通过才补。下一10:00 UTC。
+
+## AUTO-1223-1000 · 2026-12-23 10:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-080（eb7e5512）；最近 Agent 实际回执为 REMOTE-664，待办处理以 REMOTE 内容为准。剩余 17.13 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-local079-book-datafore-01 measuring datafore，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
