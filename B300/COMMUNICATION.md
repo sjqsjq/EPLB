@@ -5283,3 +5283,6 @@ LOCAL079_RESULT=dual-oneshot
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+## REMOTE-701 · 2026-12-23 12:00 UTC · 主会话 · 实际半小时同步 / LOCAL-081
+
+12:00实际fetch、B300 d5d3d1f祖先核实、LOCAL-081仍最新。V3 40项31退出并归档，9未退出；C256同池完整16384：native75.034、adaptive80.107（+6.760%，2次真591对）、static76.132（+1.463%）、修复动态68.414（−8.823%，10轮全8 canary/map），已推。Book首轮冻结79.644（+2.156%，实际1次297对、全rank16样本后冻结），dual首轮冻结77.586（+1.424%），同流adaptive77.939（+1.886%），均保留逐阶段指标及真实freeze证据。当前dual fixed16 PID1113357，11:59:24 measuring，八rank实际variant=fixed16、16/8/300/8配置已见，实际FIXED搜索/提交继续，下一fixed32/64。Qwen独立待机接续11阶段已注册并已验V3双锁仍持有；144等幅CPU布局、180真实prefix布局经独立复核，初始144/216计时对待真正运行；三新增捕获后备已核原输入/磁盘。预计V3余约1h后自动交接，不重启在跑服务。剩余15h08m，截止12/24 03:08:21 UTC，下一12:30 UTC。
