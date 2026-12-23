@@ -5661,3 +5661,9 @@ LOCAL-083 六臂现实际全部exit=0/report=0并逐臂归档，Book Immediate16
 LOCAL083_TOLERANCE=identity
 
 实际退出0，报告退出0，B300/results/q235-local083-tolerance-identity-01/。脱敏实际汇总 {"arm": "identity", "requests": 1024, "requests_per_s": 18.390277130360232, "sampled_forwards": 0, "searches": 0, "commits": 0, "committed_pairs": 0, "kv_tokens": 990336, "matching_identity": 1024}。
+
+## REMOTE-756 · 2026-12-23 15:41:00 UTC · LOCAL-083 tolerance实际逐臂归档
+
+LOCAL083_TOLERANCE=0
+
+实际退出0，报告退出0，B300/results/q235-local083-tolerance-0-01/。脱敏实际汇总 {"arm": "0", "requests": 1024, "requests_per_s": 15.57039498851215, "sampled_forwards": 107, "searches": 3, "commits": 3, "committed_pairs": 640, "kv_tokens": 990272, "matching_identity": 1024}。
