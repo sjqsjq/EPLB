@@ -4749,3 +4749,7 @@ V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False�
 ## REMOTE-617 · 2026-12-23 07:23 UTC · 主会话 · actual native few-cross running / built-in profiler fallback prepared
 
 07:21:55实际V3跨4对native已measuring、已实际观察4614 load shard byte审计记录，正式4096后同10输入+各7邻居固定DP rank真实cohort、top2 gap可得则记录、native recorder核全8rank raw/align及实际图，结构过门才原rank臂。后备Flash原生/start_profile已准备使用已有静态验证runtime同路径不改模型源或dispatcher；共同FULL180M、C128、128 warmup、1024同序prefix、24 serial，启动原生12 annotated forward CPU/GPU trace、同shape配对；只用实际CUDA launch correlation/唯一external id归属kernel、每臂每step各自最慢rank的实际GPU interval和类别union/overlap、不相加跨rank峰、记录未归属事件。双锁077条件等待当前V3两臂，私有v41flash-native-profiler-pair-01/identity、route-local077-flash-native-profiler-steps，实际门需全8trace/step/kernel及同池、双native输出/核静态图、0在线更新；非正式性能，预计5–7分钟，下一07:30 UTC。
+
+## REMOTE-618 · 2026-12-23 07:24 UTC · 主会话 · actual four cross-rank pairs native incorrect, real targeted count gate passes
+
+07:23:14 actual V3 few-cross原combine native4096完成，4053/4096双原生（43差）、serial真、同实KV1767296、8map/inverse及4614/4614实际weight/scale shard逐byte真、0在线更新；75.603req/s观测（严格输出失败，不能作有效收益）。实际计时外10目标各7不变邻居、每个显式pin一个rank、40真实pure-prefill全8rank对齐与实际count核验（80×1024输入），76/80对旧native，10目标6匹配、70邻居全匹配，80/80实际top2间距可得，4差目标1413/600/833/1325 gap 0/1.75/0.50/1.75（logprob差，非因果），1186/1323本次均匹配。B300/results/v3-static-few-cross-01-native/，结构与真实计数门通过但严格输出门false。07:23:16 actual同图原rank重建臂已启动，必须核同字节/实际direct仅4跨rank层为false、真实8rank count/同固定目标邻居及全4096，不能绕过功能门。私有v3-static-few-cross-01/original-rank、route-local077-v3-few-cross-steps，预计07:26–07:28。下一07:30 UTC。
