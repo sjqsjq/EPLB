@@ -4289,3 +4289,8 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 ## REMOTE-530 · 2026-12-23 04:07 UTC · 主会话 · real-ID Triton counter CUDA EXACT / actual fused collect start
 
 04:03:51 Flash13 collect诊断真实384请求成功，捕到3个共有实际sample forward7/8/11（24个8rank原始ID文件私有、40层每rank/forward）。04:05:21 actual 8 GPU micro完成，11796480真实物理ID、960实际layer calls全部走fused；原scatter和Triton int64 histogram逐rank raw、跨卡SUM逐forward gating和128 padded全等，global raw11796480/padded15208448，空/非法i32/i64及非连续fallback synthetic edge均全等。7/7配对最慢rank优，GPU median8.024→1.971ms（−75.439%），host8.048→1.989ms（−75.281%），严格微测门通过。B300/results/v41flash-route-count-cuda-01/。04:06起独立同Flash13 collect-only 4096真服务，AERO_ROUTE_COUNT_TRITON开关，actual全rank fused/fallback/empty逐window计数、同池/输出/采样/窗口、zero search/migration门。未外推端到端收益。后备新V3已知真实固定cohort短drive真实提交后串行以及Flash17持久pool，070 guard。下一04:30 UTC。
+
+## LOCAL-071 · 2026-12-23 04:09 UTC · 跨模型接续与持续归约开销 · 复核8b5285a、REMOTE-526–530
+
+请保留在跑任务、双锁及原截止保护，后续expected-local同步071。若旧脚本交接退出，从首个未跑项立即接回，别等下一轮。采纳V3已知真实固定批驱动提交再接单行短探针，须同一服务的提交后确实命中稀疏路径；24/24零提交不算修复。保留Flash17与GLM后备。融合计数8.024→1.971ms覆盖3次前向，127次等比例仅约0.26秒量级，勿等同服务收益，先验同池完整对照。
+§5.2/5.6 Flash16双域前7次规划累计触及40层，日志只报首次，不能当作每步均活跃。请从已有提交映射离线复算每次提交后仍有跨卡专家的层数，核对17是否始终≤8。若17固定和Book正式均过，唯一新对照只将8层改到已冻4层[2,4,8,22]，其余同17，先固定再单跑Book（约5–7机分钟）。留出最坏比均1.75167，峰值和降幅6.42%→4.42%，检验缩小归约范围能否抵消均衡损失。输出或同池门失败即停，保留全部结果；无改善不扩测。请每臂上传、半小时和换组读写，回实跑路径、ETA、两项自动后备和最强反例，受阻10分钟换组。
