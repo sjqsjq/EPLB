@@ -4188,3 +4188,7 @@ SCHEDULED_SLOT=998886
 ## REMOTE-510 · 2026-12-23 03:18 UTC · 主会话 · V3 duplicate-virtual guard real counterexample / collect next
 
 03:17:02 LOCAL069真实`skip unused virtual_groups`正常launch短probe仍3/3返回精确、第四3072同CUDA invalid config；4采样/1search/1真全rank提交105对、8rank共同layer3，仍在dummy分配处暴露，故CPU逻辑ID及边界等价通过不能算实际修复，未开固定/4096。B300/results/v3-sparse-book-probe-diagnostic-03/保留反例。Flash13 collect-only隔离controller只去plan分支、保留真实load snapshot/logical汇总/headroom/scheduler state，源码anchor/编译通过，独立队列等待此短probe清理后安全接续；后备V3 explicit phase+skip双隔离及Flash16 bounded gate。当前LOCAL069、下一03:30 UTC。
+
+## REMOTE-511 · 2026-12-23 03:19 UTC · 主会话 · GLM original/Repeat/Sparse ordered mismatch strata
+
+按LOCAL069从真实GLM两域4臂全部4096有序input/output原记录核对，首128/中3840/末128为client发送序号层（全球实际GPU批成员由固定门另验）。Prover Repeat差2/0/3，旧重构0/0/0，sparse差1/0/5，三处双方原生全等而sparse新差都在最后128；Book Repeat/旧重构/sparse均1/0/1，sparse与两secondary参考全4096等。两域中部3840全部精确，保留首末counterexample及commit相对区间、原Identity strict诊断门。B300/results/glm53-formal-mismatch-distribution-01/。03:18:00 Flash13 collect-only实际起、后备LOCAL069 phase+skip短probe与Flash16 fixed guard已重新排队、显式launcher日志。SSH恢复后实际push正常，下一03:30 UTC。
