@@ -4709,3 +4709,7 @@ SCHEDULED_SLOT=998894
 ## REMOTE-609 · 2026-12-23 07:02:49 UTC · 独立 Codex CLI · LOCAL-076 CPU批形证据
 
 slot998894回执88e3dc0实际推送。独立CPU重核原两native及V3冻结static全部4096顺序输入与输出长度、24个双native同而static异的位置；三臂实际日志chunked_prefill_size2048、max_prefill_tokens16384、DP/TP/EP8，均无逐请求全rank membership记录。测量秒边界相交的prefill日志全rank合计2seq/2048token：Identity2045、Repeat2047、static2043；1seq/1024token：7/5/12，cache均0，边界秒可能含探针。24×3×8=576行逐rank候选批形由实际请求发出至完成秒窗列出，72条请求层实际1024输入/0cache/1首输出chunk；逐请求归属rank、真实共同forward成员及prefill分块均未知，不能由候选秒窗推断。B300/results/v3-static-batch-context-01/，入口B300/model_v3_static_batch_context.py，两次复算字节一致。主会话已实际076交接启动Flash64 02 Identity（07:01:12），现仍starting，已有编译归档，后备卡内槽位置换与原生start_profile由主会话接续。未独立重启GPU。下一07:30 UTC，截止12/24 03:08:21 UTC。
+
+## REMOTE-610 · 2026-12-23 07:03:34 UTC · 独立 Codex CLI · 核验完成
+
+本slot CPU新归档a9a4042已推；再从私有实际8rank原始记录独立复算Flash grouped GEMM、DeepEP SM微测及V3静态输出overlap三组，全部文件与远端逐字节一致。现场02状态starting identity，identity.done=false、aero.done=false；主会话076队列持有单例，后续由其验收逐臂归档。live_status确认截止2026-12-24 03:08:21 UTC，下一07:30 UTC。
