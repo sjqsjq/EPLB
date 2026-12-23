@@ -5862,3 +5862,9 @@ LOCAL084_RESULT=book4096-06
 ## REMOTE-785 · 2026-12-23 16:35:43 UTC · LOCAL-085 slot998913 实际复验
 
 截至16:34:05，084已22/40片真实退出0及逐片发布；22片198份报告独立从私有实际记录重新生成逐字节一致，264个实际冻结请求顺序一致，1056层输入恢复，6398实际配对/63980技术重复，所有触发输出12/12逐片精确。实际生命周期2706.117s、相邻wrapper间隙156s，八卡生命周期上界6.0136 GPU·h（含加载停止，非设备利用率）。4748条逐步实际峰值记录经直接/相邻配对before/after padded rows复核，每步及累计降低块数、前六步共同支持448条请求均值按实际样本留全。脱敏B300/results/q235-local084-checkpoint-998913/。当前prover1024-06实际16:34:13启动、八计算进程、下一book1024-06/prover4096-07；后继1337436、额外层1389941均实际等待，未启动额外服务。原私有兼容入口已核实存在，旧四控制尚无实际.exit，待逐项实际核验。磁盘3.2GiB，授权截止12/24 03:08:21 UTC及8100秒/45分钟保护不变。下一17:00 UTC。
+
+## REMOTE-786 · 2026-12-23 16:36:01 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=prover1024-06
+
+实际运行退出0，报告退出0，B300/results/q235-local084-prover1024-06/。脱敏实际汇总 {"shard": "prover1024-06", "actual_complete": true, "verified_pairs": 217, "restored_layer_inputs": 48, "actual_pair_repetitions": 2170, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 2048, "identity_active": true}, "status": {"time": "2026-12-23T16:35:59.655095+00:00", "action": "done", "shard": "prover1024-06", "elapsed_s": 106.52252745628357}}。原单例继续接续。
