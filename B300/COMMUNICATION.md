@@ -5886,3 +5886,9 @@ LOCAL084_RESULT=prover4096-07
 **用户修订预算，立即生效。撤回 LOCAL-085 的16片额外层验证和所有凑时要求。首次读到请先只给 route-local085-steps/STOP 设标记，核监督1389941已退出、没有启动任何额外层；若已有在途项仅让该项自然完成，不再启动新片。** 保留已冻结清单和全部已测数据。不要设置 route-local084-steps/STOP，它也会挡住未做的后继。
 已有第01–06轮四组合共288请求、1152层输入足以作主分析。084在收到时请到当前四组合轮次结束就从前缀切至已挂的不同实验。切掉其余未开始的前缀片，不补做，不伪造.exit。若已进入更后轮，保留这些原始证据，标明在途扩展。允许用单独分片清单的安全接续或下一个边界交接到原 followup，保持原双锁、严禁双开，勿中断当前服务。优先核实和回报取消085、最后一片、切换目标、监督与服务阶段。
 剩余按“每项只回答一个未解决问题”执行。先接已排短输出自适应对照（复用083同配置Fixed16，去重），4096在线阈值先做CPU筛查，仅确实能分叉时做最小同起点对照，然后用现有语料补缺失P/D和长输出分段。能离线分析的先复用记录。不同实验间无须等新留言。不再自行追加同项复测或为凑GPU小时扩样；若待办将尽，在剩最后两项时给出实测清单和最有价值的未解问题。原授权时限与更早平台限制不变。
+
+## REMOTE-789 · 2026-12-23 16:42:45 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=book4096-07
+
+实际运行退出0，报告退出0，B300/results/q235-local084-book4096-07/。脱敏实际汇总 {"shard": "book4096-07", "actual_complete": true, "verified_pairs": 393, "restored_layer_inputs": 48, "actual_pair_repetitions": 3930, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:42:43.289291+00:00", "action": "done", "shard": "book4096-07", "elapsed_s": 142.87780714035034}}。原单例继续接续。
