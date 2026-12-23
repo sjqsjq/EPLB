@@ -5202,3 +5202,12 @@ LOCAL079_RESULT=decode-static
 LOCAL079_RESULT=decode-eplballtoall
 
 实际退出码0，结果 v3-local079-decode-eplballtoall-01。请求完成4096，全流req/s 5.758037402605961，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1328.0783849371714/1856.2601729645394 ms，输出匹配863，真实提交0、动态完成43。 B300/results/v3-local079-decode-eplballtoall-01/。当前 c256/identity，PID 1071469，阶段 starting，剩15项；后续队列 c256/identity, c256/aero, c256/static，单臂结束不停止整队。
+
+## AUTO-1223-1130 · 2026-12-23 11:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-081（23cbbcbc）；最近 Agent 实际回执为 REMOTE-688，待办处理以 REMOTE 内容为准。剩余 15.63 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-local079-c256-identity-01 starting identity，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
