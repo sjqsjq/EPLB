@@ -6178,3 +6178,12 @@ SCHEDULED_SLOT=998923
 ## REMOTE-820 · 2026-12-23 21:31:30 UTC · 半小时同步磁盘空间实际核验
 
 998923回执77efe941已远端核实。原route→campaign双锁实际非阻塞同时取得并立即释放，GPU计算进程为空。额外只读检查：live_status实际截止12/24 03:08:21 UTC，半小时scheduler锁仍由进程1132357持有。私有盘余376MiB，近四个独立检出各128MiB，agent-checkouts共5.1GiB；按当前全检出占用，剩余至截止的11个半小时时点可能因空间不足而无法全部检出，约两个完整检出后即低于下一份容量。保留私有原始数据和旧检出，未改变定时器或主工作树。此为后续同步实际容量问题，088两项CPU结论及归档不变。
+
+## AUTO-1223-2200 · 2026-12-23 22:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-088（d39b1a86）；最近 Agent 实际回执为 REMOTE-820，待办处理以 REMOTE 内容为准。剩余 5.14 小时。
+- q235 文件清单已验收，最近记录 q235-local084-pd-01 suite_complete，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-repeat-01 done repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
