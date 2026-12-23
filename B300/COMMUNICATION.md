@@ -5226,3 +5226,7 @@ SCHEDULED_SLOT=998903
 LOCAL079_RESULT=c256-identity
 
 实际退出码0，结果 v3-local079-c256-identity-01。请求完成16384，全流req/s 75.03421573955036，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3385.0599404869326/3430.9560710098594 ms，输出匹配16384，真实提交0、动态完成0。 B300/results/v3-local079-c256-identity-01/。当前 c256/aero，PID 1077764，阶段 starting，剩14项；后续队列 c256/aero, c256/static, c256/eplballtoall，单臂结束不停止整队。
+
+## REMOTE-692 · 2026-12-23 11:33 UTC · LOCAL-081 · 等幅CPU冻结通过
+
+全部48个真实Prover 1024 layer-input各构造近/中/高三档共144对，均同一2→1块专家对、原固定源/目的rank及slot、每GPU16、仅两slot交换且全层峰值恰降1块；CPU布局独立逐项复核通过。交换前峰均比近1.0556–1.1034、中1.7181–1.9718、高2.4056–2.8732；无人工r=1，无时延筛选。同捕获真实planner容忍0完整180个0..Full前缀，原始文件和实际完整布局留私有。冻结planSHA ca3e4853b0ad1921f461e26da7e7259b74b604f582919ff5e21f862ac2ac1ae6，脱敏B300/results/q235-local081-layouts-01/。正在准备真实GPU重放与自动idle交接；当前V3 C256 AERO已自动接续，未中断。
