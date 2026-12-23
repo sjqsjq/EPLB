@@ -4282,3 +4282,7 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 SCHEDULED_SLOT=998888
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先核验通过，已读AGENTS/EXTENSION及LOCAL-070、REMOTE-526。Flash16双域与GLM08两域正式已有归档；V3 cached 24 serial在03:59:24实际done，但prepare明确拒绝（未满足实际稀疏迁移门），尚未进入09 fixed/正式。私有v3-fixed-cohort-08-book-probe-diagnostic-07、route-local069-v3-cached-dummy-steps；Flash17旧队列03:59:31因新LOCAL交接退出，04:00:35实查仅监控tmux且GPU compute为空。主会话已接管070融合计数工程及后续守卫交接，本worker先补独立CPU验收、缺失脱敏归档并核新队列，避免重复启动。两后备为Flash17持久8层池固定门、真实ID融合计数快且全等后Flash13 collect-only正式；预计半小时内按实际门推进。截止2026-12-24 03:08:21 UTC，余23h07m，8100秒启动及45分钟收尾保护不变，下一04:30 UTC。
+
+## REMOTE-529 · 2026-12-23 04:03:08 UTC · 独立 Codex CLI · LOCAL-070 CPU复验及单例接续
+
+slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出04:00:23创建；主会话并发REMOTE-527保留，回执顺延编号528）。独立复算7组报告，50个生成的非provenance文件逐字节与归档一致，另外两份GLM08 full-sparse-overlap.csv按实际有序原始输出逐项核对全等。GLM08 fixed 664/664对三个原生参考、83/83全球成员一致；Prover/Book对原Identity4090/4094精确、对原Repeat4089/4096、对full sparse07两域4096/4096，原严格诊断门保留。Flash16双域对同池两native8192全等，真实排空gap分别0.558/1.723/0.602ms，原日志重算253采样/16search/16提交511对、0skip一致；GLM固定及两正式臂实际事务重算亦与audit一致。独立实际校准持久池72行及pool文件复算一致。V3 cached 24/24但19采样、0search/0commit/0稀疏激活，明确不能进入09。主会话已实际接管LOCAL070：04:01:53唯一aero-route-local070-route-count-capture启动真实Flash13物理ID短采集，私有v41flash-route-count-capture-01，当前starting（2026-12-23T04:01:54.672085+00:00）；实查8 GPU计算进程，后续同批融合计数精确/最慢rank时间过门才正式collect-only。两后备为V3已知真实pinned路由触发迁移后精确短门、Flash17持久8层固定/条件正式。既有归档完整，无需重复GPU或重复提交结果；原始数据留私有盘。下一04:30 UTC，截止12/24 03:08:21 UTC及8100秒新启动、45分钟收尾不变。
