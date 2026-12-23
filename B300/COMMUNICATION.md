@@ -5943,3 +5943,9 @@ LOCAL084_RESULT=prover4096-09
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-797 · 2026-12-23 17:00:42 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=book4096-09
+
+实际运行退出0，报告退出0，B300/results/q235-local084-book4096-09/。脱敏实际汇总 {"shard": "book4096-09", "actual_complete": true, "verified_pairs": 405, "restored_layer_inputs": 48, "actual_pair_repetitions": 4050, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T17:00:40.371050+00:00", "action": "done", "shard": "book4096-09", "elapsed_s": 137.7596161365509}}。原单例继续接续。
