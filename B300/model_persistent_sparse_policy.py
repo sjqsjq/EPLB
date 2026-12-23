@@ -16,6 +16,7 @@ import run
 import model_sparse_handle_service as service
 import model_bounded_sparse_flash as bounded
 from model_formal_arm_report import evidence, write_csv
+from model_commit_progress import commit_bounds
 
 
 def configure(mid,cap=8):
@@ -129,8 +130,13 @@ def formal_gate(path, folder, prior, domain, mid):
     exact=(len(obs)==len(ref)==4096 and not any('error' in r for r in obs+ref)
            and client.agreement(obs,ref)==1 and run.read(path/'summary.json')['reference_match_rate']==1
            and service.probes(path)==service.probes(native) and service.probes(path) is not None)
-    result=dict(passed=bool(same_native and same_prior and exact),same_native_repeat_pool=same_native,
-                same_prior_policy_pool=same_prior,exact_to_both_native_controls=exact)
+    summary=run.read(path/'summary.json')
+    commits=commit_bounds(path/'server.log',summary['start_unix_ns']/1e9)
+    timed=[c for c in commits if c[3] is not None and c[3]>=0 and c[4]<=summary['duration_s']]
+    _,rank_proof=evidence(path,'aero')
+    result=dict(passed=bool(same_native and same_prior and exact and timed and rank_proof),
+                same_native_repeat_pool=same_native,same_prior_policy_pool=same_prior,
+                exact_to_both_native_controls=exact,definitely_timed_commits=len(timed),all_rank_transaction_proof=rank_proof)
     run.write(path/'persistent-formal-gate.json',result)
     return result['passed']
 
@@ -142,7 +148,8 @@ def report(root,mid,domain,out):
     if (path/'persistent-pool-gate.json').is_file():
         shutil.copyfile(path/'persistent-pool-gate.json',out/'persistent-pool-gate.json')
         if domain and (not run.read(path/'persistent-pool-gate.json')['passed'] or
-                       (path/'persistent-formal-gate.json').exists() and not run.read(path/'persistent-formal-gate.json')['passed']):
+                       mid=='v41flash' and (not (path/'persistent-formal-gate.json').exists() or
+                                            not run.read(path/'persistent-formal-gate.json')['passed'])):
             with (out/'summary.csv').open() as fp:
                 rows=list(csv.DictReader(fp))
             for row in rows:
@@ -154,7 +161,8 @@ def report(root,mid,domain,out):
     with (out/'provenance.md').open('a') as fp:
         fp.write('The independent shared layer pool is fit-selected jointly from the two calibration '
                  'domains, frozen before test, and applied throughout the actual service. All selected, planned '
-                 'and actually sparse layers must remain in the same pool. Every live published mapping is audited independently from the actual rank-zero snapshot and all-rank digests.  The preceding bounded policy selected '
+                 'and actually sparse layers must remain in the same pool. Every live published mapping is audited '
+                 'independently from the actual rank-zero snapshot and all-rank digests. The preceding bounded policy selected '
                  'up to eight layers per window and could accumulate more changed layers across windows. '
                  'This candidate isolates the persistent restriction while keeping its count exchange, '
                  'budget, cadence and native reference protocol.\n')
