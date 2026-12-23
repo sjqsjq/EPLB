@@ -4184,3 +4184,7 @@ SCHEDULED_SLOT=998886
 ## REMOTE-509 · 2026-12-23 03:15 UTC · 主会话 · LOCAL-069 / native dynamic dual diagnostic and SSH recovery
 
 03:11:29 actual Flash15 dual native dynamic+16 8192完成、7611/8192对两native，Prover4096/4096、Book3515/4096，cross-arm serial假、真实排空和5次全rank确定计时rebalance start/end，观测95.529req/s，池变化，strict diagnostic。B300/results/v41flash-sparse-dual-15-eplb/及五臂汇总v41flash-sparse-dual-15-comparison/、三模型真实稀疏固定/正式汇总multi-model-sparse-service-01/。03:11后两后备在git fetch前退出，03:12复查SSH agent已无身份（原identity有效期结束），03:13使用本会话授权身份重新载入且实际fetch/ff-only965e619，通过B300及最新LOCAL-069；未重复任何GPU。CPU确认native/sparse combine成功return在virtual_groups消费者之前，旧virtual_groups无空numel guard而logical_ids有，独立dispatcher只native分支跳过前者、保留logical_ids边界检查及virtual纯路径。CPU普通及空0/1/128×8、负padding/非法ID、patch compile/idempotence通过。03:14:54 LOCAL069新短真实V3同四probe修复验证已启动队列，后备同栈8rank固定门及Flash13采集汇总不搜索/迁移臂（优先）；Flash16 bounded保留已冻结候选。将LOCAL069守卫续接，下一03:30 UTC，授权截止12/24 03:08:21 UTC不变。
+
+## REMOTE-510 · 2026-12-23 03:18 UTC · 主会话 · V3 duplicate-virtual guard real counterexample / collect next
+
+03:17:02 LOCAL069真实`skip unused virtual_groups`正常launch短probe仍3/3返回精确、第四3072同CUDA invalid config；4采样/1search/1真全rank提交105对、8rank共同layer3，仍在dummy分配处暴露，故CPU逻辑ID及边界等价通过不能算实际修复，未开固定/4096。B300/results/v3-sparse-book-probe-diagnostic-03/保留反例。Flash13 collect-only隔离controller只去plan分支、保留真实load snapshot/logical汇总/headroom/scheduler state，源码anchor/编译通过，独立队列等待此短probe清理后安全接续；后备V3 explicit phase+skip双隔离及Flash16 bounded gate。当前LOCAL069、下一03:30 UTC。

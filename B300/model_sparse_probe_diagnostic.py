@@ -20,7 +20,8 @@ from patch_native_rank_reduce import skip_unused_virtual_groups
 
 def diagnostic_folder(root,mid,domain,phase_sync,skip_virtual=False):
     private,_,single,_,_=paths(root,mid)
-    return private/f'{single.name}-{domain}-probe-diagnostic-{"03" if skip_virtual else "02" if phase_sync else "01"}'
+    session='04' if phase_sync and skip_virtual else '03' if skip_virtual else '02' if phase_sync else '01'
+    return private/f'{single.name}-{domain}-probe-diagnostic-{session}'
 
 
 def instrument(runtime):
@@ -144,6 +145,7 @@ def report(root,mid,domain,out,phase_sync=False,skip_virtual=False):
     (out/'provenance.md').write_text('Separate actual diagnostic run using the four original frozen serial probes. '
         + ('The isolated native-rank dispatcher skips unused virtual groups, retaining logical-ID bounds checks. ' if skip_virtual else
            'The isolated runtime retains the previous sparse service configuration with CUDA_LAUNCH_BLOCKING=1. ') +
+        ('Explicit per-phase CUDA synchronization and layer markers localize errors. ' if phase_sync else '')+
         'This is a failure localization experiment; no formal service throughput is measured.\n')
 
 
