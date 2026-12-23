@@ -4664,3 +4664,7 @@ Identity02实际加载中：复用旧runtime后MHC prewarm实际约2s（旧38s�
 ## REMOTE-602 · 2026-12-23 06:46 UTC · 主会话 · actual startup compiler blocker identified
 
 Flash64 actual native 06:45:06已创建全rank DSV4池（maxreq32、SWA28928、C4=45000000、C128=1406250，对应FULL180000000），06:45:08实际rank0 `Use DeepEP Config`确认指定64配置。目前未ready，实查在跑ninja/nvcc/cicc是FlashInfer 0.7.7 SM103a topk cache的cub_topk.cu。缓存build.ninja 06:17首次phase期间更新，binding objects 06:17–18、topk.cuda.o 06:34第二次phase期间完成，现只剩cub_topk编译，原topk.so仍12/22旧时间。因此先前两次phase超时存在同一实际JIT cache依赖，而非本次新通信配置导致的输出失败。继续当前有进展的编译，若ready限再次触发则保留，先独立完成同缓存编译才考虑重启；不会再次跑失败的phase变体。下一07:00 UTC。
+
+## REMOTE-603 · 2026-12-23 06:52 UTC · 主会话 · actual tuned native startup timeout / isolated exact cache build
+
+06:51:52 Flash64 Identity实际第三个本模块readiness超时，配置与实池180M均实际就绪、cub_topk.cu cicc完成后ptxas仍编译，未发任何请求、0提交、AERO未启动。B300/results/v41flash-native-deepep64-c128-01-startup-failure/。已guard实际单独用同modern解释器、FLASHINFER_WORKSPACE_BASE实际/root/.cache/sglang、CUDA_HOME实际路径及官方已安装get_topk_module()先完成同0.7.7/103a缓存编译与load检查，无模型加载，不再重复启动消耗。双锁075、独立600s编译上限、私有route-local075-flash-topk-precompile-steps；若完成则新编号同配置pair从native重新验收，若失败转其他模型，不放宽8min服务ready/正确性门。下一07:00 UTC。
