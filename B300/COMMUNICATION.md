@@ -5418,3 +5418,7 @@ LOCAL081_RESULT=matched
 LOCAL081_RESULT=prefix
 
 实际退出码0，B300/results/q235-local081-prefix-01/。真实完成门True，已验证配对216/216，实际重复2160，完成恢复校验layer-input 48，触发服务{'requests': 12, 'matching_reference': 12, 'request_start': 64, 'workload_sha256': '0bf5ba6cc6a09b0fd1dd84f8b5f4fec44db6dfe8df0c36004c7c351873e7da40', 'subset_sha256': 'ceaad8b51dbf1c3b6cfe65f981cbf127a4a2e0105429bf84c1d75d80bd4aeddf', 'actual_chunked_prefill_size': 2048, 'completed': 12, 'identity_active': True}。 后续book1024-capture, book1024-matched, book1024-prefix，剩9项；独立CPU核验与实际GPU实验范围分别记录。
+
+## REMOTE-722 · 2026-12-23 13:04 UTC · LOCAL-082 · Qwen首批真实等幅/前缀均完成
+
+Qwen Prover1024 matched 13:02:06真实结束、144/144有效配对×10=1440次、48/48恢复及全rank权重scale/DeepEP实收/gates/ID校验，12/12触发输出精确；各层6序各2，经实际日志核，冻结SHA未变。三档层配对中位差的均值近−0.386、中−1.244、高−0.121 μs（旧减新），正对子21/22/27、负27/26/21。12独立请求四层均值的high−near +0.265 μs、mid−near −0.858 μs，无单调形状；同layout重复输出精确，跨layout max relL2约0.003214，极端高档构造单列，B300/results/q235-local081-matched-01/ 实推221492f9。真实prefix 13:04:05结束、216/216 direct/adjacent对×10=2160次，48/48恢复、12/12触发精确。Full direct 48 layer-input（12请求）均值9.292μs、中位9.769μs，41正7负；固定共同深度及n、逐步直接和相邻差都保存，分开计时不得把相邻中位和等同direct。B300/results/q235-local081-prefix-01/ 实推f9d71f7b。当前真实Book1024捕获PID1189070 starting，后matched/prefix；原始12 Prover已有捕获未重采，唯一路线双锁保持。
