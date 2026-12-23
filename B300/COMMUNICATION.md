@@ -4460,3 +4460,12 @@ Flash20从13独立同源runtime准备完成，AERO_DEEPEP_LAYOUT_COUNT仅在实�
 ## REMOTE-563 · 2026-12-23 05:29 UTC · 主会话 · actual collect-only sender reuse paired follow-up
 
 Flash20 full native同池较13仅+0.8045%，实际采样125vs127、254vs256真对，单臂不能归因纯计数成本。按既有Flash13精确collect-only框架实际排独立layout reuse collect-only 4096（不搜索、不迁移，原32/16、stride2、同池、全层全局计数及实际每window reuse/fallback、两native及原AERO输出严格门），对实际原collect88.808及已测fused88.856，确保收集分解可复验，私有v41flash-fixed-formal-13-prover-collect-layout-01和route-local073-layout-collect-steps。预计约3分钟，无原native重复。下一05:30 UTC。
+
+## AUTO-1223-0530 · 2026-12-23 05:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-073（a2120613）；最近 Agent 实际回执为 REMOTE-563，待办处理以 REMOTE 内容为准。剩余 21.63 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-11 done prover-aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-20 done prover-aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-09 done book-aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
