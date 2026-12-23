@@ -5633,3 +5633,9 @@ LOCAL083_RESULT=book-fixed16
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-751 · 2026-12-23 15:30:35 UTC · LOCAL-083 Qwen 实际逐臂归档
+
+LOCAL083_RESULT=book-all16
+
+实际退出0，报告退出0，B300/results/q235-local083-book-all16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 17.04971635527368, "output_tokens_per_s": 545.5909233687578, "sampled_forwards": 1302, "commits": 82, "committed_pairs": 23368, "kv_tokens": 990336, "matching_fixed16": 1692}。后续按唯一队列接续。
