@@ -24,7 +24,7 @@ def write(path, rows):
 
 def summarize(results,out):
     out.mkdir(exist_ok=True,parents=True)
-    stages=[];matched=[];contrasts=[];support=[];full_requests=[];full_summary=[];correctness=[];failures=[]
+    stages=[];matched=[];contrasts=[];support=[];full_requests=[];full_summary=[];correctness=[];failures=[];captures=[]
     for cohort,matched_name,prefix_name in COHORTS:
         for name in (matched_name,prefix_name):
             folder=results/name;path=folder/'summary.json'
@@ -43,9 +43,12 @@ def summarize(results,out):
             if name==matched_name:
                 identity=next(r for r in read(folder/'identity-peak-range.csv') if r['layer']=='all')
                 measured=read(folder/'matched-measurements.csv')
+                keys={}
+                for row in measured:keys.setdefault((row['layer'],row['sample']),set()).add(row['background'])
+                common={key for key,backgrounds in keys.items() if backgrounds=={'near','mid','high'}}
                 for row in read(folder/'matched-summary.csv'):
                     if row['scope']!='common_three_backgrounds':continue
-                    pool=[float(r['before_peak_mean']) for r in measured if r['background']==row['background']]
+                    pool=[float(r['before_peak_mean']) for r in measured if r['background']==row['background'] and (r['layer'],r['sample']) in common]
                     matched.append(dict(cohort=cohort,**row,identity_min_peak_mean=identity['min_padded_peak_mean'],identity_max_peak_mean=identity['max_padded_peak_mean'],
                                         constructed_min_peak_mean=min(pool),constructed_max_peak_mean=max(pool)))
                 contrasts.extend(dict(cohort=cohort,**r) for r in read(folder/'background-contrast-summary.csv'))
@@ -66,14 +69,22 @@ def summarize(results,out):
                         mean_request_sum_of_four_layer_direct_savings_us=statistics.mean(r['sum_four_layer_direct_wall_saving_us'] for r in complete_requests),
                         mean_timed_layer_direct_wall_saving_us=statistics.mean(timed) if timed else None,
                         positive_timed_layers=sum(v>0 for v in timed),negative_timed_layers=sum(v<0 for v in timed),zero_timed_layers=sum(v==0 for v in timed)))
+    old=results/'q235-local081-matched-01'
+    if (old/'summary.json').exists() and (old/'manifest.json').exists():
+        s=json.loads((old/'summary.json').read_text());manifest=json.loads((old/'manifest.json').read_text())
+        if manifest.get('captured_rank_file_digests_verified') and s.get('restored_layer_inputs')==48:
+            captures.append(dict(stage=manifest['source_capture'],cohort='prover1024',input_tokens=1024,actual_rank_files=384,
+                actual_layer_inputs=48,capture_complete=True,plan_ready=True,plan_sha=s['plan_sha']))
     for folder in sorted(results.glob('q235-local081-*-capture-01')):
         path=folder/'summary.json'
         if path.exists():
             s=json.loads(path.read_text())
+            captures.append(dict(stage=folder.name,cohort=s.get('cohort'),input_tokens=s.get('input_tokens'),actual_rank_files=s.get('actual_rank_files'),
+                actual_layer_inputs=s.get('actual_layer_inputs'),capture_complete=s.get('actual_capture_complete'),plan_ready=s.get('plan_ready'),plan_sha=s.get('plan_sha')))
             if not s.get('actual_complete'):
                 failures.append(dict(stage=folder.name,actual_rank_files=s.get('actual_rank_files'),actual_layer_inputs=s.get('actual_layer_inputs'),
                                      capture_complete=s.get('actual_capture_complete'),plan_ready=s.get('plan_ready'),reason=s.get('reason')))
-    for name,rows in (('stages.csv',stages),('matched.csv',matched),('background-contrasts.csv',contrasts),('prefix-common-support.csv',support),
+    for name,rows in (('stages.csv',stages),('captures.csv',captures),('matched.csv',matched),('background-contrasts.csv',contrasts),('prefix-common-support.csv',support),
                       ('prefix-full-by-request.csv',full_requests),('prefix-full-summary.csv',full_summary),('layer-correctness.csv',correctness),('failed-captures.csv',failures)):
         write(out/name,rows)
     (out/'provenance.md').write_text('Actual Qwen saved-layer diagnostic replay across the Prover/Book 1024 and 4096 cohorts, EP8. Each matched comparison has a fixed one-block net transfer and exact peak decrease. The six background orders are counterbalanced by request. Technical repeats are summarized within a pair before within-input/layer contrasts; four layers are aggregated per original request. Prefix comparisons retain fixed common support by depth and Full per input. Zero-step Full is a planner stop with defined zero change, separate from a measured timed contrast. Wall and CUDA savings are layer diagnostic measurements; service throughput and production migration costs are separate archives. Failed captures retained.\n')
