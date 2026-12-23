@@ -1,0 +1,36 @@
+{
+  "backend": "deep_gemm.m_grouped_fp8_gemm_nt_contiguous",
+  "actual_fp8": true,
+  "weight_dtype": "packed_fp4_e2m1",
+  "actual_fp4_weight": true,
+  "activation_recipe": [
+    1,
+    128
+  ],
+  "weight_recipe": [
+    1,
+    32
+  ],
+  "synthetic_arithmetic_checked": true,
+  "ue8m0_scales": true,
+  "actual_weight_scale_dtype": "torch.int32",
+  "actual_weight_scale_stride": [
+    184320,
+    1,
+    4608
+  ],
+  "tma_aligned_scales": true,
+  "groups": 48,
+  "dimensions": [
+    [
+      4608,
+      5120
+    ],
+    [
+      5120,
+      2304
+    ]
+  ],
+  "actual_forward_ordinal": 16,
+  "synthetic_operands": true
+}
