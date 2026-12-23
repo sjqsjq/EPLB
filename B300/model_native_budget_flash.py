@@ -28,7 +28,7 @@ def locations(root):
     return private, private / 'v41flash-fixed-cohort-07', private / f'v41flash-fixed-cohort-{SESSION}'
 
 
-def patch_runtime(source, target, legacy=False):
+def patch_runtime(source, target, legacy=False, layer_floor=None):
     if target.exists():
         raise FileExistsError('Preserve previously prepared runtime')
     shutil.copytree(source, target, symlinks=True, ignore=shutil.ignore_patterns('__pycache__'))
@@ -59,7 +59,8 @@ def patch_runtime(source, target, legacy=False):
     old = '            plan = build_swap_plan(work, mapping, self.ep_size, blocks, self.cfg.max_total_ops)'
     if code.count(old) != 1:
         raise ValueError('Unexpected live planner anchor')
-    new = f'''            eligible = [i for i, allowed in enumerate(stats.eligible) if allowed]
+    restriction = '' if layer_floor is None else f' and i >= {layer_floor}'
+    new = f'''            eligible = [i for i, allowed in enumerate(stats.eligible) if allowed{restriction}]
             selected = sorted(eligible, key=lambda i: (-stats.delta[i], i))[:{LAYERS}]
             capped_work = work.copy()
             capped_work[:] = 0
@@ -113,18 +114,22 @@ def effective_budget(path):
     return ranks == set(range(8))
 
 
-def cap_evidence(path):
+def cap_evidence(path, layer_floor=None):
     rows = []
     for line in (path / 'server.log').open(errors='replace'):
         match = re.search(r'\[AERO-LOCAL067\] window=(\d+) budget=(\d+) layer_cap=(\d+) selected=(.*?) planned_layers=(.*)$', line)
         if match:
             selected = [int(x) for x in match[4].split()]
             planned = [int(x) for x in match[5].split()]
-            rows.append(dict(window=int(match[1]), budget=int(match[2]), layer_cap=int(match[3]),
+            row = dict(window=int(match[1]), budget=int(match[2]), layer_cap=int(match[3]),
                              selected_layers=len(selected), planned_layers=len(planned),
                              selected_ids=' '.join(map(str, selected)), planned_ids=' '.join(map(str, planned)),
                              within_cap=int(match[2]) == BUDGET and int(match[3]) == LAYERS
-                             and len(set(selected)) <= LAYERS and set(planned).issubset(selected)))
+                             and len(set(selected)) <= LAYERS and set(planned).issubset(selected)
+                             and (layer_floor is None or all(i >= layer_floor for i in selected)))
+            if layer_floor is not None:
+                row['physical_layer_floor'] = layer_floor
+            rows.append(row)
     return rows
 
 
@@ -172,7 +177,8 @@ def fixed_gate(root, folder, original=None):
     for row in ranks:
         row.update(byte_audits=byrank[row['rank']]['byte'], map_audits=byrank[row['rank']]['map'],
                    byte_audited_tensors=byrank[row['rank']]['tensors'])
-    windows = cap_evidence(path)
+    layer_floor = run.read(folder / 'manifest.json').get('physical_layer_floor')
+    windows = cap_evidence(path, layer_floor=layer_floor)
     passed = bool((path / 'done.json').exists() and effective_budget(path)
                   and rank_valid and audit['active'] and audit['searches']
                   and audit['sampled_forwards'] and audit['commits'] and not audit['staging_skips']

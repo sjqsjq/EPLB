@@ -1,5 +1,6 @@
 """Bounded native V3 and GLM correctness pilots with retained original-layout references."""
 import argparse
+import math
 import os
 from pathlib import Path
 import signal
@@ -10,6 +11,7 @@ from types import SimpleNamespace
 import run
 from model_fixed_cohort import one_arm, traces
 from model_native_budget_flash import BUDGET, LAYERS, patch_runtime, fixed_gate, report_fixed
+from models import MODELS
 
 CASES = {
     'v3': ('04', '05', 'v3-fixed-cohort-pinned-runtime-04', '03'),
@@ -17,15 +19,20 @@ CASES = {
 }
 
 
-def paths(root, mid):
+LATE_SESSIONS = {'v3': '07', 'glm53': '06'}
+
+
+def paths(root, mid, late=False):
     old, new, runtime, formal = CASES[mid]
+    if late:
+        new = LATE_SESSIONS[mid]
     private = (root / 'private').resolve()
     return (private, private / f'{mid}-fixed-cohort-{old}', private / f'{mid}-fixed-cohort-{new}',
             private / runtime, private / f'{mid}-fixed-cohort-{formal}')
 
 
-def prepare(root, mid):
-    _, original, folder, runtime, formal = paths(root, mid)
+def prepare(root, mid, late=False):
+    _, original, folder, runtime, formal = paths(root, mid, late)
     if folder.exists():
         raise FileExistsError('Preserve previous bounded diagnostic')
     config = run.read(original / 'cohorts.json')
@@ -53,9 +60,11 @@ def prepare(root, mid):
             raise ValueError('Invalid native or blocked reference')
     folder.mkdir()
     run.write(folder / 'cohorts.json', config)
-    policy = patch_runtime(runtime, folder / 'fixed-runtime', legacy=mid == 'v3')
+    spec = MODELS[mid]
+    floor = spec.layers - math.ceil(spec.moe_layers * .25) if late else None
+    policy = patch_runtime(runtime, folder / 'fixed-runtime', legacy=mid == 'v3', layer_floor=floor)
     established = run.read(formal / 'manifest.json')
-    run.write(folder / 'manifest.json', dict(model=mid, budget=BUDGET, layer_cap=LAYERS,
+    run.write(folder / 'manifest.json', dict(model=mid, budget=BUDGET, layer_cap=LAYERS, physical_layer_floor=floor,
               model_revision=established['model_revision'], index_sha256=established['index_sha256'],
               runtime_version=established['runtime_version'], source_native_reference=original.name,
               source_runtime_hashes=policy, verified_reference_cohorts=len(tags),
@@ -69,14 +78,18 @@ def main():
     parser.add_argument('--model', choices=CASES, required=True)
     parser.add_argument('--until')
     parser.add_argument('--out', type=Path)
+    parser.add_argument('--late', action='store_true')
     args = parser.parse_args()
     os.umask(0o077)
-    private, original, folder, _, _ = paths(args.root, args.model)
+    private, original, folder, _, _ = paths(args.root, args.model, args.late)
     if args.action == 'prepare':
-        prepare(args.root, args.model)
+        prepare(args.root, args.model, args.late)
     elif args.action == 'report':
         report_fixed(folder, args.out, reference=f'{args.model} native DeepEP',
                      scope='all previously matched fixed cohorts across Prover and Book')
+        if args.late:
+            with (args.out / 'provenance.md').open('a') as fp:
+                fp.write('Only the last quarter of model layers is eligible for planning; actual selected IDs must obey the recorded layer floor.\n')
     else:
         def interrupted(*_):
             raise TimeoutError('Native bounded pilot interrupted')
@@ -88,7 +101,7 @@ def main():
         manifest = run.read(folder / 'manifest.json')
         manifest['driver_sha256_at_execution'] = run.sha(Path(__file__))
         run.write(folder / 'manifest.json', manifest)
-        fixed_args = SimpleNamespace(root=args.root, model=args.model, session=CASES[args.model][1],
+        fixed_args = SimpleNamespace(root=args.root, model=args.model, session=LATE_SESSIONS[args.model] if args.late else CASES[args.model][1],
                                      port=31400, reduction='native', pinned=True, flash_deterministic=False)
         stream = private / f'{args.model}-dual-input-01/prover_book-2048-1024-1.jsonl'
         try:
