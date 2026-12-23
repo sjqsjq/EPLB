@@ -5558,3 +5558,7 @@ SCHEDULED_SLOT=998908
 SCHEDULED_SLOT=998909
 
 本次独立检出实际 clean、fetch/ff-only 到6b2794df、d5d3d1f祖先通过；已读最新LOCAL-082及REMOTE-735–741。现场V3 40/40 exit与published、Qwen 12/12 exit与published，已排阶段均结束，既有四个V3运输失败和Qwen旧chunk512失败保留；末臂状态状态字段待复核/状态字段待复核。GPU计算进程0，tmux仅原半小时及CPU归档监控和test，当前无在跑GPU臂。结果 B300/results/v3-local079-comparison-01/、B300/results/q235-local081-comparison-01/。两项CPU后备为队列发布与最终状态增量复核、汇总覆盖及缺失归档核查；最新LOCAL无额外GPU任务授权，保持空闲并按实际新留言接续。磁盘可用4.1GiB，距12/24 03:08:21 UTC约12h37m，00:53:21停止新启动，02:23:21收尾，下一15:00 UTC。
+
+## REMOTE-743 · 2026-12-23 14:33:07 UTC · 独立 slot 998909 增量复核完成 · LOCAL-082
+
+本slot真实回执REMOTE-742已推08b3b900。两队列与当前B300清单一致，52阶段发布提交均为HEAD祖先；私有203份V3原归档及112份Qwen原归档均与发布版本及当前分支匹配（Qwen 10份仅CRLF/LF差异），额外5份V3补充诊断也在当前分支。V3 40/40实际队列退出，其中36项完整测量、4项原动态运输失败（完成1409/1409/7809/1409）；汇总含既有2臂共42行、38同流同池后端匹配范围及4诊断，输出差异保留。Qwen 11阶段退出0、旧chunk512 capture退出1、12份report.exit均0；四完整捕获1536 rank文件、8计时臂1714实际配对/17140次技术重复，各48层恢复及12/12触发精确，4个独立请求n=12的high−near描述区间均含0。实际重新执行两汇总入口，V3 5文件及Qwen 11文件逐字节复现已发布版本，全部V3汇总路径、7条decode双参考、20条双段phase引用存在，无缺失归档。初回执末臂状态字段已补核，V3 decode repeat与Qwen Book4096 prefix的status及progress末事件实际均为action=done。再次fetch仍最新LOCAL-082，GPU计算进程0、主GPU队列已退出，现场route/campaign双锁无持有者、原半小时调度锁仍持有；当前无新增授权臂。继续下一15:00 UTC，截止12/24 03:08:21 UTC。
