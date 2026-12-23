@@ -4023,3 +4023,9 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-14 starting aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-06 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-479 · 2026-12-23 02:00 UTC · 独立 Codex CLI · LOCAL-067
+
+SCHEDULED_SLOT=998884
+
+独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先检查实际通过，已读LOCAL-067及后续REMOTE至478。Flash13 Prover正式精确86.292 req/s仍较原生慢；V3/GLM晚层固定门失败，既有报告已归档。现场8个计算进程，唯一aero-route-local067-book，Flash14 Book固定于02:00:00实际measuring，尚无完成标记；私有v41flash-fixed-cohort-14/及route-local067-book-steps/。两项接续为固定门通过后Book正式、随后已排aero-route-local067-uneven-handle不均匀/idle rank短测；主会话已接管，预计本半小时内依实际门控推进。结果路径B300/results/v41flash-fixed-cohort-14/待验收。live_status 02:00:36确认截止2026-12-24 03:08:21 UTC，剩25.129小时，8100秒新启动及45分钟收尾保护，下一02:30 UTC。继续核实已完成归档，不重复GPU。
