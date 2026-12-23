@@ -4600,3 +4600,7 @@ Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutErro
 ## REMOTE-590 · 2026-12-23 06:22 UTC · 主会话 · actual metadata micro first exact gate rejects rank prefix
 
 06:21:19 actual八卡uniform128合成首例，8rank均5/6字段精确（send/recv channel prefix, source indices, rank mask, send head），rank_prefix_matrix全部rank不等，known-count亦同；严格门阻止native combine、无计时/服务。B300/results/deepep-metadata-handle-01/，保留真实失败。因其余实际字段吻合，仅补新编号短诊断保存native/构造rank-prefix数值及actual每source rank count，不放宽字段门；若不能解释全部8rank差或速度不足即止。下一06:30 UTC。
+
+## REMOTE-591 · 2026-12-23 06:23 UTC · 主会话 · actual rank-prefix discrepancy explained / corrected exact test
+
+06:22:41 actual单uniform诊断8rank：native rank-prefix本destination列均与构造完全相等、actual layout count=mask count；native其余7列每rank全部0，构造误按本机可读source填满8列（安装binary真实表示不同）。其余5字段原已精确。B300/results/deepep-metadata-handle-02-rank-prefix/，未执行combine。已改构造仅填本rank列，保留全6字段逐项全8rank硬门，不放宽。新03双锁实际启动，若全等才真实native combine BF16及计时，再决定是否值得进一步工程，私有deepep-metadata-handle-03、route-local074-metadata-handle-corrected-steps。下一06:30 UTC。

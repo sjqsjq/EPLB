@@ -9,6 +9,7 @@ session="${2:-01}"
 case "$session" in
  01) steps="$P/route-local074-metadata-handle-steps";args=();;
  02) steps="$P/route-local074-metadata-handle-diagnostic-steps";args=(--diagnostic-only);;
+ 03) steps="$P/route-local074-metadata-handle-corrected-steps";args=();;
  *) exit 2;;
 esac
 raw="$P/deepep-metadata-handle-$session"

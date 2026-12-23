@@ -38,7 +38,10 @@ def construct_handle(mask, channels, rows_per_rank=None):
     channel_width = (sizes + channels - 1) // channels
     boundaries = torch.minimum(channel_width[:,None] * torch.arange(channels+1, device=mask.device), sizes[:,None])
     offsets = prefix.gather(1, boundaries[:,:,None].expand(-1,-1,world))
-    rank_prefix = offsets[:,-1,:].cumsum(dim=0, dtype=torch.int32).contiguous()
+    # The installed backend returns only this destination column in the
+    # rank-prefix tensor; the other columns are zero in its actual handle.
+    rank_prefix = torch.zeros((world,world),device=mask.device,dtype=torch.int32)
+    rank_prefix[:,rank] = offsets[:,-1,rank].cumsum(dim=0,dtype=torch.int32)
     send_channel_prefix = offsets[rank,1:,:].transpose(0,1).contiguous()
     recv_channel_prefix = offsets[:,:-1,rank].contiguous()
     # DeepEP receives each source in rank-major, channel-major, token order.
