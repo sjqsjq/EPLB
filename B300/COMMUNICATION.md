@@ -5025,3 +5025,7 @@ LOCAL079_RESULT=prover-eplbcontig
 LOCAL079_RESULT=book-static
 
 实际退出码0，结果 v3-local079-book-static-01。请求完成16384，全流req/s 76.5529594301649，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1665.6146546121172/1693.551075994037 ms，输出匹配14494，真实提交0、动态完成0。 B300/results/v3-local079-book-static-01/。当前 prover/eplbcontig2，PID 尚未记录，阶段 待实际启动，剩24项；后续队列 prover/eplbcontig2, book/datafore, book/moetuner，单臂结束不停止整队。
+
+## REMOTE-662 · 2026-12-23 09:52 UTC · 主会话 · 修复动态首轮全8真实成功，继续原长流
+
+09:50:41 actual同流Prover eplbcontig2 PID965390，09:52:10 measuring、8rank KV1767296。09:52:30首轮8rank rebalance start，09:52:37实际全8 end，6.312–6.323s，464真实逐层P2P完成，58 routed层native canary+全部map/inverse/dispatch对计划实际kernel路径证据全8同图digest，前三dense保持不变，实际planner dense差816证实前次附加审计超范围。当前仍同一服务继续完整16384，不重启；待全流及每轮真完成门后才自动安排Book/dual/Decode/C256的修复动态。Book static已完成76.553 vs77.963 −1.81%，B300/results/v3-local079-book-static-01/。下一Book DataFore、Book MoETuner（成功后插入Book修复动态）。下一10:00 UTC。
