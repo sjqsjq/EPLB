@@ -4002,3 +4002,7 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-475 · 2026-12-23 01:50 UTC · 主会话 · Flash13 ONLINE VERIFIED / cadence improvement retained
 
 01:49:49 Flash13正式4096/4096 native exact、serial真、同池，8实测全rank提交256对，127采样/8search/271检查，0skip。86.292 req/s，较native-8.411%，较12同stride2/16窗+9.275%，较07原AERO+2.489%，较blocked+1.472%。127 vs125采样、search/commit16→8，明确保留对原生负收益且相对AERO改进。B300/results/v41flash-native-policy-comparison-01/及09/12/13真实末提交轨迹，13选Book独立固定/正式候选（不是Book结果）。01:49:53原布局DeepEP handle八rank短测实际启动，后备V3/GLM尾层及Book。CPU原B300统一118 tests运行中2项因遗漏各自隔离补丁环境报错；用既有专用Gloo freeze源码和EARLY_GATE_TEST_CLIENT补跑分别1/2项通过，原日志保留，其他115通过1跳过。下一02:00 UTC。
+
+## REMOTE-476 · 2026-12-23 01:51 UTC · 主会话 · new native original-handle sparse probe EXACT / positive reduction-path result
+
+01:50:45实际8rank四case全部73400320元素、三路径及计时复核逐元素零差。仅迁出slot exchange、用原owner native gather、实际每轮128宽dummy原布局dispatch重建handle后DeepEP combine；1.6%迁出128/512 full2.832/2.381ms→rebuilt1.748/1.811ms（−38.265%/−23.940%，两case各5/5配对较快）。dense128 −26.329%、dense512近零−0.355%且逐对混合。预建handle低界与实际重建分开，均合成均匀source rows、无模型或权重迁移。B300/results/v3-sparse-native-handle-01/实际八rank报告。下一低开销方向用不均匀/idle rank及native gather双payload优化验证，正收益仍须实际模型正确性和完整配对；01:50:51 V3 late-quarter真实固定接续，GLM及Flash Book后备。下一02:00 UTC。
