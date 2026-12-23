@@ -25,11 +25,12 @@ import run
 from v3_dual_canonical import probes
 
 CAP=180000000
+SESSION='01'
 
 
 def paths(root):
     private=(root/'private').resolve()
-    return private,private/'v41flash-fixed-cohort-20',private/'v41flash-native-deepep64-c128-01'
+    return private,private/'v41flash-fixed-cohort-20',private/f'v41flash-native-deepep64-c128-{SESSION}'
 
 
 def prepare(root,screen):
@@ -139,7 +140,7 @@ def report(root,out,only=None):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','identity','aero','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--screen',type=Path);p.add_argument('--out',type=Path);p.add_argument('--arm',choices=('identity','aero'));p.add_argument('--until');a=p.parse_args();os.umask(0o077)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','identity','aero','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--screen',type=Path);p.add_argument('--out',type=Path);p.add_argument('--arm',choices=('identity','aero'));p.add_argument('--until');p.add_argument('--session',choices=('01','02'),default='01');a=p.parse_args();os.umask(0o077);SESSION=a.session
     if a.action=='prepare':prepare(a.root,a.screen)
     elif a.action=='report':report(a.root,a.out,a.arm)
     else:
