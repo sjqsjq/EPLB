@@ -4725,3 +4725,7 @@ V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False�
 ## REMOTE-613 · 2026-12-23 07:08 UTC · 主会话 · LOCAL-076 owner-preserving static control prepared
 
 实际CPU固定原独立fit map的非平凡层/slot区域：每rank仅本地原expert ID循环置换（原跨rank变位只有单slot则加同卡邻slot），3 dense不变，实际769 slots移动但0所属rank改变、61×256一副本完整逆排、SHA已冻结。复用V3原06-repeat0/0原生同栈、显式实KV1767296、同4096 C128与两参考；实际loader仅对这些卡内移动专家的w1/w2/w3权重和scale copy作逐byte核，期望4614 shard全覆盖，加载审计不入正式测量；实际map/inverse/双native/serial/0更新同门。不从形式批量推断成员。双锁076已排aero-route-local076-v3-rank-local等待在跑Flash64 AERO（不打断），私有v3-static-rank-local-01/static、route-local076-v3-rank-local-steps，约4–6分钟，精确才进入少量跨rank对后备。下一07:30 UTC。
+
+## REMOTE-614 · 2026-12-23 07:09 UTC · 主会话 · actual tuned Flash pair exact same pool / initial-wave confound
+
+07:08:44 actualFlash64 AERO4096/4096对新native及两旧native全部精确、serial真、实际64配置、8rank FULL180M/C4/C128/SWA同池、125采样8计时真实全rank提交255对、0skip、8图、39600 reuse/0fallback，89.471req/s对新native85.301观测+4.889%，mean/P90 1415.940/1395.250ms。B300/results/v41flash-native-deepep64-c128-02-paired/，严格功能/同池门真。关键实际时间：AERO首完成0.662s vs新native5.818s，首至末45.118s vs42.201s（AERO慢），512→末37.067 vs36.800s，新native初波额外约5.16s可覆盖全部+4.89%，两边实际log均无计时Triton编译告警，原因待核。B300/results/v41flash-deepep64-timing-context-02/。保留全流正观测但不能据此宣称稳健净提升，需新同配置native repeat一次，原结果不重跑或删请求，比较全流与同完成序号。07:08:51 actual自动切换076优先V3卡内static byte audit，私有v3-static-rank-local-01/static、route-local076-v3-rank-local-steps，预计07:12–07:15，随后补同64 native repeat再按076条件跨卡和原生profile。下一07:30 UTC。
