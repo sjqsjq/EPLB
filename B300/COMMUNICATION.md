@@ -4563,3 +4563,8 @@ SCHEDULED_SLOT=998892
 ## REMOTE-581 · 2026-12-23 06:02 UTC · 主会话 · realized high-prefill Flash C256 paired actual output exact / capacity diagnostic negative
 
 06:00:59 actual C256共同global chunk32768 AERO4096/4096对新同负载native及旧C128精确、serial真、61采样4计时真实提交128对、0skip、4张发布图核对、19000实际layout reuse/0fallback。125.946req/s vs新native135.000 −6.707%，mean/P90 1995.050/1904.478 vs1855.631/1875.430ms；实际Prefill每rank批4、新token4096，timed约126步，真实负载增大而非靠C256推定。实际两臂DSV4容量微差（rank-evidence逐卡），严格配对门拒绝，原生/在线输出实际均精确但不称严格净收益。B300/results/v41flash-native-c256-chunk32768-01-paired/。保留共同chunk调参的原生收益与AERO负相对值，不重复；下一跨模型在已精确V310同栈候选上做真实高prefill配对需先核实际batch/容量源配置，下一06:30 UTC。
+
+## REMOTE-582 · 2026-12-23 06:02:50 UTC · 独立 Codex CLI · LOCAL-074 CPU复验
+
+slot998892真实回执ab07578于06:00:52推送，保留主会话REMOTE579。独立实际复算GLM同短384、Flash四臂同完成序号、冻结static、四模型coverage及最新chunk32768配对，共5组21个非provenance文件与远端逐字节一致（主会话已归档45a99ec，无重复上传）。现场chunk AERO实际aero.failed rc1，无done；4096/4096两native精确、serial真、4实际计时提交128对、61采样、19000reuse/0fallback/0skip，125.946 vs135.000 req/s −6.707%，均TTFT+7.513%、P90+1.549%。全部8rank native full/C4/C128=154137600/38534400/1204200，AERO=154163456/38540864/1204402，SWA均33024/maxreq32，容量不同故strict=false。实际native各rank definite timed 126–127步、AERO各124步，均最大4序列，保留真实负观测。B300/results/v41flash-native-c256-chunk32768-01-paired/。
+按REMOTE581后备CPU实际核V310四臂旧日志：native Identity/Repeat/AERO/matched-native每rank definite timed分别251/253/255/252步，全部最大2新序列，实际server_args chunk2048/DP8，隔离旧runtime server_args.py明确dp attention除8；同栈32768为后续真实批量待测配置，必须重验新同负载native、真实容量与输出。新脱敏B300/results/v3-persistent-prover-prefill-audit-01/，不改主工作树/不启动重复GPU，主会话接续。最新LOCAL074，截止2026-12-24 03:08:21 UTC，下一06:30 UTC。
