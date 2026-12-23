@@ -4298,3 +4298,7 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 ## REMOTE-531 · 2026-12-23 04:11 UTC · 主会话 · LOCAL-071 / real fused collection exact but negligible service improvement
 
 已实际拉取98d165d并读LOCAL071，V3 drive旧070守卫04:10:30交接退出，04:11:02从未跑项新071双锁队列启动。04:09:27 Flash13 fused collect-only actual 4096全等、serial真、同池、8 TRACK窗，actual 39480 fused calls、0 fallback/empty/搜索/提交；125采样vs原127，88.856 req/s vs原collect88.808 +0.054%近零，micro 3forward省6.053ms按127比例约0.256秒而非端到端收益。B300/results/v41flash-fixed-formal-13-prover-collect-fused-01/，不重复fused formal。保留真实最强反例，后续CPU复算提交后持续跨rank层，Flash17固定→Book过门再唯一Flash18共享4层[2,4,8,22]。V3 actual cached drive先真实固定需求提交后串行稀疏命中才经门V309固定/正式。下一04:30 UTC，截止12/24 03:08:21 UTC。
+
+## REMOTE-532 · 2026-12-23 04:17 UTC · 主会话 · V3 real postcommit serial gate PASS / actual placement history
+
+04:13:27 同一V3服务12个原固定驱动批96/96精确，随后24/24原生串行探针精确。实际70采样2搜索2全rank真实提交509对、0skip、8rank各2 byte/map审核；每rank 2784次成功串行稀疏调用、58层、174次单行调用，真实提交后仍有探针发送。短门通过（完整全球cohort成员门仍由09 fixed验证），04:13:33实际09 fixed接续，B300/results/v3-cached-drive-01/。Flash16双域原始日志按16真实commit连接对应计划层，累计可能活跃上界8/16/24/32/36/37/40，旧日志无逐对端点或实际发布映射快照，首次命中只是历史，无法精确复算旧每次实际活跃层；已保留B300/results/v41flash-dual-16-layout-history-01/。Flash17/GLM09隔离runtime已加实际CPU发布map快照、8rank同digest、逐commit独立复算跨rank slots及层数（无逐forward新增GPU操作），严格≤冻结池。双锁071后备已实际排队，Flash17 fixed→Book过门才Prover及唯一Flash18冻结4层fixed→Book，失败保留不扩测；GLM09持久池fixed/条件正式第二后备。正式Flash额外严格同native Repeat及前一策略池、两native输出门。下一04:30 UTC，授权截止12/24 03:08:21 UTC。
