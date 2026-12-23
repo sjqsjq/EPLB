@@ -4960,3 +4960,7 @@ LOCAL079_RESULT=prover-eplb
 LOCAL079_RESULT=prover-aero
 
 实际退出码0，结果 v3-local079-prover-aero-01。请求完成16384，全流req/s 79.72703885009432，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1599.19782234671/1584.6356360125355 ms，输出匹配16242，真实提交2、动态完成0。 B300/results/v3-local079-prover-aero-01/。当前 prover/eplbdiag，PID 931800，阶段 starting，剩26项；后续队列 prover/eplbdiag, book/identity, book/aero，单臂结束不停止整队。
+
+## REMOTE-651 · 2026-12-23 09:28 UTC · 主会话 · 常规自适应实证及近均衡回放筛选
+
+09:26:41 actual常规AERO长Prover 16384全完成，同实1767296，79.727req/s vs75.040 +6.246%，307真实sample、2search/2计时提交591对、live map全8同digest、真实每向51,130,662,912 bytes及代表live weight抽查真，host stage+commit 2866.8ms，正常由TRACK进QUIET，输出16242/16384。原首轮冻结80.449（+7.209%）分列。B300/results/v3-local079-comparison-01/更新，动态原始失败仍列诊断。09:26:43 actual独立原运输eplbdiag已接，PID931800、私有v3-local079-prover-eplbdiag-01，首重排真实rank/layer/message/shape/stride边界正在监护，后Book identity/aero。CPU近均衡仅用独立实33 forward回放，两个完整16窗identity max0.051490、DataFore0.001783、MoETuner0.001176，阈0.00625；选独立MoETuner冻结图，B300/results/v3-local080-near-replay-01/。尾部预排唯一near实际AERO同图反事实（对已有同图79.017 native，QUIET/无更新为可验证策略结果，非迁移收益），并保留dual fixed16/32/64与两flow style。09:30同步。

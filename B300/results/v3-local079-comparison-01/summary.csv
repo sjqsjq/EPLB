@@ -1,5 +1,7 @@
 flow,arm,scope,completed,requests_per_s,native_requests_per_s,change_pct,mean_ttft_ms,p90_ttft_ms,pool_equal,native_output_exact,timed_aero_commits,timed_aero_pairs,timed_eplb_rebalances,migration_host_ms,result_path
+prover,aero,valid_matched,16384,79.72703885009432,75.0400058597615,6.246045608114947,1599.19782234671,1584.6356360125355,True,16242,2,591,0,2866.8,B300/results/v3-local079-prover-aero-01
 prover,datafore,valid_matched,16384,78.84759590350403,75.0400058597615,5.074080152470062,1617.1806353622565,1645.0169469462708,True,16274,0,0,0,0,B300/results/v3-local079-prover-datafore-01
+prover,eplb,diagnostic,1409,,75.0400058597615,,,1803.6773650092073,True,,0,0,0,0,B300/results/v3-local079-prover-eplb-01
 prover,identity,valid_matched,16384,75.0400058597615,75.0400058597615,0.0,1698.8151854800187,1726.217775954865,True,16384,0,0,0,0,B300/results/v3-native-one-shot-300-01-16384-identity
 prover,moetuner,valid_matched,16384,79.01714171733337,75.0400058597615,5.30002071828799,1613.7468056677449,1644.8202260071412,True,16243,0,0,0,0,B300/results/v3-local079-prover-moetuner-01
 prover,oneshot,valid_matched,16384,80.44948301634486,75.0400058597615,7.208790957043454,1585.0743432937265,1590.604266966693,True,16293,1,297,0,371.3,B300/results/v3-native-one-shot-300-01-16384-aero
