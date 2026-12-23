@@ -1,0 +1,26 @@
+{
+  "flow": "book",
+  "arm": "eplballtoall",
+  "workload": {
+    "scenario": "book",
+    "count": 16384,
+    "input_len": 1024,
+    "output_len": 1,
+    "recipe": "native-chat-body-pack-v2",
+    "workload_sha256": "aab74eec7031aaa3d4ecee3a398486f7d89292cfaa52bb8fa4850f5860fb3344",
+    "unique_inputs": 2047,
+    "concurrency": 128,
+    "probes": 0
+  },
+  "profile": {},
+  "requested_pool": 1767296,
+  "redundancy": 16,
+  "runtime_source_sha256": {
+    "eplb/expert_location.py": "1b5a58daab64648ac2f0e3a6304422af28b7029d6d242e27b32dd7deb4992c2c",
+    "eplb/eplb_manager.py": "3f1bc352418342bed24ce407cc7f9519d9e67f312b03d09f60d194764f83985f",
+    "eplb/expert_location_updater.py": "423796263b695b64aa1f7f25d406c074c0c9e829ff0e5c55713110b9838d23d4",
+    "managers/pb_oeplb/controller.py": "b4d09d20eb05c2f6bce930ad24e60844b7dcb84d2d378963babc5dd217e97420",
+    "managers/pb_oeplb/async_swapper.py": "6bd01dba3e3961c446e7817fa7c32683ec359e6841a81c1d486d3d761288a464",
+    "layers/moe/token_dispatcher/deepep.py": "aa3bb2e82ba8b13e8776ae06480f32293b3ab45f1c10bd9d7f50cd16d30be106"
+  }
+}

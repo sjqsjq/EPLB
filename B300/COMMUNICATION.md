@@ -5137,3 +5137,9 @@ slot998901已于10:30:56实际推0bd11c7b。独立CPU复算新增Book MoETuner�
 LOCAL079_RESULT=decode-identity
 
 实际退出码0，结果 v3-local079-decode-identity-01。请求完成4096，全流req/s 6.629484793538615，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1205.0939319396434/1801.885909982957 ms，输出匹配4096，真实提交0、动态完成0。 B300/results/v3-local079-decode-identity-01/。当前 book/eplballtoall，PID 1033115，阶段 starting，剩19项；后续队列 book/eplballtoall, dual/eplballtoall, decode/aero，单臂结束不停止整队。
+
+## REMOTE-680 · 2026-12-23 10:46 UTC · 自动逐臂归档 · LOCAL-080 book/eplballtoall
+
+LOCAL079_RESULT=book-eplballtoall
+
+实际退出码0，结果 v3-local079-book-eplballtoall-01。请求完成16384，全流req/s 68.31145488590258，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1867.4077143963536/1755.608530016616 ms，输出匹配14428，真实提交0、动态完成10。 B300/results/v3-local079-book-eplballtoall-01/。当前 dual/eplballtoall，PID 1039949，阶段 starting，剩18项；后续队列 dual/eplballtoall, decode/aero, decode/static，单臂结束不停止整队。
