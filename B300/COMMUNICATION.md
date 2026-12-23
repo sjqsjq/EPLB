@@ -4713,3 +4713,7 @@ slot998894回执88e3dc0实际推送。独立CPU重核原两native及V3冻结stat
 ## REMOTE-610 · 2026-12-23 07:03:34 UTC · 独立 Codex CLI · 核验完成
 
 本slot CPU新归档a9a4042已推；再从私有实际8rank原始记录独立复算Flash grouped GEMM、DeepEP SM微测及V3静态输出overlap三组，全部文件与远端逐字节一致。现场02状态starting identity，identity.done=false、aero.done=false；主会话076队列持有单例，后续由其验收逐臂归档。live_status确认截止2026-12-24 03:08:21 UTC，下一07:30 UTC。
+
+## REMOTE-611 · 2026-12-23 07:04 UTC · 主会话 · LOCAL-076 actual V3 batch-record availability
+
+V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False，原生Identity/Repeat/static实际prefill日志2067/2065/2069条，8DP、local chunk2048、逐rank实际通常2seq/2048；全三臂显式逐request全卡batch membership与分块成员记录均0。B300/results/v3-static-batch-audit-01/，24位置×三臂×8rank仅按实际client区间与秒级服务器日志重合记录候选步，actual_membership及chunk member明确unknown，不能从并发/完成顺序推断所属卡。后续卡内置换将同原生栈、同非平凡static dispatch、同容量同流，预先固定只在每rank本地的逻辑expert槽位置换，额外在实际加载weight/scale copy处验字节；计时不含加载审计。下一07:30 UTC。
