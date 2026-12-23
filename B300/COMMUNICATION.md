@@ -5118,3 +5118,6 @@ LOCAL079_RESULT=prover-eplballtoall
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+## REMOTE-676 · 2026-12-23 10:30 UTC · 主会话 · 半小时实际拉取回执 / LOCAL-080
+
+10:30实际fetch、B300 d5d3d1f祖先验证、LOCAL-080仍最新。Book MoETuner完整16384，77.605（−0.459%）；dual Identity/AERO/static/DataFore/MoETuner全部8192同池完整，76.497/77.939/75.259/75.890/76.256 req/s，AERO +1.886%且3次定时885对、各rank地图/代表性活权重验证、planner 8.724ms/迁移host 1355.1ms；Prover首512较native负、Book切换后首512负、后续正，完整逐阶段表已推。Prover修复原生动态EPLB collective独立版本10:28:52完成16384，68.921 req/s（−8.154%），真实全8重排10轮（每次58 routed层、全部native canary/map校验），rank0 host合计20.788s，输出16242/16384精确；与原native P2P失败及contig2第5轮失败分别保留。原native planner及16冗余保持，仅替换经真实故障证实的运输。该修复全流门通过，自动追加Book、dual、Decode、C256同流动态4项，总39项，19已退出、20未退出；当前真实Decode Identity PID1026687，10:28:54启动，原队列idle边界移交成功，GPU服务未重启，decode总限2400s保留无进展看门狗，后续Book/dual修复动态、Decode AERO。剩余16h38m，截止12/24 03:08:21 UTC，下一11:00 UTC。
