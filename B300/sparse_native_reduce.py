@@ -74,7 +74,7 @@ def source_keys(handle, rank, n, validate):
 
 def restore_with_original_handle(buffer, original_handle, physical_handle, contributions,
                                  mapping, rank, world, slots, combine_config, async_finish=True,
-                                 validate=False, optimized=True):
+                                 validate=False, optimized=True, count_optimized=False):
     """Use source-rank/source-index lookup supporting unequal and empty source ranks."""
     local = contributions.experts
     if local.dtype != torch.bfloat16 or local.stride(1) != 1:
@@ -89,7 +89,8 @@ def restore_with_original_handle(buffer, original_handle, physical_handle, contr
     weights = contributions.local_weights[row, slot]
     moved = owner != rank
     incoming_keys, incoming_values, incoming_weights = exchange(
-        owner[moved], (keys[moved], local[indices[moved].long()], weights[moved]), world, fused=True)
+        owner[moved], (keys[moved], local[indices[moved].long()], weights[moved]), world, fused=True,
+        count_optimized=count_optimized)
     # Restore the original receive-row ordering from the real logical-layout
     # handle, without assuming equal numbers of source rows on each DP rank.
     n = original_handle[3].numel()
@@ -145,7 +146,7 @@ def rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_confi
 
 def combine_sparse_original(buffer, physical_handle, contributions, weights, logical, mapping,
                             rank, world, slots, dispatch_config, combine_config, async_finish=True,
-                            validate=False, optimized=True, expert_alignment=128):
+                            validate=False, optimized=True, expert_alignment=128, count_optimized=False):
     """Rebuild original metadata on the real logical topology, then use native combine."""
     if dist.get_world_size() != world or dist.get_rank() != rank:
         raise ValueError('Sparse native reduction currently requires global rank to equal EP rank')
@@ -154,4 +155,5 @@ def combine_sparse_original(buffer, physical_handle, contributions, weights, log
     dummy = logical.new_zeros((logical.shape[0], 128), dtype=torch.bfloat16)
     handle = rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_config, expert_alignment)
     return restore_with_original_handle(buffer, handle, physical_handle, contributions, mapping,
-                                        rank, world, slots, combine_config, async_finish, validate, optimized)
+                                        rank, world, slots, combine_config, async_finish, validate, optimized,
+                                        count_optimized)

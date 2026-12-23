@@ -5,17 +5,24 @@ import torch
 import torch.distributed as dist
 
 
-def exchange(destination, tensors, world, fused=False):
+def exchange(destination, tensors, world, fused=False, count_optimized=False):
     """Exchange variable numbers of records, preserving alignment across tensors."""
     order = torch.argsort(destination, stable=True)
-    send = torch.bincount(destination, minlength=world).to(torch.int64)
-    total = send.sum()
-    dist.all_reduce(total)
-    if int(total)==0:
-        return [tensor.new_empty((0, *tensor.shape[1:])) for tensor in tensors]
+    if count_optimized:
+        send = destination.new_zeros((world,),dtype=torch.int64)
+        send.scatter_add_(0,destination,torch.ones_like(destination,dtype=torch.int64))
+    else:
+        send = torch.bincount(destination, minlength=world).to(torch.int64)
+        total = send.sum()
+        dist.all_reduce(total)
+        if int(total)==0:
+            return [tensor.new_empty((0, *tensor.shape[1:])) for tensor in tensors]
     recv = torch.empty_like(send)
     dist.all_to_all_single(recv, send)
-    send_counts, recv_counts = send.tolist(), recv.tolist()
+    if count_optimized:
+        send_counts,recv_counts=torch.stack((send,recv)).tolist()
+    else:
+        send_counts, recv_counts = send.tolist(), recv.tolist()
     if fused:
         # Send values, integer keys, and FP32 weights without numerical casts
         # in one byte-wise collective. Row counts remain the same.

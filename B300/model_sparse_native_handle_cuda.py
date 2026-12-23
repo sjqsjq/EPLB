@@ -60,7 +60,7 @@ def native_handle_reduce(buffer, original, physical, contributions, mapping, ran
     return result, moved, routed
 
 
-def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=False, single_source=False):
+def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=False, single_source=False, counts=False):
     hidden, slots, topk = 7168, 32, 8
     local_n = (0, 1, n, n//2, 0, n*2, n*3//4, n//4)[rank] if uneven else n
     if single_source:
@@ -107,10 +107,11 @@ def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=
             result = combine_native_rank(buffer, physical, experts, weights, logical, rank, world, slots,
                                          cc, True, dist.group.WORLD, False, direct=False)[0]
             return result, None, None
-        if mode == 'optimized_handle':
+        if mode in ('optimized_handle','optimized_counts'):
             from sparse_native_reduce import combine_sparse_original
             result, _, moved, routed = combine_sparse_original(buffer, physical, experts, weights, logical, permutation.argsort(),
-                                                                rank, world, slots, dc, cc, True, validate)
+                                                                rank, world, slots, dc, cc, True, validate,
+                                                                count_optimized=mode=='optimized_counts')
             return result, moved, routed
         handle = original
         if mode == 'rebuilt_handle':
@@ -119,6 +120,8 @@ def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=
                                     slots, None if uneven or single_source else n, topk, cc, validate)
 
     modes = ('full', 'reused_handle', 'rebuilt_handle', 'optimized_handle') if optimized else ('full', 'reused_handle', 'rebuilt_handle')
+    if counts:
+        modes+=('optimized_counts',)
     report = dict(rank=rank, scenario=scenario, rows=n, hidden=hidden, output_elements=local_n*hidden)
     if optimized:
         report.update(source_rows_pattern='single_source' if single_source else 'uneven' if uneven else 'uniform', actual_source_rows=local_n)
@@ -158,9 +161,12 @@ def main():
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--optimized', action='store_true')
     parser.add_argument('--single-source', action='store_true', help='Extreme idle source and destination ranks')
+    parser.add_argument('--counts', action='store_true', help='Compare count exchange without the extra sum collective')
     args = parser.parse_args()
     if args.single_source and not args.optimized:
         parser.error('--single-source requires --optimized')
+    if args.counts and not args.optimized:
+        parser.error('--counts requires --optimized')
     rank, world, device = (int(os.environ[k]) for k in ('RANK', 'WORLD_SIZE', 'LOCAL_RANK'))
     if world != 8:
         raise ValueError('Expected exactly eight ranks')
@@ -176,10 +182,17 @@ def main():
         exact = True
         patterns = (False,) if args.single_source else (False, True) if args.optimized else (False,)
         modes = ('full', 'reused_handle', 'rebuilt_handle', 'optimized_handle') if args.optimized else ('full', 'reused_handle', 'rebuilt_handle')
+        if args.counts:
+            modes+=('optimized_counts',)
+        scenarios=(('sparse',sparse),('dense',dense))
+        if args.single_source and args.counts:
+            unused=identity.clone()
+            unused[200],unused[232]=identity[232],identity[200]
+            scenarios+=(('no_moved_route',unused),)
         for uneven in patterns:
             for n in ((1, 8, 1024) if args.single_source else (128, 512)):
-                for scenario, perm in (('sparse', sparse), ('dense', dense)):
-                    local = case(buffer, rank, world, n, scenario, perm, uneven, args.optimized, args.single_source)
+                for scenario, perm in scenarios:
+                    local = case(buffer, rank, world, n, scenario, perm, uneven, args.optimized, args.single_source,args.counts)
                     reports = [None]*world
                     dist.all_gather_object(reports, local)
                     if rank == 0:

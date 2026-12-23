@@ -25,7 +25,8 @@ def report(raw, out):
         if len(reports) != 8 or {row['rank'] for row in reports} != set(range(8)):
             raise ValueError('Incomplete actual eight-rank case')
         first = reports[0]
-        modes = MODES + ('optimized_handle',) if 'optimized_handle_native_mismatches' in first else MODES
+        modes = MODES + tuple(mode for mode in ('optimized_handle','optimized_counts')
+                              if f'{mode}_native_mismatches' in first)
         base = dict(scenario=first['scenario'], source_rows_per_rank=first['rows'], hidden=first['hidden'])
         if 'source_rows_pattern' in first:
             base.update(source_rows_pattern=first['source_rows_pattern'],
@@ -89,6 +90,11 @@ def report(raw, out):
                          'The optimized path uses real original handle lookup, moves only migrated expert values, '
                          'and a two-payload gather retaining native slot-order FP32 arithmetic and BF16 cast. '
                          'Its measured path includes actual logical-layout dummy dispatch and handle rebuild.\n')
+    if any('optimized_counts_native_mismatches' in row for row in summaries):
+        with (out / 'provenance.md').open('a') as stream:
+            stream.write('The count-exchange variant uses fixed-size scatter counts and a combined host '
+                         'copy of send/receive counts, removing the separate global sum collective. '
+                         'The no-moved-route scenario exercises a globally empty migrated-slot payload.\n')
 
 
 if __name__ == '__main__':
