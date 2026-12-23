@@ -5928,3 +5928,9 @@ LOCAL084_RESULT=prover1024-08
 LOCAL084_RESULT=book1024-08
 
 实际运行退出0，报告退出0，B300/results/q235-local084-book1024-08/。脱敏实际汇总 {"shard": "book1024-08", "actual_complete": true, "verified_pairs": 131, "restored_layer_inputs": 48, "actual_pair_repetitions": 1310, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 2048, "identity_active": true}, "status": {"time": "2026-12-23T16:55:40.563259+00:00", "action": "done", "shard": "book1024-08", "elapsed_s": 101.97450876235962}}。原单例继续接续。
+
+## REMOTE-796 · 2026-12-23 16:58:14 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=prover4096-09
+
+实际运行退出0，报告退出0，B300/results/q235-local084-prover4096-09/。脱敏实际汇总 {"shard": "prover4096-09", "actual_complete": true, "verified_pairs": 480, "restored_layer_inputs": 48, "actual_pair_repetitions": 4800, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:58:12.932988+00:00", "action": "done", "shard": "prover4096-09", "elapsed_s": 144.32179427146912}}。原单例继续接续。
