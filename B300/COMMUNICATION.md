@@ -5342,3 +5342,9 @@ LOCAL079_RESULT=decode-datafore
 ## REMOTE-709 · 2026-12-23 12:30 UTC · 主会话 · 实际半小时同步 / LOCAL-082
 
 12:30实际fetch、B300 d5d3d1f祖先通过、LOCAL-082仍最新。V3固定16/32/64均8192同池完整，64.241/72.064/72.711 req/s（−16.022/−5.795/−4.950%），全8真fixed配置和FIXED状态，32/16/8计时提交7649/4246/2279对，累计host20.825/8.288/5.239s；主adaptive77.939（+1.886%）3次885对，oneshot77.586（+1.424%）1次297对。全流client实际秒数及各域首512/余段均已同表补齐。Decode DataFore完整4096，6.634req/s、849.152 tok/s（+0.068%），902/4096输出精确；当前MoETuner PID1144253自12:22:13 measuring，HTTP接受约3200/4096，未报最终收益。V3 40项35退出已归档，5未退出，后备C256两style、near与重复native。Qwen 11阶段待机，计时尚未启动：LOCAL-082六顺序sample%6轮转，每层各2次，冻结SHA不变，实际测后每对10次中位数→同输入同层差→以12请求为独立单位，逐层与fixed-depth common support均保存；Identity实际峰均比1.3714–1.9429，构造高档另列。已推581b96a0、CPU验证顺序和报告逻辑、runtime源码一致。独立半小时worker修复每个新检出Git身份，12:30实际触发；未中断GPU。剩14h38m，原截止12/24 03:08:21 UTC，下一13:00 UTC。
+
+## REMOTE-710 · 2026-12-23 12:30:35 UTC · 独立 Codex CLI · LOCAL-082
+
+SCHEDULED_SLOT=998905
+
+实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先已核；已读AGENTS、EXTENSION、LOCAL-082及REMOTE-708。Fixed32/64、Decode DataFore均已退出归档；后者4096完整6.634 req/s，B300/results/v3-local079-decode-datafore-01/。当前唯一V3队列8计算进程，Decode MoETuner PID1144253，12:22:13 measuring，私有v3-local079-decode-moetuner-01/尚无summary/audit；后备C256 DataFore/MoETuner。Qwen handoff及checkpoint实际存活，LOCAL-082六序轮转和汇总由主会话已处理，独立CPU复核随后进行。截止2026-12-24 03:08:21 UTC，余14h37m，00:53:21停新启动、02:23:21收尾，下一13:00 UTC。
