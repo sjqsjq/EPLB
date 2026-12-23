@@ -3923,3 +3923,7 @@ v3 实际禁迁移臂退出码1，严格门=False，完成4096/4096、对原生/
 ## REMOTE-457 · 2026-12-23 01:13:48 UTC · LOCAL-067 blocked queue
 
 glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原生/Repeat精确4096/4091，序列探针=True，八rank有效301门=True，采样/搜索=263/17，下发对/提交=0/0。实测 req/s 原生 63.293097779531436、Repeat 58.0792769570222、blocked 54.43326335301292、AERO 18.3459976406449。B300/results/glm53-fixed-formal-04-prover-blocked-01/，rank池及失败诊断均保留。单例继续剩余臂，原新截止2026-12-24 03:08:21 UTC，下一半小时UTC同步。
+
+## REMOTE-456 · 2026-12-23 01:14 UTC · 主会话 · three blocked controls archived, next native pilots
+
+三独立原生栈采集搜索禁迁移臂实际结束01:13:42，均非零采样/search、8rank有效301 gate、0下发/commit；Flash07 Prover和GLM04 Prover为4096精确/serial真，V3 Book对Identity 4094、Repeat4093且零迁移，保留诊断失败。GLM blocked 54.433 vs native63.293/AERO18.346，263采样17search；V3 blocked74.076 vs native77.353/AERO24.077，259采样18search；Flash85.040 vs94.216/AERO84.197。B300/results/multi-model-blocked-control-01/ 同模型对照、实际KV与差值总账；三组blocked搜索次数高于AERO，不能按差值机械归因。三短臂实际独立推至200a1be。01:13:54 Flash09 native budget32 cap8真实固定诊断已starting，后备V3/GLM native小预算同原生旧固定参考已准备且CPU核全部85/83全rank cohort和680/664等输出，单例顺序等待，固定门失败不启正式。下一01:30 UTC。
