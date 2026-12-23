@@ -1,0 +1,1 @@
+Frozen V3 workload metadata from actual native tokenizer and approved source corpus recipe. All requests are retained in order, repeats included. Private inputs and individual request hashes are not published. C256 reuses the exact long Prover stream.

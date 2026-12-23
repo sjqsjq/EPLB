@@ -1,0 +1,24 @@
+{
+  "recipe": "native-chat-body-pack-v2",
+  "scenario": "prover_book",
+  "count": 8192,
+  "input_len": 1024,
+  "output_len": 1,
+  "unique_inputs": 3524,
+  "repeated_inputs": 4668,
+  "sources": {
+    "prover": {
+      "source": "comprehensive_grid/L256_O1_realprover_n8192.jsonl",
+      "rows_used": 20656,
+      "requests": 4096,
+      "sha256": "9fc18e10adf2fb5529e1c34cfb34274a6f562a15007d3af7132dd174e8ea64ea"
+    },
+    "book": {
+      "source": "bookcorpus_grid/medium_short.jsonl",
+      "rows_used": 4098,
+      "requests": 4096,
+      "sha256": "c576ea1f865f05091b04b04362deffa65f832aaa448b295d2dfacff5d1ae782b"
+    }
+  },
+  "file_sha256": "8572dba7f36ec5fc7bfe9e044ea7a3207e1c5a48e8364c820af8d15204c9ef76"
+}
