@@ -200,7 +200,7 @@ def fixed_gate(root, folder, original=None):
     return passed
 
 
-def formal(root, folder, end, verify_startup=None, domain="prover"):
+def formal(root, folder, end, verify_startup=None, domain="prover", extra_flags=None):
     private, original, _ = locations(root)
     if not run.read(folder / 'gate.json')['passed']:
         raise ValueError('Bounded fixed correctness gate failed')
@@ -209,6 +209,8 @@ def formal(root, folder, end, verify_startup=None, domain="prover"):
     prior = run.read(original / f'{domain}-aero/launch.json')
     cmd, flags = prior['argv'], prior['flags']
     flags['PYTHONPATH'] = str(folder / 'formal-runtime')
+    if extra_flags:
+        flags.update(extra_flags)
     if flags.get('AERO_VERIFY_MIGRATION_BYTES') != '0' or flags.get('AERO_VERIFY_NATIVE_RANK') != '0':
         raise ValueError('Heavy trace flags are forbidden in formal run')
     stream = private / f'v41flash-fixed-formal-input-01/{domain}-4096-1024-1.jsonl'
