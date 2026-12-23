@@ -31,9 +31,10 @@ def prepare(root, mid):
         raise ValueError('Actual fixed sparse migration gate failed')
     folder.mkdir(exist_ok=False)
     gates = []
+    mode=run.read(single/'manifest.json')['mode']
     for domain in ('prover','book'):
         report = single_report(root,mid,CASES[mid][1],domain,'aero',folder/f'{domain}-single-gate')
-        active, _ = activation(single/f'{domain}-aero','optimized')
+        active, _ = activation(single/f'{domain}-aero',mode)
         if report['scope'] != 'validated_online' or not active:
             raise ValueError(f'{domain} has no exact measured sparse migration service')
         gates.append(report)
@@ -57,7 +58,7 @@ def launch(root, mid, arm, end):
     template = single/f'book-{arm if arm in ("identity","repeat","aero") else "identity"}'/'launch.json'
     source = run.read(template)
     cmd, flags = source['argv'], source['flags']
-    flags.update(PYTHONPATH=str(single/'formal-runtime'),AERO_SPARSE_NATIVE_HANDLE='optimized')
+    flags.update(PYTHONPATH=str(single/'formal-runtime'),AERO_SPARSE_NATIVE_HANDLE=manifest['model_manifest']['mode'])
     if flags.get('AERO_VERIFY_MIGRATION_BYTES')!='0' or flags.get('AERO_VERIFY_NATIVE_RANK')!='0':
         raise ValueError('Heavy tracing is forbidden for formal timing')
     if arm in ('static','eplb'):
@@ -132,7 +133,8 @@ def assess(root,mid,arm):
     eplb_rows=[]
     if arm=='eplb':
         eplb_rows,full_eplb,timed_eplb=native_eplb_evidence(path,summary)
-    sparse,sparse_rows=activation(path,'optimized') if arm=='aero' and (path/'server.log').is_file() else (False,[])
+    mode=run.read(folder/'manifest.json')['model_manifest']['mode']
+    sparse,sparse_rows=activation(path,mode) if arm=='aero' and (path/'server.log').is_file() else (False,[])
     timed=[]
     if arm=='aero' and complete and summary.get('start_unix_ns') is not None:
         timed=[x for x in commit_bounds(path/'server.log',summary['start_unix_ns']/1e9)

@@ -18,9 +18,9 @@ from model_sparse_handle_service import activation, paths
 from patch_native_rank_reduce import skip_unused_virtual_groups
 
 
-def diagnostic_folder(root,mid,domain,phase_sync,skip_virtual=False,weight_dummy=False):
+def diagnostic_folder(root,mid,domain,phase_sync,skip_virtual=False,weight_dummy=False,cycles=1):
     private,_,single,_,_=paths(root,mid)
-    session='05' if weight_dummy else '04' if phase_sync and skip_virtual else '03' if skip_virtual else '02' if phase_sync else '01'
+    session='06' if cycles>1 else '05' if weight_dummy else '04' if phase_sync and skip_virtual else '03' if skip_virtual else '02' if phase_sync else '01'
     return private/f'{single.name}-{domain}-probe-diagnostic-{session}'
 
 
@@ -78,14 +78,14 @@ def use_weight_dummy(package):
     path.write_text(code)
 
 
-def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=False):
+def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=False,cycles=1):
     private, _, single, _, _=paths(root,mid)
     failed=single/f'{domain}-aero'
     if (failed/'done.json').exists() or not (failed/'server.log').is_file():
         raise ValueError('No failed actual sparse formal attempt to reproduce')
     if end-time.time()<8100:
         raise RuntimeError('Startup reserve reached')
-    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy)
+    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy,cycles)
     dest.mkdir()
     previous=run.read(failed/'launch.json')
     cmd,flags=previous['argv'],previous['flags']
@@ -103,6 +103,9 @@ def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=
     if config['workload_sha256']!=previous['workload_sha256']:
         raise ValueError('Original frozen stream differs')
     probes=[jobs[i*len(jobs)//4] for i in range(4)]
+    if cycles>1:
+        probes=[(dict(meta,source_index=meta['index'],index=i),body)
+                for i,(meta,body) in enumerate(probes*cycles)]
     run.write(dest/'launch.json',previous)
     url=f'http://127.0.0.1:{cmd[cmd.index("--port")+1]}'
     run.event(dest,'starting',trial='serial-probes')
@@ -125,22 +128,25 @@ def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=
     run.event(dest,'done',trial='serial-probes')
 
 
-def report(root,mid,domain,out,phase_sync=False,skip_virtual=False,weight_dummy=False):
+def report(root,mid,domain,out,phase_sync=False,skip_virtual=False,weight_dummy=False,cycles=1):
     private,_,single,_,_=paths(root,mid)
-    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy)
+    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy,cycles)
     actual=run.read(dest/'probes.json') if (dest/'probes.json').exists() else []
     ref_file=single/f'{domain}-identity/probes_before.jsonl'
     refs={r['index']:r for r in (json.loads(line) for line in ref_file.open())}
     rows=[dict(index=r['index'],completed='error' not in r,
-               exact_to_identity=r.get('output_sha256')==refs.get(r['index'],{}).get('output_sha256') and 'error' not in r)
+               exact_to_identity=r.get('output_sha256')==refs.get(r.get('source_index',r['index']),{}).get('output_sha256') and 'error' not in r)
           for r in actual]
+    if cycles>1:
+        for row,record in zip(rows,actual):
+            row.update(source_index=record['source_index'],start_s=record['start_s'],end_s=record['end_s'])
     audit=engine.audit(dest/'server.log','aero')
     ranks,_=evidence(dest,'aero')
     active,sparse=activation(dest,'optimized')
     log=(dest/'server.log').read_text(errors='replace')
     error='CUDA invalid configuration argument' if 'CUDA error: invalid configuration argument' in log else ''
     out.mkdir(parents=True,exist_ok=False)
-    write_csv(out/'summary.csv',[dict(model=mid,domain=domain,expected_probes=4,actual_completed=sum(r['completed'] for r in rows),
+    write_csv(out/'summary.csv',[dict(model=mid,domain=domain,expected_probes=4*cycles,actual_completed=sum(r['completed'] for r in rows),
               exact_to_identity=sum(r['exact_to_identity'] for r in rows),actual_sparse_all_ranks=active,
               actual_samples=audit['sampled_forwards'],actual_searches=audit['searches'],actual_commits=audit['commits'],
               actual_pairs=audit['committed_pairs'],error=error)])
@@ -178,12 +184,15 @@ if __name__=='__main__':
     parser.add_argument('--phase-sync',action='store_true')
     parser.add_argument('--skip-virtual',action='store_true')
     parser.add_argument('--weight-dummy',action='store_true')
+    parser.add_argument('--cycles',type=int,default=1)
     args=parser.parse_args()
+    if not 1<=args.cycles<=8 or (args.cycles>1 and not args.weight_dummy):
+        parser.error('Repeated bounded probes require initialized dummy mode and at most eight cycles')
     os.umask(0o077)
     if args.action=='report':
-        report(args.root,args.model,args.domain,args.out,args.phase_sync,args.skip_virtual,args.weight_dummy)
+        report(args.root,args.model,args.domain,args.out,args.phase_sync,args.skip_virtual,args.weight_dummy,args.cycles)
     else:
         def interrupted(*_):
             raise TimeoutError('Diagnostic probe interrupted')
         signal.signal(signal.SIGTERM,interrupted)
-        launch(args.root,args.model,args.domain,run.deadline(args.until),args.phase_sync,args.skip_virtual,args.weight_dummy)
+        launch(args.root,args.model,args.domain,run.deadline(args.until),args.phase_sync,args.skip_virtual,args.weight_dummy,args.cycles)

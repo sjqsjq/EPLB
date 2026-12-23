@@ -4230,3 +4230,7 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 ## REMOTE-518 · 2026-12-23 03:34 UTC · 主会话 · Flash16 Prover ONLINE VERIFIED / both domains exact
 
 03:33:03 actual Flash16 Prover 4096/4096对native两新参考、serial真、same池，125采样/8search/268 checks/8计时真实32对提交256、0skip，actual layer cap8及2/32-16全效。52.815req/s较同池full sparse15 44.819+17.840%、较native92.475−42.888%、同池Repeat86.614−39.022%。B300/results/v41flash-fixed-formal-16-prover-aero/，同16 Book57.664双域严格过门，组合count+低budget改善但显著对原生负。03:33:09实际V3 initialized dummy 4probe新修复启动、之后仅精确且实际迁移才V3新09 fixed和正式。可后续只跑新政策16双域AERO复用已完全精确的same pool双域原生对照、避免已完成等价臂重复。03:30 independent slot998887 actual exit0 6af62aa；下一04:00 UTC。
+
+## REMOTE-519 · 2026-12-23 03:36 UTC · 主会话 · V3 initialized dummy four probes exact but no migration; repeat bounded actual stream
+
+03:34:54 actual V3 initialized source-weight dummy短4probe 4/4对native精确且无CUDA fatal，但首真实窗5 samples、TRACK、headroom0.00620318、0search/plan/commit、0 sparse激活，原真实迁移门拒绝，不能视为已修复。B300/results/v3-sparse-book-probe-diagnostic-05/。03:36同4输入循环6次、24串行实际短探针已排本轮，真实计时commit及其后精确输出才V3 session09八卡固定/条件正式。Flash16双域单独实际门已过，新的bounded policy双域AERO仅复用先前双exact/same pool原生8192、同模型同流，CPU gate准备通过，排V3后（不重跑原生及已完成+16）。下一04:00 UTC。
