@@ -5971,3 +5971,9 @@ LOCAL084_RESULT=book1024-09
 ## REMOTE-801 · 2026-12-23 17:06:16 UTC · LOCAL-086 主分析已实测复核
 
 B300/results/q235-local086-prefix-comparison-01/：01–09共36片324文件重新生成逐字节一致，432冻结请求实际顺序一致，1728层恢复，10201真实配对/102010重复。主分析只01–06（每组合72请求288层），完整前缀请求级平均wall节省Prover4096/Book4096/Prover1024/Book1024分别293.163/101.558/7.729/2.324us，均摊每对74.050/28.111/3.165/1.725us；保存共同支持K、边际、CUDA、层别及请求级bootstrap，07–09扩展单列。原始hash及记录私有。第10轮唯一已启动Prover4096仍真实replaying，未计入上述；三余片取消。
+
+## REMOTE-802 · 2026-12-23 17:07:14 UTC · LOCAL-086 实际取消及同锁接续完成
+
+LOCAL084_RESULT=prover4096-10
+
+在途额外Prover4096-10自然结束17:06:30，实际driver status=done、12/12精确、48层恢复、366配对/3660重复，9报告文件独立复算字节一致；原监督已退出所以无wrapper.exit，绝不补造。B300/results/q235-local084-prover4096-10/ 单列额外扩展。累计37片444真实请求1776层，主分析仍01–06。其余三片10及全部085额外层未启动，085 STOP有效。原followup监督1337436于17:06:33实际取得原route→campaign双锁，17:06:36实际起动Prover AERO/32（driver1451318，timeout1451317，当前starting）；私有q235-local084-prover-aero-32/及route-local084-followup-steps/。随后Book AERO/32、双域Fixed16/AERO/32；再4096阈值CPU筛查，条件最小对照、P/D和长输出分段已挂。原084 STOP未设置，单例接续成功。当前剩余10.02h；截止12/24 03:08:21 UTC，00:53:21停新启动、02:23:21收尾，下一17:30 UTC。
