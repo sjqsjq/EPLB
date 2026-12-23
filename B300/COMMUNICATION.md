@@ -5091,3 +5091,9 @@ LOCAL079_RESULT=dual-aero
 LOCAL079_RESULT=dual-static
 
 实际退出码0，结果 v3-local079-dual-static-01。请求完成8192，全流req/s 75.25875939618857，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1676.967788976249/1710.545614012517 ms，输出匹配7714，真实提交0、动态完成0。 B300/results/v3-local079-dual-static-01/。当前 dual/datafore，PID 1006599，阶段 starting，剩19项；后续队列 dual/datafore, dual/moetuner, prover/eplballtoall，单臂结束不停止整队。
+
+## REMOTE-673 · 2026-12-23 10:20 UTC · 自动逐臂归档 · LOCAL-080 dual/datafore
+
+LOCAL079_RESULT=dual-datafore
+
+实际退出码0，结果 v3-local079-dual-datafore-01。请求完成8192，全流req/s 75.89011052793231，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1663.367120779455/1700.054232031107 ms，输出匹配7672，真实提交0、动态完成0。 B300/results/v3-local079-dual-datafore-01/。当前 dual/moetuner，PID 1013171，阶段 starting，剩18项；后续队列 dual/moetuner, prover/eplballtoall, decode/identity，单臂结束不停止整队。

@@ -1,0 +1,238 @@
+{
+  "flow": "dual",
+  "arm": "datafore",
+  "workload": {
+    "scenario": "prover_book",
+    "count": 8192,
+    "input_len": 1024,
+    "output_len": 1,
+    "recipe": "native-chat-body-pack-v2",
+    "workload_sha256": "ef6e8f147145cf3066f13f9be4099e901eed0210a5775ab4d9001ad0537bf101",
+    "unique_inputs": 3524,
+    "concurrency": 128,
+    "probes": 0
+  },
+  "profile": {
+    "prover": {
+      "calibration_unique": 512,
+      "test_unique": 3524,
+      "overlap": 0,
+      "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+      "actual_native_forward_count": 33
+    },
+    "book": {
+      "calibration_unique": 512,
+      "test_unique": 3524,
+      "overlap": 0,
+      "profile_sha256": "b78fd46c335a81ee0bf2a0fc63be09c6e6478326afa5692056a4b72239ab8a20",
+      "actual_native_forward_count": 33
+    },
+    "actual_pooled_profile_sha256": "8ad7640c77c135aeb8178cc88948a1976c9d1ad1f11713a957cda0be5f883321",
+    "style": {
+      "prover": {
+        "calibration_unique": 512,
+        "test_unique": 3524,
+        "overlap": 0,
+        "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+        "actual_native_forward_count": 33
+      },
+      "book": {
+        "calibration_unique": 512,
+        "test_unique": 3524,
+        "overlap": 0,
+        "profile_sha256": "b78fd46c335a81ee0bf2a0fc63be09c6e6478326afa5692056a4b72239ab8a20",
+        "actual_native_forward_count": 33
+      },
+      "actual_layers": 58,
+      "seconds": 0.02874720300314948,
+      "method": "datafore",
+      "map_sha256": "a41c8db12f12873410f7dbf41c4ca576f0fff0e8751ab0da4de4af0762a87ea5",
+      "layers": [
+        {
+          "peak_ratio": 1.0014047622680664
+        },
+        {
+          "peak_ratio": 1.0007686614990234
+        },
+        {
+          "peak_ratio": 1.0013008117675781
+        },
+        {
+          "peak_ratio": 1.0020790100097656
+        },
+        {
+          "peak_ratio": 1.008657455444336
+        },
+        {
+          "peak_ratio": 1.0076837539672852
+        },
+        {
+          "peak_ratio": 1.019556999206543
+        },
+        {
+          "peak_ratio": 1.0082979202270508
+        },
+        {
+          "peak_ratio": 1.0150833129882812
+        },
+        {
+          "peak_ratio": 1.0380849838256836
+        },
+        {
+          "peak_ratio": 1.0985584259033203
+        },
+        {
+          "peak_ratio": 1.0094718933105469
+        },
+        {
+          "peak_ratio": 1.0043630599975586
+        },
+        {
+          "peak_ratio": 1.0268850326538086
+        },
+        {
+          "peak_ratio": 1.0022516250610352
+        },
+        {
+          "peak_ratio": 1.0060758590698242
+        },
+        {
+          "peak_ratio": 1.0231237411499023
+        },
+        {
+          "peak_ratio": 1.0040197372436523
+        },
+        {
+          "peak_ratio": 1.0036115646362305
+        },
+        {
+          "peak_ratio": 1.0016202926635742
+        },
+        {
+          "peak_ratio": 1.0065679550170898
+        },
+        {
+          "peak_ratio": 1.008087158203125
+        },
+        {
+          "peak_ratio": 1.0038995742797852
+        },
+        {
+          "peak_ratio": 1.0248422622680664
+        },
+        {
+          "peak_ratio": 1.0056095123291016
+        },
+        {
+          "peak_ratio": 1.0178709030151367
+        },
+        {
+          "peak_ratio": 1.0025358200073242
+        },
+        {
+          "peak_ratio": 1.0032215118408203
+        },
+        {
+          "peak_ratio": 1.0230836868286133
+        },
+        {
+          "peak_ratio": 1.0043067932128906
+        },
+        {
+          "peak_ratio": 1.020768165588379
+        },
+        {
+          "peak_ratio": 1.001521110534668
+        },
+        {
+          "peak_ratio": 1.0116806030273438
+        },
+        {
+          "peak_ratio": 1.0165338516235352
+        },
+        {
+          "peak_ratio": 1.0065851211547852
+        },
+        {
+          "peak_ratio": 1.0035381317138672
+        },
+        {
+          "peak_ratio": 1.0009956359863281
+        },
+        {
+          "peak_ratio": 1.0023164749145508
+        },
+        {
+          "peak_ratio": 1.0041723251342773
+        },
+        {
+          "peak_ratio": 1.0050086975097656
+        },
+        {
+          "peak_ratio": 1.0061073303222656
+        },
+        {
+          "peak_ratio": 1.0050239562988281
+        },
+        {
+          "peak_ratio": 1.0289392471313477
+        },
+        {
+          "peak_ratio": 1.0379772186279297
+        },
+        {
+          "peak_ratio": 1.0402135848999023
+        },
+        {
+          "peak_ratio": 1.0042009353637695
+        },
+        {
+          "peak_ratio": 1.0043554306030273
+        },
+        {
+          "peak_ratio": 1.0059175491333008
+        },
+        {
+          "peak_ratio": 1.0050935745239258
+        },
+        {
+          "peak_ratio": 1.0034608840942383
+        },
+        {
+          "peak_ratio": 1.0103521347045898
+        },
+        {
+          "peak_ratio": 1.0017461776733398
+        },
+        {
+          "peak_ratio": 1.0014667510986328
+        },
+        {
+          "peak_ratio": 1.000596046447754
+        },
+        {
+          "peak_ratio": 1.0213994979858398
+        },
+        {
+          "peak_ratio": 1.0045146942138672
+        },
+        {
+          "peak_ratio": 1.0063152313232422
+        },
+        {
+          "peak_ratio": 1.0018386840820312
+        }
+      ]
+    }
+  },
+  "requested_pool": 1767296,
+  "redundancy": 0,
+  "runtime_source_sha256": {
+    "eplb/expert_location.py": "63f6e73fae930f598b6ff81be423026a2af4020a3480f0d716b8e1a12895b114",
+    "eplb/eplb_manager.py": "7bc1cc1b365bd9015119d4bb2592054b2f1c3889713a519163e79fed67a2d12c",
+    "eplb/expert_location_updater.py": "ecb3a62ed63f616632488d86805b9327ffd075ed0b10aabbd04efb43ad3c3855",
+    "managers/pb_oeplb/controller.py": "b4d09d20eb05c2f6bce930ad24e60844b7dcb84d2d378963babc5dd217e97420",
+    "managers/pb_oeplb/async_swapper.py": "6bd01dba3e3961c446e7817fa7c32683ec359e6841a81c1d486d3d761288a464",
+    "layers/moe/token_dispatcher/deepep.py": "aa3bb2e82ba8b13e8776ae06480f32293b3ab45f1c10bd9d7f50cd16d30be106"
+  }
+}
