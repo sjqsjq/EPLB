@@ -1,0 +1,28 @@
+{
+  "model": "v41flash",
+  "domain": "prover",
+  "concurrency": 128,
+  "requests": 4096,
+  "config": {
+    "normal_dispatch": {
+      "num_sms": 64,
+      "num_max_nvl_chunked_send_tokens": 12,
+      "num_max_nvl_chunked_recv_tokens": 80,
+      "num_max_rdma_chunked_send_tokens": 6,
+      "num_max_rdma_chunked_recv_tokens": 128
+    },
+    "normal_combine": {
+      "num_sms": 64,
+      "num_max_nvl_chunked_send_tokens": 6,
+      "num_max_nvl_chunked_recv_tokens": 80,
+      "num_max_rdma_chunked_send_tokens": 6,
+      "num_max_rdma_chunked_recv_tokens": 128
+    }
+  },
+  "requested_full_token_cap": 180000000,
+  "actual_micro_manifest_sha256": "e2d1c88e50403b52af4da7288386f3bdff5cd96979cdf41d382f8a6db3266cfc",
+  "actual_prior_aero_launch_sha256": "1c72b7fc0c2fdedbe18d162539bf8423c6c7ec65382f3c7bf4f4ce79eecabf4d",
+  "actual_prior_native_launch_sha256": "f0b600d7ee16d1a7b4d229239b3f20f293d359b3224eb34d2d5df431ed8ef33c",
+  "frozen_policy": "Flash20 native combine, 32/16 stride2, original budget, exact layout-count reuse",
+  "same_runtime": true
+}
