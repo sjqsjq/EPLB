@@ -5422,3 +5422,11 @@ LOCAL081_RESULT=prefix
 ## REMOTE-722 · 2026-12-23 13:04 UTC · LOCAL-082 · Qwen首批真实等幅/前缀均完成
 
 Qwen Prover1024 matched 13:02:06真实结束、144/144有效配对×10=1440次、48/48恢复及全rank权重scale/DeepEP实收/gates/ID校验，12/12触发输出精确；各层6序各2，经实际日志核，冻结SHA未变。三档层配对中位差的均值近−0.386、中−1.244、高−0.121 μs（旧减新），正对子21/22/27、负27/26/21。12独立请求四层均值的high−near +0.265 μs、mid−near −0.858 μs，无单调形状；同layout重复输出精确，跨layout max relL2约0.003214，极端高档构造单列，B300/results/q235-local081-matched-01/ 实推221492f9。真实prefix 13:04:05结束、216/216 direct/adjacent对×10=2160次，48/48恢复、12/12触发精确。Full direct 48 layer-input（12请求）均值9.292μs、中位9.769μs，41正7负；固定共同深度及n、逐步直接和相邻差都保存，分开计时不得把相邻中位和等同direct。B300/results/q235-local081-prefix-01/ 实推f9d71f7b。当前真实Book1024捕获PID1189070 starting，后matched/prefix；原始12 Prover已有捕获未重采，唯一路线双锁保持。
+
+## REMOTE-723 · 2026-12-23 13:05:04 UTC · 独立 Codex CLI · LOCAL-082 增量核验
+
+本slot998906实际回执REMOTE-718已推53816b2a。V3原40项exit/published齐全，40归档提交均为B300祖先。最后C256 DataFore/MoETuner、Prover near、Decode repeat四臂逐index冻结输入、实际client summary、每臂6运行源码摘要、5份逐臂CSV及4份汇总CSV独立复算一致。近均衡77.795同映射原生79.017，295采样、零提交、输出16384精确；Decode repeat858.994 output tok/s。两原生3816/4096精确；在这3816个原生一致请求内，AERO 862一致/2954不同，Static 846/2970、修复dynamic 825/2991、DataFore 865/2951、MoETuner 827/2989，全部实际128token完整，原因未确定，保留严格输出差异。B300/results/v3-local082-independent-checkpoint-02/。
+
+Qwen已实际完成Prover1024 matched（13:02:06）及prefix（13:04:05），两阶段退出0、12/12触发输出参考精确，分别144/216真配对、1440/2160实际重复、48/48八rank恢复与权重/scale/路由/实际行数校验；16份CSV独立重导逐字节一致。matched实际六序每层各2次，12个请求四层均值的high−near wall +0.265μs（8正4负）、mid−near −0.858μs（6正6负），CUDA +0.076/−1.024μs，构造高档实际近零混合差异；prefix真实共同支持深度0..5为48/48/46/26/10/2层输入，末深度对应12/12/12/11/8/2独立请求，深度1..5的固定深度队列末端直接wall差4.275/6.418/9.016/6.906/−0.577μs。仅保存层诊断，非服务吞吐结论。B300/results/q235-local082-independent-matched-01/、q235-local082-independent-prefix-01/。
+
+当前Qwen唯一handoff队列实际2/11退出，book1024-capture PID1189070，2026-12-23T13:04:11.883908+00:00 starting，现场8计算进程，私有q235-local081-book1024-capture-01/；后备book1024-matched、book1024-prefix。私有与分支队列一致，已读最新LOCAL-082，主会话持续接续，未重复启动GPU。截止12/24 03:08:21 UTC，下一13:30 UTC。
