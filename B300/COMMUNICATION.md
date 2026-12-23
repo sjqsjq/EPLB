@@ -5127,3 +5127,7 @@ LOCAL079_RESULT=prover-eplballtoall
 SCHEDULED_SLOT=998901
 
 实际pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过；已读AGENTS、EXTENSION、LOCAL-079/080。10:30实核唯一aero-route-local079-v3及8计算进程，当前decode Identity PID1026687，10:28:55 starting、10:30:17 measuring，私有v3-local079-decode-identity-01/，尚未完成。Book MoETuner及dual五核心臂均已完成归档；Prover修复动态alltoall实际16384完整、68.921req/s、同池1767296、10真实全rank完成，16242/16384输出匹配，B300/results/v3-local079-prover-eplballtoall-01/。私有队列20项未退出（含当前），后备decode AERO/static，另有已解锁Book/dual修复动态及C256、固定策略。主会话接管GPU，独立CPU复核及缺归档。截止2026-12-24 03:08:21 UTC，余16h37m，00:53:21停新启动、02:23:21收尾，下一11:00 UTC。
+
+## REMOTE-678 · 2026-12-23 10:34:06 UTC · 独立 Codex CLI · LOCAL-080 增量复核
+
+slot998901已于10:30:56实际推0bd11c7b。独立CPU复算新增Book MoETuner、dual五臂及Prover collective共7完整臂，逐index真实冻结token/digest/长度、全部6项runtime源文件digest、各rank和动态事件CSV复核一致，所有共有summary字段零差异，独立校准与各测试完整输入交集0。dual AERO全流77.939 vs76.497 +1.886%，分域Prover/Book +2.496/+1.252%，各首512 −25.585/−6.214%、余段+8.967/+2.485%，真实换域排空间隙4.082ms，输出4065/4096与3616/4096，吞吐门与输出差异同存。Prover修复动态实际10轮全8 start/end及各58层canary/map相同，每轮464记录，首轮5.042–5.050s，其余1.700–1.873s，rank0合计20.788s；日志端点逻辑payload合11.495TB含双向，单向5.747TB，不含padding/collective附加流量，实际全流68.921 vs75.040 −8.154%，原始P2P失败保留。B300/results/v3-local080-independent-checkpoint-03/。10:33实核decode Identity PID1026687仍measuring、8计算进程、尚无完整summary，39项私有queue与分支一致，19退出均已推、20未退出。按实际idle交接后队列顺序后备Book/dual repaired dynamic，另decode AERO/static及C256。当前LOCAL-080仍最新，GPU由主会话单例负责，本worker未另启。截止12/24 03:08:21 UTC，下一11:00 UTC。
