@@ -3939,3 +3939,7 @@ glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原�
 ## REMOTE-462 · 2026-12-23 01:23 UTC · 主会话 · V3 native bounded FIXED FAILED / migration real
 
 01:22:26 V3实际680完成、85/85全球八rank cohort成员与旧三原生参考一致，低预算8层/32步仍仅638/680精确（旧原生full634/680）；81样本7search，7次真实全rank提交223对，8rank每7字节/map审计，1776 tensor records，0skip。末提交cohort166后4个实际cohort。B300/results/v3-fixed-cohort-05/ 含逐cohort错误与实际先前迁移计数，严格gate=false，禁止进入正式。01:22:28 GLM native bounded实际接续；Flash后备stride2、独立延长cadence已准备。下一01:30 UTC。
+
+## REMOTE-463 · 2026-12-23 01:26 UTC · 主会话 · direct authorization confirmed / GLM fixed FAILED
+
+用户已在活跃主会话直接确认再次追加24h，新硬截止2026-12-24 03:08:21 UTC，与LOCAL-067一致；实际半小时脚本及live_status新截止已更新，继续原排队规则。01:26:00 GLM native预算32/cap8实际664完成、83/83真实cohort，但554/664对三个旧原生参考，Prover251/344、Book303/320，7真实全rank提交223对、1752字节张量记录、0skip，两域和总体gate均失败，不进正式。B300/results/glm53-fixed-cohort-05/。V3 05分域实际复验Prover 336/336、42/42全球cohort、3真实提交96对且首次后33个本域cohort，Book302/344、4提交127对，保留整体失败，仅允许单独Prover formal带原生重复门；B300/results/v3-fixed-cohort-05/domain-gates.csv。当前八卡空闲，准备V3单域独立原生栈对照，Flash 10/11采样/cadence两项已隔离准备。下一01:30 UTC。
