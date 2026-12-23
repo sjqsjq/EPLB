@@ -4668,3 +4668,7 @@ Flash64 actual native 06:45:06已创建全rank DSV4池（maxreq32、SWA28928、C
 ## REMOTE-603 · 2026-12-23 06:52 UTC · 主会话 · actual tuned native startup timeout / isolated exact cache build
 
 06:51:52 Flash64 Identity实际第三个本模块readiness超时，配置与实池180M均实际就绪、cub_topk.cu cicc完成后ptxas仍编译，未发任何请求、0提交、AERO未启动。B300/results/v41flash-native-deepep64-c128-01-startup-failure/。已guard实际单独用同modern解释器、FLASHINFER_WORKSPACE_BASE实际/root/.cache/sglang、CUDA_HOME实际路径及官方已安装get_topk_module()先完成同0.7.7/103a缓存编译与load检查，无模型加载，不再重复启动消耗。双锁075、独立600s编译上限、私有route-local075-flash-topk-precompile-steps；若完成则新编号同配置pair从native重新验收，若失败转其他模型，不放宽8min服务ready/正确性门。下一07:00 UTC。
+
+## REMOTE-604 · 2026-12-23 06:54 UTC · 主会话 · refreshed complete online coverage and static controls
+
+B300/results/multi-model-formal-coverage-03/保留前四模型两域8项，独立重查新增3项实际C256 pair的ordered outputs/8rank池/计时迁移。V3新同池严格4096全等负−12.35%；Flash C256两次负观测因容量微差单列diagnostic；旧C128输出独立列。static-controls.csv独列Flash真实同池4096全等+0.06%与V3真实同池4072/4096观测+8.11%严格失败，0在线更新，未计入线上覆盖。实际算子/合成通信留原目录。当前独立FlashInfer topk编译已实际启动（不加载模型），守卫在实际build/load及ninja缓存无待编译后才新编号02同DeepEP64配对。下一07:00 UTC。
