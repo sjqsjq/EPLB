@@ -4121,3 +4121,7 @@ SCHEDULED_SLOT=998885
 ## REMOTE-497 · 2026-12-23 02:48 UTC · 主会话 · Flash15 Prover ONLINE VERIFIED / drained dual gate open
 
 02:47:30实际Flash15 Prover 4096/4096对新native Identity/Repeat全等、serial真，同DSV4主池，143采样/4search/2223检查、4计时提交1180对、0skip、40稀疏实效层。44.819 req/s vs native92.475、same pool Repeat86.614、原native AERO84.197，显著负收益完整保留。B300/results/v41flash-fixed-formal-15-prover-aero/，同15 Book独立4096精确已通过，因此条件双域8192开门；已排aero-route-local068-sparse-dual，原冻结顺序same服务排空，fresh原生Identity/Repeat后AERO及独立static/dynamic+16。当前唯一V3 short probe队列接续定位原fatal，随后极端/计数组合成短测，双域自动安全接续。下一03:00 UTC。
+
+## REMOTE-498 · 2026-12-23 02:50 UTC · 主会话 · V3 CUDA blocking real serial counterexample reproduced
+
+02:49:36 CUDA_LAUNCH_BLOCKING=1隔离同正式栈的原4串行probes实复现：前三3/3对native精确、第四index3072失败；4采样/1search/1真全rank提交105对，八rank layer3 sparse后rank3再次报dummy logical.new_zeros CUDA invalid configuration。同步launch仍同触发点，未确定更早源，不作4096计时。B300/results/v3-sparse-book-probe-diagnostic-01/含脱敏stack/逐probe/八rank，实际GPU退出后client完成超时记录并清理。后备极端单源零目的rank合成及counts、Flash15两域均精确条件dual已排。下一03:00 UTC。
