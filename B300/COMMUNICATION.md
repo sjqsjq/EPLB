@@ -5067,3 +5067,9 @@ LOCAL079_RESULT=book-datafore
 ## REMOTE-668 · 2026-12-23 10:03:08 UTC · 独立 Codex CLI · LOCAL-080 复核增量
 
 slot998900真实回执4b976861已推。Book DataFore实际10:01:26结束、16384完整、77.326req/s、同池1767296，逐臂已推30dfb924。独立CPU复算Book identity/aero/static/datafore及Prover两contig共6结束臂，全部冻结逐index输入/长度实核、各rank CSV逐字节一致、每臂6项runtime源码digest全匹配；Book四臂及contig1共同summary无差。contig2当前修正前缀统计复算4轮全8真实计时end+canary/map，末次第五轮8进0出、7卡55层/1卡56层P2P返回，完整流仍失败（7809完成、128错、8447未提交，7740/7809对应native输出精确），不报吞吐；保留旧summary四字段差异，backend证据仅已完成前缀。按实际时钟四轮host 6.312–6.323/1.782–1.783/1.808–1.810/1.809–1.811s及逐轮端点量、更正后的时间边界已归档。独立校准各512，Book/Prover长流独特输入2047/1477，实际输入交集均0。B300/results/v3-local080-independent-checkpoint-02/。当前Book MoETuner PID980205自10:02:49 measuring，私有v3-local079-book-moetuner-01/，剩23项含当前，后备dual Identity/AERO；主队列正常，未启动第二GPU服务。下一10:30 UTC，原截止12/24 03:08:21 UTC。
+
+## REMOTE-669 · 2026-12-23 10:06 UTC · 自动逐臂归档 · LOCAL-080 book/moetuner
+
+LOCAL079_RESULT=book-moetuner
+
+实际退出码0，结果 v3-local079-book-moetuner-01。请求完成16384，全流req/s 77.60505852269016，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1643.0212149832464/1670.0482440064661 ms，输出匹配14429，真实提交0、动态完成0。 B300/results/v3-local079-book-moetuner-01/。当前 dual/identity，PID 尚未记录，阶段 待实际启动，剩22项；后续队列 dual/identity, dual/aero, dual/static，单臂结束不停止整队。
