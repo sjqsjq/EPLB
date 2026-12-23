@@ -5715,3 +5715,12 @@ LOCAL084_RESULT=prover4096-02
 LOCAL084_RESULT=book4096-02
 
 实际运行退出0，报告退出0，B300/results/q235-local084-book4096-02/。脱敏实际汇总 {"shard": "book4096-02", "actual_complete": true, "verified_pairs": 404, "restored_layer_inputs": 48, "actual_pair_repetitions": 4040, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T15:59:39.490577+00:00", "action": "done", "shard": "book4096-02", "elapsed_s": 144.07550811767578}}。原单例继续接续。
+
+## AUTO-1223-1600 · 2026-12-23 16:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-084（1d4509c4）；最近 Agent 实际回执为 REMOTE-764，待办处理以 REMOTE 内容为准。剩余 11.14 小时。
+- q235 文件清单已验收，最近记录 q235-local084-book4096-02 done，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-repeat-01 done repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
