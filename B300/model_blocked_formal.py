@@ -18,11 +18,21 @@ import run
 from model_formal_arm_report import evidence, write_csv
 from v3_dual_canonical import probes
 
-CASES = {'v41flash': ('07', 'prover'), 'v3': ('03', 'book'), 'glm53': ('04', 'prover')}
+CASES = {'v41flash': ('07', 'prover'), 'v3': ('03', 'book'), 'glm53': ('04', 'prover'),
+         'v41flash13': ('13', 'prover')}
+
+
+def model_id(mid):
+    return 'v41flash' if mid == 'v41flash13' else mid
+
+
+def budget(mid):
+    return 32 if mid == 'v41flash13' else 300
 
 
 def paths(root, mid):
     session, domain = CASES[mid]
+    mid = model_id(mid)
     private = (root / 'private').resolve()
     original = private / f'{mid}-fixed-cohort-{session}'
     folder = private / f'{mid}-fixed-formal-{session}-{domain}-blocked-01'
@@ -30,17 +40,23 @@ def paths(root, mid):
     return original, folder, stream, domain
 
 
-def blocked_config(path):
+def blocked_config(path, mid):
     ranks = set()
+    pairs = budget(mid)
     for line in path.open(errors='replace'):
         rank = engine._RANK.search(line)
-        if rank and re.search(r'\[AERO\] TRACK: .*budget=300 min_swaps=301\b', line):
+        if rank and re.search(rf'\[AERO\] TRACK: .*budget={pairs} min_swaps={pairs+1}\b', line):
             ranks.add(int(rank[1]))
+    if mid == 'v41flash13':
+        from model_native_sampling_flash import active_sampling
+        if not active_sampling(path.parent, '13'):
+            return False
     return ranks == set(range(8))
 
 
 def execute(root, mid, end):
     original, folder, stream, domain = paths(root, mid)
+    pairs = budget(mid)
     if end - time.time() < 8100:
         raise RuntimeError('Startup reserve reached')
     if not run.read(original / 'gate.json')['passed']:
@@ -72,19 +88,19 @@ def execute(root, mid, end):
         code = control.read_text()
         if code.count(old) != 1:
             raise ValueError('Unexpected modern controller anchor')
-        code = code.replace(old, '    if cfg.max_total_ops != 300 or diagnostic:\n'
-                            '        raise ValueError("Formal blocked control requires full policy")\n'
-                            '    cfg.min_swap_ops = 301\n' + old)
+        code = code.replace(old, f'    if cfg.max_total_ops != {pairs} or diagnostic:\n'
+                            '        raise ValueError("Formal blocked control requires the original policy")\n'
+                            f'    cfg.min_swap_ops = {pairs+1}\n' + old)
         compile(code, str(control), 'exec')
         control.write_text(code)
         flags['PYTHONPATH'] = str(target)
         assert flags.get('B300_COHORT_BLOCK') == '0'
-    model = (root / 'models' / mid).resolve()
+    model = (root / 'models' / model_id(mid)).resolve()
     port = int(cmd[cmd.index('--port') + 1])
     url = f'http://127.0.0.1:{port}'
     run.write(folder / 'manifest.json', dict(model=mid, original=original.name, domain=domain,
               cutoff=end, model_revision=run.read(original / 'manifest.json')['model_revision'],
-              original_launch_sha256=run.sha(source / 'launch.json'), min_swap_ops=301, max_total_ops=300,
+              original_launch_sha256=run.sha(source / 'launch.json'), min_swap_ops=pairs+1, max_total_ops=pairs,
               driver_sha256=run.sha(Path(__file__))))
     run.write(dest / 'launch.json', launch)
     run.event(folder, 'starting', trial='blocked')
@@ -97,7 +113,7 @@ def execute(root, mid, end):
                 run.ready(proc, url, model, dest / 'server.log', limit)
             else:
                 modern.ready(proc, url, model, limit, dest / 'server.log')
-            if not blocked_config(dest / 'server.log'):
+            if not blocked_config(dest / 'server.log', mid):
                 raise RuntimeError('Missing all-rank effective blocked policy')
             run.event(folder, 'measuring', trial='blocked')
             with (dest / 'client.log').open('w') as fp:
@@ -141,12 +157,19 @@ def assess(root, mid):
                 if len(other) == 4096 and not any('error' in r for r in other):
                     exact[ref] = round(4096 * client.agreement(records, other))
         probe_match = probes(path) is not None and probes(path) == probes(references['identity'])
-        effective = arm == 'blocked' and (path / 'server.log').is_file() and blocked_config(path / 'server.log')
+        effective = arm == 'blocked' and (path / 'server.log').is_file() and blocked_config(path / 'server.log', mid)
+        pools_match = True
+        if mid == 'v41flash13' and arm == 'blocked':
+            pool_keys = ('dsv4_max_num_reqs','dsv4_full_logical_tokens','dsv4_swa_tokens',
+                         'dsv4_c4_tokens','dsv4_c128_tokens','dsv4_c4_state','dsv4_c128_state')
+            actual = {r['rank']: tuple(r[k] for k in pool_keys) for r in ranks}
+            pools_match = all(actual == {r['rank']: tuple(r[k] for k in pool_keys)
+                              for r in rank_rows if r['arm'] == ref} for ref in references)
         strict = bool(arm == 'blocked' and complete and summary.get('valid') and exact.get('identity') == 4096
                       and probe_match and rank_valid and effective and len(ranks) == 8
                       and all(r['kv_allocation_events'] or r['dsv4_pool_events'] for r in ranks)
                       and audit.get('active') and audit.get('sampled_forwards', 0) > 0 and audit.get('searches', 0) > 0
-                      and audit.get('planned_pairs', 301) <= 300 * audit.get('windows', 0)
+                      and pools_match and audit.get('planned_pairs', budget(mid)+1) <= budget(mid) * audit.get('windows', 0)
                       and not any(audit.get(k) for k in ('issued_plans', 'issued_pairs', 'commits', 'committed_pairs', 'staging_skips')))
         rows.append(dict(arm=arm, completed=summary.get('completed'), errors=summary.get('errors'),
                          exact_identity=exact.get('identity'), exact_repeat=exact.get('repeat'), exact_aero=exact.get('aero'),
@@ -155,6 +178,8 @@ def assess(root, mid):
                          route_samples=audit.get('sampled_forwards'), searches=audit.get('searches'), candidate_checks=audit.get('candidate_checks'),
                          planned_pairs=audit.get('planned_pairs'), issued_pairs=audit.get('issued_pairs'),
                          commits=audit.get('commits'), committed_pairs=audit.get('committed_pairs'), staging_skips=audit.get('staging_skips')))
+        if mid == 'v41flash13':
+            rows[-1]['matched_dsv4_pools'] = pools_match if arm == 'blocked' else ''
     return rows[-1], rows, rank_rows
 
 
@@ -165,9 +190,10 @@ def report(root, mid, out):
     write_csv(out / 'summary.csv', rows)
     write_csv(out / 'rank-evidence.csv', ranks)
     (out / 'provenance.md').write_text(
-        f'LOCAL-067 {mid} {domain}, frozen original {original.name} single-domain 4096×1024/1 C128 EP8. '
+        f'{"LOCAL-068" if mid == "v41flash13" else "LOCAL-067"} {mid} {domain}, '
+        f'frozen original {original.name} single-domain 4096×1024/1 C128 EP8. '
         'Blocked uses the actual original AERO launch, preserving its native/reconstructed reduction path. '
-        'Only the migration threshold changes to 301 over the 300 pair budget (modern isolated copy). '
+        f'Only the migration threshold changes to {budget(mid)+1} over the {budget(mid)} pair budget (modern isolated copy). '
         'All eight effective startup policy records, actual nonzero sampling/search, zero issues/commits, '
         'native ordered outputs and serial probes are required. Original Identity, Repeat and AERO are retained '
         'for comparison, including non-exact outputs. Observations failing the gate remain diagnostic. '
@@ -175,6 +201,12 @@ def report(root, mid, out):
         f'Blocked done marker present: {(folder / "blocked/done.json").is_file()}. '
         f'Driver SHA256: {run.sha(Path(__file__))}. Model revision: {run.read(original / "manifest.json")["model_revision"]}. '
         'Raw requests, hashes and logs remain private.\n')
+    if mid == 'v41flash13':
+        from model_native_sampling_flash import sampling_rows
+        write_csv(out / 'sampling-startup.csv', sampling_rows(folder / 'blocked'))
+        with (out / 'provenance.md').open('a') as fp:
+            fp.write('Flash13 lower sampling variant. Effective all-rank initial/TRACK=2, windows=32/16, '
+                     'and matched capacity pools are required; actual sampling and search counts are reported.\n')
     print(json.dumps(row))
 
 
