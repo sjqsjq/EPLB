@@ -20,9 +20,12 @@ import run
 from v3_dual_canonical import probes
 
 
+SESSION='02'
+
+
 def paths(root):
     private=(root/'private').resolve()
-    return private,private/'v41flash-fixed-cohort-20',private/'v41flash-native-c256-01'
+    return private,private/'v41flash-fixed-cohort-20',private/f'v41flash-native-c256-{SESSION}'
 
 
 def prepare(root):
@@ -59,9 +62,12 @@ def execute(root,arm,end):
             modern.ready(proc,url,(root/'models/v41flash').resolve(),min(end-2700,time.time()+480),dest/'server.log')
             run.event(folder,'measuring',trial=arm)
             with (dest/'client.log').open('w') as fp:
-                subprocess.run([sys.executable,str(run.HERE/'client.py'),'--requests',str(stream),'--url',url,
-                                '--concurrency','256','--probes','4','--out',str(dest),'--reference',str(ref)],
-                                stdout=fp,stderr=subprocess.STDOUT,check=True,timeout=min(600,end-2700-time.time()))
+                client_cmd=[sys.executable,str(run.HERE/'client.py'),'--requests',str(stream),'--url',url,
+                            '--concurrency','256','--probes','4','--out',str(dest)]
+                # The baseline must run independently at the new concurrency. Cross-concurrency
+                # output equality is assessed offline, not through the client's same-config gate.
+                if arm=='aero':client_cmd.extend(('--reference',str(ref)))
+                subprocess.run(client_cmd,stdout=fp,stderr=subprocess.STDOUT,check=True,timeout=min(600,end-2700-time.time()))
         finally:
             run.stop(proc);run.write(dest/'audit.json',engine.audit(dest/'server.log','aero' if arm=='aero' else 'identity'))
     if not assess(root,arm):raise RuntimeError('C256 strict arm gate failed')
@@ -116,6 +122,8 @@ def report(root,out,arm=None):
                 import shutil
                 shutil.copyfile(path/file,out/f'{name}-{file}')
     fields={key for row in rows for key in row}
+    if not rows:
+        run.write(out/'failure.json',dict(actual_formal_outputs=None,strict_gate=False,reason='client rejected reference with different concurrency before formal measurement'))
     if rows:write_csv(out/'summary.csv',[{key:row.get(key) for key in sorted(fields)} for row in rows])
     write_csv(out/'rank-evidence.csv',ranks)
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
@@ -129,7 +137,7 @@ def report(root,out,arm=None):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','identity','aero','report'))
-    p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path);p.add_argument('--until');a=p.parse_args();os.umask(0o077)
+    p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path);p.add_argument('--until');p.add_argument('--session',choices=('01','02'),default='02');a=p.parse_args();os.umask(0o077);SESSION=a.session
     if a.action=='prepare':prepare(a.root)
     elif a.action=='report':report(a.root,a.out)
     else:

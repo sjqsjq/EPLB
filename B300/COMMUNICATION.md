@@ -4501,3 +4501,7 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 ## REMOTE-570 · 2026-12-23 05:40 UTC · 主会话 · primary-only actual initialization diagnostic / short-tail matching caveat
 
 05:39:52 same-owner +16 GLM Book native primary-only短384实测完成，8rank实际初图及primary dispatch map同SHA、实际原本每rank533..577逻辑层条目会选replica，现全选择主槽、0 native重排、0 AERO提交。382/384对旧Identity、383/384对旧canonical Repeat，index3匹配Repeat，另外index371两旧native一致而新差；前一owner-preserving新差376，两者均近短流尾部。B300/results/glm53-native-primary-only-init-01/。主owner及副本选择隔离后不能完全解释输出差：两个384短流和旧4096长流前384的尾部批形状不同，不能将371/376直接归因初始layout，后续只需一个同384/同C128/同实际容量无冗余native短对照复核尾差，不启动EPLB动态。05:39:55 actual Flash20 C256 native Identity已启动，私有v41flash-native-c256-01/identity及route-local073-flash-c256-steps，后续同源AERO按门，下一06:00 UTC。
+
+## REMOTE-571 · 2026-12-23 05:43 UTC · 主会话 · C256 client configuration guard recovered; actual matched short in flight
+
+05:41:40 C256 native初次实际server ready，但driver错误把旧C128 reference传入client，同concurrency/probes gate正确拒绝，正式测量未启动/不合成吞吐；B300/results/v41flash-native-c256-01-startup-failure/。已修正native C256 baseline独立run不传不同并发reference，旧C128输出仅离线逐条复核；AERO使用真实C256 native reference，独立新02已排双锁，保留01失败。05:41:54实际GLM短384匹配尾部对照先接续，零冗余native canonical0/original_rank0、明确容量2521920与两个+16诊断同，私有glm53-native-matched-short-01、route-local073-matched-short-steps；真实初图与同短流输出核验后再C256 02 retry。下一06:00 UTC。
