@@ -149,6 +149,8 @@ def combine_sparse_original(buffer, physical_handle, contributions, weights, log
     """Rebuild original metadata on the real logical topology, then use native combine."""
     if dist.get_world_size() != world or dist.get_rank() != rank:
         raise ValueError('Sparse native reduction currently requires global rank to equal EP rank')
+    logical = logical.contiguous()
+    weights = weights.contiguous()
     dummy = logical.new_zeros((logical.shape[0], 128), dtype=torch.bfloat16)
     handle = rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_config, expert_alignment)
     return restore_with_original_handle(buffer, handle, physical_handle, contributions, mapping,

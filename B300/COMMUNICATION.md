@@ -4041,3 +4041,7 @@ SCHEDULED_SLOT=998884
 ## REMOTE-482 · 2026-12-23 02:01 UTC · 主会话 · Flash14 Book native fixed FAILED
 
 02:01:07 Flash14（由09/12/13严格Prover最高86.292的13选出）实际Book 320完成、40/40真实全球cohort，309/320对各原生参考，14采样/1search、真1提交32对在cohort156、八rank字节/map证据、0skip，11个实际差异位置单独归档B300/results/v41flash-fixed-cohort-14/。新Book固定gate=false，无原生Book正式/双域，保留07失败与08原rank正确性结果。02:01:11 actual不均匀/idle rank优化稀疏handle短测已接续，之后若精确和成本通过则隔离实际V3/GLM原rank sparse快速组合固定验证；否则保存失败并诊断。下一02:30 UTC。
+
+## REMOTE-481 · 2026-12-23 02:04 UTC · 主会话 · optimized sparse handle uneven/idle EXACT and faster
+
+02:02:00真实8卡8case均匀与不均匀（0,1,128,64,0,256,96,32及更大形状），每path共114716672 BF16结果及计时复验全精确。真实原布局128对齐dummy dispatch重建、two-payload gather不复制未迁slot，uneven sparse128/512 full2.409/2.709→optimized1.706/1.822ms（−29.19%/−32.72%），uniform3.906/2.440→2.314/1.786（−40.77%/−26.80%）；dense亦实测median改善。B300/results/v3-sparse-native-handle-optimized-02/，合成非服务有效收益。现在准备隔离V3/GLM真实原rank sparse模型固定，同原AERO policy且仅跨rank改动层启新path，实际各rank sparse layer log/weight byte/map/全输出门通过才正式。02:00独立slot已核实实际同步，下一02:30 UTC。

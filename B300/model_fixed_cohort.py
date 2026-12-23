@@ -262,7 +262,7 @@ def fixed_requests(url, stream, config, dest, mid, pinned, session):
     return results
 
 
-def one_arm(args, folder, runtime, arm, config, stream, end, operand_layer=None):
+def one_arm(args, folder, runtime, arm, config, stream, end, operand_layer=None, extra_flags=None):
     dest = folder/arm
     if dest.exists():
         raise FileExistsError('Preserve previous arm')
@@ -279,6 +279,8 @@ def one_arm(args, folder, runtime, arm, config, stream, end, operand_layer=None)
         flags['B300_MOVED_OPERANDS']='1'
         if args.session=='04' and arm=='aero':flags['B300_COHORT_ONE_PAIR']='1'
         if operand_layer is not None:flags['B300_COHORT_OPERAND_LAYER']=str(operand_layer)
+    if extra_flags:
+        flags.update(extra_flags)
     run.write(dest/'launch.json', dict(argv=cmd, flags=flags, pinned_dp=args.pinned, reduction=args.reduction,
                                        driver_sha256=LOADED_DRIVER_SHA))
     run.event(folder, 'starting', trial=arm)
