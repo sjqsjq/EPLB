@@ -65,11 +65,24 @@ def plan_data(private,cohort='prover1024'):
     return plan, hashlib.sha256(body.encode()).hexdigest(), json.loads(body)
 
 
+def verify_capture_digests(capture,plans):
+    for row in plans:
+        combined=hashlib.sha256()
+        for rank in range(8):
+            file=capture/f"layer{row['layer']}-f{row['sample']}-r{rank}.pt"
+            with file.open('rb') as fp:combined.update(hashlib.file_digest(fp,'sha256').digest())
+        if combined.hexdigest()!=row['capture_sha']:
+            raise ValueError('Saved hidden, routes, gates or reference output bytes changed')
+
+
 def execute(root, mode, until):
     private, folder = paths(root,mode); folder.mkdir(exist_ok=False)
     cohort,operation,domain,tokens=mode_config(mode)
     capture = capture_path(private,cohort)
-    plan,plan_sha=(None,None) if operation=='capture' else plan_data(private,cohort)[:2]
+    plan,plan_sha=None,None
+    if operation!='capture':
+        plan,plan_sha,plans=plan_data(private,cohort)
+        verify_capture_digests(capture,plans)
     target = private/'q235-local081-runtime'
     if not target.is_dir():
         raise ValueError('Prepare isolated runtime on CPU first')
@@ -99,6 +112,7 @@ def execute(root, mode, until):
     source_files=('models/b300_near_layer_hooks.py','models/b300_near_layer_prior_hooks.py','models/qwen3_moe.py',
                   'layers/moe/token_dispatcher/deepep.py','layers/moe/ep_moe/layer.py')
     manifest = dict(mode=mode,cohort=cohort,domain=domain,input_tokens=tokens, plan_sha=plan_sha, source_capture=capture.name, subset_sha256=subset_sha,
+                    captured_rank_file_digests_verified=operation!='capture',
                     workload_sha256=spec['workload_sha256'], source_config=run.read(original_capture/'manifest.json')['config']['index']['revision'],
                     code_sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                     runtime_sha256={name:run.sha(target/'python/sglang/srt'/name) for name in source_files}, repeats=REPEATS)
