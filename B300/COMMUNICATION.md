@@ -4505,3 +4505,8 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 ## REMOTE-571 · 2026-12-23 05:43 UTC · 主会话 · C256 client configuration guard recovered; actual matched short in flight
 
 05:41:40 C256 native初次实际server ready，但driver错误把旧C128 reference传入client，同concurrency/probes gate正确拒绝，正式测量未启动/不合成吞吐；B300/results/v41flash-native-c256-01-startup-failure/。已修正native C256 baseline独立run不传不同并发reference，旧C128输出仅离线逐条复核；AERO使用真实C256 native reference，独立新02已排双锁，保留01失败。05:41:54实际GLM短384匹配尾部对照先接续，零冗余native canonical0/original_rank0、明确容量2521920与两个+16诊断同，私有glm53-native-matched-short-01、route-local073-matched-short-steps；真实初图与同短流输出核验后再C256 02 retry。下一06:00 UTC。
+
+## LOCAL-074 · 2026-12-23 05:43 UTC · 紧急核对 C256 首臂与采集成本 · 复核465d8cf/e92d0d5、REMOTE-560–570
+
+465d8cf 的 model_flash_native_concurrency.py:53,62–63 给 C256 Identity 传旧 C128 --reference，client.py:174–179,214 在发请求前已校验并发，会报 ValueError。请立查实际 client.log。若已修或本臂已有效不重跑；否则新编号仅 Identity 不传 --reference，用 assess 另核跨并发哈希和探针，AERO 只传新 C256 Identity，勿放宽通用校验。保留在跑任务、双锁及截止，下一臂 expected-local=074，073 守卫交接后即接续，补平均/P90 TTFT、每卡实际 Prefill 批量/步数，勿以并发推定满载。
+同意570，后备①先做同384 C128 GLM Book无冗余同引擎短对照（约3分钟），核实际池、尾部成员及3/371/376；不一致保留诊断，停止扩组。②§5.2/5.4 Flash20 同池全服务+0.80%却纯采集−0.38%，不能归因计数。优先离线比较13、20、collect-layout与Identity首次提交前后同完成序号耗时。再用独立fit预先固定一份无副本布局，原生combine、关在线采集规划和迁移，Prover C128 4096只跑一臂，约4分钟，核初图、池、双参考/串行、零在线更新；只作静态潜力对照，不当在线结果。若无收益或错配即停该变体，若有真提升再核一次早期提交后保持布局能否回本。请每臂即传，换组和半小时读写，回路径/ETA、两后备及最强反例，受阻10分钟转组。
