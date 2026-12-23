@@ -5,8 +5,13 @@ ulimit -c 0
 P=/sgl-workspace/dct/aero-b300-private
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 end=$(date -d "${1:?authorized cutoff required}" +%s)
-steps="$P/route-local074-metadata-handle-steps"
-raw="$P/deepep-metadata-handle-01"
+session="${2:-01}"
+case "$session" in
+ 01) steps="$P/route-local074-metadata-handle-steps";args=();;
+ 02) steps="$P/route-local074-metadata-handle-diagnostic-steps";args=(--diagnostic-only);;
+ *) exit 2;;
+esac
+raw="$P/deepep-metadata-handle-$session"
 mkdir -p "$steps"
 status(){ printf '%s %s\n' "$(date -u +'%FT%TZ')" "$*" | tee -a "$steps/progress.log"; }
 while tmux has-session -t =aero-route-local074-flash-phase 2>/dev/null;do
@@ -34,5 +39,5 @@ sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 PY
 if (($?!=0));then status 'backend manifest preflight failed';exit 1;fi
 status 'starting actual eight-rank metadata handle micro validation'
-timeout --kill-after=60s 360s torchrun --standalone --nproc-per-node=8 B300/model_deepep_metadata_handle_cuda.py --out "$raw" > "$steps/micro.log" 2>&1
+timeout --kill-after=60s 360s torchrun --standalone --nproc-per-node=8 B300/model_deepep_metadata_handle_cuda.py --out "$raw" "${args[@]}" > "$steps/micro.log" 2>&1
 rc=$?;if ((rc==0));then touch "$steps/micro.ok";status 'metadata handle micro completed';else printf '%s\n' "$rc" > "$steps/micro.failed";status "metadata handle micro failed rc=$rc; preserve";fi

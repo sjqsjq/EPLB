@@ -13,7 +13,7 @@ import torch.distributed as dist
 from deepep_metadata_handle import construct_handle
 
 
-def case(buffer, rank, world, pattern, n, channels):
+def case(buffer, rank, world, pattern, n, channels, diagnostic_only=False):
     sizes = [n]*world if pattern=='uniform' else [0,1,n,n//2,0,n*2,n*3//4,n//4]
     if pattern=='single':sizes=[n,0,0,0,0,0,0,0]
     local_n=sizes[rank]
@@ -39,6 +39,12 @@ def case(buffer, rank, world, pattern, n, channels):
     result=dict(rank=rank,pattern=pattern,nominal_rows=n,source_rows=local_n,actual_receive_rows=expected[3].numel(),
         actual_exact_native_fields=exact,actual_known_count_exact_fields=known_exact,
         actual_native_shapes=[list(t.shape) for t in expected],combined_mismatches=None,measurements=[])
+    if diagnostic_only:
+        per_rank,_,_,mask,_=buffer.get_dispatch_layout(logical,world*32)
+        result.update(native_rank_prefix=expected[0].cpu().tolist(),constructed_rank_prefix=actual[0].cpu().tolist(),
+                      known_rank_prefix=known[0].cpu().tolist(),actual_local_layout_counts=per_rank.cpu().tolist(),
+                      actual_local_mask_counts=mask.sum(dim=0).cpu().tolist())
+        return result
     if int(failure):return result
     # Only launch native combine after every actual handle field matches on all ranks.
     partial=torch.sin(torch.arange(expected[3].numel()*7168,device='cuda',dtype=torch.float32).reshape(-1,7168)/31+rank).to(torch.bfloat16)
@@ -64,20 +70,21 @@ def case(buffer, rank, world, pattern, n, channels):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,required=True);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--out',type=Path,required=True);parser.add_argument('--diagnostic-only',action='store_true');args=parser.parse_args()
     rank,world,device=(int(os.environ[k]) for k in ('RANK','WORLD_SIZE','LOCAL_RANK'))
     if world!=8:raise ValueError('Expected eight ranks')
     torch.cuda.set_device(device);dist.init_process_group('nccl',device_id=torch.device('cuda',device))
     channels=deep_ep.Buffer.num_sms//2
     buffer=deep_ep.Buffer(dist.group.WORLD,512*1024**2,0,explicitly_destroy=True)
     try:
-        for pattern,n in (('uniform',128),('uneven',128),('single',1),('single',1024),('uneven',2048),('uniform',4096)):
-            local=case(buffer,rank,world,pattern,n,channels);reports=[None]*world;dist.all_gather_object(reports,local)
+        cases=(('uniform',128),) if args.diagnostic_only else (('uniform',128),('uneven',128),('single',1),('single',1024),('uneven',2048),('uniform',4096))
+        for pattern,n in cases:
+            local=case(buffer,rank,world,pattern,n,channels,args.diagnostic_only);reports=[None]*world;dist.all_gather_object(reports,local)
             passed=all(all(r['actual_exact_native_fields']+r['actual_known_count_exact_fields']) and r['combined_mismatches']==0 and not r.get('timed_handle_mismatch') for r in reports)
             if rank==0:
                 args.out.mkdir(parents=True,exist_ok=True);(args.out/f'{pattern}-{n}.json').write_text(json.dumps(reports,indent=2)+'\n')
                 print(pattern,n,'all six metadata fields and native combine exact',passed,flush=True)
-            if not passed:raise ValueError('Actual handle or combine mismatch: no serving integration')
+            if not passed and not args.diagnostic_only:raise ValueError('Actual handle or combine mismatch: no serving integration')
             dist.barrier()
     except BaseException:
         traceback.print_exc();raise
