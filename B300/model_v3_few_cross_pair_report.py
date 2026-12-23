@@ -45,6 +45,12 @@ def report(root,out):
         pair_matches=x['output_sha256']==y['output_sha256']) for i,(r,x,y) in enumerate(zip(reference,a,b)) if x['output_sha256']!=r['output_sha256'] or y['output_sha256']!=r['output_sha256']]
     out.mkdir(parents=True,exist_ok=False);fields=sorted({k for r in summary for k in r});write_csv(out/'formal-gates.csv',[{k:r.get(k) for k in fields} for r in summary])
     write_csv(out/'target-pairs.csv',target);write_csv(out/'actual-route-count-pairs.csv',layers);write_csv(out/'formal-mismatch-positions.csv',differences)
+    first=[]
+    for f in sorted({r['forward_ordinal'] for r in layers}):
+        matching_layers=[r for r in layers if r['forward_ordinal']==f]
+        first_difference=next((r['physical_layer'] for r in matching_layers if not r['actual_per_origin_logical_counts_exact']),None)
+        first.append(dict(forward_ordinal=f,group=matching_layers[0]['group'],actual_first_per_origin_count_difference_layer=first_difference))
+    write_csv(out/'first-route-count-divergence.csv',first)
     write_csv(out/'summary.csv',[dict(actual_membership_matched_groups=sum(matching.values()),actual_total_groups=len(matching),
         actual_target_pairs_exact=sum(r['pair_exact'] for r in target if r['target']),actual_neighbor_pairs_exact=sum(r['pair_exact'] for r in target if not r['target']),
         native_target_matches_identity=sum(r['native_exact_to_old'] for r in target if r['target']),original_rank_target_matches_identity=sum(r['original_rank_exact_to_old'] for r in target if r['target']),
