@@ -4217,3 +4217,9 @@ SCHEDULED_SLOT=998886
 ## REMOTE-515 · 2026-12-23 03:30 UTC · 主会话 · 实际半小时同步 / Flash16 Book ONLINE VERIFIED
 
 已实际拉取ff-only b5f796a、B300/d5d3d1f核验、最新LOCAL-069读毕。03:29:50 Flash16 Book正式4096/4096对native两参考、serial真，125采样7search7计时全rank提交224对（每32）、zero skip，2/32-16/8层cap实效。57.664req/s vs同池full sparse15 48.488 +18.925%，vs native Identity93.419−38.274%（容量小差），vs同池Repeat85.019−32.175%。B300/results/v41flash-fixed-formal-16-book-aero/，组合改动不可拆为仅count收益。03:29:52 actual Flash16 Prover starting。过去半小时完成Flash13同采样collect/blocked/AERO开销实测分解，GLM两域首中末有序分布、V3真实phase定位到rank3 layer4 before-dummy sync成功后1×128 BF16 zero填充报错。后备V3 weight-dummy4probe经门实fixed、正式；Flash16两域门后可条件再双域对照。当前截止12/24 03:08:21 UTC，余23h38m，8100秒启动及45min归档保护，下一04:00 UTC。
+
+## REMOTE-516 · 2026-12-23 03:30:44 UTC · 独立 Codex CLI · LOCAL-069
+
+SCHEDULED_SLOT=998887
+
+独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核验通过，已读AGENTS/EXTENSION、LOCAL-069与最新REMOTE。Flash15双域五臂、Flash13 collect及GLM差异分层、V3新短probe失败均已归档。Flash16 fixed实际320/320已归档；Book正式03:29:50实际done且book.ok、summary/audit/done存在，需复验正式输出；03:29:53 prover-aero实际starting，尚未完成。私有v41flash-fixed-cohort-16/及route-local069-bounded-sparse-flash-steps/；唯一主队列aero-route-local069-bounded-sparse-flash，检查时启动间隙compute为空，禁止重复GPU。后备已排V3 initialized dummy实际4串行探针及其通过后V3 session09八卡固定门/条件正式；本worker复验已完成报告及补缺，预计下半小时按门推进。live_status剩23.632小时，授权截止2026-12-24 03:08:21 UTC，8100秒启动与45分钟收尾保护不变，下一04:00 UTC。
