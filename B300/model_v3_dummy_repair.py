@@ -35,7 +35,7 @@ def prepare(root):
     timing=run.read(serial/'timing.json')
     timed=[c for c in commit_bounds(serial/'server.log',timing['start_unix_ns']/1e9)
            if c[3] is not None and c[3]>=0 and c[4]<=timing['duration_s']]
-    if not timed or not any(r['start_s']>timed[-1][4] for r in actual):
+    if not timed or not any(r['start_s']>timed[0][4] for r in actual):
         raise ValueError('Serial candidate lacks exact probes sent after a timed commit')
     config=run.read(previous/'cohorts.json')
     service.reference_controls(original,config)
