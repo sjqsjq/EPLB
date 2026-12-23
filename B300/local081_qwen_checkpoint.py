@@ -29,7 +29,11 @@ def publish(flag):
     latest=re.findall(r'^## LOCAL-\d+',doc,re.M)[-1].removeprefix('## ')
     line=f'\n\n## REMOTE-{number:03d} · {now:%Y-%m-%d %H:%M UTC} · 自动 Qwen 阶段归档 · {latest}\n\n{marker}\n\n实际退出码{rc}，B300/results/{label}/。'
     if summary.exists():
-        result=json.loads(summary.read_text());line+=f"真实完成门{result.get('actual_complete')}，已验证配对{result.get('verified_pairs')}/{result.get('expected_pairs')}，实际重复{result.get('actual_pair_repetitions')}，完成恢复校验layer-input {result.get('restored_layer_inputs')}，触发服务{result.get('client_check')}。"
+        result=json.loads(summary.read_text())
+        if mode.endswith('-capture'):
+            line+=f"真实捕获完成门{result.get('actual_capture_complete')}，rank文件{result.get('actual_rank_files')}/384，layer-input {result.get('actual_layer_inputs')}/48，CPU冻结plan就绪{result.get('plan_ready')}，SHA {result.get('plan_sha')}。"
+        else:
+            line+=f"真实完成门{result.get('actual_complete')}，已验证配对{result.get('verified_pairs')}/{result.get('expected_pairs')}，实际重复{result.get('actual_pair_repetitions')}，完成恢复校验layer-input {result.get('restored_layer_inputs')}，触发服务{result.get('client_check')}。"
     else:line+='本臂无完整报告，保留实际失败状态。'
     pending=[task for task in (STEPS/'queue').read_text().splitlines() if not (STEPS/f'{task}.exit').exists()]
     line+=f' 后续{", ".join(pending[:3]) or "待追加"}，剩{len(pending)}项；独立CPU核验与实际GPU实验范围分别记录。\n'

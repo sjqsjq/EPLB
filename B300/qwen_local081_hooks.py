@@ -17,11 +17,15 @@ from sglang.srt.models.b300_near_layer_prior_hooks import (
 ROOT = Path(os.environ['B300_NEAR_LAYER_DIR'])
 CAPTURE = Path(os.environ['B300_LOCAL081_CAPTURE'])
 MODE = os.environ['B300_LOCAL081_MODE']
-PLAN = Path(os.environ['B300_LOCAL081_PLAN']).read_text().strip()
-if hashlib.sha256(PLAN.encode()).hexdigest() != os.environ['B300_LOCAL081_PLAN_SHA']:
-    raise ValueError('Frozen LOCAL-081 plan digest differs')
-PLANS = {(row['layer'], row['sample']): row for row in json.loads(PLAN)}
-COUNTS = {layer: 0 for layer, _ in PLANS}
+TOKENS = int(os.environ.get('B300_LOCAL081_TOKENS','1024'))
+LAYERS = (24,28,44,71)
+PLANS = {}
+if MODE != 'capture':
+    PLAN = Path(os.environ['B300_LOCAL081_PLAN']).read_text().strip()
+    if hashlib.sha256(PLAN.encode()).hexdigest() != os.environ['B300_LOCAL081_PLAN_SHA']:
+        raise ValueError('Frozen LOCAL-081 plan digest differs')
+    PLANS = {(row['layer'], row['sample']): row for row in json.loads(PLAN)}
+COUNTS = dict.fromkeys(LAYERS,0)
 RANKS, WIDTH, BLOCK, REPEATS = 8, 16, 128, 10
 EXPERTS = RANKS * WIDTH
 
@@ -97,13 +101,29 @@ def measured_pair(block, hidden, topk, reference, padded, params, catalog, group
 @torch.no_grad()
 def replay(block, hidden, topk, batch):
     layer = block.layer_id
-    if (layer not in COUNTS or (layer, COUNTS[layer]) not in PLANS or not (ROOT/'armed').exists()
-            or not batch.is_extend_in_batch or sum(batch.global_num_tokens_cpu or ()) != 1024):
+    if (layer not in COUNTS or COUNTS[layer]>=12 or not (ROOT/'armed').exists()
+            or not batch.is_extend_in_batch or sum(batch.global_num_tokens_cpu or ()) != TOKENS):
         return block.experts(hidden_states=hidden, topk_output=topk)
     group = get_moe_ep_group(); rank = group.rank_in_group; device = hidden.device
     if group.world_size != RANKS or normal_expert_alignment() != BLOCK:
         raise RuntimeError('Saved replay requires actual EP8 normal DeepEP block 128')
     sample = COUNTS[layer]; COUNTS[layer] += 1
+    if MODE == 'capture':
+        ids=topk.topk_ids.long()
+        if not all_ok(bool(((ids>=-1)&(ids<EXPERTS)).all()),device,group):
+            raise RuntimeError('Unexpected captured logical route IDs')
+        counts=torch.bincount(ids[ids>=0],minlength=EXPERTS)
+        dist.all_reduce(counts,group=group.device_group)
+        if int(counts.sum())!=TOKENS*8:
+            raise RuntimeError('Actual capture top-k count differs from Prefill tokens')
+        frozen_hidden=hidden.detach().clone();frozen_ids=topk.topk_ids.detach().clone();frozen_gates=topk.topk_weights.detach().clone()
+        original=block.experts(hidden_states=hidden,topk_output=topk)
+        torch.save(dict(hidden=frozen_hidden.cpu(),ids=frozen_ids.cpu(),gates=frozen_gates.cpu(),
+                        output=original.detach().cpu(),global_tokens=batch.global_num_tokens_cpu),ROOT/f'layer{layer}-f{sample}-r{rank}.pt')
+        if rank==0:
+            emit(ROOT/'checked.jsonl',dict(layer=layer,sample=sample,rank_count=RANKS,alignment=BLOCK,
+                                           actual_forward_tokens=TOKENS,routes=int(counts.sum()),capture_complete=True))
+        return original
     plan = PLANS[layer, sample]
     saved = torch.load(CAPTURE/f'layer{layer}-f{sample}-r{rank}.pt', map_location='cpu', weights_only=True)
     frozen = saved['hidden'].to(device); reference = saved['output'].to(device)

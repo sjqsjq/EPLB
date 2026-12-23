@@ -20,7 +20,7 @@ def digest(mapping):
     return hashlib.sha256(np.asarray(mapping, dtype='<i4').tobytes()).hexdigest()
 
 
-def capture(folder, layer, sample):
+def capture(folder, layer, sample, tokens=1024):
     raw = np.zeros(EXPERTS, dtype=np.int64)
     capture_hash = hashlib.sha256()
     for rank in range(RANKS):
@@ -34,9 +34,9 @@ def capture(folder, layer, sample):
                 or ((ids < -1) | (ids >= EXPERTS)).any()):
             raise ValueError(f'Invalid captured rank {layer}/{sample}/{rank}')
         raw += torch.bincount(ids[ids >= 0], minlength=EXPERTS).numpy()
-        if sum(item['global_tokens']) != 1024:
-            raise ValueError('Expected actual 1024-token capture')
-    if raw.sum() != 8192:
+        if sum(item['global_tokens']) != tokens:
+            raise ValueError('Captured token count differs from requested cohort')
+    if raw.sum() != tokens*8:
         raise ValueError('Captured global top-k count differs')
     return raw, capture_hash.hexdigest()
 
@@ -144,12 +144,12 @@ def write_csv(path, rows):
             writer = csv.DictWriter(fp, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
 
 
-def prepare(capture_folder, private_out, public_out):
+def prepare(capture_folder, private_out, public_out, tokens=1024):
     private_out.mkdir(parents=True, exist_ok=False); public_out.mkdir(parents=True, exist_ok=False)
     samples = []; pairs = []; prefixes = []; coverage = []
     for layer in LAYERS:
         for sample in range(12):
-            raw, capture_sha = capture(capture_folder, layer, sample)
+            raw, capture_sha = capture(capture_folder, layer, sample, tokens)
             row = plan_sample(raw, layer, sample, capture_sha); samples.append(row)
             meta = dict(layer=layer, sample=sample, capture_sha=capture_sha)
             for layout in row['layouts']:
@@ -164,11 +164,12 @@ def prepare(capture_folder, private_out, public_out):
     body = json.dumps(samples, separators=(',',':'))
     (private_out/'plans.json').write_text(body+'\n'); plan_sha = hashlib.sha256(body.encode()).hexdigest()
     write_csv(public_out/'matched-layouts.csv', pairs); write_csv(public_out/'prefix-layouts.csv', prefixes); write_csv(public_out/'coverage.csv', coverage)
-    (public_out/'provenance.md').write_text(f'CPU-only frozen layouts from all 384 saved rank files, 48 layer-inputs, 1024 Prover tokens, EP8 and block 128. The integer assignment uses block counts only, with identical expert IDs and original physical slots across each input/layer background, verified exact one-block source transfer and peak decrease. No latency used. Full true planner ordered prefixes from Identity with tolerance zero and budget 300. Private plan SHA256 {plan_sha}; raw tensors and complete layouts stay private. No measured replay latency in this archive.\n')
+    (public_out/'provenance.md').write_text(f'CPU-only frozen layouts from all 384 saved rank files, 48 layer-inputs, {tokens} actual Prefill tokens, EP8 and block 128. The integer assignment uses block counts only, with identical expert IDs and original physical slots across each input/layer background, verified exact one-block source transfer and peak decrease. No latency used. Full true planner ordered prefixes from Identity with tolerance zero and budget 300. Private plan SHA256 {plan_sha}; raw tensors and complete layouts stay private. No measured replay latency in this archive.\n')
     print('Frozen', len(samples), 'layer-inputs', len(pairs), 'matched layouts', len(prefixes), 'prefixes, SHA', plan_sha, flush=True)
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--capture', type=Path, required=True); p.add_argument('--private-out', type=Path, required=True); p.add_argument('--public-out', type=Path, required=True)
-    a=p.parse_args(); torch.set_num_threads(2); prepare(a.capture,a.private_out,a.public_out)
+    p.add_argument('--tokens', type=int, default=1024)
+    a=p.parse_args(); torch.set_num_threads(2); prepare(a.capture,a.private_out,a.public_out,a.tokens)

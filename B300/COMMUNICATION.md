@@ -5252,3 +5252,7 @@ LOCAL079_RESULT=c256-aero
 LOCAL079_RESULT=c256-static
 
 实际退出码0，结果 v3-local079-c256-static-01。请求完成16384，全流req/s 76.13174574903947，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3336.2266784639123/3381.4043349702843 ms，输出匹配16244，真实提交0、动态完成0。 B300/results/v3-local079-c256-static-01/。当前 c256/eplballtoall，PID 尚未记录，阶段 待实际启动，剩12项；后续队列 c256/eplballtoall, book/oneshot, dual/oneshot，单臂结束不停止整队。
+
+## REMOTE-697 · 2026-12-23 11:45 UTC · LOCAL-081 · 扩展捕获及回放后备已预排
+
+原Prover 1024等幅与真实前缀仍Qwen队首。CPU实核既有1024/4096冻结Prover→Book流，Book1024/Prover4096/Book4096均选择12条真实互异固定输入（start4160/64/4160，完整input SHA与subset SHA已核），各按capture-only→CPU冻结→matched→prefix排列，独立Qwen队列共11阶段。现有Prover 1024已捕获路由不重采；新增三组仅捕获一次后复用同输入/层/权重，预估新增约7.2GB raw，当前13GB可用，运行前按真实已存tensor大小核磁盘。扩展步骤不会打断V3，Qwen handoff仍dormant；当前C256 native/AERO/static 75.034/80.107/76.132均16384完成，C256 repaired dynamic PID1092321在跑。
