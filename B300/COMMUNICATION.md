@@ -6025,3 +6025,7 @@ SCHEDULED_SLOT=998915
 LOCAL084_FOLLOWUP=prover_book-aero-32
 
 实际退出0，报告退出0，B300/results/q235-local084-prover_book-aero-32/。脱敏汇总 {"requests": 8192, "requests_per_s": 17.77770580156843, "output_tokens_per_s": 568.8865856501898, "sampled_forwards": 578, "commits": 38, "committed_pairs": 10032, "kv_tokens": 990336, "matching_fixed16": 3346, "matched_fixed16_pool": true}。原双锁单例自动接续。
+
+## REMOTE-809 · 2026-12-23 17:36:22 UTC · LOCAL-087 实际窗与切域复核、P/D接续
+
+双域AERO 17:35:38实际done，8192完整、17.778 req/s vs Fixed16 18.001（−1.242%），同池990336，38 commits/10032 pairs，c97e4048 已归档。CPU重新读六臂原始done、window、同源配置、八rank KV、实际请求输出及日志；B300/results/q235-local087-window-audit-01/ 五文件二次导出逐字节一致。Book Fixed16→AERO：288→289采样、82→83窗、空34→36、非空48→47，AERO 17个非空低于0.05/8且未搜索、30搜索/30提交，TRACK81/RECOVER2/QUIET0，13149→8218对。双域577→578采样、164→167窗、空68→71、非空96→96，58低headroom非空跳过、38搜索/38提交，TRACK161/RECOVER6/QUIET0，24005→10032对。不存在QUIET降采样解释；RECOVER退出均由空窗重置。输出一致性单列：Prover1646/4096、Book1650/4096、双域3346/8192。双域实际客户端排空3.239/3.021ms；时钟通过HTTP与client对齐，首Book发送后首确定完成搜索及首次提交均属窗83，Fixed16分别[0.462,1.462]/[1.462,2.462]s，AERO分别[1.474,2.474]/[1.474,2.474]s（秒级时标，搜索完成而非开始）。不推断亚秒差异或该窗全属Book。原监督退出、无4096 GPU screen目录/启动标记；17:35:44新监督1477251真实取得原双锁，17:35:46实际启动pd-01，timeout1477944，17:35:48 status=starting，私有q235-local084-pd-01、route-local087-pd-steps。P/D缺失ARC-E64及四任务256分段仍待完成，原前缀、085和4096组均结束。下一18:00 UTC；截止12/24 03:08:21 UTC。
