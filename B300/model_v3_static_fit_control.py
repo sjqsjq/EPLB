@@ -23,11 +23,12 @@ import run
 from v3_dual_canonical import probes
 
 CAP=1767296
+LOCAL_ONLY=False
 
 
 def paths(root):
     private=(root/'private').resolve()
-    return private,private/'v3-fixed-cohort-06',private/'v3-static-fit-no-replica-01'
+    return private,private/'v3-fixed-cohort-06',private/('v3-static-rank-local-01' if LOCAL_ONLY else 'v3-static-fit-no-replica-01')
 
 
 def prepare(root,proof_path):
@@ -43,6 +44,22 @@ def prepare(root,proof_path):
     for ref in ('identity','repeat'):
         ranks,valid=evidence(prior/f'prover-{ref}','identity')
         if not valid or len(ranks)!=8 or any(r['kv_tokens']!=CAP for r in ranks):raise ValueError('Actual native shared-capacity reference missing')
+    original_digest=digest
+    local_move_count=0
+    if LOCAL_ONLY:
+        original=full.copy();full=np.tile(np.arange(256),(61,1))
+        for layer in range(3,61):
+            for rank in range(8):
+                start=rank*32;end=start+32
+                selected=np.flatnonzero(original[layer,start:end]!=full[layer,start:end])
+                if len(selected)==1:selected=np.append(selected,(selected[0]+1)%32)
+                if len(selected)>1:
+                    slots=start+selected
+                    full[layer,slots]=np.roll(full[layer,slots],1)
+        if not np.array_equal(full//32,np.tile(np.arange(256),(61,1))//32):raise ValueError('Rank-local control changes owner')
+        local_move_count=int((full!=np.arange(256)).sum())
+        if not local_move_count:raise ValueError('Rank-local static map is trivial')
+        digest=hashlib.sha256(full.astype('<i4').tobytes()).hexdigest()
     folder.mkdir(exist_ok=False);mapping=folder/'frozen-fit-layout.json';run.write(mapping,dict(physical_to_logical_map=full.tolist()))
     source=prior/'prover-repeat';launch=run.read(source/'launch.json');runtime=folder/'runtime'
     shutil.copytree(launch['flags']['PYTHONPATH'],runtime,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
@@ -64,9 +81,14 @@ def prepare(root,proof_path):
         logger.info("[B300] static map verified rank=%d sha=%s", moe_ep_rank, digest)
         return metadata''')
     compile(code,str(location),'exec');location.write_text(code)
+    extra={}
+    if LOCAL_ONLY:
+        from v3_rank_local_load_audit import patch
+        loader=runtime/'sglang/srt/layers/moe/fused_moe_triton/layer.py';patch(loader)
+        extra=dict(actual_owner_preserving=True,rank_local_changed_slots=local_move_count,prior_cross_rank_map_sha256=original_digest,load_audit_source_sha256=run.sha(loader))
     run.write(folder/'manifest.json',dict(independent_fit_proof=proof,source_repeat_launch_sha256=run.sha(source/'launch.json'),
         frozen_map_file_sha256=run.sha(mapping),actual_map_expected_sha256=digest,patched_static_map_source_sha256=run.sha(location),
-        requested_kv_tokens=CAP,canonical=0,original_rank=0,online_aero=False,online_eplb=False))
+        requested_kv_tokens=CAP,canonical=0,original_rank=0,online_aero=False,online_eplb=False,**extra))
 
 
 def execute(root,end):
@@ -111,12 +133,30 @@ def assess(root):
     serial=probes(dest) is not None and all(probes(dest)==probes(p) for p in refs)
     capacity=len(rank_rows)==8 and all(r['kv_tokens']==CAP for r in rank_rows)
     no_updates=not any(audit[k] for k in ('sampled_forwards','searches','issued_pairs','commits','eplb_updates'))
-    passed=bool(summary.get('valid') and exact==[4096,4096] and serial and actual_map and capacity and no_updates and audit['active'] and rank_ok)
+    load_evidence={}
+    load_ok=True
+    if LOCAL_ONLY:
+        full=np.asarray(run.read(folder/'frozen-fit-layout.json')['physical_to_logical_map'])
+        expected={(layer,int(full[layer,physical]),int(physical),shard,kind) for layer,physical in zip(*np.where(full!=np.arange(256)))
+            for shard in ('w1','w2','w3') for kind in ('weight','scale')}
+        observed=[]
+        for line in (dest/'server.log').open(errors='replace'):
+            if m:=re.search(r'\[B300-LOCAL076-LOAD\] layer=(\d+) logical=(\d+) physical=(\d+) shard=(w[123]) kind=(weight|scale) bytes=(\d+)',line):
+                rank=engine._RANK.search(line)
+                l,logical,physical=map(int,m.groups()[:3]);shard,kind=m[4],m[5];amount=int(m[6])
+                if not rank or int(rank[1])!=physical//32 or logical//32!=physical//32 or amount<=0:raise ValueError('Actual rank-local load evidence is invalid')
+                observed.append(dict(rank=int(rank[1]),physical_layer=l,logical_expert=logical,physical_slot=physical,shard=shard,kind=kind,verified_bytes=amount))
+        actual_keys={(r['physical_layer'],r['logical_expert'],r['physical_slot'],r['shard'],r['kind']) for r in observed}
+        load_ok=actual_keys==expected and len(observed)==len(expected)
+        write_csv(dest/'load-byte-evidence.csv',observed)
+        load_evidence=dict(actual_all_moved_weight_scale_bytes_verified=load_ok,actual_expected_load_shards=len(expected),actual_verified_load_shards=len(observed),
+            actual_verified_weight_bytes=sum(r['verified_bytes'] for r in observed if r['kind']=='weight'),actual_verified_scale_bytes=sum(r['verified_bytes'] for r in observed if r['kind']=='scale'))
+    passed=bool(summary.get('valid') and exact==[4096,4096] and serial and actual_map and capacity and no_updates and audit['active'] and rank_ok and load_ok)
     run.write(dest/'gate.json',dict(passed=passed,actual_completed=summary.get('completed'),exact_to_native_identity=exact[0] if exact else None,
         exact_to_native_repeat=exact[1] if exact else None,serial_exact=serial,actual_initial_map_verified=actual_map,actual_same_capacity=capacity,
         actual_online_updates=audit['commits']+audit['eplb_updates'],observed_req_s=summary.get('requests_per_s'),
         observed_mean_ttft_ms=summary.get('mean_ttft_ms'),observed_p90_ttft_ms=sorted(r['ttft_ms'] for r in actual)[math.ceil(.9*4096)-1] if complete else None,
-        actual_native_identity_req_s=run.read(refs[0]/'summary.json')['requests_per_s'],actual_native_repeat_req_s=run.read(refs[1]/'summary.json')['requests_per_s']))
+        actual_native_identity_req_s=run.read(refs[0]/'summary.json')['requests_per_s'],actual_native_repeat_req_s=run.read(refs[1]/'summary.json')['requests_per_s'],**load_evidence))
     write_csv(dest/'rank-evidence.csv',rank_rows);write_csv(dest/'initial-map.csv',[dict(rank=r,actual_map_sha256=d) for r,d in sorted(matches.items())]);return passed
 
 
@@ -125,7 +165,7 @@ def report(root,out):
     assess(root)
     if (dest/'gate.json').exists():
         write_csv(out/'summary.csv',[run.read(dest/'gate.json')])
-        for name in ('rank-evidence.csv','initial-map.csv'):
+        for name in ('rank-evidence.csv','initial-map.csv','load-byte-evidence.csv'):
             if (dest/name).exists():shutil.copyfile(dest/name,out/name)
         actual=records(dest);identity=records(prior/'prover-identity');repeat=records(prior/'prover-repeat')
         if len(actual)==len(identity)==len(repeat)==4096 and not any('error' in r for r in actual):
@@ -138,11 +178,11 @@ def report(root,out):
         'selected 300-step plan and holdout17 verified proxy reduction before service. The actual physical map includes three unchanged dense rows. '
         'The actual legacy native repeat runtime and original combine are reused, and the capacity cap equals both existing native controls. '
         'All eight ranks verify loaded map/inverse and actual pool. Exact outputs and serial probes plus zero online updates are required. '
-        'Static potential only; any failure is a diagnostic and no online AERO performance is claimed.\n')
+        'Static potential only; any failure is a diagnostic and no online AERO performance is claimed. ' + ('Rank-local mode preserves every original owner, derives its slot changes only from the prior independent fit map, and verifies each moved weight and scale shard bytewise at the actual loader copy, before subsequent model format transformations. ' if LOCAL_ONLY else '') + '\n')
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','run','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--proof',type=Path);p.add_argument('--out',type=Path);p.add_argument('--until');a=p.parse_args();os.umask(0o077)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','run','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--proof',type=Path);p.add_argument('--out',type=Path);p.add_argument('--until');p.add_argument('--local-only',action='store_true');a=p.parse_args();os.umask(0o077);LOCAL_ONLY=a.local_only
     if a.action=='prepare':prepare(a.root,a.proof)
     elif a.action=='report':report(a.root,a.out)
     else:

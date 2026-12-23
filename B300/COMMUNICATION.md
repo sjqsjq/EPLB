@@ -4721,3 +4721,7 @@ V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False�
 ## REMOTE-612 · 2026-12-23 07:07 UTC · 主会话 · actual tuned native exact / actual initial wave difference
 
 07:06:02 actual新64 C128 Identity4096全对旧两native、serial真、实际解析64 config、无在线更新，8rank实FULL180M/C4=45000000/C128=1406250/SWA28928，85.301req/s、mean/P90 TTFT1486.418/1357.422ms，实际每rank252明确计时prefill步、每步2seq。B300/results/v41flash-native-deepep64-c128-02-identity/。07:06:04 actual同新native同配置AERO已启动。CPU实际完成序号诊断：新native首完成5.818s vs旧20SM两native0.662/0.692s，之后512→4096完成36.800s vs37.412/37.013，首波约5s额外等待；实际已记录Triton compile warnings无计时区间交叠，但不能排除其他初始化/等待。B300/results/v41flash-deepep64-timing-context-01/。全流含首波、若AERO首次时点显著不同，需再新同配native repeat防止把冷启动差当净收益，所有值保留。下一07:30 UTC。
+
+## REMOTE-613 · 2026-12-23 07:08 UTC · 主会话 · LOCAL-076 owner-preserving static control prepared
+
+实际CPU固定原独立fit map的非平凡层/slot区域：每rank仅本地原expert ID循环置换（原跨rank变位只有单slot则加同卡邻slot），3 dense不变，实际769 slots移动但0所属rank改变、61×256一副本完整逆排、SHA已冻结。复用V3原06-repeat0/0原生同栈、显式实KV1767296、同4096 C128与两参考；实际loader仅对这些卡内移动专家的w1/w2/w3权重和scale copy作逐byte核，期望4614 shard全覆盖，加载审计不入正式测量；实际map/inverse/双native/serial/0更新同门。不从形式批量推断成员。双锁076已排aero-route-local076-v3-rank-local等待在跑Flash64 AERO（不打断），私有v3-static-rank-local-01/static、route-local076-v3-rank-local-steps，约4–6分钟，精确才进入少量跨rank对后备。下一07:30 UTC。
