@@ -307,9 +307,14 @@ def report(root,flow,arm,out):
     ttft=sorted(r['ttft_ms'] for r in rows if 'error' not in r and r.get('ttft_ms') is not None)
     start=summary.get('start_unix_ns');duration=summary.get('duration_s');dynamic_rows=[];dynamic_events=timed_dynamic=timed_commits=timed_pairs=dynamic_unfinished=0
     maps={};installs={};static_ranks=set();static_digests={};native_maps={};native_p2p=[];actual_plan_times=[]
+    scheduler_variants={};scheduler_configs={}
     if (folder/'server.log').exists():
         for line in (folder/'server.log').open(errors='replace'):
             rank=engine._RANK.search(line)
+            if rank and (m:=re.search(r'\[B300\] variant=(\w+)',line)):
+                scheduler_variants[int(rank[1])]=m[1]
+            if rank and (m:=re.search(r'\[AERO\] TRACK: window=(\d+) recovery=(\d+) budget=(\d+) min_swaps=(\d+)',line)):
+                scheduler_configs[int(rank[1])]=tuple(map(int,m.groups()))
             if m:=re.search(r'\[B300-LOCAL079\] plan window=(\d+) wall_ms=([0-9.]+)',line):actual_plan_times.append(float(m[2]))
             if rank and 'init_expert_location from init_by_eplb' in line:static_ranks.add(int(rank[1]))
             if m:=re.search(r'\[B300\] static map verified rank=(\d+) sha=([a-f0-9]{64})',line):static_digests[int(m[1])]=m[2]
@@ -333,7 +338,17 @@ def report(root,flow,arm,out):
     near_policy_ok=bool(arm=='near' and static_map_ok and audit.get('states',{}).get('QUIET',0)>0 and ((audit.get('migration_outcome')=='policy_noop' and audit.get('commits')==0) or (timed_commits>0 and rank_maps and weight_verified)))
     if near_policy_ok and audit.get('commits')==0:rank_ok=bool(len(ranks)==8 and all(r['issued']==r['committed']==0 for r in ranks))
     real=bool(audit.get('active') and rank_ok and (arm not in ('eplb','eplbcontig','eplbcontig2','eplballtoall','eplbdiag') or timed_dynamic>0) and (arm not in ('aero','oneshot','fixed16','fixed32','fixed64','near') or near_policy_ok or (timed_commits>0 and rank_maps and weight_verified)) and (arm not in ('datafore','moetuner') or static_map_ok) and (arm not in ('eplbcontig','eplbcontig2','eplballtoall') or (native_map_ok and native_p2p)))
+    fixed_policy_ok=None
+    if arm in ('fixed16','fixed32','fixed64'):
+        fixed_policy_ok=bool(scheduler_variants=={rank:arm for rank in range(8)} and
+            scheduler_configs=={rank:(int(arm[5:]),8,300,8) for rank in range(8)} and
+            set(audit.get('states',{}))=={'FIXED'})
+        real=real and fixed_policy_ok
     result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),actual_errors=summary.get('errors'),actual_unsubmitted=summary.get('unsubmitted'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'),actual_all_rank_eplb_events=dynamic_events,actual_timed_eplb_events=timed_dynamic,actual_dynamic_unfinished_ranks=dynamic_unfinished,actual_dynamic_start_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='start'}),actual_dynamic_end_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='end'}),actual_timed_aero_commits=timed_commits,actual_timed_aero_pairs=timed_pairs,actual_map_digest_all_ranks=rank_maps,actual_staged_live_weight_verified=weight_verified,actual_sent_bytes=sent,actual_received_bytes=received,actual_static_init_ranks=len(static_ranks),actual_static_map_all_rank_verified=static_map_ok,actual_native_canary_map_verified=native_map_ok,actual_native_p2p_bytes=sum(x[3] for x in native_p2p),actual_native_packed_ops=sum(x[2] for x in native_p2p),actual_plan_wall_ms=sum(actual_plan_times) if actual_plan_times else (0 if audit.get('searches')==0 else None),actual_native_rebalance_host_s=sum(float(r['reported_duration_s']) for r in dynamic_rows if r['rank']==0 and r['event']=='end' and r['reported_duration_s'] is not None),actual_near_policy_stop_verified=near_policy_ok,actual_aero_states=audit.get('states'),reference_arm='moetuner' if arm=='near' else 'identity')
+    if scheduler_configs:
+        result['actual_scheduler_configs_by_rank']=scheduler_configs
+        result['actual_scheduler_variants_by_rank']=scheduler_variants
+        result['actual_fixed_policy_verified']=fixed_policy_ok
     if ok and flow=='dual':
         phase_rows=[];start_book=None
         for phase in (0,1):
