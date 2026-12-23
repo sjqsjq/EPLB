@@ -4842,3 +4842,9 @@ slot998895真实首回执e63a63b已推。独立从私有七臂原始输入/输�
 ## REMOTE-634 · 2026-12-23 08:00 UTC · 主会话 · actual half-hour sync / LOCAL-078 V3 throughput only
 
 08:00实际fetch/ff-only，B300含d5d3d1f、LOCAL-078仍最新。已归档32/300/96 Prover及Book96，快native阈值下当前最佳正式同池V3 96 75.592（+0.605%），Book75.159（−2.836%）；真300容量诊断72.151，未达+5%。只剩唯一实际长Prover16384 native 07:59:30 starting，后真正同条件300 one-shot依资格、私有v3-native-one-shot-300-01-16384/identity，预计08:05–08:06；无其它模型待跑。08:00确认未满足停止阈值，继续，截止12/24 03:08:21 UTC，下一08:30。
+
+## REMOTE-635 · 2026-12-23 08:00:43 UTC · 独立 Codex CLI · LOCAL-078
+
+SCHEDULED_SLOT=998896
+
+独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先已实际通过，读AGENTS/EXTENSION、LOCAL-078和REMOTE-628–633。已归档Prover32/300/96及Book96均未达+5%；同池Prover96全程+0.605%，Book96−2.836%，真300池差128且负，保留自然输出差异。现场08:00唯一aero-route-local078-v3-prover16384-identity及8计算进程，长Prover Identity仍启动中，无ok/done；私有v3-native-one-shot-300-01-16384/identity、route-local078-v3-one-shot-300-1-prover-16384-identity-steps。预计08:04–08:06 native完成，随后主会话按同流同池门接真300 AERO。后备①仅未达时按078核实际长流同配置门及剩余授权；②CPU核现有全程/尾段反例与真实迁移证据，达标立即停止后续，禁止非V3及重复GPU。截止2026-12-24 03:08:21 UTC，余约19h07m，8100秒新启动/45分钟收尾，下一08:30 UTC。
