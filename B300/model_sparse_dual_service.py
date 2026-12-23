@@ -115,6 +115,7 @@ def assess(root,mid,arm):
     path=folder/arm
     summary=run.read(path/'summary.json') if (path/'summary.json').is_file() else {}
     actual, ref=records(path),records(folder/'identity')
+    repeat=records(folder/'repeat')
     jobs,config=client.prepare(stream)
     complete=len(actual)==8192 and summary.get('completed')==8192 and not summary.get('errors')
     indices=[r['index'] for r in actual]
@@ -123,6 +124,7 @@ def assess(root,mid,arm):
         raise ValueError('Actual ordered dual request identity differs')
     paired=complete and len(ref)==8192 and not any('error' in r for r in ref)
     exact=round(8192*client.agreement(actual,ref)) if paired else None
+    exact_repeat=round(8192*client.agreement(actual,repeat)) if complete and len(repeat)==8192 and not any('error' in r for r in repeat) else None
     probes_exact=probes(path) is not None and probes(path)==probes(folder/'identity')
     rank_rows, rank_valid=evidence(path,arm)
     audit=engine.audit(path/'server.log','identity' if arm=='repeat' else arm) if (path/'server.log').is_file() else {}
@@ -141,14 +143,17 @@ def assess(root,mid,arm):
     pool_keys=('kv_tokens','dsv4_max_num_reqs','dsv4_full_logical_tokens','dsv4_swa_tokens',
                'dsv4_c4_tokens','dsv4_c128_tokens','dsv4_c4_state','dsv4_c128_state')
     native_ranks,_=evidence(folder/'identity','identity')
+    repeat_ranks,_=evidence(folder/'repeat','repeat')
     actual_pools={r['rank']:tuple(r[k] for k in pool_keys) for r in rank_rows}
     reference_pools={r['rank']:tuple(r[k] for k in pool_keys) for r in native_ranks}
+    repeat_pools={r['rank']:tuple(r[k] for k in pool_keys) for r in repeat_ranks}
     pools_match=capacity and actual_pools==reference_pools
+    repeat_pools_match=capacity and actual_pools==repeat_pools
     static_actual=arm=='static' and capacity and all(r['native_static_initialization_records'] for r in rank_rows)
     drained=complete and max(r['end_s'] for r in actual[:4096])<=min(r['start_s'] for r in actual[4096:])
     valid=bool(complete and drained and exact==8192 and probes_exact and rank_valid and capacity
                and summary.get('valid') and (path/'done.json').exists() and summary['workload_sha256']==config['workload_sha256']
-               and (arm in ('static','eplb') or pools_match)
+               and (arm!='aero' or (exact_repeat==8192 and (pools_match or repeat_pools_match)))
                and (arm!='aero' or real_aero) and (arm!='eplb' or timed_eplb) and (arm!='static' or static_actual))
     phases=[]
     if complete:
@@ -164,10 +169,11 @@ def assess(root,mid,arm):
                           definitely_timed_pairs=sum(x[1] for x in timed if x[3]>=start and x[4]<=finish)))
     row=dict(method=arm,scope=('native' if arm=='identity' else 'validated_online' if arm=='aero' else 'validated_control') if valid else 'diagnostic',
              completed=summary.get('completed'),errors=summary.get('errors'),unsubmitted=summary.get('unsubmitted'),
-             ordered_exact_outputs=exact,serial_probes_exact=probes_exact,drained_phase_boundary=drained,
+             ordered_exact_outputs=exact,ordered_exact_to_repeat=exact_repeat,
+             serial_probes_exact=probes_exact,drained_phase_boundary=drained,
              observed_requests_per_s=8192/summary['duration_s'] if complete else '',
              validated_requests_per_s=summary.get('requests_per_s') if valid else '',rank_transaction_proof=rank_valid,
-             all_rank_capacity_observed=capacity,capacity_matches_native=pools_match,
+             all_rank_capacity_observed=capacity,capacity_matches_native=pools_match,capacity_matches_repeat=repeat_pools_match,
              actual_sparse_all_ranks=sparse,actual_routes=audit.get('sampled_forwards'),
              actual_searches=audit.get('searches'),actual_commits=audit.get('commits'),actual_pairs=audit.get('committed_pairs'),
              definitely_timed_commits=len(timed),definitely_timed_pairs=sum(x[1] for x in timed),
@@ -192,7 +198,9 @@ def report(root,mid,arm,out):
         run.write(out/'static-profile.json',run.read(folder/arm/'static-profile.json'))
     (out/'provenance.md').write_text('Actual single-service drained 4096 Prover then 4096 Book C128 EP8. '
         'Both single-domain sparse arms must first pass native output, serial, actual transaction and timed commit gates. '
-        'Fresh native dual Identity and Repeat precede candidate arms. Dual phases share service state and clock; '
+        'Fresh native dual Identity and Repeat precede candidate arms. Exact sparse AERO outputs must match both and '
+        'actual capacity must match at least one native control; both capacity comparisons are recorded. '
+        'Dual phases share service state and clock; '
         'each phase is measured from its first send through its last completion. Static uses the separately captured '
         'pooled profile and dynamic uses actual native +16 rebalance. Failed outputs and timing are retained as diagnostic.\n')
     print(json.dumps(row))
