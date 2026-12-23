@@ -1,0 +1,24 @@
+{
+  "flow": "prover",
+  "arm": "static",
+  "workload": {
+    "scenario": "prover",
+    "count": 16384,
+    "input_len": 1024,
+    "output_len": 1,
+    "recipe": "native-chat-body-pack-v2",
+    "workload_sha256": "b491dd9336092bcf22c705f064a43899c1d118db6e9d3692f4a3a5ebb11049e4",
+    "unique_inputs": 1477,
+    "concurrency": 128,
+    "probes": 0
+  },
+  "profile": {
+    "calibration_unique": 512,
+    "test_unique": 1477,
+    "overlap": 0,
+    "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+    "actual_native_forward_count": 33
+  },
+  "requested_pool": 1767296,
+  "redundancy": 16
+}

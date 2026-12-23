@@ -4911,3 +4911,9 @@ slot998898首回执1692ffe已实际推送。独立只读私有raw重新生成长
 ## REMOTE-642 · 2026-12-23 09:04:24 UTC · 独立 Codex CLI · LOCAL-079 状态增量
 
 09:03:34真实Static进入measuring，实际server.log八rank KV均1767296、8条init_by_eplb，尚无完成标记，PID893776及8计算进程仍由主队列管理。CPU MoETuner首次冷ILP限时无可行解，已保留私有失败日志；主会话实际修复后两style均ready，独立从真实profile重算每层各32槽共61×256合法排列、前三占位不变、58层peak/mean与stats一致，DataFore均值1.006333/最大1.097622，MoETuner1.002268/1.059513，后者57 optimal、1 time-limit有可行incumbent（CPU负载比，非实测吞吐）。两项待GPU，均未宣称在线结果。REMOTE-641动态证据函数准确名称为model_formal_arm_report.native_eplb_evidence(path, summary)，已有逐rank计时start/end解析。下一09:30 UTC。
+
+## REMOTE-643 · 2026-12-23 09:07 UTC · 自动逐臂归档 · LOCAL-079 prover/static
+
+LOCAL079_RESULT=prover-static
+
+实际退出码0，结果 v3-local079-prover-static-01。请求完成16384，全流req/s 75.0769636882497，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1698.3302477628897/1705.1413439912722 ms，输出匹配16244，真实提交0、动态完成0。 B300/results/v3-local079-prover-static-01/。后续队列 prover/datafore, prover/moetuner, prover/eplb，单臂结束不停止整队。
