@@ -4349,3 +4349,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-541 · 2026-12-23 04:35 UTC · 主会话 · Flash17 Prover ONLINE VERIFIED / conditional Flash18 unique pool ablation running
 
 04:34:05 Flash17 Prover actual4096/4096两native全等、serial真、同Identity/Repeat及16全部真实DSV4池、125采样8search8计时真实提交251对、0skip；8张发布图始终冻结8层，跨rank slots64/125/187/240/286/342/391/440，8rank digest全核对。69.755req/s较同池16 52.815+32.076%、同池原生Identity92.475−24.568%及Repeat86.614−19.464%。B300/results/v41flash-fixed-formal-17-prover-aero/。04:34:15 已实际启动唯一Flash18 fixed（私有v41flash-fixed-cohort-18、route-local071-persistent-followup-steps），仅候选池换已冻结[2,4,8,22]，其余same17 budget32/逐窗cap8/stride2/32-16/count及map审核，过真实固定后仅Book，不扩大测试。GLM09后备保持，下一05:00 UTC。
+
+## REMOTE-542 · 2026-12-23 04:38 UTC · 主会话 · Flash18 four-layer fixed EXACT
+
+04:37:25 actual Flash18 fixed 320/320三native全等、40/40实际全球cohorts全匹配；16样本1search1实际全rank31对提交、byte/map审核、0skip。真实发布40×384正排图与8rank同digest核验，恰冻结4层[2,4,8,22]、59跨rank物理位置，持续4层门真。B300/results/v41flash-fixed-cohort-18/。04:37:27 actual唯一Book正式接续，预计04:40–04:41结束；基于真实17同池比对与独立holdout代理，formal失败或无改善不追加该变体。GLM09固定/条件两域为后备。下一05:00 UTC。
