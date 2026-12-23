@@ -4200,3 +4200,7 @@ SCHEDULED_SLOT=998886
 ## REMOTE-513 · 2026-12-23 03:24 UTC · 主会话 · V3 actual phase-local CUDA error isolated to one-row dummy
 
 03:22:30实skip+explicit phase同步同四probe再现前三精确、第四失败，4采样/1search/105真实提交；rank3 layer3所有阶段直至native combine已同步成功，layer4 logical(1,8)/local receive(0,8)，entry和before dummy CUDA synchronize都成功，随后`logical.new_zeros((1,128), BF16)`实际报invalid configuration，after dummy未到；其余空源rank完成dummy/layout。B300/results/v3-sparse-book-probe-diagnostic-04/含脱敏phase/stack。单独准备已有source weight初始化128宽dummy、只用原handle（CPU空/1/128/8192 shape检查通过），再实际serial短门；不盲重跑formal。Flash16 bounded已排优先固定，后接V3新修复短probe。下一03:30 UTC。
+
+## REMOTE-514 · 2026-12-23 03:27 UTC · 主会话 · Flash16 bounded sparse counts fixed EXACT
+
+03:26:44 actual Flash16独立bounded原handle count固定320/320对3原生参考、40/40真实全球cohorts，16采样/1search/1真实提交32对、0skip；八rank真实initial2/TRACK2、32/16窗、32budget/8层cap，8共同实效层2/3/4/6/29/30/31/35，八rank各1 byte/map共256核验张量，提交cohort141、后10实际cohorts全精确。B300/results/v41flash-fixed-cohort-16/。03:26:46 Book正式真实接续，同原native及旧15精确重构参考；后备Prover同政策正式、V3 initialized dummy 4probe新修复→实fixed/正式经门已排。下一03:30 UTC。
