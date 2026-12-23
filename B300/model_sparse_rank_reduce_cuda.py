@@ -54,8 +54,8 @@ def exchange(destination, tensors, world, fused=False):
     return result
 
 
-def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_rows, topk,
-                  verify_sources=None, validate=True, fused=False):
+def restore_original_slots(handle, contributions, mapping, rank, world, slots,
+                           verify_sources=None, validate=True, fused=False):
     prefix, _, _, source_indices, _, _ = handle
     received_rows = contributions.local_ids.shape[0]
     boundaries = prefix[:, rank].contiguous()
@@ -83,6 +83,13 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
     all_values = torch.cat((values[~moved], incoming_values))
     all_weights = torch.cat((weights[~moved], incoming_weights))
 
+    return all_keys, all_values, all_weights, int(moved.sum()) if validate else None, len(keys)
+
+
+def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_rows, topk,
+                  verify_sources=None, validate=True, fused=False):
+    all_keys, all_values, all_weights, moved, routed = restore_original_slots(
+        handle, contributions, mapping, rank, world, slots, verify_sources, validate, fused)
     # Form exactly the original destination's slot-ordered FP32 FMA/BF16
     # partial. Moving just the weighted sums would change rounding.
     if fused:
@@ -95,7 +102,7 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
         groups, inverse = torch.unique(all_keys[:, :2], dim=0, sorted=True, return_inverse=True)
     ids = torch.full((len(groups), topk), -1, dtype=torch.int64, device='cuda')
     index = torch.zeros((len(groups), topk), dtype=torch.int32, device='cuda')
-    group_weights = torch.zeros((len(groups), topk), dtype=weights.dtype, device='cuda')
+    group_weights = torch.zeros((len(groups), topk), dtype=all_weights.dtype, device='cuda')
     key_slots = all_keys[:, 2]
     ids[inverse, key_slots] = 0
     index[inverse, key_slots] = torch.arange(len(all_keys), device='cuda', dtype=torch.int32)
@@ -126,7 +133,7 @@ def sparse_reduce(handle, contributions, mapping, rank, world, slots, source_row
             if validate and indices.unique().numel() != indices.numel():
                 raise ValueError('Duplicate original-rank partial for one source row')
             result.index_add_(0, indices, final_partials[selected].float())
-    return result.to(torch.bfloat16), int(moved.sum()) if validate else None, len(keys), len(groups)
+    return result.to(torch.bfloat16), moved, routed, len(groups)
 
 
 def case(buffer, rank, world, n, hidden, permutation, scenario, timed=False, fused=False):
