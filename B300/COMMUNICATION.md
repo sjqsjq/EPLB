@@ -5149,3 +5149,12 @@ LOCAL079_RESULT=book-eplballtoall
 LOCAL079_RESULT=dual-eplballtoall
 
 实际退出码0，结果 v3-local079-dual-eplballtoall-01。请求完成8192，全流req/s 67.07973854167706，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1884.294361213712/1853.6645750282332 ms，输出匹配7674，真实提交0、动态完成5。 B300/results/v3-local079-dual-eplballtoall-01/。当前 decode/aero，PID 1046552，阶段 starting，剩17项；后续队列 decode/aero, decode/static, decode/eplballtoall，单臂结束不停止整队。
+
+## AUTO-1223-1100 · 2026-12-23 11:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-080（78a9faa8）；最近 Agent 实际回执为 REMOTE-681，待办处理以 REMOTE 内容为准。剩余 16.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-aero-01 measuring aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
