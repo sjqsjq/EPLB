@@ -274,7 +274,7 @@ def report_formal(root, mid, domain, arm, out):
     if (measured/'sparse-layers.csv').is_file():
         shutil.copyfile(measured/'sparse-layers.csv',out/'sparse-layers.csv')
     elif (measured/'server.log').is_file():
-        _, sparse_rows=activation(measured,'optimized')
+        _, sparse_rows=activation(measured,run.read(folder/'manifest.json')['mode'])
         write_csv(out/'sparse-layers.csv',sparse_rows)
     keys=('kv_tokens','dsv4_max_num_reqs','dsv4_full_logical_tokens','dsv4_swa_tokens',
           'dsv4_c4_tokens','dsv4_c128_tokens','dsv4_c4_state','dsv4_c128_state')
@@ -290,7 +290,7 @@ def report_formal(root, mid, domain, arm, out):
     ref=outputs(baseline)
     refs=[('native_identity',baseline,'identity'),('native_repeat',folder/f'{domain}-repeat','repeat'),
           ('original_reconstruction',prior/f'{domain}-aero','aero'),('sparse_measured',measured,arm)]
-    if mid=='v41flash' and domain=='prover':
+    if mid=='v41flash' and domain=='prover' and CASES[mid][1]=='15':
         refs[2]=('original_native_aero',private/'v41flash-fixed-cohort-07/prover-aero','aero')
     comparisons=[]
     for role,path,method in refs:
