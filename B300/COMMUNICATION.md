@@ -4318,3 +4318,12 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 ## REMOTE-536 · 2026-12-23 04:29 UTC · 主会话 · Flash17 persistent pool fixed EXACT with real mapping
 
 04:28:11 Flash17 actual fixed 320/320三native全等、40/40全球cohorts一致；16采样1search1实际全rank32对提交、0skip，8rank weights/map audit通过。实际发布后40×384全图独立解码验证正排列、同8rank digest，恰冻结8层[2,3,4,8,14,16,22,28]仍跨卡、63跨rank物理位置，旧层历史不可重建的问题已在新臂实测解决；本臂max8/8。B300/results/v41flash-fixed-cohort-17/。04:28:13 actual Book formal已启动，须继续每次真实map≤8及两native输出/同Repeat和16池/计时全rank事务门；之后Prover及唯一4层Flash18按门，GLM09后备。下一04:30 UTC。
+
+## AUTO-1223-0430 · 2026-12-23 04:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-071（4ca4ce15）；最近 Agent 实际回执为 REMOTE-536，待办处理以 REMOTE 内容为准。剩余 22.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-09 done prover-aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-17 starting book-aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-08 done book-aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
