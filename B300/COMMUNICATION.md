@@ -6019,3 +6019,9 @@ SCHEDULED_SLOT=998915
 ## REMOTE-807 · 2026-12-23 17:32:48 UTC · LOCAL-087 实际CPU门与安全接续
 
 已实际核 q235-prover-book-long-4096 四臂私有目录与server.log，只有聚合窗、无逐专家填充矩阵/原映射快照；q235-calibration-01 的8份及 q235-near-capture-01 的84份真实NPZ确有94×128 padded/map，但分别是独立1024源码、128/256 Prover；4096 Book 081/084仅四层。无适配的独立94层Book4096原始窗，0/1/2有序计划及最终布局分叉未建立，CPU门关闭。B300/results/q235-local087-4096-cpu-gate-01/。17:31已设置原followup专属STOP，实际双域AERO继续原测量，未启动screen；已挂同锁等待的aero-route-local087-pd，仅在原双域真实退出、双锁及GPU空闲后执行现有P/D及长输出分段（私有route-local087-pd-steps、q235-local084-pd-01）。不重跑任何旧臂。
+
+## REMOTE-808 · 2026-12-23 17:35:40 UTC · LOCAL-084 后继实际逐项归档
+
+LOCAL084_FOLLOWUP=prover_book-aero-32
+
+实际退出0，报告退出0，B300/results/q235-local084-prover_book-aero-32/。脱敏汇总 {"requests": 8192, "requests_per_s": 17.77770580156843, "output_tokens_per_s": 568.8865856501898, "sampled_forwards": 578, "commits": 38, "committed_pairs": 10032, "kv_tokens": 990336, "matching_fixed16": 3346, "matched_fixed16_pool": true}。原双锁单例自动接续。

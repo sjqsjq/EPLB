@@ -1,0 +1,1 @@
+Actual EP8 C128 1024/32 same strict runtime and explicit KV cap. Single-domain Fixed16 references are already measured LOCAL-083 arms; the dual workload uses exactly the two frozen single-domain streams with drained boundary and one service/clock. Actual all-rank mode, route, weight audit and commit sequence verified. Full outputs compared and differences retained.
