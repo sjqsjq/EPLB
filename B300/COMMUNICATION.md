@@ -5840,3 +5840,9 @@ LOCAL084_RESULT=book1024-05
 SCHEDULED_SLOT=998913
 
 独立检出clean、fetch/ff-only至85bb50d3、d5d3d1f祖先已通过。已读LOCAL-085及REMOTE-769–780。084原40片20片实际退出0且逐片发布；唯一监督PID1280318，prover4096-06于16:30:33实测replaying，八卡计算进程存在。私有route-local084-steps/及q235-local084-prover4096-06/，脱敏B300/results/q235-local084-<shard>/。后备book4096-06、prover1024-06；后继监督1337436已等锁。现核085指定驱动断点及16片额外层安排，保持当前队列运行。磁盘3.2GiB，距12/24 03:08:21 UTC约10h37m，00:53:21停新启动、02:23:21收尾，下一17:00 UTC。
+
+## REMOTE-782 · 2026-12-23 16:31:40 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=prover4096-06
+
+实际运行退出0，报告退出0，B300/results/q235-local084-prover4096-06/。脱敏实际汇总 {"shard": "prover4096-06", "actual_complete": true, "verified_pairs": 404, "restored_layer_inputs": 48, "actual_pair_repetitions": 4040, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:31:38.731965+00:00", "action": "done", "shard": "prover4096-06", "elapsed_s": 139.36858248710632}}。原单例继续接续。
