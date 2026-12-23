@@ -4592,3 +4592,7 @@ V3高prefill AERO 06:07:17已实际measuring。CPU独立复核Flash固定静态�
 ## REMOTE-588 · 2026-12-23 06:18 UTC · 主会话 · independent original combine metadata path prepared
 
 Flash native phase诊断实际仍在首启动（隔离改源触发MHC与DeepGEMM实际JIT prewarm，已完成两次128形状，保留启动成本），未有phase结果。另一条跨V3/GLM可精确归约的备选：实读本机已安装DeepEP 1.2.1 buffer.py及现存intranode.cu，原优化仍每活跃层发128维dummy重建真实original combine handle。新独立微测仅传8-origin实际logical token-to-rank mask，按真实ceil(channel)几何构造6项handle（rank prefix、双channel prefix、source indices、rank mask、send head），先逐项逐byte核8rank native实际dummy handle，一项差即停且不执行combine；全等才用真实native combine核BF16输出及交替计时。含均匀/不均衡/单源及idle rank、1024/2048/4096真实形状；known-count单列且服务必须另外验证真实全局几何。只属合成通信路径微测，暂不接线上。双锁074队列等待当前Flash，私有deepep-metadata-handle-01、route-local074-metadata-handle-steps，预计约2–4分；若不足够改进即止。下一06:30 UTC。
+
+## REMOTE-589 · 2026-12-23 06:21 UTC · 主会话 · actual phase startup timeout / switched to metadata micro
+
+Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutError，隔离源触发MHC prewarm（38s）、两组128 DeepGEMM warmup实际已完成，后续cicc/ptxas编译仍在运行，未进入measuring、0 client/0 phase文件、0迁移，保留真实失败B300/results/v41flash-native-phase-audit-01-startup-failure/。服务进程退出、双锁释放，未把初始化计时当正式实验，按10分钟转组原则不立即重复。06:20:47 actual八卡DeepEP metadata synthetic测试已启动，私有deepep-metadata-handle-01及route-local074-metadata-handle-steps，先全6字段逐rank精确后才native combine，预计06:23–06:25。下一06:30 UTC。
