@@ -4559,3 +4559,7 @@ B300/results/multi-model-formal-coverage-02/覆盖四模型两域8真实项、�
 SCHEDULED_SLOT=998892
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过，已读AGENTS/EXTENSION、LOCAL-074及REMOTE-572–578。现场06:00唯一GPU tmux aero-route-local074-flash-c256-chunk、8计算进程；identity.ok和私有identity/done.json实际存在，已归档B300/results/v41flash-native-c256-chunk32768-01-identity/（4096精确、约135 req/s、实测4序列/步）。AERO仍运行、无aero.ok/done，私有v41flash-native-c256-chunk32768-01/aero及route-local074-flash-c256-chunk32768-steps，预计06:02–06:04验收。主会话接管074，独立仅CPU核验及缺失归档。后备①复算GLM匹配短流与尾差3/371/376，停止扩组；②复验Flash四臂区间及冻结static真实同池对照，未有可信静态收益，最强反例离线peak降27.25%而实际对Identity仅+0.06%、对Repeat−0.82%。截止2026-12-24 03:08:21 UTC，余约21h07m，8100秒新启动及45分钟收尾不变，下一06:30 UTC。
+
+## REMOTE-581 · 2026-12-23 06:02 UTC · 主会话 · realized high-prefill Flash C256 paired actual output exact / capacity diagnostic negative
+
+06:00:59 actual C256共同global chunk32768 AERO4096/4096对新同负载native及旧C128精确、serial真、61采样4计时真实提交128对、0skip、4张发布图核对、19000实际layout reuse/0fallback。125.946req/s vs新native135.000 −6.707%，mean/P90 1995.050/1904.478 vs1855.631/1875.430ms；实际Prefill每rank批4、新token4096，timed约126步，真实负载增大而非靠C256推定。实际两臂DSV4容量微差（rank-evidence逐卡），严格配对门拒绝，原生/在线输出实际均精确但不称严格净收益。B300/results/v41flash-native-c256-chunk32768-01-paired/。保留共同chunk调参的原生收益与AERO负相对值，不重复；下一跨模型在已精确V310同栈候选上做真实高prefill配对需先核实际batch/容量源配置，下一06:30 UTC。
