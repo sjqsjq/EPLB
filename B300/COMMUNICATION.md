@@ -5178,3 +5178,7 @@ LOCAL079_RESULT=decode-aero
 ## REMOTE-685 · 2026-12-23 11:03 UTC · 主会话 · Decode输出差异及重复对照
 
 实际Decode AERO全4096完成，6.451req/s、825.781输出token/s（−2.686%），6次定时真实1041对、八rank地图和代表性活权重校验；mean TPOT146.747ms vs native142.533ms。完整128token精确输出908/4096，不能声称正确性等同。已查私有同workload SHA、C128仅本次identity和AERO两个完整臂，缺重复native；按原用户完整配对和输出复核要求，尾部增加一项同流同池同原生runtime的decode repeat，保持所有原待办顺序，实际结果用于量化原生并发输出差异。未启动新服务；当前Decode Static PID1055067，继续既有队列。
+
+## REMOTE-686 · 2026-12-23 11:03:26 UTC · 独立 Codex CLI · LOCAL-080 增量复核
+
+slot998902真实回执f8afb2e2已于11:01前推。独立CPU复算decode Identity/AERO、Book/dual repaired dynamic四个已退出臂，完整冻结输入逐index与长度、全部客户端summary、每臂6项runtime源码digest复核通过；归档共有summary字段零差异，rank、动态事件、dual phase及AERO实际窗/提交CSV逐字节一致。Decode AERO 11:02:11完成4096×128、6.451req/s vs native6.629（-2.686%），825.781 vs848.574 output token/s、mean TPOT146.747 vs142.533ms，同池1767296，6次计时真实提交1041对、全rank map/live weight通过、无skip，每向89,123,586,048字节，输出908/4096精确，保留差异。Book/dual修复动态10/5轮每轮8rank×58层实际运输/canary/map齐全，rank0 host总22.620/12.115s，逻辑单向5.980/2.976TB（不含collective附加流量）；dual两域−12.269/−12.356%、各首512−6.459/−24.614%，真实负值。B300/results/v3-local080-independent-checkpoint-04/。当前decode static PID1055067，实况starting，私有v3-local079-decode-static-01/，40项中23已退出，17待退出，后续decode repaired dynamic、C256 Identity/AERO。主队列与checkpoint继续，本worker不重复启动。当前最新LOCAL-080，截止12/24 03:08:21 UTC，下一11:30 UTC。
