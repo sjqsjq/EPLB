@@ -3986,3 +3986,7 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-471 · 2026-12-23 01:40 UTC · 主会话 · V3 independent native Prover formal DIAGNOSTIC
 
 01:39:39 V3原生budget32 cap8正式4096成功、4062/4096对native exact、serial真，native Repeat和blocked均4096全精确；真实76.591 req/s vs75.137观察+1.935%但严格gate=false，禁止作为有效收益。236采样/12search/407候选、12实际提交383对、11确定计时352对、0skip、stage+commit host 1009.4ms。首提交秒界横跨client start，末提交后确定首次发送1182条中8错。B300/results/v3-native-budget-formal-06/与逐臂aero/mismatch-positions、commit-windows保留，不外推固定Prover精确到正式，不启双域。01:39:43 Flash12修复固定已实际接续，后备13、原handle稀疏微测及late-layer两模型。下一02:00 UTC。
+
+## REMOTE-472 · 2026-12-23 01:42 UTC · 主会话 · corrected Flash12 fixed gate
+
+01:41:56八rank实际initial2/track2/window16/8配置全实效，Flash12 fixed 320/320对三参考全精确、40/40全rank实际cohort、16采样/2search、2真实提交64对、0skip。B300/results/v41flash-fixed-cohort-12/，旧10/11 initial1失败保留。01:42:00正式4096同栈实际接续。已准备后续Book候选选择，只基于09/12/13实际精确Prover正式中最高吞吐者，Book固定及正式均独立严格门，旧07 Book失败不覆盖。下一02:00 UTC。

@@ -200,24 +200,24 @@ def fixed_gate(root, folder, original=None):
     return passed
 
 
-def formal(root, folder, end, verify_startup=None):
+def formal(root, folder, end, verify_startup=None, domain="prover"):
     private, original, _ = locations(root)
     if not run.read(folder / 'gate.json')['passed']:
         raise ValueError('Bounded fixed correctness gate failed')
     for arm in ('identity', 'repeat'):
-        (folder / f'prover-{arm}').symlink_to(original / f'prover-{arm}', target_is_directory=True)
-    prior = run.read(original / 'prover-aero/launch.json')
+        (folder / f'{domain}-{arm}').symlink_to(original / f'{domain}-{arm}', target_is_directory=True)
+    prior = run.read(original / f'{domain}-aero/launch.json')
     cmd, flags = prior['argv'], prior['flags']
     flags['PYTHONPATH'] = str(folder / 'formal-runtime')
     if flags.get('AERO_VERIFY_MIGRATION_BYTES') != '0' or flags.get('AERO_VERIFY_NATIVE_RANK') != '0':
         raise ValueError('Heavy trace flags are forbidden in formal run')
-    stream = private / 'v41flash-fixed-formal-input-01/prover-4096-1024-1.jsonl'
+    stream = private / f'v41flash-fixed-formal-input-01/{domain}-4096-1024-1.jsonl'
     if client.prepare(stream)[1]['workload_sha256'] != prior['workload_sha256']:
         raise ValueError('Frozen workload differs')
-    dest = folder / 'prover-aero'
+    dest = folder / f'{domain}-aero'
     dest.mkdir()
     run.write(dest / 'launch.json', prior)
-    run.event(folder, 'starting', trial='prover-aero')
+    run.event(folder, 'starting', trial=f'{domain}-aero')
     port = int(cmd[cmd.index('--port') + 1])
     url = f'http://127.0.0.1:{port}'
     with (dest / 'server.log').open('wb') as log:
@@ -227,11 +227,11 @@ def formal(root, folder, end, verify_startup=None):
             modern.ready(proc, url, root / 'models/v41flash', min(end - 2700, time.time() + 480), dest / 'server.log')
             if not effective_budget(dest) or (verify_startup is not None and not verify_startup(dest)):
                 raise RuntimeError('All-rank effective policy evidence missing')
-            run.event(folder, 'measuring', trial='prover-aero')
+            run.event(folder, 'measuring', trial=f'{domain}-aero')
             with (dest / 'client.log').open('w') as fp:
                 subprocess.run([sys.executable, str(run.HERE / 'client.py'), '--requests', str(stream),
                                 '--url', url, '--concurrency', '128', '--probes', '4', '--out', str(dest),
-                                '--reference', str(folder / 'prover-identity')], stdout=fp,
+                                '--reference', str(folder / f'{domain}-identity')], stdout=fp,
                                stderr=subprocess.STDOUT, check=True, timeout=min(600, end - 2700 - time.time()))
         finally:
             run.stop(proc)
@@ -241,7 +241,7 @@ def formal(root, folder, end, verify_startup=None):
     if not windows or not all(row['within_cap'] for row in windows):
         raise RuntimeError('Formal bounded policy evidence missing or invalid')
     run.write(dest / 'done.json', dict(completed=True))
-    run.event(folder, 'done', trial='prover-aero')
+    run.event(folder, 'done', trial=f'{domain}-aero')
 
 
 def report_fixed(folder, out, reference='Flash deterministic native DeepEP', scope='first 40 contiguous pinned Prover cohorts'):
