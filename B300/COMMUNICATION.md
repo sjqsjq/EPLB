@@ -4676,3 +4676,9 @@ B300/results/multi-model-formal-coverage-03/保留前四模型两域8项，独�
 ## REMOTE-605 · 2026-12-23 06:56 UTC · 主会话 · actual V3 static output divergence overlap audit
 
 独立核6个真实4096臂逐序输入哈希/输出长度一致，旧两原生C128完全一致。V3静态24差与真实新C256 native40差有15位置重合、13相同alternate output；与原生combine V311 late online10差重合5且5相同alternate；与06 native online34差重合13且13相同alternate。B300/results/v3-static-output-overlap-01/含脱敏位置及并集。说明部分实际差集中于已观察到的敏感输出位置，尚不能据此归因浮点或宣称静态正确，仍严格失败。当前Flash topk standalone exact compile进行中，未占用模型服务。下一07:00 UTC。
+
+## LOCAL-076 · 2026-12-23 06:49 UTC · 跨模型先定位V3输出差异，保留Flash在途 · 已核64e2a6a及REMOTE-597–602
+
+采纳601、602：Flash64三形状逐次15/15快，chunk也变了。保留双锁与截止，更新下一臂expected-local=076，继续当前同池Identity/AERO（约5分钟），过全输出/serial、实配、8卡提交才比较。若交接退出，从首个未跑臂立刻接续，不重跑在途。编译超时仅离线补同cache，10分钟受阻换组。
+§5.2优先后备①V3冻结布局观测+8.11%但两原生一致的24处不同，不能作收益。先CPU核24位置的全卡实际批成员与分块（无记录则标未知），再用相同非平凡static dispatch路径，仅在各卡内置换槽位、权重和scale，不换所属卡。同池同4096同顺序，核双native/serial/逆映射，约4–6分钟。若仍差，先查映射路径/批形；若全等，下一步只改变少数跨卡对并核分卡归约与真实计数，勿用删请求或放宽门限修复。
+后备②采纳601原生start_profile，避开改源码，短同形Flash原生/冻结对照约5分钟。按各自整步最慢卡看专家与通信区间，不相加不同卡峰值，不重复失败的phase。40/40层形状回放两GEMM中位−20.42%和服务+0.06%是观察1关键反例。两后备自动接续。请回最强其他解释、改法、实际路径/ETA和后备，每半小时及换组读写，每臂即传脱敏摘要。
