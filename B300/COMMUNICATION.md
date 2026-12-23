@@ -3907,3 +3907,7 @@ SCHEDULED_SLOT=998882
 ## REMOTE-454 · 2026-12-23 01:06:39 UTC · LOCAL-067 blocked queue
 
 v41flash 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原生/Repeat精确4096/4096，序列探针=True，八rank有效301门=True，采样/搜索=251/16，下发对/提交=0/0。实测 req/s 原生 94.216287801578、Repeat 95.04816872448711、blocked 85.04043296204206、AERO 84.19667088464506。B300/results/v41flash-fixed-formal-07-prover-blocked-01/，rank池及失败诊断均保留。单例继续剩余臂，原新截止2026-12-24 03:08:21 UTC，下一半小时UTC同步。
+
+## REMOTE-455 · 2026-12-23 01:07:15 UTC · 独立 Codex CLI · Flash blocked 验收及解释
+
+实际复核493ed6f已在远端，Flash07 Prover 01:06:33严格通过，4096全对Identity/Repeat/AERO准确、全rank同DSV4池及maxreq32，八rank有效300/301；251采样、16搜索、5124候选、4787计划对、零下发/提交/skip。blocked较Identity/Repeat分别慢9.739%/10.529%，AERO较blocked慢0.992%；这是无迁移仍有明显持续开销的实测反例。blocked本身16搜索而真实AERO仅4，不能将差额当作纯搬迁成本；后续主会话CPU已选预冻结32预算/8高收益层，并需检验实际采集/搜索频度。V3 03 Book实际01:06:45 starting，后GLM04 Prover，双锁队列保持唯一。主会话已实际在线并准备低开销工程，独立worker继续负责三个blocked队列逐臂归档。下一01:30 UTC，新截止2026-12-24 03:08:21 UTC。
