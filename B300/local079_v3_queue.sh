@@ -15,10 +15,15 @@ while ((end-$(date +%s)>=8100));do
  task=$(awk 'NF==2 && !seen[$0]++ {print}' "$steps/queue" | while read -r flow arm;do [[ -e "$steps/$flow-$arm.exit" ]] || { echo "$flow $arm";break; };done)
  if [[ -z "$task" ]];then status 'waiting for appended queue tasks';sleep 10;continue;fi
  read -r flow arm <<< "$task"
- git fetch origin B300 > "$steps/fetch.log" 2>&1 || status 'fetch pending retry; continuing authorized arm'
+ timeout 20s git fetch origin B300 > "$steps/fetch.log" 2>&1 || status 'fetch pending retry; continuing authorized arm'
  if [[ -n "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | tr -d '[:space:]')" ]];then status 'GPU occupied; waiting without interference';sleep 15;continue;fi
+ if git show origin/B300:B300/COMMUNICATION.md > "$P/remote-COMMUNICATION.md.tmp" 2>/dev/null;then mv "$P/remote-COMMUNICATION.md.tmp" "$P/remote-COMMUNICATION.md";fi
  status "starting $flow $arm"
- timeout --kill-after=45s 590s python3 -B -u B300/model_v3_local079.py run --root "$AERO_ROOT" --flow "$flow" --arm "$arm" --until '2026-12-24T03:08:21Z' > "$steps/$flow-$arm.log" 2>&1
+ limit=590
+ if [[ "$flow" == decode ]];then limit=2400;fi
+ remaining=$((end-2700-$(date +%s)))
+ if ((limit>remaining));then limit=$remaining;fi
+ timeout --kill-after=45s "${limit}s" python3 -B -u B300/model_v3_local079.py run --root "$AERO_ROOT" --flow "$flow" --arm "$arm" --until '2026-12-24T03:08:21Z' > "$steps/$flow-$arm.log" 2>&1
  rc=$?;printf '%s\n' "$rc" > "$steps/$flow-$arm.exit";status "finished $flow $arm rc=$rc"
  python3 -B B300/model_v3_local079.py report --root "$AERO_ROOT" --flow "$flow" --arm "$arm" --out "B300/results/v3-local079-$flow-$arm-01" > "$steps/$flow-$arm.report.log" 2>&1 || status "report pending $flow $arm"
 done

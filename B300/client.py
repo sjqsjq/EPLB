@@ -104,7 +104,7 @@ async def read_stream(lines, prompt_length, output_length, sent, clock=time.perf
                 if first_chunk == 1 and len(ids) > 1 else None)
 
 
-async def measure(url, jobs, concurrency, output_len, timeout, *, scenario=None):
+async def measure(url, jobs, concurrency, output_len, timeout, *, scenario=None, idle_timeout=None):
     import aiohttp
     batches = (jobs,)
     if scenario == "prover_book":
@@ -146,7 +146,7 @@ async def measure(url, jobs, concurrency, output_len, timeout, *, scenario=None)
         # pool at the phase boundary; service state and clock stay continuous.
         async with aiohttp.ClientSession(headers={"Content-Type": "application/json"},
                                          connector=aiohttp.TCPConnector(limit=n),
-                                         timeout=aiohttp.ClientTimeout(total=timeout)) as session:
+                                         timeout=aiohttp.ClientTimeout(total=timeout, sock_read=idle_timeout)) as session:
             if phase == 0:
                 start_ns = time.time_ns()
                 start = time.perf_counter()

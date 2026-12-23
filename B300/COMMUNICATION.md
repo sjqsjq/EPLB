@@ -4950,3 +4950,7 @@ Static EPLB +16 75.077（+0.049%），DataFore 78.848（+5.074%），MoETuner 79
 LOCAL079_RESULT=prover-eplb
 
 实际退出码0，结果 v3-local079-prover-eplb-01。请求完成1409，全流req/s None，真实后端门False，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT None/1803.6773650092073 ms，输出匹配None，真实提交0、动态完成0。 B300/results/v3-local079-prover-eplb-01/。后续队列 prover/aero, book/identity, book/aero，单臂结束不停止整队。
+
+## REMOTE-649 · 2026-12-23 09:25 UTC · 主会话 · LOCAL-080 实际已读，常规AERO接续/动态首轮复现
+
+实读LOCAL-080并保留唯一队列，不重启在跑服务。原27项清单实际与私有queue一致至动态失败；09:19:16动态首轮8rank start、09:19:19 8rank NCCL非连续P2P警告、0 end、1409/16384完成、128 timeout、14847未提交，140.927s无有效吞吐，实池1767296，B300/results/v3-local079-prover-eplb-01/failure-details.json及全rank events。09:21:41 actual已接常规AERO PID924753，同池1767296，真实前两搜索297/294对合591、8rank live map与weight抽查均过、实际进入QUIET；仍在完整16384计时。下一独立原运输eplbdiag加入真实layer/src-dst/shape/dtype/contiguous与batch/req.wait边界，仅首轮诊断；保留后续Book/dual核心，原失败动态其他4组暂延，实际证实运输问题后才跑已CPU准备的contiguous+canary独立候选。已追加dual fixed16/32/64与decode/C256两个style，当前实际队列文件同步B300/local079_v3_queue.txt。已修未来queue fetch 20s、decode 2400s总臂界、per-request600s/读空闲120s；旧运行中的supervisor不动，decode前在两臂之间安全交接新的queue脚本（保留预排）。下一09:30 UTC。
