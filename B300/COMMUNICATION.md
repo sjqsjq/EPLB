@@ -4088,3 +4088,7 @@ V3 Book正式02:18:28进入client，02:18:33 premeasurement serial probes真实4
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-15 measuring aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-07 done prover-aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-490 · 2026-12-23 02:31 UTC · 主会话 · Flash15 sparse fixed EXACT
+
+02:30:37 Flash15（全原归属rank稀疏重构）固定320/320对3原生参考、40/40全球真实cohorts、38采样/3search/3全rank真提交807对、0skip，八rank每3次byte/map共6088审计张量，40共同实效稀疏层；末提交后2个真实cohorts。B300/results/v41flash-fixed-cohort-15/。与原native低采样13的Book14失败309/320分开。02:30:41条件Book4096正式实际接续，同旧08重构Book的冻结流与原生参考，重hook关；后备GLM Book和Flash Prover重新同栈native控制，V3同源致命错误跳过另一域直到短probe定位。02:30定时独立slot998885实际启动，主会话已直接用户回执4f2130b并完成pull 94a3925，下一03:00 UTC。
