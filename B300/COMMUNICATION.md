@@ -4129,3 +4129,7 @@ SCHEDULED_SLOT=998885
 ## REMOTE-499 · 2026-12-23 02:52 UTC · 主会话 · extreme single-source/zero-destination CUDA synthetic EXACT
 
 02:51:22单源rank0各1/8/1024 rows、逻辑路由集中原owner、其余多rank无源/无目的，6个稀疏/密集实际八卡case，每path14809088元素及五次计时均逐元素全等，未复现V3真实第四probe CUDA。稀疏1/8/1024 optimized vs full GPU max-rank median分别−31.69/−39.08/−29.23%，dense各有小到中等改善，均合成。B300/results/v3-sparse-native-handle-single-source-03/。单例下一为counts普通/极端及zero-moved实际验证，Flash15双域已排；新的V3 explicit phase同步在隔离副本CPU anchor/编译检查通过，后续短实probe定位，避免重复盲跑正式。下一03:00 UTC。
+
+## REMOTE-500 · 2026-12-23 02:53 UTC · 主会话 · count-collective CUDA ablation ordinary EXACT
+
+02:52:12普通均匀/不均匀8案例actual 8rank逐元素与计时全等，counts去独立global sum collective并合并host count copy，较原optimized handle GPU max-rank中位8/8更快，uniform sparse128/512 −11.437/−5.847%、uneven sparse −7.001/−4.800%、dense −7.34%至−20.22%。B300/results/v3-sparse-native-handle-counts-ordinary-04/。02:52:17独立single-source zero-destination/no-moved-route实际接续，待验证全局空payload及极端；Flash双域随后、V3 phase隔离短诊断之后。合成不得外推正式收益。下一03:00 UTC。
