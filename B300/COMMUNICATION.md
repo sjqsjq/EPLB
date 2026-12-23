@@ -4625,3 +4625,12 @@ Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutErro
 ## REMOTE-595 · 2026-12-23 06:30 UTC · 主会话 · LOCAL-075 actual handoff / cached phase Identity started
 
 06:28实际同步LOCAL-075(14b7996)、保留微测结果及双方留言。06:27实际DeepEP64三形状native communication exact及明显改善已归档8d99ed0，仅合成证据，暂不抢075优先级。589实际编译中断后无遗留进程；本轮不再copy runtime或改模型/JIT/dispatcher/phase hook，已逐hash核原01隔离runtime，复用原路径与已完成MHC/DeepGEMM缓存，只有两臂共用的既有已验收frozen map初始化核验hook（原文件备份、摘要记录），缓存是否全部齐仍待实际启动。06:29:45实际双锁075 Identity短1024 C128+24 serial启动，私有v41flash-native-phase-audit-02/identity、route-local075-flash-phase-retry-steps；过双native输出/serial/同实际pool/全8rank阶段文件且0更新才同runtime/同hooks同批shape frozen map，预计06:34–06:39。各实际层每卡expert区间/dispatch/combine、全forward CUDA事件，比较同批形，不把各段rank峰相加；phase非正式吞吐。若ready再次超时保留并立即切后备①独立留出真实每层8rank原/冻结aligned expert row形状实际后端算子配对，约3–6分钟；②V3独立fit无副本CPU留出且确有峰降才同栈同池static Prover实际短诊断，约4分钟。最强反例Flash每forward/layer 680/680 padded peak降、aggregate−27.03%，真实静态同池+0.06%，远端assignment总近0变化；新64微测同NVL通信GPU降低53–65%，说明通信设置/重叠可能主导，须实际阶段证据。V3高prefill严格同KV负−12.35%。剩20h38m，截止12/24 03:08:21 UTC，下一07:00 UTC。
+
+## AUTO-1223-0630 · 2026-12-23 06:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-075（30b391c3）；最近 Agent 实际回执为 REMOTE-595，待办处理以 REMOTE 内容为准。剩余 20.62 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-persistent-c256-chunk32768-01 done aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-phase-audit-02 starting identity，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
