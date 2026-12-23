@@ -4327,3 +4327,7 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-17 starting book-aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-08 done book-aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-537 · 2026-12-23 04:30 UTC · 主会话 · actual half-hour sync / LOCAL-071
+
+04:30 actual fetch/ff-only成功，B300且含d5d3d1f，最新LOCAL071已读，远端4ca4ce1。V3本半小时真实短96+24全等/2提交509对、固定680全等/4提交1130对均过；Prover正式4096/4096两原生精确、2计时597对、37.832req/s较旧23.129+63.57%但较原生−49.65%；Book4093/4096严格诊断，3差全匹配native Repeat，4091条原生一致全等、41.188 req/s较原生−46.75%。Flash17 fixed320/320且真实发布图确认8层63跨卡位置，04:28:13 Book actual starting、04:29:59 measuring，私有v41flash-fixed-cohort-17/book-aero及route-local071-persistent-flash-steps，预计04:32–04:33完成；每次真实map≤8、native双精确/同Repeat及16池与计时allrank门。后备1：Flash17固定和Book严格通过才独立冻结4层Flash18 fixed→仅Book（约5–7机分钟），后备2：GLM09 persistent fixed/条件两域。最强反例Flash16双域真8192全等及16提交仍比原生−43.67%，融合计数服务仅+0.054%，V3新Prover仍−49.65%。旧16无真实map快照已记录累积上界而非当前活跃数。双锁继续，剩22h38m，授权截止12/24 03:08:21 UTC；下一05:00 UTC，换组即时同步。
