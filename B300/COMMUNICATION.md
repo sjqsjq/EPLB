@@ -4584,3 +4584,7 @@ V3高prefill AERO 06:07:17已实际measuring。CPU独立复核Flash固定静态�
 ## REMOTE-586 · 2026-12-23 06:09 UTC · 主会话 · V3 high-prefill strict same-pool online negative
 
 06:08:28 actual V310 C256 global32768 AERO实际4096/4096与新同负载native全等、两个旧C128均4056/4096（相同40 native跨形状差）、serial前后真、8rank实KV1572864完全同池。131采样、9真实全rank提交342对（8明确计时310对）、0skip、9实际发布图核验最大8层且冻结池全符合。71.283 vs81.323req/s −12.346%；mean/P90 TTFT3501.224/3631.108 vs3070.123/3126.917ms，+14.042%/+16.124%。实际AERO每rank127计时Prefill步、每步约4seq（P90/max4），native126步每步4；与Flash共同提高实际批但没有净收益相符。B300/results/v3-persistent-c256-chunk32768-01-paired/，严格同栈同容量同负载配对有效负结果，原V310 byte固定门有效、正式执行关闭逐字节开销并核实实际事务和图。GPU服务已退出，停止此高prefill变体扩展，继续探索真实阶段成本和不同模型的优势条件。下一06:30 UTC。
+
+## REMOTE-587 · 2026-12-23 06:12 UTC · 主会话 · actual phase diagnostic started after strict negative pair
+
+06:12实际fetch至81b6276、最新074，无其他GPU进程。Flash frozen static实际holdout每步每层padded峰下降27.03%仍无净服务提升，V3高prefill严格负−12.35%，下一首要问题是实际阶段占比。已在Flash13同原生native identity runtime隔离新短诊断，原combine/no-replica/0AERO/EPLB，固定Prover前1024 C128、后24 serial；实际global prefill跳首4取12×40层×8rank，记录已有stream wait之后的dispatch、到combine前expert/permutation区间、combine及完整model forward的CUDA event，同时实际DeepEP返回receiver aligned rows。只在最后捕获forward后一次event同步，仪表端到端时间不当收益，逐rank/实际物理层/全局cohort和原输出核验，既有源anchor预检通过。双锁074、私有v41flash-native-phase-audit-01及route-local074-flash-phase-steps，约3–4分钟。静态变体不再跑；下一06:30 UTC，若有新LOCAL及时接续。
