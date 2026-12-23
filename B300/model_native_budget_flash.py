@@ -153,20 +153,32 @@ def fixed_gate(root, folder, original=None):
                          matched_outputs=exact, expected_cohorts=len(tags), matched_global_cohorts=matched))
     audit = engine.audit(path / 'server.log', 'aero')
     ranks, rank_valid = evidence(path, 'aero')
-    byrank = {r: {'byte': 0, 'map': 0} for r in range(8)}
+    byrank = {r: {'byte': 0, 'map': 0, 'tensors': 0} for r in range(8)}
+    atomic_count = 0
+    commit_cohorts = []
     for line in (path / 'server.log').open(errors='replace'):
+        atomic_count += int('[B300_COHORT_ATOMIC]' in line)
         rank = engine._RANK.search(line)
         if rank:
             counts = byrank[int(rank[1])]
             counts['byte'] += 'IPC byte audit passed' in line
             counts['map'] += 'published mapping audit passed' in line
+            if 'IPC byte audit passed' in line and (match := re.search(r'tensors=(\d+)', line)):
+                counts['tensors'] += int(match[1])
+            if rank[1] == '0' and (commit := engine._COMMIT.search(line)) and 0 < atomic_count <= len(config['cohorts']):
+                commit_cohorts.append(dict(cohort=config['cohorts'][atomic_count-1], pairs=int(commit[1]),
+                                           cumulative_pairs=int(commit[3]),
+                                           subsequent_submitted_cohorts=len(config['cohorts'])-atomic_count))
     for row in ranks:
-        row.update(byte_audits=byrank[row['rank']]['byte'], map_audits=byrank[row['rank']]['map'])
+        row.update(byte_audits=byrank[row['rank']]['byte'], map_audits=byrank[row['rank']]['map'],
+                   byte_audited_tensors=byrank[row['rank']]['tensors'])
     windows = cap_evidence(path)
     passed = bool((path / 'done.json').exists() and effective_budget(path)
                   and rank_valid and audit['active'] and audit['searches']
                   and audit['sampled_forwards'] and audit['commits'] and not audit['staging_skips']
-                  and len(actual_membership) == len(tags)
+                  and len(actual_membership) == len(tags) and atomic_count == len(tags)
+                  and len(commit_cohorts) == audit['commits']
+                  and any(row['subsequent_submitted_cohorts'] > 0 for row in commit_cohorts)
                   and all(r['actual_outputs'] == r['matched_outputs'] == expected
                           and r['matched_global_cohorts'] == len(tags) for r in rows)
                   and all(r['byte_audits'] == r['map_audits'] == r['committed'] for r in ranks)
@@ -174,6 +186,7 @@ def fixed_gate(root, folder, original=None):
     write_csv(folder / 'fixed-verification.csv', rows)
     write_csv(folder / 'fixed-rank-evidence.csv', ranks)
     write_csv(folder / 'fixed-policy-windows.csv', windows)
+    write_csv(folder / 'fixed-commit-cohorts.csv', commit_cohorts)
     run.write(folder / 'gate.json', dict(passed=passed, scope='actual_fixed_native_prefix',
               actual_commits=audit['commits'], committed_pairs=audit['committed_pairs'],
               route_samples=audit['sampled_forwards'], planner_searches=audit['searches'],
@@ -228,7 +241,7 @@ def formal(root, folder, end):
 def report_fixed(folder, out, reference='Flash deterministic native DeepEP', scope='first 40 contiguous pinned Prover cohorts'):
     out.mkdir(parents=True, exist_ok=False)
     for name in ('cohorts.json', 'manifest.json', 'gate.json', 'fixed-verification.csv',
-                 'fixed-rank-evidence.csv', 'fixed-policy-windows.csv'):
+                 'fixed-rank-evidence.csv', 'fixed-policy-windows.csv', 'fixed-commit-cohorts.csv'):
         source = folder / name
         if source.is_file():
             shutil.copyfile(source, out / name)

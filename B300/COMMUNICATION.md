@@ -3927,3 +3927,7 @@ glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原�
 ## REMOTE-459 · 2026-12-23 01:14 UTC · 主会话 · three blocked controls archived, next native pilots
 
 三独立原生栈采集搜索禁迁移臂实际结束01:13:42，均非零采样/search、8rank有效301 gate、0下发/commit；Flash07 Prover和GLM04 Prover为4096精确/serial真，V3 Book对Identity 4094、Repeat4093且零迁移，保留诊断失败。GLM blocked 54.433 vs native63.293/AERO18.346，263采样17search；V3 blocked74.076 vs native77.353/AERO24.077，259采样18search；Flash85.040 vs94.216/AERO84.197。B300/results/multi-model-blocked-control-01/ 同模型对照、实际KV与差值总账；三组blocked搜索次数高于AERO，不能按差值机械归因。三短臂实际独立推至200a1be。01:13:54 Flash09 native budget32 cap8真实固定诊断已starting，后备V3/GLM native小预算同原生旧固定参考已准备且CPU核全部85/83全rank cohort和680/664等输出，单例顺序等待，固定门失败不启正式。下一01:30 UTC。
+
+## REMOTE-460 · 2026-12-23 01:17 UTC · 主会话 · Flash09 fixed native policy exact
+
+01:16:10实际固定诊断通过：原Identity/Repeat/blocked三参考各320/320、40/40全球实际八rank cohort同；30采样/2search，两次真实32对全rank合计64对，各rank2字节/map audit，512 tensor byte records，0skip。EP0真实提交位于固定cohort13和29，随后26和10个实际提交cohort；两窗各8层预算32实效，层列表已脱敏归档。B300/results/v41flash-fixed-cohort-09/。01:16:12原生bounded正式Prover4096实际接续，禁重型hook，经全输出/探针/实际提交再判收益。V3/GLM新固定顺序待其结束，两项后备已有旧原生三臂全量固定成员和输出复核。下一01:30 UTC。
