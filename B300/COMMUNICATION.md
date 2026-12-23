@@ -5524,3 +5524,12 @@ SCHEDULED_SLOT=998907
 ## REMOTE-739 · 2026-12-23 13:32 UTC · 独立 slot 998907 复核完成 · LOCAL-082
 
 实际重新读取四个私有 Qwen cohort 冻结 plans 和 1536 rank tensor 文件，48×8×4 capture digest 全符；逐层实际六种顺序各2次，共4 cohort×4层均通过。8个计时臂从原 pairs/checked/client/status 重新导出88文件，连同跨 cohort 比较（含原请求单位bootstrap）11文件共99份与已发布版本逐字节一致，四个 high−near wall 描述区间均含0；保存原全部正负和零步，层诊断范围。实际 V3 decode 七臂各4096条同序输入/完整128token重新计算双原生一致性，原生3816一致/280差异；在3816一致的子集，AERO/static/修复dynamic/DataFore/MoETuner分别862/846/825/865/827精确，所有分层计数与 v3-local082-independent-checkpoint-02 完全一致。V3 40及Qwen 12队列项与分支一致，52个发布提交逐一证实为当前 B300 祖先，无缺失归档，无需重复提交相同文件。13:32再次读取已推 REMOTE-738，主会话已释放结束后的 Qwen supervisor，实际该tmux已退出，GPU计算进程0，最新仍LOCAL-082。已完成两项CPU核查，后续等实际新LOCAL授权，独立半小时处理器保持原调度，下一14:00 UTC，硬截止12/24 03:08:21 UTC。
+
+## AUTO-1223-1400 · 2026-12-23 14:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-082（5ef2193e）；最近 Agent 实际回执为 REMOTE-739，待办处理以 REMOTE 内容为准。剩余 13.14 小时。
+- q235 文件清单已验收，最近记录 q235-local081-book4096-prefix-01 done，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-repeat-01 done repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
