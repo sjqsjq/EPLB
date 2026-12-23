@@ -152,6 +152,29 @@ def assess(root):
 def report(root,out):
     _,_,_,folder=paths(root);path=folder/'prover-aero'
     native.report(root,out)
+    write_csv(out/'aero-policy-windows.csv',cap_evidence(path,layer_floor=FLOOR))
+    initial=[]
+    for line in (path/'server.log').open(errors='replace'):
+        rank=engine._RANK.search(line)
+        match=re.search(r'\[AERO-LOCAL073-INITIAL\] identity=(True|False) shape=(\d+)x(\d+) sha=([a-f0-9]{64})',line)
+        if rank and match:
+            initial.append(dict(rank=int(rank[1]),identity=match[1],model_layers=int(match[2]),physical_experts=int(match[3]),map_sha256=match[4]))
+    write_csv(out/'initial-map-evidence.csv',initial)
+    if (path/'summary.json').is_file():
+        summary=run.read(path/'summary.json')
+        if summary.get('completed')==4096 and not summary.get('errors'):
+            actual=records(path);ref=records(folder/'prover-identity');repeat=records(folder/'prover-repeat')
+            commits=commit_bounds(path/'server.log',summary['start_unix_ns']/1e9)
+            timed=[c for c in commits if c[3]>=0 and c[4]<=summary['duration_s']]
+            differences=[]
+            for i,(a,b,c) in enumerate(zip(actual,ref,repeat)):
+                if a['output_sha256']!=b['output_sha256']:
+                    differences.append(dict(index=i,start_s=a['start_s'],completion_s=a['end_s'],exact_to_repeat=a['output_sha256']==c['output_sha256'],
+                        first_actual_commit_lower_s=commits[0][3] if commits else None,
+                        first_actual_commit_upper_s=commits[0][4] if commits else None,
+                        before_first_actual=bool(commits and a['end_s']<commits[0][3]),
+                        before_first_definitely_timed=bool(timed and a['end_s']<timed[0][3])))
+            write_csv(out/'mismatch-positions.csv',differences)
     for name in ('active-layer-history.csv','late-domain-gate.json'):
         if (path/name).is_file():
             shutil.copyfile(path/name,out/name)
