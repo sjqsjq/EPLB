@@ -1,4 +1,4 @@
-"""Actual isolated V3 and GLM sparse-original-handle service correctness continuation."""
+"""Actual isolated sparse-original-handle service correctness continuation."""
 import argparse
 import csv
 import os
@@ -22,6 +22,7 @@ from patch_sparse_native_handle import patch
 CASES = {
     'v3': ('03', '08', 'v3-rank-exact-cohort-runtime-03', '03', 'book'),
     'glm53': ('03', '07', 'glm53-rank-exact-cohort-runtime-03', '04', 'prover'),
+    'v41flash': ('08', '15', 'v41flash-rank-exact-cohort-runtime-08', '08', 'book'),
 }
 
 
@@ -163,7 +164,7 @@ def fixed(root, mid, end):
     config=run.read(folder/'cohorts.json')
     mode=run.read(folder/'manifest.json')['mode']
     args=SimpleNamespace(root=root,model=mid,session=CASES[mid][1],port=31400,
-                         reduction='native-rank',pinned=True,flash_deterministic=False)
+                         reduction='native-rank',pinned=True,flash_deterministic=mid=='v41flash')
     stream=private/f'{mid}-dual-input-01/prover_book-2048-1024-1.jsonl'
     try:
         one_arm(args,folder,folder/'fixed-runtime','aero',config,stream,end,
@@ -176,23 +177,39 @@ def fixed(root, mid, end):
         raise RuntimeError('Sparse actual fixed model correctness gate failed')
 
 
-def formal(root, mid, domain, end):
+def formal(root, mid, domain, end, arm='aero'):
     private, _, folder, _, prior = paths(root,mid)
     if not run.read(folder/'gate.json')['passed']:
         raise ValueError('Missing sparse fixed model gate')
     mode=run.read(folder/'manifest.json')['mode']
-    for arm in ('identity','repeat'):
-        (folder/f'{domain}-{arm}').symlink_to(prior/f'{domain}-{arm}',target_is_directory=True)
-    previous=run.read(prior/f'{domain}-aero/launch.json')
+    if arm=='aero':
+        for control in ('identity','repeat'):
+            reference=folder/f'{domain}-{control}'
+            if not reference.exists():
+                reference.symlink_to(prior/f'{domain}-{control}',target_is_directory=True)
+            if not (reference/'done.json').exists():
+                raise ValueError('Missing complete native formal control')
+    template = prior/f'{domain}-{arm}'/'launch.json'
+    if not template.is_file():
+        if mid!='v41flash' or domain!='prover':
+            raise FileNotFoundError(template)
+        template=prior/f'book-{arm}'/'launch.json'
+    previous=run.read(template)
     cmd,flags=previous['argv'],previous['flags']
     flags.update(PYTHONPATH=str(folder/'formal-runtime'),AERO_SPARSE_NATIVE_HANDLE=mode)
     if flags.get('AERO_VERIFY_MIGRATION_BYTES')!='0' or flags.get('AERO_VERIFY_NATIVE_RANK')!='0':
         raise ValueError('Heavy formal trace flags forbidden')
     stream=private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl'
-    if client.prepare(stream)[1]['workload_sha256']!=previous['workload_sha256']:
+    digest=client.prepare(stream)[1]['workload_sha256']
+    if mid=='v41flash' and domain=='prover' and not (prior/f'{domain}-{arm}'/'launch.json').exists():
+        old=private/'v41flash-fixed-cohort-07'/f'{domain}-identity'/'launch.json'
+        if run.read(old)['workload_sha256']!=digest:
+            raise ValueError('Frozen Flash Prover original stream differs')
+        previous['workload_sha256']=digest
+    if digest!=previous['workload_sha256']:
         raise ValueError('Frozen original formal stream differs')
-    dest=folder/f'{domain}-aero';dest.mkdir()
-    run.write(dest/'launch.json',previous);run.event(folder,'starting',trial=f'{domain}-aero')
+    dest=folder/f'{domain}-{arm}';dest.mkdir()
+    run.write(dest/'launch.json',previous);run.event(folder,'starting',trial=f'{domain}-{arm}')
     url=f"http://127.0.0.1:{cmd[cmd.index('--port')+1]}"
     with (dest/'server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,env=dict(os.environ,**flags),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
@@ -203,19 +220,23 @@ def formal(root, mid, domain, end):
                 run.ready(proc,url,model,dest/'server.log',limit)
             else:
                 modern.ready(proc,url,model,limit,dest/'server.log')
-            run.event(folder,'measuring',trial=f'{domain}-aero')
+            run.event(folder,'measuring',trial=f'{domain}-{arm}')
             with (dest/'client.log').open('w') as fp:
-                subprocess.run([sys.executable,str(run.HERE/'client.py'),'--requests',str(stream),'--url',url,
-                                '--concurrency','128','--probes','4','--out',str(dest),
-                                '--reference',str(folder/f'{domain}-identity')],stdout=fp,stderr=subprocess.STDOUT,
+                client_cmd=[sys.executable,str(run.HERE/'client.py'),'--requests',str(stream),'--url',url,
+                            '--concurrency','128','--probes','4','--out',str(dest)]
+                if arm!='identity':
+                    client_cmd+=['--reference',str(folder/f'{domain}-identity')]
+                subprocess.run(client_cmd,stdout=fp,stderr=subprocess.STDOUT,
                                check=True,timeout=min(600,end-2700-time.time()))
         finally:
-            run.stop(proc);run.write(dest/'audit.json',engine.audit(dest/'server.log','aero'))
+            run.stop(proc);run.write(dest/'audit.json',engine.audit(dest/'server.log','aero' if arm=='aero' else 'identity'))
     active, rows=activation(dest,mode)
     write_csv(dest/'sparse-layers.csv',rows)
-    if not active:
+    if arm=='aero' and not active:
         raise RuntimeError('No matching sparse handle activation in actual formal ranks')
-    run.write(dest/'done.json',dict(completed=True));run.event(folder,'done',trial=f'{domain}-aero')
+    if arm!='aero' and (active or run.read(dest/'audit.json')['commits']):
+        raise RuntimeError('Unexpected native control migration or sparse activation')
+    run.write(dest/'done.json',dict(completed=True));run.event(folder,'done',trial=f'{domain}-{arm}')
 
 
 def report_fixed(root,mid,out):
@@ -237,6 +258,7 @@ def main():
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--model',choices=CASES,required=True)
     parser.add_argument('--domain',choices=('prover','book'))
+    parser.add_argument('--arm',choices=('aero','identity','repeat'),default='aero')
     parser.add_argument('--proof',type=Path)
     parser.add_argument('--out',type=Path)
     parser.add_argument('--until')
@@ -246,8 +268,8 @@ def main():
     elif a.action=='report-fixed':
         report_fixed(a.root,a.model,a.out)
     elif a.action=='report':
-        formal_report(a.root,a.model,CASES[a.model][1],a.domain,'aero',a.out)
-        p=paths(a.root,a.model)[2]/f'{a.domain}-aero'/'sparse-layers.csv'
+        formal_report(a.root,a.model,CASES[a.model][1],a.domain,a.arm,a.out)
+        p=paths(a.root,a.model)[2]/f'{a.domain}-{a.arm}'/'sparse-layers.csv'
         if p.is_file():shutil.copyfile(p,a.out/p.name)
     else:
         def interrupted(*_):raise TimeoutError('Sparse model arm interrupted')
@@ -255,7 +277,7 @@ def main():
         end=run.deadline(a.until)
         if end-time.time()<8100:raise RuntimeError('Startup reserve reached')
         if a.action=='fixed':fixed(a.root,a.model,end)
-        else:formal(a.root,a.model,a.domain,end)
+        else:formal(a.root,a.model,a.domain,end,a.arm)
 
 
 if __name__=='__main__':
