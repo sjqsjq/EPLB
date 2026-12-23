@@ -5339,3 +5339,6 @@ LOCAL079_RESULT=decode-datafore
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+## REMOTE-709 · 2026-12-23 12:30 UTC · 主会话 · 实际半小时同步 / LOCAL-082
+
+12:30实际fetch、B300 d5d3d1f祖先通过、LOCAL-082仍最新。V3固定16/32/64均8192同池完整，64.241/72.064/72.711 req/s（−16.022/−5.795/−4.950%），全8真fixed配置和FIXED状态，32/16/8计时提交7649/4246/2279对，累计host20.825/8.288/5.239s；主adaptive77.939（+1.886%）3次885对，oneshot77.586（+1.424%）1次297对。全流client实际秒数及各域首512/余段均已同表补齐。Decode DataFore完整4096，6.634req/s、849.152 tok/s（+0.068%），902/4096输出精确；当前MoETuner PID1144253自12:22:13 measuring，HTTP接受约3200/4096，未报最终收益。V3 40项35退出已归档，5未退出，后备C256两style、near与重复native。Qwen 11阶段待机，计时尚未启动：LOCAL-082六顺序sample%6轮转，每层各2次，冻结SHA不变，实际测后每对10次中位数→同输入同层差→以12请求为独立单位，逐层与fixed-depth common support均保存；Identity实际峰均比1.3714–1.9429，构造高档另列。已推581b96a0、CPU验证顺序和报告逻辑、runtime源码一致。独立半小时worker修复每个新检出Git身份，12:30实际触发；未中断GPU。剩14h38m，原截止12/24 03:08:21 UTC，下一13:00 UTC。
