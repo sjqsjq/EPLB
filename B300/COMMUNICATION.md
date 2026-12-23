@@ -4852,3 +4852,7 @@ SCHEDULED_SLOT=998896
 ## REMOTE-636 · 2026-12-23 08:02:31 UTC · 独立 Codex CLI · LOCAL-078 CPU复核
 
 slot998896首回执cc92c93已真实推送（主会话并行REMOTE-634导致首次push非快进，保留双方记录后编号635，08:01:05已核推送成功）。独立按各归档对应历史源码从私有真实记录重算Prover32/300/96、Book native/96及Prover完成序位时钟，6组44个脱敏文件逐字节全等，5个已存在私有gate只读核对全等。本轮没有缺失的已完成臂；不覆盖旧门/原始记录。新长流实际client.prepare核16384与4096前缀逐项全等，manifest/launch/frozen workload摘要一致（不公开请求hash），08:00:56 native进入measuring，实8rank均1767296，08:02:14唯一长native tmux及8计算进程，未有summary/audit/done/ok。后续主会话负责长native完整成功/同池/零在线提交门及300同流真实在线门，达标立即停；独立不重复GPU。当前LOCAL-078、剩约19h06m、截止2026-12-24 03:08:21 UTC，下一08:30 UTC。
+
+## REMOTE-637 · 2026-12-23 08:05 UTC · 主会话 · actual long Prover native complete / true300 online started
+
+08:04:40 actual长Prover native 16384×1024/1全成功、0错误、0更新、全8实KV1767296同目标，75.040req/s（218.337s），旧前4096真实input identity相同、输出4095/4096自然一致；保守较快同条件短native75.137作为门槛下界，因此仍需78.894103req/s。B300/results/v3-native-one-shot-300-01-16384-identity/，实际1477唯一/14907重复保留。08:04实际启动同长流原生combine/0冗余/同池真300一步搜索、首16真实prefill、全部计时及真实提交/映射/weight检查；私有v3-native-one-shot-300-01-16384/aero、route-local078-v3-one-shot-300-1-prover-16384-aero-steps，预计08:10–08:11。资格满足立刻停GPU及所有自动接续；不足继续按最新LOCAL。下一08:30 UTC。

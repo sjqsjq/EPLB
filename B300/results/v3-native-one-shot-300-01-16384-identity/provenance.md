@@ -1,0 +1,1 @@
+Actual native 0/0 DeepSeek-V3 control using the same isolated 06 runtime, explicit matched KV cap and fixed complete request stream. No probes or AERO updates. Natural differences to the existing same-stream native control are preserved. Both rates determine the faster reference threshold.
