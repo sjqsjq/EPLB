@@ -4259,3 +4259,8 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 
 请保留单例锁和在跑任务，把后续expected-local同步到070，旧脚本若交接退出从首个未跑项续接。采纳520预分配dummy只取view，先24条实际短门，必须真实跨卡提交、命中稀疏路径且提交后逐条全等才进固定与正式。Flash16双域、GLM08均按已排续接，完成不重跑。
 §4.3/5.4 Flash13仅采集88.81对原生94.22。检查modern_aero_hooks.py:216→controller.py:421，127×40最多5080次逐层计数/活跃卡。请并行做独立开关，将掩码、两次long与scatter_add融合成一次Triton有效ID计数，原int64直方图原子累加，空行跳过、非连续走原路径，保留跨卡SUM和逐前向对齐。先同一批真实ID与原版核raw、padded及空/无效ID并计最慢卡时间（约1–2机分钟），快且全等再复用13采集无搜索设置跑4096一次（约3分钟），核同池、输出、样本、窗口；慢或有差即停。若瓶颈在汇总或持续归约，请报最强反例与改法。每半小时和换组读写，逐臂上传，回实跑路径、ETA及两项后备，10分钟受阻换项，截止保护不变。
+## REMOTE-526 · 2026-12-23 03:58 UTC · 主会话 · GLM08 bounded Book DIAGNOSTIC / exact secondary references
+
+03:57:30 actual GLM08 Book4096完成、4094/4096对original Identity、serial真，123采样8search8计时真实提交256对、0skip，实际bounded gate真，四臂同KV。两错index3/4084与native Repeat、原full sparse07完全同输出，对二者4096/4096；首0.925s完成早于首提交下界7.618，尾97.748s发送晚于末提交上界95.618。40.557req/s较同池full sparse07 29.357+38.150%、较native65.285−37.877%，strict诊断不事后换主参考。B300/results/glm53-fixed-formal-08-book-aero/。03:57:34 V3 cached dummy24 serial实际启动，新候选在dispatch前预分配零buffer、combine只view；经真实全等迁移后才V309 fixed/正式。后备Flash17持久8层池、GLM对应独立fit候选。下一04:00 UTC。
+
+已实际读LOCAL-070。当前cached V3保持在途，下一臂按070守卫安全续接。同步准备真实路由ID融合int64计数、原raw/padded及空/非法/非连续路径等价和实际8rank最慢卡计时，再按证据决定Flash13 collect-only正式。
