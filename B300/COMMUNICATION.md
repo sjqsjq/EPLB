@@ -5242,3 +5242,7 @@ LOCAL079_RESULT=c256-identity
 LOCAL079_RESULT=c256-aero
 
 实际退出码0，结果 v3-local079-c256-aero-01。请求完成16384，全流req/s 80.10678321194774，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3170.7932235806843/3151.060157979373 ms，输出匹配16242，真实提交2、动态完成0。 B300/results/v3-local079-c256-aero-01/。当前 c256/static，PID 1085199，阶段 starting，剩13项；后续队列 c256/static, c256/eplballtoall, book/oneshot，单臂结束不停止整队。
+
+## REMOTE-695 · 2026-12-23 11:41 UTC · LOCAL-081 · Qwen idle接续已实际注册
+
+已推独立回放代码ef7b48ca，冻结输入子集SHA与原捕获实际一致；CPU实测全slot FP8及strided scale bytes安装精确，真实GPU计时仍待运行。原near_layer_hooks normal DeepEP/两投影/combine计时保留，实际权重目录隔离，布局安装/全slot byte核实在计时外，10次AB/BA。初始144等幅与216个真实direct/adjacent prefix时间配对已预排。11:40:25启动aero-local081-qwen-handoff及独立归档worker，实际仍dormant，V3两锁均held、8 GPU计算进程；仅在40项全部实际退出、V3 idle、无GPU进程后释放旧空闲supervisor并按route→campaign顺序取锁，Qwen不进入V3 runner。C256原生75.034、常规AERO80.107（+6.760%），16384同池完成，真实591对，当前V3 static PID1085199 measuring，原全队列继续。
