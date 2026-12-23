@@ -116,12 +116,23 @@ def patch_eplb_map_scope(cfg):
     text=text.replace(anchor,replacement);compile(text,str(manager),'exec');tmp=manager.with_suffix('.new');tmp.write_text(text);tmp.replace(manager)
 
 
+def patch_search_timing(cfg):
+    controller=cfg/'sglang/srt/managers/pb_oeplb/controller.py';text=controller.read_text()
+    pattern=r'(?m)^( +)(plan = build_swap_plan\([^\n]+\))$'
+    matches=list(re.finditer(pattern,text))
+    if len(matches)!=1:raise ValueError('Planner timing anchor must occur once')
+    match=matches[0];indent=match[1];line=match[2]
+    replacement=(f'{indent}plan_start_ns = time.perf_counter_ns()\n{indent}{line}\n'
+                 f'{indent}if self._rank == 0:\n{indent}    logger.info("[B300-LOCAL079] plan window=%d wall_ms=%.6f", self.window_count, (time.perf_counter_ns()-plan_start_ns)/1e6)')
+    text=text[:match.start()]+replacement+text[match.end():];compile(text,str(controller),'exec');tmp=controller.with_suffix('.new');tmp.write_text(text);tmp.replace(controller)
+
+
 def execute(root,flow,arm,end):
     private,folder=paths(root,flow,arm);folder.mkdir(exist_ok=False)
     stream=stream_path(private,flow);jobs,config=client.prepare(stream);concurrency=256 if flow=='c256' else 128
     prior=private/'v3-fixed-cohort-06';src=run.read(prior/('prover-aero' if arm in ('aero','oneshot','fixed16','fixed32','fixed64','near') else 'prover-repeat')/'launch.json');cmd,flags=src['argv'],src['flags']
-    runtime_kind='near' if arm=='near' else ('static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('aero','fixed16','fixed32','fixed64','near') else (arm if arm in ('eplbcontig','eplbcontig2','eplbdiag') else 'native')))
-    cfg=(private/'v3-native-one-shot-300-01-16384/runtime' if arm=='oneshot' else private/'v3-local079-runtimes'/runtime_kind)
+    runtime_kind='near' if arm=='near' else ('static' if arm in ('static','datafore','moetuner') else ('aero-timing' if arm in ('aero','fixed16','fixed32','fixed64','near') else (arm if arm in ('eplbcontig','eplbcontig2','eplbdiag') else 'native')))
+    cfg=(private/'v3-local079-runtimes/oneshot-timing' if arm=='oneshot' else private/'v3-local079-runtimes'/runtime_kind)
     fresh_runtime=not cfg.exists()
     if fresh_runtime:
         cfg.parent.mkdir(exist_ok=True);shutil.copytree(prior/'runtime',cfg,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
@@ -166,7 +177,7 @@ def execute(root,flow,arm,end):
             code=code.replace('layer_cap=8 selected=', 'all_eligible selected=')
             code=code.replace('if ipc is not None and getattr(ipc, "verify_bytes", False) is True:', 'if ipc is not None:')
             code=code.replace('logger.info("[AERO-DIAGNOSTIC] published mapping audit passed")','logger.info("[AERO-DIAGNOSTIC] published mapping audit passed")\n            logger.info("[B300-LOCAL079] live map rank=%d digest=%s changed=%d at_ns=%d", self._rank, digest.hex(), int((p2l != logical_ids).sum()), time.time_ns())')
-            compile(code,str(loc),'exec');loc.write_text(code)
+            compile(code,str(loc),'exec');loc.write_text(code);patch_search_timing(cfg)
             verified=private/'v3-native-one-shot-300-01-16384/runtime/sglang/srt/managers/pb_oeplb/async_swapper.py'
             swapper=cfg/'sglang/srt/managers/pb_oeplb/async_swapper.py';swapper.write_text(verified.read_text().replace('[B300-ONE-SHOT]','[B300-LOCAL079]'))
         cmd[cmd.index('--pb-oeplb-max-total-ops')+1]='300'
@@ -197,7 +208,7 @@ def execute(root,flow,arm,end):
     run.event(folder,'done',trial=arm)
 
 def window_ledger(folder,out,summary):
-    rows=[];issued={}
+    rows=[];issued={};plan_wall={}
     for line in (folder/'server.log').open(errors='replace'):
         rank=engine._RANK.search(line)
         if rank and int(rank[1])!=0:continue
@@ -206,7 +217,9 @@ def window_ledger(folder,out,summary):
             rows.append(dict(window=int(m[1]),actual_samples=int(m[2]),actual_state=m[3],actual_search_steps=int(m[4]),actual_candidate_checks=int(m[5]),
                 actual_planned_pairs=int(m[6]),normalized_headroom=float(h[1]) if h else None,worst_ratio=float(ratio[1]) if ratio else None,timestamp_utc=line[1:20]))
         if m:=engine._ISSUE.search(line):issued[int(m[1])]=int(m[2])
-    for row in rows:row['actual_issued_pairs']=issued.get(row['window'],0)
+        if m:=re.search(r'\[B300-LOCAL079\] plan window=(\d+) wall_ms=([0-9.]+)',line):plan_wall[int(m[1])]=float(m[2])
+    for row in rows:
+        row['actual_issued_pairs']=issued.get(row['window'],0);row['actual_plan_wall_ms']=plan_wall.get(row['window'],0 if row['actual_search_steps']==0 else None)
     write_csv(out/'actual-windows.csv',rows)
     if summary.get('start_unix_ns'):
         bounds=commit_bounds(folder/'server.log',summary['start_unix_ns']/1e9)
@@ -227,10 +240,11 @@ def report(root,flow,arm,out):
         refs=[json.loads(x) for x in (ref/'requests.jsonl').open()];exact=round(len(rows)*client.agreement(rows,refs))
     ttft=sorted(r['ttft_ms'] for r in rows if 'error' not in r and r.get('ttft_ms') is not None)
     start=summary.get('start_unix_ns');duration=summary.get('duration_s');dynamic_rows=[];dynamic_events=timed_dynamic=timed_commits=timed_pairs=0
-    maps={};installs={};static_ranks=set();static_digests={};native_maps={};native_p2p=[]
+    maps={};installs={};static_ranks=set();static_digests={};native_maps={};native_p2p=[];actual_plan_times=[]
     if (folder/'server.log').exists():
         for line in (folder/'server.log').open(errors='replace'):
             rank=engine._RANK.search(line)
+            if m:=re.search(r'\[B300-LOCAL079\] plan window=(\d+) wall_ms=([0-9.]+)',line):actual_plan_times.append(float(m[2]))
             if rank and 'init_expert_location from init_by_eplb' in line:static_ranks.add(int(rank[1]))
             if m:=re.search(r'\[B300\] static map verified rank=(\d+) sha=([a-f0-9]{64})',line):static_digests[int(m[1])]=m[2]
             if m:=re.search(r'\[B300-LOCAL079-EPLB\] native-canary-and-map rank=(\d+) sha=([a-f0-9]{64})',line):native_maps.setdefault(int(m[1]),[]).append(m[2])
@@ -252,7 +266,7 @@ def report(root,flow,arm,out):
     near_policy_ok=bool(arm=='near' and static_map_ok and audit.get('states',{}).get('QUIET',0)>0 and ((audit.get('migration_outcome')=='policy_noop' and audit.get('commits')==0) or (timed_commits>0 and rank_maps and weight_verified)))
     if near_policy_ok and audit.get('commits')==0:rank_ok=bool(len(ranks)==8 and all(r['issued']==r['committed']==0 for r in ranks))
     real=bool(audit.get('active') and rank_ok and (arm not in ('eplb','eplbcontig','eplbcontig2','eplbdiag') or timed_dynamic>0) and (arm not in ('aero','oneshot','fixed16','fixed32','fixed64','near') or near_policy_ok or (timed_commits>0 and rank_maps and weight_verified)) and (arm not in ('datafore','moetuner') or static_map_ok) and (arm not in ('eplbcontig','eplbcontig2') or (native_map_ok and native_p2p)))
-    result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),actual_errors=summary.get('errors'),actual_unsubmitted=summary.get('unsubmitted'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'),actual_all_rank_eplb_events=dynamic_events,actual_timed_eplb_events=timed_dynamic,actual_dynamic_start_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='start'}),actual_dynamic_end_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='end'}),actual_timed_aero_commits=timed_commits,actual_timed_aero_pairs=timed_pairs,actual_map_digest_all_ranks=rank_maps,actual_staged_live_weight_verified=weight_verified,actual_sent_bytes=sent,actual_received_bytes=received,actual_static_init_ranks=len(static_ranks),actual_static_map_all_rank_verified=static_map_ok,actual_native_canary_map_verified=native_map_ok,actual_native_p2p_bytes=sum(x[3] for x in native_p2p),actual_native_packed_ops=sum(x[2] for x in native_p2p),actual_near_policy_stop_verified=near_policy_ok,actual_aero_states=audit.get('states'),reference_arm='moetuner' if arm=='near' else 'identity')
+    result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),actual_errors=summary.get('errors'),actual_unsubmitted=summary.get('unsubmitted'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'),actual_all_rank_eplb_events=dynamic_events,actual_timed_eplb_events=timed_dynamic,actual_dynamic_start_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='start'}),actual_dynamic_end_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='end'}),actual_timed_aero_commits=timed_commits,actual_timed_aero_pairs=timed_pairs,actual_map_digest_all_ranks=rank_maps,actual_staged_live_weight_verified=weight_verified,actual_sent_bytes=sent,actual_received_bytes=received,actual_static_init_ranks=len(static_ranks),actual_static_map_all_rank_verified=static_map_ok,actual_native_canary_map_verified=native_map_ok,actual_native_p2p_bytes=sum(x[3] for x in native_p2p),actual_native_packed_ops=sum(x[2] for x in native_p2p),actual_plan_wall_ms=sum(actual_plan_times) if actual_plan_times else (0 if audit.get('searches')==0 else None),actual_native_rebalance_host_s=sum(float(r['reported_duration_s']) for r in dynamic_rows if r['rank']==0 and r['event']=='end' and r['reported_duration_s'] is not None),actual_near_policy_stop_verified=near_policy_ok,actual_aero_states=audit.get('states'),reference_arm='moetuner' if arm=='near' else 'identity')
     if ok and flow=='dual':
         phase_rows=[];start_book=None
         for phase in (0,1):
