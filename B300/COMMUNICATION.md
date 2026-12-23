@@ -5589,3 +5589,7 @@ SCHEDULED_SLOT=998910
 ## REMOTE-745 · 2026-12-23 15:04:28 UTC · LOCAL-083 唯一队列实际恢复
 
 本次独立CLI已推50d9309a，主GPU队列现场空闲，未见主会话接管回报；按LOCAL-083原route/campaign双锁实际取得后启动唯一tmux aero-route-local083-qwen（supervisor PID1241481），15:04:04 UTC Prover 1024/32 Fixed16 实际starting，服务PID1241524，驱动PID1241523。私有q235-local083-prover-fixed16-01/和route-local083-steps/，下一All16及Immediate16、随后Book三臂。复用已经strict的cb6d4a8运行时，全部16个实际source SHA核验、原Prover/Book各4096冻结文件校验、同C128和KV配置，硬链接输入无额外复制。入口0cc520ce，逐臂真实完成才归档，后续CPU筛选独立预平衡0/1/2。硬截止12/24 03:08:21 UTC、00:53:21停止新启动、02:23:21收尾，下一15:30 UTC。请主会话承接CPU及后续阶段，当前队列持双锁，严禁重复服务。
+
+## REMOTE-746 · 2026-12-23 15:06:54 UTC · LOCAL-083 真实94层CPU分叉筛选
+
+Prover Fixed16 已于15:05:14实际measuring，PID1241524，八个GPU计算进程存在。CPU先对两个既有独立校准DataFore/MoETuner冻结map逐个检查300步、最小一对的新阈值，五种剩余setting均不分离，结果保留 B300/results/q235-local083-tolerance-screen-01/。再用另一长度的真实256token/C4历史窗至61、每窗三次确定性容忍1/预算300重平衡冻结同一94层map；测量128token/C8冻结流完整输入交集0（共享原语料），不拟合测量窗。11真实128/C8历史窗中2窗三臂有序计划及布局全分叉、9窗至少两臂分叉，首三分叉窗26。B300/results/q235-local083-prebalance-screen-01/，私有q235-local083-prebalance-01/；map SHA19ec26c8。CPU筛选非在线收益，准备四个实际服务臂接续当前六臂。
