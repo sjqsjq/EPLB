@@ -1,0 +1,29 @@
+{
+  "model": "v3",
+  "model_revision": "e815299b0bcbac849fa540c768ef21845365c9eb",
+  "index_sha256": "a2c5d238ab1e8301a117336e9797e0d3551cb8f6dc9dc787318b23d8f54c9248",
+  "runtime_version": "0.5.6.post2",
+  "fixed_native_reference": "v3-fixed-cohort-03",
+  "formal_reference": "v3-fixed-cohort-03",
+  "fixed_expected_outputs": 680,
+  "mode": "optimized",
+  "micro_proof_sha256": "0d7ef3bffa708aa628a318253fc2c38eb61b242f1e5183089846bff31285ebe9",
+  "patched_runtime_sha256": {
+    "fixed-runtime": {
+      "token_dispatcher/deepep.py": "9cb01e538a89156d1cf9b19ccf8505dba24c5fe903f7223adbf9d5ddc616f20b",
+      "sparse_native_reduce.py": "ca2d196f3b02d3cc104f9961646cffb25a6d9a9c64b6cce8d1cafe88219628df",
+      "sparse_exchange.py": "f641323629b4650fa47558f607f3d2a7fd2a65b6fd5cc4fc65f9a2327ee3fd31"
+    },
+    "formal-runtime": {
+      "token_dispatcher/deepep.py": "9cb01e538a89156d1cf9b19ccf8505dba24c5fe903f7223adbf9d5ddc616f20b",
+      "sparse_native_reduce.py": "ca2d196f3b02d3cc104f9961646cffb25a6d9a9c64b6cce8d1cafe88219628df",
+      "sparse_exchange.py": "f641323629b4650fa47558f607f3d2a7fd2a65b6fd5cc4fc65f9a2327ee3fd31"
+    }
+  },
+  "preallocated_initialized_dummy": true,
+  "unused_virtual_groups_skipped": true,
+  "actual_serial_probe_count": 24,
+  "actual_serial_probe_file_sha256": "a92e712ab7acf998c8a8449c3e74ce8648de584d5e4f1b593a82b3b7d1df0448",
+  "actual_drive_gate_sha256": "d152581a44e615e61379d6541dd326ac1da115cca29418b045398520fa9992aa",
+  "actual_serial_probe_pairs": 509
+}

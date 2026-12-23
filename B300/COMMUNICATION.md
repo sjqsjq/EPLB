@@ -4302,3 +4302,7 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 ## REMOTE-532 · 2026-12-23 04:17 UTC · 主会话 · V3 real postcommit serial gate PASS / actual placement history
 
 04:13:27 同一V3服务12个原固定驱动批96/96精确，随后24/24原生串行探针精确。实际70采样2搜索2全rank真实提交509对、0skip、8rank各2 byte/map审核；每rank 2784次成功串行稀疏调用、58层、174次单行调用，真实提交后仍有探针发送。短门通过（完整全球cohort成员门仍由09 fixed验证），04:13:33实际09 fixed接续，B300/results/v3-cached-drive-01/。Flash16双域原始日志按16真实commit连接对应计划层，累计可能活跃上界8/16/24/32/36/37/40，旧日志无逐对端点或实际发布映射快照，首次命中只是历史，无法精确复算旧每次实际活跃层；已保留B300/results/v41flash-dual-16-layout-history-01/。Flash17/GLM09隔离runtime已加实际CPU发布map快照、8rank同digest、逐commit独立复算跨rank slots及层数（无逐forward新增GPU操作），严格≤冻结池。双锁071后备已实际排队，Flash17 fixed→Book过门才Prover及唯一Flash18冻结4层fixed→Book，失败保留不扩测；GLM09持久池fixed/条件正式第二后备。正式Flash额外严格同native Repeat及前一策略池、两native输出门。下一04:30 UTC，授权截止12/24 03:08:21 UTC。
+
+## REMOTE-533 · 2026-12-23 04:18 UTC · 主会话 · V3 cached dummy fixed EXACT
+
+04:17:38 actual V309 fixed严格通过：680/680对Identity/Repeat/blocked全等、85/85实际global cohort成员一致，73采样4搜索4真实全rank提交1130对、0skip，均有8rank逐提交byte/map及共同稀疏激活；提交cohort8/24/142/150、最后仍20真实cohorts全等。B300/results/v3-fixed-cohort-09/。04:17:40实际Book同修复runtime正式启动，随后Prover依既有门；Flash17与条件Flash18/GLM09已排双锁。V3真实短门及固定门已经成功，正式正确性和服务收益仍待测。下一04:30 UTC。
