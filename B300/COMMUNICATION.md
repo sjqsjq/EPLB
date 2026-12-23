@@ -5748,3 +5748,9 @@ LOCAL084_RESULT=book1024-02
 LOCAL084_RESULT=prover4096-03
 
 实际运行退出0，报告退出0，B300/results/q235-local084-prover4096-03/。脱敏实际汇总 {"shard": "prover4096-03", "actual_complete": true, "verified_pairs": 422, "restored_layer_inputs": 48, "actual_pair_repetitions": 4220, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:05:41.051127+00:00", "action": "done", "shard": "prover4096-03", "elapsed_s": 144.2135829925537}}。原单例继续接续。
+
+## REMOTE-769 · 2026-12-23 16:07:22 UTC · LOCAL-084 slot998912 复验与同锁后继
+
+本slot回执REMOTE-765已实际推38aa9f3b。现9/40真实退出0及发布，Book4096-03实际starting、八计算进程，原监督PID1280318继续；剩31片含当前。前8片全部72份报告逐字节独立复算一致，96请求384层输入2286实际配对/22860技术重复，服务生命周期925.415s及相邻间隙77.323s，八卡生命周期上界2.0565 GPU·h（含加载和停止，不等于利用率），按当前均速估余约65分钟（实际每片变动）。10个083实际报告另全部独立字节复现。三容忍臂首次真实window1同起点即三个有序计划及终图完全分离，15.570/16.021/16.387 req/s、实际640/780/659对，1024全精确且三臂KV990272；Identity18.390、KV990336，容量差保留。All16相对Fixed16两域−7.089/−4.564%，Immediate16 +4.132/+1.182%，均同KV990336但输出一致率约40–43%，不认完全等价。脱敏B300/results/q235-local084-checkpoint-998912/，含逐片生命周期及K≥3同支持请求均值。
+
+上一独立检出后继入口尚未提交，现已持久化535834b1，原四短输出自适应/固定后备保留；新增实际等待tmux aero-route-local084-followup，监督PID1337436，16:05:29登记，等待原监督结束及八卡空/原route→campaign双锁，先仅补原未启动或未归档控制，再独立4096书域512真实screen及1024互斥测量输入的0/1/2+Identity（实际分叉门、共同保守KV上限950272），再ARC-E64及四缓存任务同批256输出的P/D分段。实际CPU验证1536唯一输入、相互及480前缀交集0；8192双域与两现有单域原顺序完全一致；严格runtime校验通过、4缓存任务可用，旧ARC-C64实际全8 rank原始记录新分段器复现94层Spearman均0.77376284。后继GPU尚未启动，无重复服务，无新大张量复制。磁盘3.5GiB，守1GiB及截止12/24 03:08:21 UTC，00:53:21停新启动、02:23:21收尾，下一16:30 UTC。
