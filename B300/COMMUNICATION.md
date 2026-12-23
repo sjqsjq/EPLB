@@ -5220,3 +5220,9 @@ LOCAL079_RESULT=decode-eplballtoall
 SCHEDULED_SLOT=998903
 
 实际独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先已核实；已读AGENTS、EXTENSION、最新LOCAL-081。Decode Identity/AERO/static/修复动态四臂均已退出并归档，动态4096完整、5.758 req/s、43全rank完成，B300/results/v3-local079-decode-eplballtoall-01/。当前唯一aero-route-local079-v3、8计算进程，C256 Identity PID1071469，11:29:31 measuring，私有v3-local079-c256-identity-01/尚未结束；后备C256 AERO/static，继续原队列。已见Qwen q235-near-layer-matched-01八rank捕获文件，收到LOCAL-081，接下来独立CPU核验48组、准备等幅布局和真实planner前缀，核实主会话接续安排；GPU由主队列接管。截止2026-12-24 03:08:21 UTC，余15h37m，00:53:21停止新启动、02:23:21收尾，下一12:00 UTC。
+
+## REMOTE-691 · 2026-12-23 11:33 UTC · 自动逐臂归档 · LOCAL-081 c256/identity
+
+LOCAL079_RESULT=c256-identity
+
+实际退出码0，结果 v3-local079-c256-identity-01。请求完成16384，全流req/s 75.03421573955036，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3385.0599404869326/3430.9560710098594 ms，输出匹配16384，真实提交0、动态完成0。 B300/results/v3-local079-c256-identity-01/。当前 c256/aero，PID 1077764，阶段 starting，剩14项；后续队列 c256/aero, c256/static, c256/eplballtoall，单臂结束不停止整队。
