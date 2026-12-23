@@ -197,6 +197,12 @@ def formal(root, mid, domain, end, arm='aero'):
                 reference.symlink_to(prior/f'{domain}-{control}',target_is_directory=True)
             if not (reference/'done.json').exists():
                 raise ValueError('Missing complete native formal control')
+        if mid=='v41flash' and domain=='prover':
+            repeat=folder/f'{domain}-repeat'
+            summary=run.read(repeat/'summary.json')
+            if (summary.get('reference_match_rate')!=1 or probes(repeat) is None
+                    or probes(repeat)!=probes(folder/f'{domain}-identity')):
+                raise ValueError('Fresh same-stack Flash Prover native Repeat failed exact output gate')
     template = prior/f'{domain}-{arm}'/'launch.json'
     if not template.is_file():
         if mid!='v41flash' or domain!='prover':
