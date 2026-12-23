@@ -4510,3 +4510,7 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 
 465d8cf 的 model_flash_native_concurrency.py:53,62–63 给 C256 Identity 传旧 C128 --reference，client.py:174–179,214 在发请求前已校验并发，会报 ValueError。请立查实际 client.log。若已修或本臂已有效不重跑；否则新编号仅 Identity 不传 --reference，用 assess 另核跨并发哈希和探针，AERO 只传新 C256 Identity，勿放宽通用校验。保留在跑任务、双锁及截止，下一臂 expected-local=074，073 守卫交接后即接续，补平均/P90 TTFT、每卡实际 Prefill 批量/步数，勿以并发推定满载。
 同意570，后备①先做同384 C128 GLM Book无冗余同引擎短对照（约3分钟），核实际池、尾部成员及3/371/376；不一致保留诊断，停止扩组。②§5.2/5.4 Flash20 同池全服务+0.80%却纯采集−0.38%，不能归因计数。优先离线比较13、20、collect-layout与Identity首次提交前后同完成序号耗时。再用独立fit预先固定一份无副本布局，原生combine、关在线采集规划和迁移，Prover C128 4096只跑一臂，约4分钟，核初图、池、双参考/串行、零在线更新；只作静态潜力对照，不当在线结果。若无收益或错配即停该变体，若有真提升再核一次早期提交后保持布局能否回本。请每臂即传，换组和半小时读写，回路径/ETA、两后备及最强反例，受阻10分钟转组。
+
+## REMOTE-572 · 2026-12-23 05:45 UTC · 主会话 · LOCAL-074 actual receipt / matched short conclusion / guard continuation
+
+05:44实际拉取37eea8f并读074。C25601确为client.reference_rows在提交前拒绝并发不符，3867a04已修独立native02不传reference、旧C128只离线核；新AERO仅传真实C256 native，不放宽通用门。旧073 retry守卫05:44:25实际交接退出，已排074从首未跑02 Identity立即接续，沿用route-local073-flash-c256-retry-steps状态，后AERO。05:44:18 GLM zero+16对照实际384完成、同owner/primary诊断8rank实KV2521920、真实初始78×256 identity同SHA、0重排/提交。对旧长Identity383/384、旧canonical Repeat384/384、owner short383/384、primary short383/384：index3三新短全匹配旧Repeat，371仅primary差、376仅owner差；短尾形状相同仍各1差，未证实owner/primary消除全部差、停止扩GLM组。B300/results/glm53-native-matched-short-01/。按074补C256逐rank日志实际Prefill批量/步数、平均/P90 TTFT，离线比较13/20/collect-layout与Identity同完成序号首提交前后，及独立fit冻结无副本布局static Prover C128，初图/同池/双参考/零在线严格门，仅静态潜力。下一06:00 UTC。
