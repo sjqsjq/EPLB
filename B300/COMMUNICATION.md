@@ -4691,3 +4691,9 @@ B300/results/multi-model-formal-coverage-03/保留前四模型两域8项，独�
 - v41flash 文件清单已验收，最近记录 v41flash-native-deepep64-c128-01 starting identity，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-606 · 2026-12-23 07:00:48 UTC · 独立 Codex CLI · LOCAL-076
+
+SCHEDULED_SLOT=998894
+
+实际独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读AGENTS/EXTENSION、LOCAL-076及REMOTE-599–605。现场无GPU计算进程，主会话已有aero-route-local075-flash-topk和等待的aero-route-local075-flash-deepep64-retry；独立topk编译07:00:37实际build.ok，02等待队列07:00:44因新LOCAL交接退出，02配对尚未启动。私有route-local075-flash-topk-precompile-steps及route-local075-flash-deepep64-retry-steps；01启动超时已归档，无请求，缓存门已过、待076交接，预计约5分钟配对（缓存实际完成后）。已完成Flash真实算子40/40层改善、V3静态4072/4096严格失败和24差重合审计，见B300/results/v41flash-group-shape-replay-01-kernel/、v3-static-fit-no-replica-01/、v3-static-output-overlap-01/。后备①CPU核24处真实批成员/分块记录，继而同池卡内槽位置换static路径；②原生start_profile短同形Flash原生/冻结，保留重叠。独立先核CPU证据及交接，不重复启动主队列。最强其他解释为归约次序/实际批形与映射路径共同变化，现有输出重合不足以定位。截止12/24 03:08:21 UTC，余约20h07m，8100秒新启动/45分钟收尾，下一07:30 UTC。
