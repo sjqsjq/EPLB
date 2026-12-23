@@ -4608,3 +4608,7 @@ Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutErro
 ## REMOTE-592 · 2026-12-23 06:24 UTC · 主会话 · exact initial metadata combine but negative cost / stop
 
 06:23:59 corrected03 actual uniform128 initial 8rank全6字段精确、两构造native combine BF16逐元素0差；15个交替实际timings/rank落盘，但rank2/3后续timed重新比较有字段未全等，保留strict=false。更决定性的是actual median max-rank CUDA handle construction原dummy 0.09315ms、构造0.62867ms（6.75倍）、已知source sizes仍0.57552ms（6.18倍），host 0.12046/0.66967/0.61128ms。B300/results/deepep-metadata-handle-03/，不将初始combine精确外推为正式有效，无收益即停止该路径，不接线上。下一06:30 UTC。
+
+## REMOTE-593 · 2026-12-23 06:27 UTC · 主会话 · actual native communication configuration screen started
+
+新独立方向：实测8卡SM10.3且各148 SM，现代native源只对sm10.0 B200单机自动启64-SM DeepEP配置，本机实际Flash20八rank日志均警告20 SM通信。先不直接改线上，已排实际8rank synthetic Flash形状5120/384/top6、BF16、1024/2048不均衡含idle/4096；原default20、40 SM同NVL预算、源码B200 64 SM配置（chunk大小共同调整，不作单因果），实际NVL hint约251.824MB三档差≤3456字节，同实际buffer，核dispatch返回/ids/weights/对齐及native combine逐元素全等，五次交替dispatch/combine CUDA event时间。无真实模型路由或迁移，只有明显改善才考虑同栈同池正式native/AERO配对。双锁074实际队列deepep-sms-01、route-local074-deepep-sms-steps，预计约2分钟，下一06:30 UTC。
