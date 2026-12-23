@@ -1,5 +1,6 @@
 """Flash13 actual collection/window aggregation without planner search or migration."""
 import argparse
+import csv
 import json
 import math
 import os
@@ -21,9 +22,9 @@ from model_native_sampling_flash import active_sampling, sampling_rows
 from v3_dual_canonical import probes
 
 
-def paths(root):
+def paths(root,fused=False):
     original,blocked,stream,domain=blocked_paths(root,'v41flash13')
-    folder=blocked.with_name('v41flash-fixed-formal-13-prover-collect-01')
+    folder=blocked.with_name('v41flash-fixed-formal-13-prover-collect-fused-01' if fused else 'v41flash-fixed-formal-13-prover-collect-01')
     return original,folder,stream
 
 
@@ -51,6 +52,63 @@ def patch(runtime,target):
     return {p.name:run.sha(p) for p in (controller,modern_source)}
 
 
+def patch_fused_counter(target):
+    package=target/'sglang/srt/managers/pb_oeplb'
+    source=package/'route_count.py'
+    shutil.copyfile(run.HERE/'route_count.py',source)
+    controller=package/'controller.py'
+    code=controller.read_text()
+    init='        self.cfg = cfg'
+    if code.count(init)!=1:
+        raise ValueError('Unexpected counter initialization anchor')
+    code=code.replace(init,init+'''\n        self._fused_route_count = __import__('os').getenv("AERO_ROUTE_COUNT_TRITON") == "1"
+        self._route_count_uses = [0, 0, 0]
+        logger.info("[AERO-LOCAL070-COUNT] fused=%d", int(self._fused_route_count))''')
+    old='''        flat = topk_ids.reshape(-1)
+        mask = (flat >= 0) & (flat < self.num_physical_experts)
+        target = self.load if self._padding_work is None else self._padding_work.current
+        target[layer_id].scatter_add_(
+            dim=0, index=flat.masked_fill(~mask, 0).long(), src=mask.long()
+        )'''
+    new='''        target = self.load if self._padding_work is None else self._padding_work.current
+        if self._fused_route_count:
+            from .route_count import fused_count
+            used = fused_count(topk_ids, target[layer_id], self.num_physical_experts)
+            self._route_count_uses[2 if not topk_ids.numel() else 0 if used else 1] += 1
+        else:
+            flat = topk_ids.reshape(-1)
+            mask = (flat >= 0) & (flat < self.num_physical_experts)
+            target[layer_id].scatter_add_(
+                dim=0, index=flat.masked_fill(~mask, 0).long(), src=mask.long()
+            )'''
+    if code.count(old)!=1:
+        raise ValueError('Unexpected physical expert recorder anchor')
+    code=code.replace(old,new)
+    anchor='        logger.info("[AERO-LOCAL069-COLLECT] window=%d samples=%d state=%s would_plan=%d eligible=%d",'
+    if code.count(anchor)!=1:
+        raise ValueError('Unexpected collection window anchor')
+    code=code.replace(anchor,'''        if self._fused_route_count:
+            logger.info("[AERO-LOCAL070-COUNT] window=%d fused=%d fallback=%d empty=%d",
+                        self.window_count, *self._route_count_uses)
+            self._route_count_uses = [0, 0, 0]
+'''+anchor)
+    compile(code,str(controller),'exec');controller.write_text(code)
+    return {controller.name:run.sha(controller),source.name:run.sha(source)}
+
+
+def counter_evidence(path):
+    startup_ranks=set()
+    rows=[]
+    for line in (path/'server.log').open(errors='replace'):
+        rank=engine._RANK.search(line)
+        if rank and '[AERO-LOCAL070-COUNT] fused=1' in line:
+            startup_ranks.add(int(rank[1]))
+        event=re.search(r'\[AERO-LOCAL070-COUNT\] window=(\d+) fused=(\d+) fallback=(\d+) empty=(\d+)',line)
+        if rank and event:
+            rows.append(dict(rank=int(rank[1]),window=int(event[1]),fused=int(event[2]),fallback=int(event[3]),empty=int(event[4])))
+    return startup_ranks,rows
+
+
 def startup(path):
     ranks=set()
     track=set()
@@ -73,8 +131,8 @@ def windows(path):
     return rows
 
 
-def execute(root,end):
-    original,folder,stream=paths(root)
+def execute(root,end,fused=False,proof=None):
+    original,folder,stream=paths(root,fused)
     if end-time.time()<8100:
         raise RuntimeError('Startup reserve reached')
     reference=original/'prover-aero'
@@ -89,13 +147,21 @@ def execute(root,end):
     source=Path(flags['PYTHONPATH'])
     target=folder/'runtime'
     hashes=patch(source,target)
+    if fused:
+        with proof.open() as fp:
+            rows=list(csv.DictReader(fp))
+        if len(rows)!=1 or rows[0]['strict_pass']!='True':
+            raise ValueError('Actual captured-ID fused counter proof did not pass')
+        hashes.update(patch_fused_counter(target))
+        flags['AERO_ROUTE_COUNT_TRITON']='1'
     flags['PYTHONPATH']=str(target)
     dest=folder/'collect';dest.mkdir()
     run.write(dest/'launch.json',launch)
     run.write(folder/'manifest.json',dict(model='v41flash',source=original.name,workload_sha256=config['workload_sha256'],
               source_launch_sha256=run.sha(reference/'launch.json'),source_sha256=hashes,
               initial_sample_interval=2,track_sample_interval=2,regular_window=32,recovery_window=16,
-              planner_search_disabled=True))
+              planner_search_disabled=True,fused_route_counter=fused,
+              actual_counter_proof_sha256=run.sha(proof) if fused else None))
     url=f'http://127.0.0.1:{cmd[cmd.index("--port")+1]}'
     run.event(folder,'starting',trial='collect')
     with (dest/'server.log').open('wb') as log:
@@ -113,15 +179,15 @@ def execute(root,end):
         finally:
             run.stop(proc)
             run.write(dest/'audit.json',engine.audit(dest/'server.log','aero'))
-    row,*_=assess(root)
+    row,*_=assess(root,fused)
     if not row['strict_pass']:
         raise RuntimeError('Collection-only actual output/route/zero-search gate failed')
     run.write(dest/'done.json',dict(completed=True))
     run.event(folder,'done',trial='collect')
 
 
-def assess(root):
-    original,folder,stream=paths(root)
+def assess(root,fused=False):
+    original,folder,stream=paths(root,fused)
     dest=folder/'collect'
     _,rows,ranks=blocked_assess(root,'v41flash13')
     summary=run.read(dest/'summary.json') if (dest/'summary.json').is_file() else {}
@@ -156,7 +222,12 @@ def assess(root):
                 and matches and same_pools and rank_valid and effective and event_valid and audit.get('active')
                 and audit.get('sampled_forwards',0)>0 and not any(audit.get(key) for key in
                    ('searches','candidate_checks','planned_pairs','issued_pairs','commits','committed_pairs','staging_skips')))
-    row=dict(arm='collect',completed=summary.get('completed'),errors=summary.get('errors'),exact_identity=exact.get('identity'),
+    count_rows=[]
+    if fused and (dest/'server.log').is_file():
+        startup_ranks,count_rows=counter_evidence(dest)
+        strict=strict and startup_ranks==set(range(8)) and all(sum(r['fused'] for r in count_rows if r['rank']==i)>0 for i in range(8))
+        strict=strict and all(len([r for r in count_rows if r['rank']==i])==len(byrank[0]) for i in range(8))
+    row=dict(arm='collect_fused' if fused else 'collect',completed=summary.get('completed'),errors=summary.get('errors'),exact_identity=exact.get('identity'),
              exact_repeat=exact.get('repeat'),exact_aero=exact.get('aero'),serial_native_exact=matches,strict_pass=strict,
              actual_blocked_all_ranks=False,requests_per_s=summary.get('requests_per_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),
              p90_ttft_ms=p90,route_samples=audit.get('sampled_forwards'),searches=audit.get('searches'),
@@ -166,20 +237,34 @@ def assess(root):
              matched_window_schedule_all_ranks=event_valid)
     for r in rows:
         r.update(actual_collect_only_all_ranks='',actual_aggregation_windows='',matched_window_schedule_all_ranks='')
+    if fused:
+        _,prior_rows,prior_ranks,_=assess(root,False)
+        rows.append(prior_rows[-1])
+        ranks.extend(r for r in prior_ranks if r['arm']=='collect')
+        collect_pools={r['rank']:tuple(r[k] for k in pool_keys) for r in prior_ranks if r['arm']=='collect'}
+        row['matched_dsv4_pools']=same_pools and pools==collect_pools
+        row['strict_pass']=strict and row['matched_dsv4_pools']
+        row.update(actual_fused_calls=sum(r['fused'] for r in count_rows),actual_fallback_calls=sum(r['fallback'] for r in count_rows),
+                   actual_empty_calls=sum(r['empty'] for r in count_rows))
+        for r in rows:
+            r.update(actual_fused_calls='',actual_fallback_calls='',actual_empty_calls='')
     rows.append(row)
-    ranks.extend(dict(arm='collect',**r) for r in actual_ranks)
+    ranks.extend(dict(arm=row['arm'],**r) for r in actual_ranks)
     return row,rows,ranks,events
 
 
-def report(root,out):
-    _,folder,_=paths(root)
+def report(root,out,fused=False):
+    _,folder,_=paths(root,fused)
     dest=folder/'collect'
-    row,rows,ranks,events=assess(root)
+    row,rows,ranks,events=assess(root,fused)
     out.mkdir(parents=True,exist_ok=False)
     write_csv(out/'summary.csv',rows)
     write_csv(out/'rank-evidence.csv',ranks)
     write_csv(out/'collection-windows.csv',events)
     write_csv(out/'sampling-startup.csv',sampling_rows(dest))
+    if fused:
+        _,count_rows=counter_evidence(dest)
+        write_csv(out/'counter-windows.csv',count_rows)
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
     (out/'provenance.md').write_text('Flash13 same frozen Prover service, half sampling and 32/16-window variant. '
         'Route collection, raw/padded aggregation, headroom and scheduler-state evaluation remain active. '
@@ -196,12 +281,14 @@ if __name__=='__main__':
     parser.add_argument('--root',required=True,type=Path)
     parser.add_argument('--until')
     parser.add_argument('--out',type=Path)
+    parser.add_argument('--fused-counter',action='store_true')
+    parser.add_argument('--proof',type=Path)
     args=parser.parse_args()
     os.umask(0o077)
     if args.action=='report':
-        report(args.root,args.out)
+        report(args.root,args.out,args.fused_counter)
     else:
         def interrupted(*_):
             raise TimeoutError('Collection-only arm interrupted')
         signal.signal(signal.SIGTERM,interrupted)
-        execute(args.root,run.deadline(args.until))
+        execute(args.root,run.deadline(args.until),args.fused_counter,args.proof)
