@@ -4580,3 +4580,7 @@ V310旧C128真实server_args chunked_prefill_size2048（legacy server_args.py按
 ## REMOTE-585 · 2026-12-23 06:08 UTC · 主会话 · actual independent per-forward static counterexample
 
 V3高prefill AERO 06:07:17已实际measuring。CPU独立复核Flash固定静态图：每次全rank SUM后逐专家128对齐再取每层rank峰值，按实际holdout17×40层逐次比较，raw peak总−30.691%、padded peak总−27.033%且680/680 cell下降、remote receiver peak−30.602%、remote sender peak−3.441%、remote总assignment +0.00655%。此前时间聚合指标未掩盖逐步改善，且逻辑跨rank总assignment几乎不变，实际静态服务仅+0.0605%仍为强反例。该离线统计不能推断DeepEP真实字节或GPU耗时，将优先考察真实阶段耗时而非继续扩同静态变体。B300/results/v41flash-static-fit-step-audit-01/（不含原始路由）。下一06:30 UTC。
+
+## REMOTE-586 · 2026-12-23 06:09 UTC · 主会话 · V3 high-prefill strict same-pool online negative
+
+06:08:28 actual V310 C256 global32768 AERO实际4096/4096与新同负载native全等、两个旧C128均4056/4096（相同40 native跨形状差）、serial前后真、8rank实KV1572864完全同池。131采样、9真实全rank提交342对（8明确计时310对）、0skip、9实际发布图核验最大8层且冻结池全符合。71.283 vs81.323req/s −12.346%；mean/P90 TTFT3501.224/3631.108 vs3070.123/3126.917ms，+14.042%/+16.124%。实际AERO每rank127计时Prefill步、每步约4seq（P90/max4），native126步每步4；与Flash共同提高实际批但没有净收益相符。B300/results/v3-persistent-c256-chunk32768-01-paired/，严格同栈同容量同负载配对有效负结果，原V310 byte固定门有效、正式执行关闭逐字节开销并核实实际事务和图。GPU服务已退出，停止此高prefill变体扩展，继续探索真实阶段成本和不同模型的优势条件。下一06:30 UTC。

@@ -88,6 +88,7 @@ def assess(root,arm):
     prior_repeat=round(4096*client.agreement(actual,old_other)) if complete else None
     result=dict(arm=arm,actual_completed=summary.get('completed'),actual_same_requested_capacity=same_cap,
         old_c128_identity_exact=prior_exact,old_c128_repeat_exact=prior_repeat,actual_rank_transaction_proof=rank_ok,
+        actual_staging_skips=audit['staging_skips'],actual_searches=audit['searches'],
         observed_requests_per_s=summary.get('requests_per_s'),observed_mean_ttft_ms=summary.get('mean_ttft_ms'),
         observed_p90_ttft_ms=sorted(r['ttft_ms'] for r in actual)[math.ceil(.9*4096)-1] if complete else None)
     if arm=='native':
@@ -103,7 +104,9 @@ def assess(root,arm):
         passed=bool(complete and same_cap and pair_exact==4096 and serial and rank_ok and timed and maps and not audit['staging_skips'])
         result.update(passed=passed,exact_to_fresh_native=pair_exact,serial_native_exact=serial,
             actual_online_commits=audit['commits'],actual_online_pairs=audit['committed_pairs'],definitely_timed_commits=len(timed),
-            definitely_timed_pairs=sum(c[1] for c in timed),actual_persistent_pool_verified=maps,actual_route_samples=audit['sampled_forwards'])
+            definitely_timed_pairs=sum(c[1] for c in timed),actual_persistent_pool_verified=maps,actual_route_samples=audit['sampled_forwards'],
+            maximum_active_layers=run.read(path/'persistent-pool-gate.json')['maximum_active_layers'],
+            observed_pct_vs_fresh_native=100*(summary['requests_per_s']/run.read(folder/'native/summary.json')['requests_per_s']-1))
     run.write(path/'gate.json',result);return passed
 
 
@@ -129,7 +132,9 @@ def report(root,out,only_arm=None):
        'reserves space for larger prefill and is a shared experimental condition. Actual pool, prefill sizes and steps '
        'are independently verified. Fresh native output controls are measured at this identical concurrency; prior '
        'C128 reference equality is reported separately. Strict AERO validity requires timed actual all-rank commits, '
-       'active mapping within the frozen physical pool, exact paired native outputs/probes and zero skips.\n')
+       'active mapping within the frozen physical pool, exact paired native outputs/probes and zero skips. '
+       'The original V310 fixed cohort independently verified migration bytes; the formal timing run uses '
+       'the same runtime with byte-audit disabled and checks actual rank transactions and committed maps.\n')
 
 
 if __name__=='__main__':
