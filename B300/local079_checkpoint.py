@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
+import signal
 import subprocess
 import time
 
@@ -12,17 +14,42 @@ P=Path(os.environ['P']);STEPS=P/'route-local079-v3-steps';END=dt.datetime(2026,1
 def git(*args,env=None,data=None):
     return subprocess.check_output(['git',*map(str,args)],env=env,input=data,text=True,timeout=90).strip()
 
+def preserve_local_archive(out,revision):
+    if not out.is_dir() or git('ls-files','--',out):return
+    files=list(out.iterdir());target=P/'local079-published-archives'/out.name
+    if target.exists():return
+    for f in files:
+        if not f.is_file() or subprocess.check_output(['git','show',f'{revision}:{f}'],timeout=20)!=f.read_bytes():return
+    target.parent.mkdir(exist_ok=True);shutil.move(str(out),str(target))
+
+
+def recover_owned_server(flag,folder):
+    if int(flag.read_text())==0:return
+    path=folder/'pid.json'
+    if not path.exists():return
+    info=json.loads(path.read_text());pid=info['pid'];proc=Path(f'/proc/{pid}')
+    if not proc.exists():return
+    try:
+        stat=(proc/'stat').read_text().rsplit(')',1)[1].split();start_ticks=int(stat[19]);boot=int(next(x.split()[1] for x in Path('/proc/stat').read_text().splitlines() if x.startswith('btime ')))
+        start=boot+start_ticks/os.sysconf('SC_CLK_TCK')
+        if abs(start-info['started_ns']/1e9)>5 or os.getpgid(pid)!=pid:return
+        actual=(proc/'cmdline').read_bytes().split(b'\0');expected=[x.encode() for x in json.loads((folder/'launch.json').read_text())['argv']]
+        if actual[1:len(expected)]!=expected[1:]:return
+        os.killpg(pid,signal.SIGTERM)
+    except (FileNotFoundError,ProcessLookupError):return
+
+
 def publish(flag):
     flow,arm=flag.stem.rsplit('-',1);label=f'v3-local079-{flow}-{arm}-01';out=Path('B300/results')/label;marker=f'LOCAL079_RESULT={flow}-{arm}'
-    rc=int(flag.read_text());summary=out/'summary.json'
+    rc=int(flag.read_text());recover_owned_server(flag,P/label);summary=out/'summary.json'
     if not summary.exists() and time.time()-flag.stat().st_mtime<45:return
     if not summary.exists():
         out.mkdir(exist_ok=True,parents=True);status=P/label/'status.json';failure=dict(flow=flow,arm=arm,actual_exit_code=rc,actual_report_missing=True,last_status=json.loads(status.read_text()) if status.exists() else None)
         (out/'failure.json').write_text(json.dumps(failure,indent=2)+'\n')
     result=json.loads(summary.read_text()) if summary.exists() else failure
-    git('fetch','origin','B300');sha=git('rev-parse','origin/B300');doc=git('show',f'{sha}:B300/COMMUNICATION.md')
+    git('fetch','origin','B300');sha=git('rev-parse','origin/B300');doc=git('show',f'{sha}:B300/COMMUNICATION.md');(P/'remote-COMMUNICATION.md').write_text(doc+'\n')
     if marker in doc.splitlines():
-        (STEPS/f'{flow}-{arm}.published').write_text(sha+'\n');return
+        preserve_local_archive(out,sha);(STEPS/f'{flow}-{arm}.published').write_text(sha+'\n');return
     pending=[]
     for row in (STEPS/'queue').read_text().splitlines():
         if len(row.split())!=2:continue
@@ -41,7 +68,7 @@ def publish(flag):
         blob=git('hash-object','-w','--stdin',data=body);git('update-index','--add','--cacheinfo',f'100644,{blob},{file}',env=env)
     blob=git('hash-object','-w','--stdin',data=doc+line);git('update-index','--add','--cacheinfo',f'100644,{blob},B300/COMMUNICATION.md',env=env)
     tree=git('write-tree',env=env);commit=git('-c','user.name=B300 experiment agent','-c','user.email=b300-agent@users.noreply.github.com','commit-tree',tree,'-p',sha,'-m',f'B300: archive actual {label}')
-    git('push','origin',commit+':refs/heads/B300');(STEPS/f'{flow}-{arm}.published').write_text(commit+'\n');print(now,commit,label,flush=True)
+    git('push','origin',commit+':refs/heads/B300');preserve_local_archive(out,commit);(STEPS/f'{flow}-{arm}.published').write_text(commit+'\n');print(now,commit,label,flush=True)
 
 if __name__=='__main__':
     while dt.datetime.now(dt.timezone.utc)<END:
