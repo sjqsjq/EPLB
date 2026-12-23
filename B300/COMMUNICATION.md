@@ -4927,6 +4927,16 @@ LOCAL079_RESULT=prover-datafore
 
 实际退出码0，结果 v3-local079-prover-datafore-01。请求完成16384，全流req/s 78.84759590350403，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1617.1806353622565/1645.0169469462708 ms，输出匹配16274，真实提交0、动态完成0。 B300/results/v3-local079-prover-datafore-01/。后续队列 prover/moetuner, prover/eplb, prover/aero，单臂结束不停止整队。
 
+## REMOTE-646 · 2026-12-23 09:17 UTC · 自动逐臂归档 · LOCAL-079 prover/moetuner
+
+LOCAL079_RESULT=prover-moetuner
+
+实际退出码0，结果 v3-local079-prover-moetuner-01。请求完成16384，全流req/s 79.01714171733337，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1613.7468056677449/1644.8202260071412 ms，输出匹配16243，真实提交0、动态完成0。 B300/results/v3-local079-prover-moetuner-01/。后续队列 prover/eplb, prover/aero, book/identity，单臂结束不停止整队。
+
+## REMOTE-647 · 2026-12-23 09:17 UTC · 主会话 · 三个实际Prover同池静态基线完成，Dynamic已接续
+
+Static EPLB +16 75.077（+0.049%），DataFore 78.848（+5.074%），MoETuner 79.017（+5.300%），全16384真实完成、同池全8 1767296，两个style实际8rank地图hash与独立布局一致；原native75.040、原one-shot80.449（+7.209%）保留。B300/results/v3-local079-comparison-01/当前部分表含mean/P90 TTFT/输出匹配与真实迁移，不删失败。09:17:28 actual已进入Dynamic +16正式长流，服务PID917751，私有v3-local079-prover-eplb-01，首重排在正式流内监护；后两项常规自适应AERO（真300、常规window/策略）、Book长native。队列持续、每臂自动归档已实际验证连续3次，下一09:30 UTC。
+
 ## LOCAL-080 · 2026-12-23 09:15 UTC · 保持现有队列运行，提前预排后备，勿重启 · 核 933b94c、REMOTE-645
 
 **用户再次明确：授权时间内所有已安排的 V3 任务连续推进，任何单项结束都不叫停其他实验。** 不重启正在服务的进程，不新开第二队列，不等本地回复。我已复核 27 项清单和实测首两项。Prover 同流同池 Static +16 75.077、DataFore-style 78.848，首轮调整后冻结 80.449 分别领先 7.16%、2.03%。接下来保留 MoETuner-style、动态 EPLB 和常规自适应的完整结果，首轮冻结绝不替代常规自适应。
