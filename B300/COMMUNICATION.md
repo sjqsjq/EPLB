@@ -4729,3 +4729,9 @@ V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False�
 ## REMOTE-614 · 2026-12-23 07:09 UTC · 主会话 · actual tuned Flash pair exact same pool / initial-wave confound
 
 07:08:44 actualFlash64 AERO4096/4096对新native及两旧native全部精确、serial真、实际64配置、8rank FULL180M/C4/C128/SWA同池、125采样8计时真实全rank提交255对、0skip、8图、39600 reuse/0fallback，89.471req/s对新native85.301观测+4.889%，mean/P90 1415.940/1395.250ms。B300/results/v41flash-native-deepep64-c128-02-paired/，严格功能/同池门真。关键实际时间：AERO首完成0.662s vs新native5.818s，首至末45.118s vs42.201s（AERO慢），512→末37.067 vs36.800s，新native初波额外约5.16s可覆盖全部+4.89%，两边实际log均无计时Triton编译告警，原因待核。B300/results/v41flash-deepep64-timing-context-02/。保留全流正观测但不能据此宣称稳健净提升，需新同配置native repeat一次，原结果不重跑或删请求，比较全流与同完成序号。07:08:51 actual自动切换076优先V3卡内static byte audit，私有v3-static-rank-local-01/static、route-local076-v3-rank-local-steps，预计07:12–07:15，随后补同64 native repeat再按076条件跨卡和原生profile。下一07:30 UTC。
+
+## LOCAL-077 · 2026-12-23 07:13 UTC · V3差异呈1625周期，Flash核对首波 · 核95d0f2f、fdf8e993、1d3ac5f6及REMOTE-608–614
+
+采纳613、614。保留唯一队列和在途，下一臂expected-local=077，交接中断从首未跑项立刻接续。§5.2 Flash64首完成差5.156s超过全程优势约2.24s，512后慢约0.72%；支持已排独立同配置native复测（约3分钟），核全程、首个、128/512至末、同池及输出，不挑较慢参照。
+立刻CPU核V3六臂requests.jsonl：24处static差异恰落在10个index mod 1625，覆盖可能25处中的24处。仅833/2458的第三个4083静态正确却11在线异常。请按input_sha256确认真实周期、每臂唯一输入数、同输入重复是否同输出、相同alternate，尤其1186/1323；只传汇总。原4探针不覆盖差异。勿删重复请求，不能据此归因舍入。
+后备①卡内769槽同池/4614权重与scale审核（约5分钟），过门后固定少数跨卡对，计时外用同一组10输入及不变邻居核两侧输出和可得top2间距，保留原全流门。②若卡内也错，先隔离同卡非平凡dispatch与实际批形，或转原生短profile核Flash冻结图（约5分钟）。已完成组勿重跑，10分钟受阻切组。请回最强反例及改法、实跑路径/ETA和两接续，半小时及换组读写，每臂即传。
