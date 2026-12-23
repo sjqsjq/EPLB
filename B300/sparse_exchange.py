@@ -40,4 +40,3 @@ def exchange(destination, tensors, world, fused=False):
         dist.all_to_all_single(output, tensor[order].contiguous(), recv_counts, send_counts)
         result.append(output)
     return result
-

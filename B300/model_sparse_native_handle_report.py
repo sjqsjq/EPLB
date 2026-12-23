@@ -83,6 +83,12 @@ def report(raw, out):
         'timing and after each timed operation outside the measured CUDA/host interval. '
         'Two warmups and five rotated iterations; median of per-iteration maximum across '
         'all eight ranks. No actual model serving, weight migration or deployment claim.\n')
+    if any('source_rows_pattern' in row for row in summaries):
+        with (out / 'provenance.md').open('a') as stream:
+            stream.write('Optimized handle cases additionally compare uniform and unequal/idle source ranks. '
+                         'The optimized path uses real original handle lookup, moves only migrated expert values, '
+                         'and a two-payload gather retaining native slot-order FP32 arithmetic and BF16 cast. '
+                         'Its measured path includes actual logical-layout dummy dispatch and handle rebuild.\n')
 
 
 if __name__ == '__main__':
