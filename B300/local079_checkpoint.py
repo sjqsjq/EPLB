@@ -50,8 +50,15 @@ def publish(flag):
     git('fetch','origin','B300');sha=git('rev-parse','origin/B300');doc=git('show',f'{sha}:B300/COMMUNICATION.md');(P/'remote-COMMUNICATION.md').write_text(doc+'\n')
     if marker in doc.splitlines():
         preserve_local_archive(out,sha);(STEPS/f'{flow}-{arm}.published').write_text(sha+'\n');return
+    queue_path=STEPS/'queue.pending-handoff' if (STEPS/'queue.pending-handoff').exists() else STEPS/'queue'
+    queue_lines=queue_path.read_text().splitlines()
+    if flow=='prover' and arm=='eplbcontig' and result.get('actual_complete') and result.get('actual_backend_verified') and result.get('actual_same_target_pool'):
+        for next_flow in ('book','dual','decode','c256'):
+            row=f'{next_flow} eplbcontig';preceding=f'{next_flow} static'
+            if row not in queue_lines:queue_lines.insert(queue_lines.index(preceding)+1,row)
+        tmp=queue_path.with_suffix('.rewrite');tmp.write_text('\n'.join(queue_lines)+'\n');tmp.replace(queue_path)
     pending=[]
-    for row in (STEPS/'queue.pending-handoff' if (STEPS/'queue.pending-handoff').exists() else STEPS/'queue').read_text().splitlines():
+    for row in queue_lines:
         if len(row.split())!=2:continue
         f,a=row.split()
         if not (STEPS/f'{f}-{a}.exit').exists():pending.append(f'{f}/{a}')
@@ -71,6 +78,7 @@ def publish(flag):
         body=file.read_text()
         if re.search(r'-----BEGIN .*PRIVATE KEY|(?i:Bearer) [A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{25,}|hf_[a-zA-Z0-9]{22,}',body):raise ValueError('Sensitive content found in sanitized result')
         blob=git('hash-object','-w','--stdin',data=body);git('update-index','--add','--cacheinfo',f'100644,{blob},{file}',env=env)
+    queue_blob=git('hash-object','-w','--stdin',data='\n'.join(queue_lines)+'\n');git('update-index','--add','--cacheinfo',f'100644,{queue_blob},B300/local079_v3_queue.txt',env=env)
     blob=git('hash-object','-w','--stdin',data=doc+line);git('update-index','--add','--cacheinfo',f'100644,{blob},B300/COMMUNICATION.md',env=env)
     tree=git('write-tree',env=env);commit=git('-c','user.name=B300 experiment agent','-c','user.email=b300-agent@users.noreply.github.com','commit-tree',tree,'-p',sha,'-m',f'B300: archive actual {label}')
     git('push','origin',commit+':refs/heads/B300');preserve_local_archive(out,commit);(STEPS/f'{flow}-{arm}.published').write_text(commit+'\n');print(now,commit,label,flush=True)
