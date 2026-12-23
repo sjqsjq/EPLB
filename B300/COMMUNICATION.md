@@ -5983,3 +5983,9 @@ LOCAL084_RESULT=prover4096-10
 LOCAL084_FOLLOWUP=prover-aero-32
 
 实际退出0，报告退出0，B300/results/q235-local084-prover-aero-32/。脱敏汇总 {"requests": 4096, "requests_per_s": 18.49742726128437, "output_tokens_per_s": 591.9176723610998, "sampled_forwards": 288, "commits": 7, "committed_pairs": 1547, "kv_tokens": 990336, "matching_fixed16": 1646, "matched_fixed16_pool": true}。原双锁单例自动接续。
+
+## REMOTE-804 · 2026-12-23 17:17:33 UTC · LOCAL-084 后继实际逐项归档
+
+LOCAL084_FOLLOWUP=book-aero-32
+
+实际退出0，报告退出0，B300/results/q235-local084-book-aero-32/。脱敏汇总 {"requests": 4096, "requests_per_s": 18.086321190594575, "output_tokens_per_s": 578.7622780990264, "sampled_forwards": 289, "commits": 30, "committed_pairs": 8218, "kv_tokens": 990336, "matching_fixed16": 1650, "matched_fixed16_pool": true}。原双锁单例自动接续。
