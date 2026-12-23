@@ -6,16 +6,19 @@ from model_formal_arm_report import write_csv
 
 
 def report(folder,out):
-    by_layer=collections.defaultdict(dict);progress=collections.defaultdict(set)
+    by_layer=collections.defaultdict(dict);progress=collections.defaultdict(set);last_rank=[]
     for rank in range(8):
         path=folder/'diagnostic'/f'rank-{rank}.jsonl'
         if not path.is_file():continue
+        last=None
         for line in path.open():
             try:r=json.loads(line)
             except json.JSONDecodeError:continue
             if r['rank']!=rank:raise ValueError('Recorded rank differs')
+            last=r
             layer=r['layer'];progress[(layer,r['phase'])].add(rank)
             if r['phase']=='before_batch':by_layer[layer][rank]=r['ops']
+        if last:last_rank.append(dict(rank=rank,physical_layer=last['layer'],last_host_event=last['phase'],actual_time_ns=last['time_ns']))
     layers=[];pairs=[];mismatch=[]
     for layer in sorted(by_layer):
         sends=collections.defaultdict(list);receives=collections.defaultdict(list)
@@ -33,9 +36,9 @@ def report(folder,out):
         q=[r for r in pairs if r['physical_layer']==layer]
         layers.append(dict(physical_layer=layer,before_ranks=len(progress[layer,'before_batch']),batch_return_ranks=len(progress[layer,'batch_return']),all_wait_return_ranks=len(progress[layer,'all_wait_return']),
             pairs=len(q),shape_dtype_mismatched_pairs=sum(x['shape_dtype_match'] is False for x in q),incomplete_rank_pairs=sum(x['shape_dtype_match'] is None for x in q),send_noncontiguous=sum(x['send_noncontiguous'] for x in q),receive_noncontiguous=sum(x['receive_noncontiguous'] for x in q)))
-    out.mkdir(exist_ok=False,parents=True);write_csv(out/'layers.csv',layers);write_csv(out/'rank-pairs.csv',pairs);write_csv(out/'shape-mismatches.csv',mismatch)
+    out.mkdir(exist_ok=False,parents=True);write_csv(out/'layers.csv',layers);write_csv(out/'rank-pairs.csv',pairs);write_csv(out/'shape-mismatches.csv',mismatch);write_csv(out/'last-rank-events.csv',last_rank)
     stalled=[r for r in layers if r['before_ranks']!=8 or r['all_wait_return_ranks']!=8];run.write(out/'gate.json',dict(observed_layers=len(layers),actual_stalled_layers=stalled,actual_shape_dtype_mismatched_pairs=sum(x['shape_dtype_match'] is False for x in pairs),actual_incomplete_rank_pairs=sum(x['shape_dtype_match'] is None for x in pairs),actual_noncontiguous_messages=sum(x['send_noncontiguous']+x['receive_noncontiguous'] for x in pairs)))
-    (out/'provenance.md').write_text('Actual diagnostic native Dynamic EPLB long-stream attempt, original transport retained. First-rebalance per-rank ordered P2P send and receive shape/dtype/stride/contiguous records are compared by directed rank pair. Before-batch, batch-return and all-wait-return events distinguish a stalled submission/wait from later map publication. Missing records remain missing; matching message metadata alone cannot establish the root cause.\n')
+    (out/'provenance.md').write_text('Actual diagnostic native Dynamic EPLB long-stream attempt, original transport retained. First-rebalance per-rank ordered P2P send and receive shape/dtype/stride/contiguous records are compared by directed rank pair. Before-batch, batch-return and all-wait-return events distinguish a stalled submission/wait from later map publication. Missing records remain missing; matching message metadata alone cannot establish the root cause. The return of req.wait is a host event and does not by itself establish GPU completion; incomplete peer records do not count as mismatched messages.\n')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('folder',type=Path);p.add_argument('out',type=Path);a=p.parse_args();report(a.folder,a.out)

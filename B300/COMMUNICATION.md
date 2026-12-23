@@ -4989,3 +4989,7 @@ SCHEDULED_SLOT=998899
 LOCAL079_RESULT=prover-eplbdiag
 
 实际退出码0，结果 v3-local079-prover-eplbdiag-01。请求完成1409，全流req/s None，真实后端门False，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT None/1819.4575049565174 ms，输出匹配None，真实提交0、动态完成0。 B300/results/v3-local079-prover-eplbdiag-01/。当前 book/identity，PID 尚未记录，阶段 待实际启动，剩27项；后续队列 book/identity, book/aero, prover/eplbcontig，单臂结束不停止整队。
+
+## REMOTE-655 · 2026-12-23 09:31 UTC · 主会话 · 原生Dynamic真实rank-pair诊断完成
+
+09:31:20 actual eplbdiag原运输同流同池复现1409完成/128 timeout/14847未提交/0 end，已自动归档49578ee。B300/results/v3-local080-eplb-transport-diagnosis-01/用实际rank records逐有对端消息比较src/dst、shape/dtype/stride/contiguous：物理3..55层均8 before/batch-return/all-host-wait-return，物理56只有rank2/7进入并host wait返回；其余6卡末记录55 host返回，23对缺一侧不能算不符，完整双方shape/dtype匹配0差，49,960个非连续消息端点实际观测。未出现首轮rebalance end/全图发布，host wait返回并不证明GPU完成。独立contig修复只处理实际非连续传输的pack/copyback与显式同步及原生canary/map审计，planner未变；先接Book native实际09:31:25启动、下一Book AERO，再修复动态完整同流，原失败单列。最新LOCAL-080，后续不等。
