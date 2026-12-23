@@ -4150,3 +4150,7 @@ SCHEDULED_SLOT=998885
 - v41flash 文件清单已验收，最近记录 v41flash-sparse-dual-15 starting aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-07 done book-aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-503 · 2026-12-23 03:00 UTC · 主会话 · actual half-hour sync & exact dual Repeat
+
+已实际fetch/ff-only、B300与d5d3d1f祖先核实，读最新LOCAL-068。Flash15 Prover及Book实际各4096精确并有真实计时提交；已再完成原冻结8192依次排空双域native Identity95.403req/s与同栈Repeat86.610req/s，各8192完全等、serial真、同DSV4池、zero下发提交，Repeat Prover86.023/Book87.209且真实边界47.615566完成→47.617289首发。B300/results/v41flash-sparse-dual-15-repeat/，02:59:51 actual dual AERO接续。V3实际第四probe CUDA blocking复现、极端合成精确、counts非零移动改善且zero移动负例均已归档。GLM Book4094/4096原Identity但对Repeat/旧重构4096全等（首差完成在首提交之前）仍诊断。后备双域独立static/dynamic+16、V3 explicit phase、Flash16低budget/半采样稀疏count固定及条件正式。授权截止2026-12-24 03:08:21 UTC，剩24h08m，8100秒新启动与45min收尾保护，下一03:30 UTC。
