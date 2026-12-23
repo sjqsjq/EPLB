@@ -5,6 +5,7 @@ from collections import defaultdict
 import csv
 import datetime as dt
 import hashlib
+from itertools import permutations
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ import run
 LAYERS = (24,28,44,71)
 REPEATS = 10
 COHORTS = {'prover1024':('prover',1024), 'book1024':('book',1024), 'prover4096':('prover',4096), 'book4096':('book',4096)}
+BACKGROUND_ORDERS = tuple(permutations(('near','mid','high')))
 
 
 def atomic_copy(source, target):
@@ -216,6 +218,10 @@ def report(root, mode, out):
     pair_summary=[];expected_count=0;expected_keys=set()
     for plan in plans:
         layer,sample=plan['layer'],plan['sample'];expected=expected_pairs(plan,operation);expected_count+=len(expected)
+        if operation=='matched':
+            expected_order=[background for background in BACKGROUND_ORDERS[sample%6] if 'matched:'+background in expected]
+            observed_order=list(dict.fromkeys(row['pair'].split(':',1)[1] for row in measured if (row['layer'],row['sample'])==(layer,sample)))
+            order_ok=(observed_order==expected_order and restored.get((layer,sample),{}).get('actual_background_order')==' '.join(expected_order))
         for label, signature in expected.items():
             expected_keys.add((layer,sample,label))
             rows=by_pair[layer,sample,label]
@@ -225,6 +231,9 @@ def report(root, mode, out):
                           r['capture_sha']==plan['capture_sha'] and r['rank_count']==8 and r['alignment']==128 for r in rows) and
                       (layer,sample) in restored)
             if not rows:continue
+            if operation=='matched':
+                complete=complete and order_ok and all(row.get('background_order')==' '.join(expected_order) and
+                    row.get('background_position')==expected_order.index(label.split(':',1)[1]) for row in rows)
             result=dict(layer=layer,sample=sample,pair=label,valid_pair=complete,repeats=len(rows),before_sha=signature[0],after_sha=signature[1],
                         before_peak_rows=signature[2],after_peak_rows=signature[3],
                         median_before_wall_us=statistics.median(r['before_wall_us'] for r in rows),median_after_wall_us=statistics.median(r['after_wall_us'] for r in rows),
@@ -232,17 +241,29 @@ def report(root, mode, out):
                         positive_repeats=sum(r['wall_saving_us']>0 for r in rows),negative_repeats=sum(r['wall_saving_us']<0 for r in rows),
                         max_before_rel_l2=max(r['before_rel_l2'] for r in rows),max_after_rel_l2=max(r['after_rel_l2'] for r in rows),
                         max_before_same_layout_differing=max(r['before_same_layout_differing'] for r in rows),max_after_same_layout_differing=max(r['after_same_layout_differing'] for r in rows))
+            if operation=='matched':
+                result['actual_background_order']=rows[0].get('background_order')
+                result['actual_background_position']=rows[0].get('background_position')
             pair_summary.append(result)
     write(out/'pair-repeats.csv',measured);write(out/'pair-summary.csv',pair_summary);write(out/'layer-checks.csv',checked)
     valid={(r['layer'],r['sample'],r['pair']):r for r in pair_summary if r['valid_pair']}
     if operation=='matched':
-        matched=[]
+        matched=[];identity_peaks=[]
         for plan in plans:
+            blocks=plan['blocks'];identity_peak=max(sum(blocks[i:i+16]) for i in range(0,128,16))*8/sum(blocks)
+            identity_peaks.append(dict(layer=plan['layer'],sample=plan['sample'],identity_padded_peak_mean=identity_peak))
             for layout in plan['layouts']:
                 row=valid.get((plan['layer'],plan['sample'],'matched:'+layout['background']))
                 if row:matched.append(dict(**row,background=layout['background'],before_peak_mean=layout['before_peak_mean'],after_peak_mean=layout['after_peak_mean'],
-                                           logical_a=layout['logical_a'],logical_b=layout['logical_b'],src_rank=layout['src_rank'],dst_rank=layout['dst_rank']))
+                                           identity_padded_peak_mean=identity_peak,logical_a=layout['logical_a'],logical_b=layout['logical_b'],src_rank=layout['src_rank'],dst_rank=layout['dst_rank']))
         write(out/'matched-measurements.csv',matched)
+        write(out/'identity-peaks.csv',identity_peaks)
+        identity_ranges=[]
+        for layer in ('all',*LAYERS):
+            rows=[r for r in identity_peaks if layer=='all' or r['layer']==layer]
+            identity_ranges.append(dict(layer=layer,layer_inputs=len(rows),n_requests=len({r['sample'] for r in rows}),
+                min_padded_peak_mean=min(r['identity_padded_peak_mean'] for r in rows),max_padded_peak_mean=max(r['identity_padded_peak_mean'] for r in rows)))
+        write(out/'identity-peak-range.csv',identity_ranges)
         counts=[]
         groups=defaultdict(set)
         for row in matched:groups[row['layer'],row['sample']].add(row['background'])
@@ -250,10 +271,40 @@ def report(root, mode, out):
         for scope, pool in [('all_available',matched),('common_three_backgrounds',[r for r in matched if (r['layer'],r['sample']) in common])]:
             for background in ('near','mid','high'):
                 rows=[r for r in pool if r['background']==background]
-                if rows:counts.append(dict(scope=scope,background=background,n=len(rows),mean_wall_saving_us=statistics.mean(r['median_wall_saving_us'] for r in rows),
+                if rows:counts.append(dict(scope=scope,background=background,layer_inputs=len(rows),independent_requests=len({r['sample'] for r in rows}),mean_wall_saving_us=statistics.mean(r['median_wall_saving_us'] for r in rows),
                                            median_wall_saving_us=statistics.median(r['median_wall_saving_us'] for r in rows),
                                            positive_pairs=sum(r['median_wall_saving_us']>0 for r in rows),negative_pairs=sum(r['median_wall_saving_us']<0 for r in rows)))
         write(out/'matched-summary.csv',counts)
+        contrasts=[]
+        for plan in plans:
+            key=plan['layer'],plan['sample'];near=valid.get((*key,'matched:near'))
+            if not near:continue
+            for background in ('mid','high'):
+                other=valid.get((*key,'matched:'+background))
+                if other:contrasts.append(dict(layer=key[0],sample=key[1],contrast=background+'_minus_near',
+                    wall_difference_us=other['median_wall_saving_us']-near['median_wall_saving_us'],
+                    cuda_difference_us=other['median_cuda_saving_us']-near['median_cuda_saving_us']))
+        write(out/'paired-background-contrasts.csv',contrasts)
+        requests=[];contrast_summary=[]
+        for contrast in ('mid_minus_near','high_minus_near'):
+            for sample in range(12):
+                rows=[r for r in contrasts if r['contrast']==contrast and r['sample']==sample]
+                if rows:requests.append(dict(sample=sample,contrast=contrast,layer_count=len(rows),all_four_layers=len(rows)==4,
+                    mean_layer_wall_difference_us=statistics.mean(r['wall_difference_us'] for r in rows),
+                    sum_layer_wall_difference_us=sum(r['wall_difference_us'] for r in rows),
+                    mean_layer_cuda_difference_us=statistics.mean(r['cuda_difference_us'] for r in rows)))
+            whole=[r for r in requests if r['contrast']==contrast and r['all_four_layers']]
+            if whole:contrast_summary.append(dict(contrast=contrast,scope='request_all_four_layers',n_requests=len(whole),
+                mean_wall_difference_us=statistics.mean(r['mean_layer_wall_difference_us'] for r in whole),
+                median_wall_difference_us=statistics.median(r['mean_layer_wall_difference_us'] for r in whole),
+                mean_cuda_difference_us=statistics.mean(r['mean_layer_cuda_difference_us'] for r in whole)))
+            for layer in LAYERS:
+                rows=[r for r in contrasts if r['contrast']==contrast and r['layer']==layer]
+                if rows:contrast_summary.append(dict(contrast=contrast,scope=f'layer_{layer}',n_requests=len(rows),
+                    mean_wall_difference_us=statistics.mean(r['wall_difference_us'] for r in rows),
+                    median_wall_difference_us=statistics.median(r['wall_difference_us'] for r in rows),
+                    mean_cuda_difference_us=statistics.mean(r['cuda_difference_us'] for r in rows)))
+        write(out/'request-background-contrasts.csv',requests);write(out/'background-contrast-summary.csv',contrast_summary)
     else:
         prefixes=[]
         for plan in plans:
@@ -275,7 +326,7 @@ def report(root, mode, out):
             support={key for key,steps in valid_steps.items() if set(range(depth+1))<=steps}
             for step in range(depth+1):
                 rows=[r for r in prefixes if r['step']==step and (r['layer'],r['sample']) in support]
-                if rows:common.append(dict(common_support_depth=depth,step=step,n=len(rows),mean_direct_wall_saving_us=statistics.mean(r['direct_wall_saving_us'] for r in rows),
+                if rows:common.append(dict(common_support_depth=depth,step=step,n_layer_inputs=len(rows),n_requests=len({r['sample'] for r in rows}),mean_direct_wall_saving_us=statistics.mean(r['direct_wall_saving_us'] for r in rows),
                                            mean_incremental_wall_saving_us=statistics.mean(r['incremental_wall_saving_us'] for r in rows),
                                            mean_padded_peak_mean=statistics.mean(r['padded_peak_mean'] for r in rows),mean_headroom=statistics.mean(r['headroom'] for r in rows)))
         write(out/'prefix-common-support.csv',common)

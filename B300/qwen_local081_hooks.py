@@ -1,5 +1,6 @@
 """Replay frozen saved Qwen layer inputs with independently prepared layouts."""
 import hashlib
+from itertools import permutations
 import json
 import os
 from pathlib import Path
@@ -28,6 +29,7 @@ if MODE != 'capture':
 COUNTS = dict.fromkeys(LAYERS,0)
 RANKS, WIDTH, BLOCK, REPEATS = 8, 16, 128, 10
 EXPERTS = RANKS * WIDTH
+BACKGROUND_ORDERS = tuple(permutations(('near','mid','high')))
 
 
 def mapping_sha(mapping):
@@ -149,11 +151,17 @@ def replay(block, hidden, topk, batch):
     meta = dict(layer=layer, sample=sample, capture_sha=plan['capture_sha'], mode=MODE, rank_count=RANKS, alignment=BLOCK,
                 trigger_rank_context_matches=context_matches)
     completed = 0
+    observed_backgrounds = []
     try:
         if MODE == 'matched':
-            for pair in plan['layouts']:
+            by_background={pair['background']:pair for pair in plan['layouts']}
+            order=[background for background in BACKGROUND_ORDERS[sample%6] if background in by_background]
+            for position,background in enumerate(order):
+                pair=by_background[background]
+                pair_meta=dict(**meta,background_order=' '.join(order),background_position=position)
                 measured_pair(block, frozen, frozen_topk, reference, padded, params, catalog, group,
-                              pair['before'], pair['after'], 'matched:'+pair['background'], meta)
+                              pair['before'], pair['after'], 'matched:'+background, pair_meta)
+                observed_backgrounds.append(background)
                 completed += 1
         elif MODE == 'prefix':
             prefixes = plan['prefixes']
@@ -171,5 +179,6 @@ def replay(block, hidden, topk, batch):
         install_mapping(params, catalog, np.arange(EXPERTS), device, group)
     if rank == 0:
         emit(ROOT/'checked.jsonl', dict(**meta, actual_pairs=completed, restored=True, verified_weight_and_scale_bytes=True,
-                                       verified_actual_deepep_rows=True, verified_frozen_logical_routes=True))
+                                       verified_actual_deepep_rows=True, verified_frozen_logical_routes=True,
+                                       actual_background_order=' '.join(observed_backgrounds)))
     return original

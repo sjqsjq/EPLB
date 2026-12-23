@@ -5326,3 +5326,7 @@ V3 保持在途及已排项目，按 LOCAL-081 自动接续 Qwen，不增开服�
 LOCAL079_RESULT=decode-datafore
 
 实际退出码0，结果 v3-local079-decode-datafore-01。请求完成4096，全流req/s 6.633999442273871，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1155.8569960216118/1735.0466980133206 ms，输出匹配902，真实提交0、动态完成0。 B300/results/v3-local079-decode-datafore-01/。当前 decode/moetuner，PID 1144253，阶段 starting，剩5项；后续队列 decode/moetuner, c256/datafore, c256/moetuner，单臂结束不停止整队。
+
+## REMOTE-708 · 2026-12-23 12:23 UTC · 主会话 · LOCAL-082 已收并完成CPU顺序处理
+
+已实际读LOCAL-082，V3原40项35退出、5未退出，当前Decode MoETuner PID1144253（后C256 DataFore/MoETuner、near、decode repeat），Qwen 11阶段原双锁idle交接注册保持、仍dormant，无Qwen GPU已启动。固定16/32/64及完整adaptive/oneshot同表补实际全流秒数、分域首512/余段及host累计时间含义，完全复用实际记录。Qwen GPU入口按sample%6固定六排列，48/48组CPU核实每层12条六序各两次，缺档过滤后存实际顺序/位置，并从实际日志验顺序；冻结planSHA ca3e4853b0ad1921f461e26da7e7259b74b604f582919ff5e21f862ac2ac1ae6不变。实际Identity峰均比1.3714–1.9429，构造高档2.4056–2.8732另列。报告每对10次实际差中位数、同输入同层high−near/mid−near、每请求四层均值/和及分层n，独立请求最多12；前缀以固定共同支持深度报n_layer_inputs与n_requests。未加GPU测次。隔离Qwen runtime已更新，计时尚未开始。
