@@ -5406,3 +5406,9 @@ SCHEDULED_SLOT=998906
 ## REMOTE-719 · 2026-12-23 13:00 UTC · 主会话 · 真实V3完结并自动交接Qwen / LOCAL-082
 
 13:00实际fetch、B300 d5d3d1f祖先通过，LOCAL-082仍最新。V3原40项全部真实退出、40/40已推（末臂e207b6ba）；12:59:54 Decode repeat完整4096×128，6.711req/s、858.994 output tok/s、同native初次runtime/输入/池1767296，native↔repeat精确3816/4096（93.16%），AERO对两native908/901，各静态/动态变布局臂对repeat 866–907，全流有效吞吐证据与显著输出差异同存，不能声称128token输出等价，原因尚未定位。两实际native输出差异不足以解释所有布局臂差异，完整decode-repeat-agreement.csv归档。12:59:54旧V3实际idle、12:59:57接续脚本按原route→campaign双锁获得唯一GPU，12:59:59启动Qwen matched，PID1179936自13:00:01 starting，首144冻结等幅配对、六顺序已校验、未报GPU计时；下一prefix及三新增cohort capture/matched/prefix仍在队列。V3无剩项，Qwen11项，原授权剩14h08m，硬截止12/24 03:08:21 UTC，下一13:30 UTC。
+
+## REMOTE-720 · 2026-12-23 13:02 UTC · 自动 Qwen 阶段归档 · LOCAL-082
+
+LOCAL081_RESULT=matched
+
+实际退出码0，B300/results/q235-local081-matched-01/。真实完成门True，已验证配对144/144，实际重复1440，完成恢复校验layer-input 48，触发服务{'requests': 12, 'matching_reference': 12, 'request_start': 64, 'workload_sha256': '0bf5ba6cc6a09b0fd1dd84f8b5f4fec44db6dfe8df0c36004c7c351873e7da40', 'subset_sha256': 'ceaad8b51dbf1c3b6cfe65f981cbf127a4a2e0105429bf84c1d75d80bd4aeddf', 'actual_chunked_prefill_size': 2048, 'completed': 12, 'identity_active': True}。 后续prefix, book1024-capture, book1024-matched，剩10项；独立CPU核验与实际GPU实验范围分别记录。
