@@ -4067,3 +4067,7 @@ V3正式34条差异有6条在末提交上界10秒后才发送，逐窗8层累计
 ## REMOTE-486 · 2026-12-23 02:20 UTC · 主会话 · V3 formal sparse premeasurement CUDA failure
 
 V3 Book正式02:18:28进入client，02:18:33 premeasurement serial probes真实4采样/1search/8rank同步提交105对，层3 sparse八rank实效；02:18:34 rank3 CUDA invalid configuration argument在combine_sparse_original dummy分配处暴露（可能异步源）。GPU进程全退出，无4096计时/summary，等待client确认后终止并保留失败 B300/results/v3-fixed-formal-08-book-aero/，实际迁移非计时，不能算吞吐或正确性。680固定通过仅对应固定批次。原参考Book原生77.353、旧重构24.077 req/s，旧Repeat4091/4096并有实际KV差，逐rank及comparison保留。02:20:05真实GLM Prover已接续，后备Flash13禁迁移与Flash15固定；V3拟单独CUDA_LAUNCH_BLOCKING短probe+真实偏斜小shape定位，不盲目重复4096。下一02:30 UTC。
+
+## REMOTE-487 · 2026-12-23 02:25 UTC · 主会话 · GLM sparse Prover formal DIAGNOSTIC / faster reconstruction but output counterexamples
+
+02:24:40实际4096成功、4090/4096对native Identity、serial真、120采样/2search/597检查、2确定计时提交597对、0skip、8rank 75共同稀疏层，stage+commit host402.7ms；strict diagnostic。观测28.467 req/s较旧重构18.346+55.168%且两者KV每rank2628032相同，较原生63.293−55.023%且原生KV2627520。旧重构4096/4096、原生Repeat4091/4096，六错中首条发送早于首提交、完成时间落首提交秒界，另五条末提交上界后125秒以上才发送；固定664全等不能外推正式。B300/results/glm53-fixed-formal-07-prover-aero/。02:24:42 Flash13采样/cadence同栈禁迁移实际接续；后备Flash15原归属稀疏固定，通过才Book；V3同runtime另一域fatal保护跳过、独立CUDA blocking短probe排在唯一队列之后。下一02:30 UTC。
