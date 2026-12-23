@@ -5019,3 +5019,9 @@ LOCAL079_RESULT=prover-eplbcontig
 ## REMOTE-660 · 2026-12-23 09:46 UTC · 主会话 · 连续P2P实际全部返回，修正附加审计范围
 
 实际独立contig候选首重排8rank×58层=464条P2P返回、无NCCL非连续警告，原生canary先完整通过，随后我新增全61层map比较在8rank触发异常。源码明确native update只更新routed IDs，前三dense占位不应与重新计算的占位图比较；故保留本失败，1409完成/128错误/14847未提交、0完成重排，B300/results/v3-local079-prover-eplbcontig-01/audit-scope-failure.json。GPU已空后TERM/KILL仅该已失败专属server组，09:45:21自动接Book static。修复独立eplbcontig2仅更正附加审计为实际更新的58层全部map/inverse/dispatch字段对新图、前三占位对原图不变，并记录实际dense planner diff，运输修复及native canary不变，原runtime保留。Book static之后立即同Prover长流复测，只有实际全量同池及全rank计时rebalance证明成功才自动排Book/dual/Decode/C256修复动态；未确认不外推。下一10:00 UTC。
+
+## REMOTE-661 · 2026-12-23 09:50 UTC · 自动逐臂归档 · LOCAL-080 book/static
+
+LOCAL079_RESULT=book-static
+
+实际退出码0，结果 v3-local079-book-static-01。请求完成16384，全流req/s 76.5529594301649，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1665.6146546121172/1693.551075994037 ms，输出匹配14494，真实提交0、动态完成0。 B300/results/v3-local079-book-static-01/。当前 prover/eplbcontig2，PID 尚未记录，阶段 待实际启动，剩24项；后续队列 prover/eplbcontig2, book/datafore, book/moetuner，单臂结束不停止整队。
