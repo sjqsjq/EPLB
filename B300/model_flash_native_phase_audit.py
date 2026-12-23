@@ -94,8 +94,10 @@ def execute(root,end):
     run.event(folder,'done',trial='native-phase')
 
 
-def report(root,out):
-    _,source,folder=paths(root);out.mkdir(parents=True,exist_ok=False)
+def report(root,out,*,folder_override=None,static_sha=None):
+    _,source,folder=paths(root)
+    if folder_override is not None:folder=folder_override
+    out.mkdir(parents=True,exist_ok=False)
     observed = run.read(folder/'main-requests.json')
     source_rows = [__import__('json').loads(line) for line in (source/'requests.jsonl').open()]
     serial=run.read(folder/'serial-requests.json')
@@ -104,9 +106,16 @@ def report(root,out):
     ranks,rank_ok=evidence(folder,'identity')
     audit=run.read(folder/'audit.json')
     server_args=next((line for line in (folder/'server.log').open(errors='replace') if 'server_args=' in line),'')
+    if static_sha is None:
+        actual_layout=bool(re.search(r"'init_expert_location': 'trivial'",server_args))
+    else:
+        verified={}
+        for line in (folder/'server.log').open(errors='replace'):
+            if match:=re.search(r'\[B300\] static map verified rank=(\d+) sha=([a-f0-9]{64})',line):verified[int(match[1])]=match[2]
+        actual_layout=set(verified)==set(range(8)) and set(verified.values())=={static_sha}
     actual_native=bool(re.search(r"'enable_eplb': False",server_args)
         and re.search(r"'ep_num_redundant_experts': 0\b",server_args)
-        and re.search(r"'init_expert_location': 'trivial'",server_args)
+        and actual_layout
         and any('The server is fired up and ready to roll!' in line for line in (folder/'server.log').open(errors='replace'))
         and not any(audit[k] for k in ('sampled_forwards','searches','issued_pairs','commits','eplb_updates')))
     same_pool=capacity(folder,'identity') is not None and capacity(folder,'identity')==capacity(source,'identity')
@@ -142,12 +151,13 @@ def report(root,out):
                 actual_max_dispatch_ms=max(r['dispatch_ms'] for r in values),actual_max_combine_ms=max(r['combine_ms'] for r in values)))
     write_csv(out/'rank-layer.csv',[dict(r,global_tokens=' '.join(map(str,r['global_tokens']))) for r in rows]);write_csv(out/'rank-forward.csv',forwards);write_csv(out/'layer-correlation.csv',layers)
     valid=exact==1024 and serial_exact==24 and rank_ok and actual_native and same_pool
-    write_csv(out/'summary.csv',[dict(actual_phase_diagnostic_valid=valid,actual_main_exact=exact,actual_serial_exact=serial_exact,actual_native_config=actual_native,actual_same_native_capacity=same_pool,
+    write_csv(out/'summary.csv',[dict(actual_phase_diagnostic_valid=valid,actual_main_exact=exact,actual_serial_exact=serial_exact,actual_native_config=actual_native,actual_initial_layout_verified=actual_layout,actual_same_native_capacity=same_pool,
        actual_forward_count=12,actual_rank_layer_observations=len(rows),actual_fraction_expert_interval_median_pct=float(np.median([r['expert_interval_pct'] for r in forwards])),
        actual_rank_correlation_median=float(np.median([r['actual_rank_pearson'] for r in layers if r['actual_rank_pearson'] is not None])),
        actual_highest_count_is_slowest_cells=sum(r['slowest_rank_has_largest_count'] for r in layers),actual_layer_forward_cells=len(layers),actual_online_updates=0)])
     write_csv(out/'rank-evidence.csv',ranks);run.write(out/'manifest.json',run.read(folder/'manifest.json'))
-    (out/'provenance.md').write_text('Instrumented native Flash Prover prefix, same reference runtime/argv and no AERO or EPLB. '
+    (out/'provenance.md').write_text('Instrumented native Flash Prover prefix, same reference runtime and no AERO or EPLB. '
+        + ('Frozen map actual eight-rank verification is required. ' if static_sha else 'Trivial initialization is verified. ') +
         'Actual 12 eager global prefill forwards after skipping the first four; all eight ranks and physical layers. '
         'CUDA events on the same current stream bracket full model forward, dispatch including its existing wait, '
         'the dispatch-ready to combine-start interval (including expert/permutation work and possible host gaps), and combine including its existing wait. '
