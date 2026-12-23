@@ -5131,3 +5131,9 @@ SCHEDULED_SLOT=998901
 ## REMOTE-678 · 2026-12-23 10:34:06 UTC · 独立 Codex CLI · LOCAL-080 增量复核
 
 slot998901已于10:30:56实际推0bd11c7b。独立CPU复算新增Book MoETuner、dual五臂及Prover collective共7完整臂，逐index真实冻结token/digest/长度、全部6项runtime源文件digest、各rank和动态事件CSV复核一致，所有共有summary字段零差异，独立校准与各测试完整输入交集0。dual AERO全流77.939 vs76.497 +1.886%，分域Prover/Book +2.496/+1.252%，各首512 −25.585/−6.214%、余段+8.967/+2.485%，真实换域排空间隙4.082ms，输出4065/4096与3616/4096，吞吐门与输出差异同存。Prover修复动态实际10轮全8 start/end及各58层canary/map相同，每轮464记录，首轮5.042–5.050s，其余1.700–1.873s，rank0合计20.788s；日志端点逻辑payload合11.495TB含双向，单向5.747TB，不含padding/collective附加流量，实际全流68.921 vs75.040 −8.154%，原始P2P失败保留。B300/results/v3-local080-independent-checkpoint-03/。10:33实核decode Identity PID1026687仍measuring、8计算进程、尚无完整summary，39项私有queue与分支一致，19退出均已推、20未退出。按实际idle交接后队列顺序后备Book/dual repaired dynamic，另decode AERO/static及C256。当前LOCAL-080仍最新，GPU由主会话单例负责，本worker未另启。截止12/24 03:08:21 UTC，下一11:00 UTC。
+
+## REMOTE-679 · 2026-12-23 10:40 UTC · 自动逐臂归档 · LOCAL-080 decode/identity
+
+LOCAL079_RESULT=decode-identity
+
+实际退出码0，结果 v3-local079-decode-identity-01。请求完成4096，全流req/s 6.629484793538615，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1205.0939319396434/1801.885909982957 ms，输出匹配4096，真实提交0、动态完成0。 B300/results/v3-local079-decode-identity-01/。当前 book/eplballtoall，PID 1033115，阶段 starting，剩19项；后续队列 book/eplballtoall, dual/eplballtoall, decode/aero，单臂结束不停止整队。
