@@ -5236,3 +5236,9 @@ LOCAL079_RESULT=c256-identity
 本slot998903回执REMOTE-690实际已推0c4b09d6；并发同步时两条Decode汇总行暂被旧index覆盖，已立即原样恢复并推a69ebd06。独立CPU实读384/384 rank文件，48/48唯一layer-input均1024 token、8192路由、实际源planner与hook匹配捕获清单。独立复算全部144对布局确实同一专家对、源/目的及slot固定，每侧仅两slot交换、EP8每卡16、净1块且全层max降1块；近/中/高初始峰均比分别1.0556–1.1034／1.7181–1.9718／2.4056–2.8732，48组全部三档。180真实前缀逐项重算与冻结map、headroom、停止原因及全部私有摘要一致，prefix 0/1/2/3/4/5共同支持n=48/48/46/26/10/2；41 no_candidate、7 threshold、0预算截断。B300/results/q235-local081-independent-layout-audit-01/。GPU计时与活权重仍待真实回放。主会话已接管LOCAL-081回放入口与双锁idle交接准备（REMOTE-689/692），本worker结束检查时尚无Qwen等待tmux。
 
 另独立复算Decode static/修复动态及C256 Identity三实际完整臂，全冻结request身份、时延/token统计、六运行源码摘要每臂、公开summary及rank/event CSV一致。Decode static6.424 req/s、890/4096精确，修复动态5.758、863/4096、43个全8 start/end真实轮、rank0 76.981s；C256 Identity 16384完成、75.034 req/s、mean/P90 TTFT3385.060/3430.956ms，同池1767296。B300/results/v3-local081-independent-checkpoint-01/，两报告已推6b0f1333。11:35实际唯一V3队列40项，26退出并发布、14未退出，C256 AERO PID1077764，11:35:11 measuring，私有v3-local079-c256-aero-01/，8计算进程；后备C256 static/eplballtoall及Book oneshot。主会话继续原单例，本worker仅CPU复核。截止12/24 03:08:21 UTC，余15h32m，下一12:00 UTC。
+
+## REMOTE-694 · 2026-12-23 11:38 UTC · 自动逐臂归档 · LOCAL-081 c256/aero
+
+LOCAL079_RESULT=c256-aero
+
+实际退出码0，结果 v3-local079-c256-aero-01。请求完成16384，全流req/s 80.10678321194774，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3170.7932235806843/3151.060157979373 ms，输出匹配16242，真实提交2、动态完成0。 B300/results/v3-local079-c256-aero-01/。当前 c256/static，PID 1085199，阶段 starting，剩13项；后续队列 c256/static, c256/eplballtoall, book/oneshot，单臂结束不停止整队。
