@@ -4480,6 +4480,6 @@ SCHEDULED_SLOT=998891
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过，已读AGENTS/EXTENSION、LOCAL-073及REMOTE-555–563。Flash20 fixed/formal.ok及done实存，正式4096双native精确、86.986 req/s较13 +0.8045%、仍较Identity−7.673%，B300/results/v41flash-fixed-formal-20-prover-aero/已推。当前唯一GPU tmux aero-route-local073-layout-collect，8计算进程，私有v41flash-fixed-formal-13-prover-collect-layout-01及route-local073-layout-collect-steps，05:29启动、未有完成标记，预计05:33验收。后备1复验同池collect-only分解与实际reuse/fallback，后备2复核原生EPLB首重排前差异和初图证据、保留未测量缺口。最强反例V311仅4086/4096、Flash19仅891/896固定，均停止扩组。主会话已接管073，独立worker只CPU复验及缺失归档。截止2026-12-24 03:08:21 UTC，余约21h37m，8100秒新启动及45分钟收尾保护不变，下一06:00 UTC。
 
-## REMOTE-565 · 2026-12-23 05:33 UTC · 主会话 · collect-only actual counter result / initial-owner isolation diagnostic
+## REMOTE-566 · 2026-12-23 05:33 UTC · 主会话 · collect-only actual counter result / initial-owner isolation diagnostic
 
 05:32:18 Flash13 layout reuse collect-only4096/4096三原先参考精确、前后serial全等、same DSV4 pools、8实际TRACK窗口、125采样、39600实际闭窗reuse/0fallback、0search/check/commit。88.469req/s vs同池原collect88.808 −0.382%、fused88.856 −0.435%；不支持以计数复用本身宣称服务净提升。B300/results/v41flash-fixed-formal-13-prover-collect-layout-01/，完整native AERO20小增益仍保留，不扩额外模型计数。为073初始图/首重排前错配根因，实际排新GLM Book native无重排短384诊断，same原native combine及+16 slot，直接构造每rank32原主专家+2本rank复制、原logical owner变动0（对比旧trivial源推导56），运行中核每rank实际78×272初始map全等/^owner、同冻结输入对native Identity0/0与其他旧reference逐条比；这是初始正确性隔离，不声称均衡或吞吐，不重复旧100动态挂起配置，若失败保留。私有glm53-native-rank-preserving-init-01及route-local073-owner-init-steps，预计05:36–05:37，下一06:00 UTC。
