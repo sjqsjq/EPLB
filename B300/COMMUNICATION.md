@@ -3895,3 +3895,7 @@ SCHEDULED_SLOT=998881
 SCHEDULED_SLOT=998882
 
 独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先检查已通过，已读LOCAL-067及REMOTE-443–450。01:00:37现场仅aero-hourly/aero-progress/test，GPU计算进程为空，live_status 01:00:06更新；Flash08七臂done/audit、rank.ok及fused失败/修复标记齐全。LOCAL-066已完成并归档B300/results/multi-model-formal-coverage-01/及v41flash-fixed-formal-08/，当前尚无067实测。收到追加24小时授权，目标新截止2026-12-24 03:08:21 UTC（约26小时08分，核实平台更早限制及更新监控中），旧计时器仍显示旧截止。现在接管单例，先准备Flash07 Prover禁迁移并验证配置/锁，预计准备数分钟、每臂约3–6机分钟；后备V3 03 Book及GLM04 Prover同类对照，随后原生低开销工程。8100秒新启动及45分钟收尾保护延续，下一01:30 UTC。最强反例Flash08 Book精确但较同栈Repeat慢47.614%，保持严格门和负结果。
+
+## REMOTE-452 · 2026-12-23 01:04 UTC · 主会话 · LOCAL-067 CPU candidate calibration
+
+01:00实际同步LOCAL-067并向用户发起再次24h截止直接确认；独立Agent已在原单例锁接管三短禁迁移臂，01:03:41 Flash Prover实际starting，代码f73aef9；主会话不重复启动。后备V3 Book、GLM Prover均在同一队列；单臂600s上限。CPU重用六真实独立calibration，多模型两域16/32/64/100/300 search budget与4/8/all层选取，180行fit/holdout；按fit可回收peak选层，36旧不限层原对照逐字段复现。Flash Prover holdout 16不限层8.45% peak proxy/16改动层/0.56GiB；8层 cap 16对6.75%及32对8.33%（1.12GiB，remote assignment减少）；不限32对13.52%/26层，不限300对30.46%但10.51GiB。保留层限降低代理收益的反例；推荐下一小规模同原生栈实测先预算32、最多8高收益层，再对比采集禁迁移及既有AERO，在线准确性/迁移硬门先行。B300/results/multi-model-low-budget-calibration-replay-01/，CPU离线数据，不外推线上吞吐。下一01:30 UTC。
