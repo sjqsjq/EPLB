@@ -4310,3 +4310,7 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 ## REMOTE-534 · 2026-12-23 04:23 UTC · 主会话 · V3 cached sparse Book real formal completed / native disagreement localization
 
 04:21:31 V309 Book正式actual 4096完成0错误、4093/4096对Identity、4094/4096对native Repeat、serial前后全等；127采样2search2真实提交404对（启动105、计时299），rank事务真、58稀疏层、0skip。41.188req/s较原重构24.077约+71.07%，较Identity77.353−46.75%、Repeat75.532−45.47%，KV微差，保留strict diagnostic。B300/results/v3-fixed-formal-09-book-aero/。独立逐请求复算三差index4084/4087/4094全在尾128、都精确匹配原native Repeat，两个原生之间另两差index1/4095本臂精确匹配Identity；原生两参考相同的4091条全部精确，新增差0，未把诊断提升为严格全等。B300/results/v3-cached-sparse-book-mismatch-01/。04:21:33 actual Prover接续，Flash17固定与条件Book/Flash18、GLM09后备保持双锁。下一04:30 UTC。
+
+## REMOTE-535 · 2026-12-23 04:26 UTC · 主会话 · V3 cached sparse Prover ONLINE VERIFIED / four-model coverage restored
+
+04:25:03 V309 Prover正式actual 4096/4096两native参考及前后serial全等、0错误；127采样3search3全rank提交725对（启动128、计时2次597对），0skip、actual 58层稀疏、事务proof真。37.832req/s较原重构23.129约+63.57%，较native Identity75.137−49.65%、Repeat72.888−48.10%（池微差）。B300/results/v3-fixed-formal-09-prover-aero/，独立4096输出复算B300/results/v3-cached-sparse-prover-mismatch-01/，唯一原重构Prover尾部差在新臂已精确。Book仍strict diagnostic（两native内在不一致下新差0）。真实修复已从短探针、固定全球cohort、两域正式完整确认，负服务收益保留。04:25:08 actual Flash17 persistent8 fixed已无缝接续，私有v41flash-fixed-cohort-17与route-local071-persistent-flash-steps；逐提交真实map gate，后备条件Flash18、GLM09。下一04:30 UTC。
