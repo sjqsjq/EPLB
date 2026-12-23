@@ -198,7 +198,27 @@ def report(root,action,out):
         ranks,_=evidence(path,'identity');write_csv(out/'rank-evidence.csv',ranks)
         if (path/'summary.json').is_file():
             summary=run.read(path/'summary.json')
-            write_csv(out/'summary.csv',[{k:summary.get(k) for k in ('completed','errors','requests_per_s','duration_s','mean_ttft_ms','reference_match_rate')}])
+            row={k:summary.get(k) for k in ('completed','errors','requests_per_s','duration_s','mean_ttft_ms','reference_match_rate')}
+            gate=run.read(path/'gate.json') if (path/'gate.json').is_file() else {}
+            row.update(scope='validated_native_control' if gate.get('passed') else 'diagnostic',
+                       canonical=1,original_rank=1,exact_to_live_aero=None,exact_to_native_identity=None,
+                       exact_to_native_repeat=None,serial_exact=None)
+            if summary.get('completed')==4096 and summary.get('errors')==0:
+                actual=records(path)
+                refs=[records(folder/f'prover-{arm}') for arm in ('identity','repeat','aero')]
+                row.update(exact_to_native_identity=round(4096*client.agreement(actual,refs[0])),
+                           exact_to_native_repeat=round(4096*client.agreement(actual,refs[1])),
+                           exact_to_live_aero=round(4096*client.agreement(actual,refs[2])),
+                           serial_exact=all(service.probes(path)==service.probes(folder/f'prover-{arm}') for arm in ('identity','repeat','aero')))
+                differences=[]
+                for i,(a,b,c,d) in enumerate(zip(actual,*refs)):
+                    if len({r['output_sha256'] for r in (a,b,c,d)})!=1:
+                        differences.append(dict(index=i,matched_native_exact_identity=a['output_sha256']==b['output_sha256'],
+                             matched_native_exact_repeat=a['output_sha256']==c['output_sha256'],
+                             matched_native_exact_live_aero=a['output_sha256']==d['output_sha256'],
+                             start_s=a['start_s'],completion_s=a['end_s']))
+                write_csv(out/'mismatch-positions.csv',differences)
+            write_csv(out/'summary.csv',[row])
         if (path/'gate.json').is_file():
             shutil.copyfile(path/'gate.json',out/'gate.json')
         (out/'provenance.md').write_text('Actual unmigrated same-capacity V3 canonical=1 original-rank=1 control, same isolated legacy runtime and frozen Prover stream. Exactness to both prior references and the new live AERO arm is independently checked.\n')

@@ -1,0 +1,1 @@
+Actual unmigrated same-capacity V3 canonical=1 original-rank=1 control, same isolated legacy runtime and frozen Prover stream. Exactness to both prior references and the new live AERO arm is independently checked.
