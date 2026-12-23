@@ -4383,3 +4383,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-548 · 2026-12-23 04:51 UTC · 主会话 · GLM09 persistent Prover DIAGNOSTIC / unchanged prior mismatches
 
 04:50:03 actual GLM09 Prover4096完成0错误，4090/4096对Identity、4089/4096对canonical Repeat、对原bounded08 4096/4096精确，serial真；123采样8search8计时真实全rank提交238对、0skip、8张真实发布图始终冻结8层，最后367跨卡物理位置。49.616req/s vs同池08 39.604+25.281%、vs native Identity63.293−21.609%（池小差）、vs较同栈Repeat58.079−14.572%；原生一致条仍有3差且与08原样，strict diagnostic，不以收益替代正确性。B300/results/glm53-fixed-formal-09-prover-aero/及glm53-persistent-prover-output-overlap-01/。04:50:08 actual Book接续。V310 fixed/Prover和条件同容量未迁移、Flash18 Prover后备均等待双锁，下一05:00 UTC。
+
+## REMOTE-549 · 2026-12-23 04:54 UTC · 主会话 · GLM09 Book DIAGNOSTIC / exact canonical native and prior; V310 running
+
+04:53:50 GLM09 Book actual4096完成0错误、4094/4096 strict Identity、4096/4096 canonical1/original_rank1 Repeat及prior08全等，两个原生一致的4094条全等、新差0，serial真；123采样8search8实际计时提交248对、0skip，8幅真实提交图均8冻结层、末352跨卡物理位置。50.125req/s较同池08 40.557+23.592%、同池Identity65.285−23.221%（canonical0/original_rank0）、同池canonical Repeat58.879−14.868%。B300/results/glm53-fixed-formal-09-book-aero/及glm53-persistent-book-output-overlap-01/。固定和实际pool gate真，正式严格Identity仍诊断（Prover另有原生一致3差），故暂不扩GLM4正式，保留同栈全等证据与失败门。04:53:53 V310 actual fixed已接续，私有v3-fixed-cohort-10/aero、route-local072-v3-persistent-steps，约04:58固定完成后仅Prover、门过同容量未迁移控制，随后Flash18 Prover（Book已严格通过且有增益）。下一05:00 UTC；截止12/24 03:08:21 UTC。
