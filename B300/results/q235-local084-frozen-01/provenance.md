@@ -1,0 +1,1 @@
+Frozen in stream order before timing, no latency or planner benefit selection. All exact input digests from the previous four cohort captures and all new cross-cohort duplicate digests excluded. Request identifiers and inputs stay private. Actual new unique count 480; previous unique exclusion count 48. Existing corpus and native Identity streams reused.
