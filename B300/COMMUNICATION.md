@@ -5366,3 +5366,9 @@ Qwen实际冻结plan摘要未变、隔离两hook与分支逐字节一致，每�
 LOCAL079_RESULT=c256-datafore
 
 实际退出码0，结果 v3-local079-c256-datafore-01。请求完成16384，全流req/s 78.89661583754733，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3218.9397523190523/3263.479018001817 ms，输出匹配16274，真实提交0、动态完成0。 B300/results/v3-local079-c256-datafore-01/。当前 c256/moetuner，PID 尚未记录，阶段 待实际启动，剩3项；后续队列 c256/moetuner, prover/near, decode/repeat，单臂结束不停止整队。
+
+## REMOTE-714 · 2026-12-23 12:42 UTC · 自动逐臂归档 · LOCAL-082 c256/moetuner
+
+LOCAL079_RESULT=c256-moetuner
+
+实际退出码0，结果 v3-local079-c256-moetuner-01。请求完成16384，全流req/s 78.87844114472722，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3220.2994067759364/3268.619478039909 ms，输出匹配16243，真实提交0、动态完成0。 B300/results/v3-local079-c256-moetuner-01/。当前 prover/near，PID 尚未记录，阶段 待实际启动，剩2项；后续队列 prover/near, decode/repeat，单臂结束不停止整队。
