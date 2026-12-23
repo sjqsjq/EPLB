@@ -1,0 +1,30 @@
+{
+  "mode": "prover4096-capture",
+  "cohort": "prover4096",
+  "domain": "prover",
+  "input_tokens": 4096,
+  "actual_capture_complete": false,
+  "actual_rank_files": 0,
+  "actual_layer_inputs": 0,
+  "expected_rank_files": 384,
+  "expected_layer_inputs": 48,
+  "plan_ready": false,
+  "plan_sha": null,
+  "actual_complete": false,
+  "client_check": {
+    "requests": 12,
+    "matching_reference": 12,
+    "request_start": 64,
+    "workload_sha256": "92dec41224365aeca7898cf87eaae6b8b6ccd943ccca6c1dc0e58935ce6ac78f",
+    "subset_sha256": "e0b6f1e715905f149420925be7bbf33c9f3b6ae6612e4de5eda5f849b8c9b449",
+    "actual_chunked_prefill_size": 512,
+    "completed": 12,
+    "identity_active": true
+  },
+  "status": {
+    "time": "2026-12-23T13:10:10.466541+00:00",
+    "action": "capturing",
+    "mode": "prover4096-capture"
+  },
+  "reason": "Actual per-rank Prefill chunk does not permit a full 4096-token capture after DP adjustment"
+}

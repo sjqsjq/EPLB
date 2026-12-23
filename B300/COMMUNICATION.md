@@ -5448,3 +5448,9 @@ LOCAL081_RESULT=book1024-matched
 LOCAL081_RESULT=book1024-prefix
 
 实际退出码0，B300/results/q235-local081-book1024-prefix-01/。真实完成门True，已验证配对123/123，实际重复1230，完成恢复校验layer-input 48，触发服务{'requests': 12, 'matching_reference': 12, 'request_start': 4160, 'workload_sha256': '0bf5ba6cc6a09b0fd1dd84f8b5f4fec44db6dfe8df0c36004c7c351873e7da40', 'subset_sha256': '087a7a060033a6ed7f59ab636de137c2f10c64f5b106babcbf85431b9c2df1fd', 'actual_chunked_prefill_size': 2048, 'completed': 12, 'identity_active': True}。 后续prover4096-capture, prover4096-matched, prover4096-prefix，剩6项；独立CPU核验与实际GPU实验范围分别记录。
+
+## REMOTE-727 · 2026-12-23 13:10 UTC · 自动 Qwen 阶段归档 · LOCAL-082
+
+LOCAL081_RESULT=prover4096-capture
+
+实际退出码1，B300/results/q235-local081-prover4096-capture-01/。真实捕获完成门False，rank文件0/384，layer-input 0/48，CPU冻结plan就绪False，SHA None。 后续prover4096-full-capture, prover4096-full-matched, prover4096-full-prefix，剩6项；独立CPU核验与实际GPU实验范围分别记录。
