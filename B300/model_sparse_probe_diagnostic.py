@@ -18,9 +18,9 @@ from model_sparse_handle_service import activation, paths
 from patch_native_rank_reduce import skip_unused_virtual_groups
 
 
-def diagnostic_folder(root,mid,domain,phase_sync,skip_virtual=False,weight_dummy=False,cycles=1):
+def diagnostic_folder(root,mid,domain,phase_sync,skip_virtual=False,weight_dummy=False,cycles=1,cached_dummy=False):
     private,_,single,_,_=paths(root,mid)
-    session='06' if cycles>1 else '05' if weight_dummy else '04' if phase_sync and skip_virtual else '03' if skip_virtual else '02' if phase_sync else '01'
+    session='07' if cached_dummy else '06' if cycles>1 else '05' if weight_dummy else '04' if phase_sync and skip_virtual else '03' if skip_virtual else '02' if phase_sync else '01'
     return private/f'{single.name}-{domain}-probe-diagnostic-{session}'
 
 
@@ -78,14 +78,58 @@ def use_weight_dummy(package):
     path.write_text(code)
 
 
-def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=False,cycles=1):
+def use_cached_dummy(package):
+    """Initialize a per-device dummy buffer during dispatch, before expert combine."""
+    moe=package/'srt/layers/moe'
+    path=moe/'sparse_native_reduce.py'
+    if path.is_symlink():
+        raise ValueError('Sparse source must be isolated')
+    code=path.read_text()
+    anchor='from sglang.srt.layers.moe.native_rank_reduce import bare_combine, native_partial'
+    helper='''
+
+_dummy_buffers = {}
+
+
+def prepare_cached_dummy(device, rows):
+    buffer = _dummy_buffers.get(device)
+    if buffer is None or buffer.shape[0] < rows:
+        _dummy_buffers[device] = torch.zeros((max(16384, rows), 128), dtype=torch.bfloat16, device=device)
+
+
+def get_cached_dummy(device, rows):
+    buffer = _dummy_buffers[device]
+    if rows > buffer.shape[0]:
+        raise ValueError("Original-layout dummy was not prepared for this forward")
+    return buffer[:rows]
+'''
+    old='    dummy = logical.new_zeros((logical.shape[0], 128), dtype=torch.bfloat16)'
+    if code.count(anchor)!=1 or code.count(old)!=1:
+        raise ValueError('Cached dummy source anchor differs')
+    code=code.replace(anchor,anchor+helper).replace(old,'    dummy = get_cached_dummy(logical.device, logical.shape[0])')
+    compile(code,str(path),'exec')
+    path.write_text(code)
+    dispatcher=moe/'token_dispatcher/deepep.py'
+    code=dispatcher.read_text()
+    old='                    self._native_logical_ids = logical_ids(topk_ids, table)'
+    new=old+'''\n                    if __import__('os').getenv("AERO_SPARSE_NATIVE_HANDLE", ""):
+                        from sglang.srt.layers.moe.sparse_native_reduce import prepare_cached_dummy
+                        prepare_cached_dummy(topk_ids.device, topk_ids.shape[0])'''
+    if code.count(old)!=1 or dispatcher.is_symlink():
+        raise ValueError('Cached dummy dispatcher anchor differs')
+    code=code.replace(old,new)
+    compile(code,str(dispatcher),'exec')
+    dispatcher.write_text(code)
+
+
+def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=False,cycles=1,cached_dummy=False):
     private, _, single, _, _=paths(root,mid)
     failed=single/f'{domain}-aero'
     if (failed/'done.json').exists() or not (failed/'server.log').is_file():
         raise ValueError('No failed actual sparse formal attempt to reproduce')
     if end-time.time()<8100:
         raise RuntimeError('Startup reserve reached')
-    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy,cycles)
+    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy,cycles,cached_dummy)
     dest.mkdir()
     previous=run.read(failed/'launch.json')
     cmd,flags=previous['argv'],previous['flags']
@@ -97,6 +141,8 @@ def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=
         skip_unused_virtual_groups(runtime/'sglang')
     if weight_dummy:
         use_weight_dummy(runtime/'sglang')
+    if cached_dummy:
+        use_cached_dummy(runtime/'sglang')
     flags.update(PYTHONPATH=str(runtime),CUDA_LAUNCH_BLOCKING='0' if skip_virtual and not phase_sync else '1')
     stream=private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl'
     jobs,config=client.prepare(stream)
@@ -128,9 +174,9 @@ def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=
     run.event(dest,'done',trial='serial-probes')
 
 
-def report(root,mid,domain,out,phase_sync=False,skip_virtual=False,weight_dummy=False,cycles=1):
+def report(root,mid,domain,out,phase_sync=False,skip_virtual=False,weight_dummy=False,cycles=1,cached_dummy=False):
     private,_,single,_,_=paths(root,mid)
-    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy,cycles)
+    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy,cycles,cached_dummy)
     actual=run.read(dest/'probes.json') if (dest/'probes.json').exists() else []
     ref_file=single/f'{domain}-identity/probes_before.jsonl'
     refs={r['index']:r for r in (json.loads(line) for line in ref_file.open())}
@@ -170,6 +216,7 @@ def report(root,mid,domain,out,phase_sync=False,skip_virtual=False,weight_dummy=
            'The isolated runtime retains the previous sparse service configuration with CUDA_LAUNCH_BLOCKING=1. ') +
         ('Explicit per-phase CUDA synchronization and layer markers localize errors. ' if phase_sync else '')+
         ('The dummy payload is initialized from an existing source route weight; only its original-layout handle is consumed. ' if weight_dummy else '')+
+        ('A zero dummy buffer is initialized in dispatch before migration/combination; combine uses only a row view and the original-layout handle. ' if cached_dummy else '')+
         'This is a failure localization experiment; no formal service throughput is measured.\n')
 
 
@@ -184,15 +231,16 @@ if __name__=='__main__':
     parser.add_argument('--phase-sync',action='store_true')
     parser.add_argument('--skip-virtual',action='store_true')
     parser.add_argument('--weight-dummy',action='store_true')
+    parser.add_argument('--cached-dummy',action='store_true')
     parser.add_argument('--cycles',type=int,default=1)
     args=parser.parse_args()
-    if not 1<=args.cycles<=8 or (args.cycles>1 and not args.weight_dummy):
+    if not 1<=args.cycles<=8 or (args.cycles>1 and not (args.weight_dummy or args.cached_dummy)) or (args.weight_dummy and args.cached_dummy):
         parser.error('Repeated bounded probes require initialized dummy mode and at most eight cycles')
     os.umask(0o077)
     if args.action=='report':
-        report(args.root,args.model,args.domain,args.out,args.phase_sync,args.skip_virtual,args.weight_dummy,args.cycles)
+        report(args.root,args.model,args.domain,args.out,args.phase_sync,args.skip_virtual,args.weight_dummy,args.cycles,args.cached_dummy)
     else:
         def interrupted(*_):
             raise TimeoutError('Diagnostic probe interrupted')
         signal.signal(signal.SIGTERM,interrupted)
-        launch(args.root,args.model,args.domain,run.deadline(args.until),args.phase_sync,args.skip_virtual,args.weight_dummy,args.cycles)
+        launch(args.root,args.model,args.domain,run.deadline(args.until),args.phase_sync,args.skip_virtual,args.weight_dummy,args.cycles,args.cached_dummy)

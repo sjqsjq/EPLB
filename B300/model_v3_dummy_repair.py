@@ -9,7 +9,7 @@ import time
 
 import run
 import model_sparse_handle_service as service
-from model_sparse_probe_diagnostic import use_weight_dummy
+from model_sparse_probe_diagnostic import use_cached_dummy
 from patch_native_rank_reduce import skip_unused_virtual_groups
 from model_commit_progress import commit_bounds
 
@@ -21,7 +21,7 @@ def configure():
 def prepare(root):
     private,original,folder,_,_=service.paths(root,'v3')
     previous=private/'v3-fixed-cohort-08'
-    serial=private/'v3-fixed-cohort-08-book-probe-diagnostic-06'
+    serial=private/'v3-fixed-cohort-08-book-probe-diagnostic-07'
     actual=run.read(serial/'probes.json')
     refs=[json.loads(line) for line in (original/'book-identity/probes_before.jsonl').open()]
     if len(actual)!=24 or len(refs)!=4 or any(
@@ -46,11 +46,11 @@ def prepare(root):
         target=folder/runtime
         shutil.copytree(previous/runtime,target,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
         skip_unused_virtual_groups(target/'sglang')
-        use_weight_dummy(target/'sglang')
+        use_cached_dummy(target/'sglang')
         moe=target/'sglang/srt/layers/moe'
         hashes[runtime]={name:run.sha(moe/name) for name in ('token_dispatcher/deepep.py','sparse_native_reduce.py','sparse_exchange.py')}
     manifest=run.read(previous/'manifest.json')
-    manifest.update(initialized_dummy_from_source_weight=True,unused_virtual_groups_skipped=True,
+    manifest.update(preallocated_initialized_dummy=True,unused_virtual_groups_skipped=True,
                     actual_serial_probe_count=24,actual_serial_probe_file_sha256=run.sha(serial/'probes.json'),
                     actual_serial_probe_pairs=audit['committed_pairs'],patched_runtime_sha256=hashes)
     run.write(folder/'manifest.json',manifest)
