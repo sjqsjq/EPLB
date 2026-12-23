@@ -17,13 +17,13 @@ def summarize(repo,root,out):
         rows.append(dict(flow=flow,arm=arm,scope='valid_matched' if valid else 'diagnostic',completed=s.get('completed'),duration_s=s.get('duration_s'),requests_per_s=rate,reference_arm=s.get('reference_arm','identity'),
             native_requests_per_s=native,change_pct=100*(rate/native-1) if rate and native else None,mean_ttft_ms=s.get('mean_ttft_ms'),p90_ttft_ms=s.get('p90_ttft_ms'),
             pool_equal=s.get('actual_same_target_pool'),native_output_exact=s.get('output_matches_native'),timed_aero_commits=s.get('actual_timed_aero_commits'),
-            timed_aero_pairs=s.get('actual_timed_aero_pairs'),timed_eplb_rebalances=s.get('actual_timed_eplb_events'),migration_host_ms=s.get('migration_host_ms'),plan_wall_ms=s.get('actual_plan_wall_ms'),native_rebalance_host_s=s.get('actual_native_rebalance_host_s'),result_path=str(folder.relative_to(repo))))
+            timed_aero_pairs=s.get('actual_timed_aero_pairs'),timed_eplb_rebalances=s.get('actual_timed_eplb_events'),policy_stop_verified=s.get('actual_near_policy_stop_verified'),migration_host_ms=s.get('migration_host_ms'),plan_wall_ms=s.get('actual_plan_wall_ms'),native_rebalance_host_s=s.get('actual_native_rebalance_host_s'),result_path=str(folder.relative_to(repo))))
     path=private/'v3-native-one-shot-300-01-16384';base=run.read(path/'identity/summary.json')['requests_per_s']
     for arm in ('identity','aero'):
         dest=path/arm;s=run.read(dest/'summary.json');a=run.read(dest/'audit.json');r=[json.loads(x) for x in (dest/'requests.jsonl').open()];ttft=sorted(x['ttft_ms'] for x in r);gate=run.read(dest/'throughput-gate.json') if arm=='aero' else run.read(dest/'native-gate.json')
         rows.append(dict(flow='prover',arm='oneshot' if arm=='aero' else 'identity',scope='valid_matched',completed=s['completed'],duration_s=s['duration_s'],requests_per_s=s['requests_per_s'],reference_arm='identity',native_requests_per_s=base,
             change_pct=100*(s['requests_per_s']/base-1),mean_ttft_ms=s['mean_ttft_ms'],p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1],pool_equal=True,
-            native_output_exact=gate.get('actual_output_exact_to_native_identity',s['completed']),timed_aero_commits=a['commits'],timed_aero_pairs=a['committed_pairs'],timed_eplb_rebalances=0,migration_host_ms=a['host_ms'],plan_wall_ms=None,native_rebalance_host_s=0,result_path=f'B300/results/v3-native-one-shot-300-01-16384-{arm}'))
+            native_output_exact=gate.get('actual_output_exact_to_native_identity',s['completed']),timed_aero_commits=a['commits'],timed_aero_pairs=a['committed_pairs'],timed_eplb_rebalances=0,policy_stop_verified=False,migration_host_ms=a['host_ms'],plan_wall_ms=None,native_rebalance_host_s=0,result_path=f'B300/results/v3-native-one-shot-300-01-16384-{arm}'))
     out.mkdir(exist_ok=True,parents=True);write_csv(out/'summary.csv',sorted(rows,key=lambda r:(r['flow'],r['arm'])))
     dual_rows=[]
     reference=results/'v3-local079-dual-identity-01'/'phase-metrics.csv'

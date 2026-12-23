@@ -5378,3 +5378,7 @@ LOCAL079_RESULT=c256-moetuner
 LOCAL079_RESULT=prover-near
 
 实际退出码0，结果 v3-local079-prover-near-01。请求完成16384，全流req/s 77.79523194146596，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1639.0605770850507/1645.8277159836143 ms，输出匹配16384，真实提交0、动态完成0。 B300/results/v3-local079-prover-near-01/。当前 decode/repeat，PID 1174165，阶段 starting，剩1项；后续队列 decode/repeat，单臂结束不停止整队。
+
+## REMOTE-716 · 2026-12-23 12:48 UTC · LOCAL-082 · V3近均衡真实停止完成
+
+独立校准MoETuner固定初始map下的近均衡AERO真实服务全16384完成，8rank静态map digest同预定、64实际窗口（TRACK3、QUIET61）、295真实采样、headroom实际0.00146846–0.00227055，0搜索0发起0提交，真实policy_noop及全rank无迁移通过。同映射MoETuner原生79.017req/s，近均衡AERO77.795（−1.546%），输出16384/16384精确，策略停止而无迁移收益。B300/results/v3-local079-prover-near-01/，实际推7e84e1ed。C256两style78.897/78.878（+5.148/+5.123%），全部16384完成，已推459eca49。当前唯一最后V3 Decode repeat PID1174165启动12:48:00，实际完成后Qwen idle交接；原始Qwen默认Prefill chunk实核2048，新增4096 cohort显式设4096以保证真实单次4096前向并验实际日志，旧1024冻结输入与布局不改，已推8d387df5。
