@@ -4469,3 +4469,7 @@ Flash20 full native同池较13仅+0.8045%，实际采样125vs127、254vs256真�
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-20 done prover-aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-09 done book-aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-564 · 2026-12-23 05:30 UTC · 主会话 · actual half-hour sync / LOCAL-073
+
+05:30实际fetch/ff-only、B300且含d5d3d1f，最新073读毕，远端a212061。V310严格Prover双native4096精确、16计时提交521对、同09容量、62.426req/s +65.008%但同容量native新对照4095/4096 strict诊断74.089，AERO观测−15.742%。Flash18两域严格有效，四层Prover较八层+3.408%、Book+6.363%，仍负原生。V311 native末段4086/4096、73.569较native−2.087%，停止V3 100；Flash19 100窗口实际32对但固定891/896、5差首迁移后，停止正式。DeepEP真实counter 9forward/360层/2880 rank-layer全raw/padded等值含迁移前后与7空闲卡，Flash20固定320全等/920实际reuse，正式4096双参考精确、39640实际reuse/0fallback、8计时254对、同13池，86.986req/s较13 +0.8045%仍原生−7.674%。现实际layout collect-only 4096 starting05:29:30，私有v41flash-fixed-formal-13-prover-collect-layout-01/collect及route-local073-layout-collect-steps；预计05:32–05:33，确认纯计数开销。两后备：基于实际+16旧初始差异隔离rank-preserving原生主专家布局（先真实固定正确性/原始图及无重排对照，避免重复挂起100配置）；实际exact layout reuse若收集臂有实益，再另模型独立实际sender/raw/padded核验后接原生服务，不外推Flash。最强反例GLM Prover旧EPLB首重排前1345中476差，V3未完成前1234中10差，原生+16默认trivial源推导56原主专家rank变化/每层，实际旧初图未捕，不能把差全归因迁移。更优改法隔离初始主owner与冗余分配，先复核真实图及首重排前输出，再评实际动态净收益；保持原生combine和同容量参考。剩21h38m，截止12/24 03:08:21 UTC，双锁/换组读写不变，下一06:00 UTC。
