@@ -28,28 +28,34 @@ def locations(root):
     return private, private / 'v41flash-fixed-cohort-07', private / f'v41flash-fixed-cohort-{SESSION}'
 
 
-def patch_runtime(source, target):
+def patch_runtime(source, target, legacy=False):
     if target.exists():
         raise FileExistsError('Preserve previously prepared runtime')
     shutil.copytree(source, target, symlinks=True, ignore=shutil.ignore_patterns('__pycache__'))
     package = target / 'sglang/srt/managers/pb_oeplb'
     control, controller = package / 'modern.py', package / 'controller.py'
-    if control.is_symlink() or controller.is_symlink():
+    if controller.is_symlink() or (not legacy and control.is_symlink()):
         raise ValueError('Policy files must be isolated copies')
-    code = control.read_text()
-    old = '    diagnostic = os.getenv("AERO_VERIFY_MIGRATION_BYTES") == "1"'
-    if code.count(old) != 1:
-        raise ValueError('Unexpected native policy source')
-    # Heavy byte audits and the original one-pair/inverse mode are independent.
-    code = code.replace(old, '    diagnostic = False  # Full bounded policy, optional weight byte audits.')
-    code = code.replace('max_total_ops=1 if diagnostic else 300, min_swap_ops=1 if diagnostic else 8)',
-                        f'max_total_ops={BUDGET}, min_swap_ops=8)')
-    if f'max_total_ops={BUDGET}, min_swap_ops=8)' not in code:
-        raise ValueError('Missing bounded policy budget')
-    compile(code, str(control), 'exec')
-    control.write_text(code)
+    if not legacy:
+        code = control.read_text()
+        old = '    diagnostic = os.getenv("AERO_VERIFY_MIGRATION_BYTES") == "1"'
+        if code.count(old) != 1:
+            raise ValueError('Unexpected native policy source')
+        # Heavy byte audits and the original one-pair/inverse mode are independent.
+        code = code.replace(old, '    diagnostic = False  # Full bounded policy, optional weight byte audits.')
+        code = code.replace('max_total_ops=1 if diagnostic else 300, min_swap_ops=1 if diagnostic else 8)',
+                            f'max_total_ops={BUDGET}, min_swap_ops=8)')
+        if f'max_total_ops={BUDGET}, min_swap_ops=8)' not in code:
+            raise ValueError('Missing bounded policy budget')
+        compile(code, str(control), 'exec')
+        control.write_text(code)
 
     code = controller.read_text()
+    if legacy:
+        anchor = '        self.cfg = cfg'
+        if code.count(anchor) != 1:
+            raise ValueError('Unexpected legacy controller anchor')
+        code = code.replace(anchor, f'        cfg.max_total_ops = {BUDGET}\n{anchor}')
     old = '            plan = build_swap_plan(work, mapping, self.ep_size, blocks, self.cfg.max_total_ops)'
     if code.count(old) != 1:
         raise ValueError('Unexpected live planner anchor')
@@ -68,7 +74,8 @@ def patch_runtime(source, target):
     code = code.replace(old, new.rstrip('\n'))
     compile(code, str(controller), 'exec')
     controller.write_text(code)
-    return {name: run.sha(package / name) for name in ('modern.py', 'controller.py')}
+    files = ('controller.py',) if legacy else ('modern.py', 'controller.py')
+    return {name: run.sha(package / name) for name in files}
 
 
 def prepare(root):
@@ -121,8 +128,9 @@ def cap_evidence(path):
     return rows
 
 
-def fixed_gate(root, folder):
-    _, original, _ = locations(root)
+def fixed_gate(root, folder, original=None):
+    if original is None:
+        _, original, _ = locations(root)
     path = folder / 'aero'
     config = run.read(folder / 'cohorts.json')
     expected = len(config['cohorts']) * 8
@@ -217,7 +225,7 @@ def formal(root, folder, end):
     run.event(folder, 'done', trial='prover-aero')
 
 
-def report_fixed(folder, out):
+def report_fixed(folder, out, reference='Flash deterministic native DeepEP', scope='first 40 contiguous pinned Prover cohorts'):
     out.mkdir(parents=True, exist_ok=False)
     for name in ('cohorts.json', 'manifest.json', 'gate.json', 'fixed-verification.csv',
                  'fixed-rank-evidence.csv', 'fixed-policy-windows.csv'):
@@ -225,10 +233,10 @@ def report_fixed(folder, out):
         if source.is_file():
             shutil.copyfile(source, out / name)
     (out / 'provenance.md').write_text(
-        'Flash deterministic native DeepEP fixed diagnostic with a 32-step per-window '
+        f'{reference} fixed diagnostic with a 32-step per-window '
         'planner budget and no more than eight layers selected by current padded peak headroom. '
-        'Reuses the prior actual Flash07 native Identity, Repeat and blocked references for '
-        'the first 40 contiguous pinned Prover cohorts; global rank membership and ordered '
+        f'Reuses the prior actual native Identity, Repeat and blocked references for {scope}; '
+        'global rank membership and ordered '
         'input/output identity are verified against each. Actual routed weight bytes, mapping, '
         'eight-rank transactions and real policy window layer caps are checked. A failed '
         'gate does not authorize a formal measurement. Heavy byte/route diagnostics are '
