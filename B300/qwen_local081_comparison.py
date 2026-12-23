@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 import statistics
+import numpy as np
 
 COHORTS = (("prover1024", "q235-local081-matched-01", "q235-local081-prefix-01"),
            ("book1024", "q235-local081-book1024-matched-01", "q235-local081-book1024-prefix-01"),
@@ -22,9 +23,18 @@ def write(path, rows):
             writer=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
 
 
+def request_interval(cohort,metric,values):
+    values=np.asarray(values,dtype=float)
+    samples=np.random.default_rng(20261223).choice(values,(10000,len(values)),replace=True).mean(axis=1)
+    low,high=np.quantile(samples,[0.025,0.975])
+    return dict(cohort=cohort,metric=metric,n_independent_requests=len(values),mean_us=float(values.mean()),
+                bootstrap_percentile_low_us=float(low),bootstrap_percentile_high_us=float(high),
+                positive_requests=int((values>0).sum()),negative_requests=int((values<0).sum()),zero_requests=int((values==0).sum()))
+
+
 def summarize(results,out):
     out.mkdir(exist_ok=True,parents=True)
-    stages=[];matched=[];contrasts=[];support=[];full_requests=[];full_summary=[];correctness=[];failures=[];captures=[]
+    stages=[];matched=[];contrasts=[];support=[];full_requests=[];full_summary=[];correctness=[];failures=[];captures=[];uncertainty=[]
     for cohort,matched_name,prefix_name in COHORTS:
         for name in (matched_name,prefix_name):
             folder=results/name;path=folder/'summary.json'
@@ -52,6 +62,12 @@ def summarize(results,out):
                     matched.append(dict(cohort=cohort,**row,identity_min_peak_mean=identity['min_padded_peak_mean'],identity_max_peak_mean=identity['max_padded_peak_mean'],
                                         constructed_min_peak_mean=min(pool),constructed_max_peak_mean=max(pool)))
                 contrasts.extend(dict(cohort=cohort,**r) for r in read(folder/'background-contrast-summary.csv'))
+                requests=[r for r in read(folder/'request-background-contrasts.csv') if r['all_four_layers']=='True']
+                for contrast in ('mid_minus_near','high_minus_near'):
+                    pool=[r for r in requests if r['contrast']==contrast]
+                    if pool:
+                        for timing in ('wall','cuda'):
+                            uncertainty.append(request_interval(cohort,f'{contrast}_{timing}',[float(r[f'mean_layer_{timing}_difference_us']) for r in pool]))
             else:
                 support.extend(dict(cohort=cohort,**r) for r in read(folder/'prefix-common-support.csv'))
                 rows=[r for r in read(folder/'prefix-full-by-input.csv') if r['actual_valid']=='True']
@@ -63,6 +79,7 @@ def summarize(results,out):
                 complete_requests=[r for r in full_requests if r['cohort']==cohort and r['all_four_layers']]
                 timed=[float(r['direct_wall_saving_us']) for r in rows if int(r['step'])>0]
                 if complete_requests:
+                    uncertainty.append(request_interval(cohort,'full_prefix_mean_layer_wall',[r['mean_layer_direct_wall_saving_us'] for r in complete_requests]))
                     full_summary.append(dict(cohort=cohort,n_independent_requests=len(complete_requests),n_layer_inputs=len(rows),n_timed_layer_inputs=len(timed),
                         n_zero_step_layer_inputs=len(rows)-len(timed),mean_request_layer_direct_wall_saving_us=statistics.mean(r['mean_layer_direct_wall_saving_us'] for r in complete_requests),
                         median_request_layer_direct_wall_saving_us=statistics.median(r['mean_layer_direct_wall_saving_us'] for r in complete_requests),
@@ -85,9 +102,9 @@ def summarize(results,out):
                 failures.append(dict(stage=folder.name,actual_rank_files=s.get('actual_rank_files'),actual_layer_inputs=s.get('actual_layer_inputs'),
                                      capture_complete=s.get('actual_capture_complete'),plan_ready=s.get('plan_ready'),reason=s.get('reason')))
     for name,rows in (('stages.csv',stages),('captures.csv',captures),('matched.csv',matched),('background-contrasts.csv',contrasts),('prefix-common-support.csv',support),
-                      ('prefix-full-by-request.csv',full_requests),('prefix-full-summary.csv',full_summary),('layer-correctness.csv',correctness),('failed-captures.csv',failures)):
+                      ('prefix-full-by-request.csv',full_requests),('prefix-full-summary.csv',full_summary),('layer-correctness.csv',correctness),('failed-captures.csv',failures),('request-uncertainty.csv',uncertainty)):
         write(out/name,rows)
-    (out/'provenance.md').write_text('Actual Qwen saved-layer diagnostic replay across the Prover/Book 1024 and 4096 cohorts, EP8. Each matched comparison has a fixed one-block net transfer and exact peak decrease. The six background orders are counterbalanced by request. Technical repeats are summarized within a pair before within-input/layer contrasts; four layers are aggregated per original request. Prefix comparisons retain fixed common support by depth and Full per input. Zero-step Full is a planner stop with defined zero change, separate from a measured timed contrast. Wall and CUDA savings are layer diagnostic measurements; service throughput and production migration costs are separate archives. Failed captures retained.\n')
+    (out/'provenance.md').write_text('Actual Qwen saved-layer diagnostic replay across the Prover/Book 1024 and 4096 cohorts, EP8. Each matched comparison has a fixed one-block net transfer and exact peak decrease. The six background orders are counterbalanced by request. Technical repeats are summarized within a pair before within-input/layer contrasts; four layers are aggregated per original request. Descriptive percentile bootstrap intervals use 10,000 resamples of the original request-level values with seed 20261223, separately per cohort and metric. Prefix comparisons retain fixed common support by depth and Full per input. Zero-step Full is a planner stop with defined zero change, separate from a measured timed contrast. Wall and CUDA savings are layer diagnostic measurements; service throughput and production migration costs are separate archives. Failed captures retained.\n')
 
 
 if __name__=='__main__':
