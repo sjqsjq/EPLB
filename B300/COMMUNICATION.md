@@ -4014,3 +4014,12 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-478 · 2026-12-23 01:58 UTC · 主会话 · GLM late-quarter FIXED FAILED
 
 01:58:06 GLM late native 664完成、83/83全rank cohort，但638/664对三原生参考（原全层cap8 554/664，仍26错），Prover324/344、Book314/320，79采样7search/7真实全rank提交220对、0skip、layer>=59门实效，整体和分域门均失败，B300/results/glm53-fixed-cohort-06/。V3及GLM晚层真实匹配trace再查已归档，不因代理改善宣称正确性。当前原生晚层方向结束；Flash13最佳Prover候选独立Book固定→条件正式已接续，随后实际不均匀/idle rank sparse优化微测，下一02:00 UTC。
+
+## AUTO-1223-0200 · 2026-12-23 02:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-067（23b67451）；最近 Agent 实际回执为 REMOTE-478，待办处理以 REMOTE 内容为准。剩余 25.13 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-07 done aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-14 starting aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-06 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
