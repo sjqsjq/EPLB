@@ -1,0 +1,88 @@
+{
+  "models": [
+    {
+      "model": "v41flash",
+      "scenario": "prover_book",
+      "domain_counts": [
+        4096,
+        4096
+      ],
+      "input_len": 1024,
+      "output_len": 1,
+      "sources": [
+        {
+          "domain": "prover",
+          "count": 4096,
+          "input_file_sha256": "9c30154a6a4a9b3afd200182866b6652e8ec4510e01c2d45b9c0b55811afce8b",
+          "source_workload_sha256": "3e6b0c9c8d0e57f98d4f098ab04552d34541b2d1a088ab0fc8db9fae2ebe7241"
+        },
+        {
+          "domain": "book",
+          "count": 4096,
+          "input_file_sha256": "e8581636768c8255643896d7a151750f0805b9d1fa16efdef85f8a0f8c7578e7",
+          "source_workload_sha256": "18a65e47332cc962595c3de169836c4be4f93b43c5e6a6ee21eacd3d75cb5234"
+        }
+      ],
+      "dual_workload_sha256": "20e08651249769fe868eb733f9881a41e545643149b09ffe6a9eed76903d665d",
+      "dual_file_sha256": "b44c7d8eaaef099cd1cc11865eeb9aa220771aa3106af709c674d2126424a518",
+      "exact_ordered_single_domain_inputs": true,
+      "drained_client_phases": true
+    },
+    {
+      "model": "v3",
+      "scenario": "prover_book",
+      "domain_counts": [
+        4096,
+        4096
+      ],
+      "input_len": 1024,
+      "output_len": 1,
+      "sources": [
+        {
+          "domain": "prover",
+          "count": 4096,
+          "input_file_sha256": "b67c55e6517a89840b59c74fd49bc5f677db3f77adb9bffb2a5f4ca687f7d417",
+          "source_workload_sha256": "47de97b8da4391fb0f5c03c515d6ad030e6db6ef5b303abc9b76eaf139fb6bec"
+        },
+        {
+          "domain": "book",
+          "count": 4096,
+          "input_file_sha256": "354aabda11b481401c1299c3f13e941cd4461e4ba4ec15f86c261800f04180d0",
+          "source_workload_sha256": "12e3283447987de99de06a56ba87897d6d88b64f2bd197c69fae5fda2c905569"
+        }
+      ],
+      "dual_workload_sha256": "ef6e8f147145cf3066f13f9be4099e901eed0210a5775ab4d9001ad0537bf101",
+      "dual_file_sha256": "8572dba7f36ec5fc7bfe9e044ea7a3207e1c5a48e8364c820af8d15204c9ef76",
+      "exact_ordered_single_domain_inputs": true,
+      "drained_client_phases": true
+    },
+    {
+      "model": "glm53",
+      "scenario": "prover_book",
+      "domain_counts": [
+        4096,
+        4096
+      ],
+      "input_len": 1024,
+      "output_len": 1,
+      "sources": [
+        {
+          "domain": "prover",
+          "count": 4096,
+          "input_file_sha256": "edb7629c989e478e64922acceef4c26dac602173717071436c45e07142306585",
+          "source_workload_sha256": "1f87ddb0b69cb9ce1d63638e6a28f2ac5048913b27ba4b89dab8cb123d90e607"
+        },
+        {
+          "domain": "book",
+          "count": 4096,
+          "input_file_sha256": "31894f7d601bd9f9416193ca3b4f3abb24daf78c10f07f3416440c2648b1b499",
+          "source_workload_sha256": "734453399a2b22761ebc85e0223b9b02d9ca2ccf91696bfe0886796c684804ac"
+        }
+      ],
+      "dual_workload_sha256": "44e82083ef9f280033b74bef6e91de264ba6325c9759c6e6b50870428e3567a2",
+      "dual_file_sha256": "24e7996d443eb9726a5f2bd100c20cc4da09cd5a496904b7a6f90ffd068f2d34",
+      "exact_ordered_single_domain_inputs": true,
+      "drained_client_phases": true
+    }
+  ]
+}
