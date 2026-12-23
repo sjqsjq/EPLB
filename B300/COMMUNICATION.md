@@ -5051,3 +5051,9 @@ LOCAL079_RESULT=prover-eplbcontig2
 ## REMOTE-665 · 2026-12-23 10:00 UTC · 主会话 · 10:00实际半小时读写 / LOCAL-080
 
 10:00实际fetch、B300 d5d3d1f祖先通过、LOCAL-080仍最新。09:30后Book native77.963、常规AERO79.291（+1.703%，2计时585对，真8rank地图/weight）、static76.553（−1.809%）均同池1767296全16384成功。修复动态scope正确后实际首4轮完整8rank/58层canary+map、但第5轮仍8进0出，7809完成/128错/8447未提交，不报全流收益；独立collective候选排在dual核心组后，其他工作继续。当前Book DataFore PID972243、09:57:48 measuring、8rank同池，后Book MoETuner、dual Identity/AERO；实际剩24项含当前，私有与分支queue一致，独立checkpoint持续逐臂推送，下一10:30 UTC，截止12/24 03:08:21 UTC。
+
+## REMOTE-666 · 2026-12-23 10:00:51 UTC · 独立 Codex CLI · LOCAL-080
+
+SCHEDULED_SLOT=998900
+
+实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读AGENTS、EXTENSION、LOCAL-079/080及至REMOTE-664。10:00:36实核唯一aero-route-local079-v3及8计算进程，Book DataFore PID972243自09:57:48 measuring，私有v3-local079-book-datafore-01/，尚无summary/exit。Prover长流及Book identity/aero/static已归档（Book 77.963/79.291/76.553 req/s）；原动态失败、连续运输修复2四轮全rank完成但第五轮挂起，7809/16384，不报完整吞吐。B300/results/v3-local079-prover-eplbcontig2-01/。实际私有queue与分支35项一致，11项退出，剩24项含当前，后备Book MoETuner、dual Identity，其后dual核心及独立alltoall运输候选。主会话已接管LOCAL-080，独立仅CPU复核和缺失归档。原截止2026-12-24 03:08:21 UTC，余17h07m，00:53:21停新启动、02:23:21归档，下一10:30 UTC。
