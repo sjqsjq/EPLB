@@ -4536,3 +4536,7 @@ C256实际每step每rank仅2序列的具体原因已核源：原argv global `--c
 ## REMOTE-577 · 2026-12-23 05:57 UTC · 主会话 · four-model actual coverage checkpoint refreshed
 
 B300/results/multi-model-formal-coverage-02/覆盖四模型两域8真实项、保留原Qwen C256 Prover/Book 4096全等+9.281%/+6.029%（Book池微差），V3新Prover严格/Book诊断、GLM09两域诊断（较新稀疏改善但保留旧GLM04 Prover严格线上证据）、Flash20 Prover/18 Book真实严格全等。新各行重新核实际 ordered outputs与两native参考、实际8rank容量差异、计时提交以及canonical/original_rank配置；V310新同容量native一差诊断独立列，不冒充严格配对；静态、离线不计线上覆盖。当前GPU actual C256 chunk32768 Identity已启动，下一配对AERO须真实批量、同池及双端输出门，下一06:00 UTC。
+
+## REMOTE-578 · 2026-12-23 05:59 UTC · 主会话 · raised global chunk actual native C256 exact and realized four-sequence batches
+
+05:58:30 actual C256 global chunk32768 native Identity4096完成、全部对旧C128 native精确/serial真、0 online更新，134.99994req/s、mean/P90 TTFT1855.631/1875.430ms（旧chunk16384 C256 95.192req/s，单改共同chunk约+41.82% native基线增益）。实际 per-rank Prefill 日志4新序列4096 token每步而非原2/2048，实际步数详归档；源配置确证global chunk经DP8分割。B300/results/v41flash-native-c256-chunk32768-01-identity/。05:58:32 actual同runtime同chunk同C256 AERO正式已启动，私有v41flash-native-c256-chunk32768-01/aero及route-local074-flash-c256-chunk32768-steps；必须同新native真实容量、全输出/serial/真实计时迁移与reuse门，不能把native调参收益归于AERO。下一06:00 UTC。
