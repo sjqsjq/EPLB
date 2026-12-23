@@ -37,6 +37,8 @@ while ((end-$(date +%s)>=8100));do
     limit=7200;remaining=$((end-2700-$(date +%s)));if ((limit>remaining));then limit=$remaining;fi
     timeout --kill-after=60s "${limit}s" python3 -B -u B300/qwen_local081_replay.py run --root "$AERO_ROOT" --mode "$mode" --until '2026-12-24T03:08:21Z' > "$steps/$mode.log" 2>&1
     rc=$?;printf '%s\n' "$rc" > "$steps/$mode.exit";status "finished $mode rc=$rc"
-    python3 -B B300/qwen_local081_replay.py report --root "$AERO_ROOT" --mode "$mode" --out "B300/results/q235-local081-$mode-01" > "$steps/$mode.report.log" 2>&1 || status "report pending $mode"
+    python3 -B B300/qwen_local081_replay.py report --root "$AERO_ROOT" --mode "$mode" --out "B300/results/q235-local081-$mode-01" > "$steps/$mode.report.log" 2>&1
+    report_rc=$?;printf '%s\n' "$report_rc" > "$steps/$mode.report.exit"
+    if ((report_rc!=0));then status "report failed $mode rc=$report_rc";fi
  done
 status 'startup cutoff reached'

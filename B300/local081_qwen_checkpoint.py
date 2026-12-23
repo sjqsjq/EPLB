@@ -16,11 +16,12 @@ P=Path(os.environ['P']);STEPS=P/'route-local081-qwen-steps';END=dt.datetime(2026
 def publish(flag):
     mode=flag.stem;label=f'q235-local081-{mode}-01';out=Path('B300/results')/label;marker=f'LOCAL081_RESULT={mode}'
     rc=int(flag.read_text());recover_owned_server(flag,P/label)
+    report_exit=STEPS/f'{mode}.report.exit'
+    if not report_exit.exists():return
     summary=out/'summary.json'
-    if not summary.exists() and time.time()-flag.stat().st_mtime<60:return
     if not summary.exists():
         out.mkdir(exist_ok=True,parents=True)
-        status=P/label/'status.json';failure=dict(mode=mode,actual_exit_code=rc,actual_report_missing=True,last_status=json.loads(status.read_text()) if status.exists() else None)
+        status=P/label/'status.json';failure=dict(mode=mode,actual_exit_code=rc,actual_report_exit_code=int(report_exit.read_text()),actual_report_missing=True,last_status=json.loads(status.read_text()) if status.exists() else None)
         (out/'failure.json').write_text(json.dumps(failure,indent=2)+'\n')
     git('fetch','origin','B300');base=git('rev-parse','origin/B300');doc=git('show',f'{base}:B300/COMMUNICATION.md')
     if marker in doc.splitlines():
@@ -58,7 +59,7 @@ def publish(flag):
 if __name__=='__main__':
     while dt.datetime.now(dt.timezone.utc)<END:
         for flag in sorted(STEPS.glob('*.exit')):
-            if flag.with_suffix('.published').exists():continue
+            if flag.name.endswith('.report.exit') or flag.with_suffix('.published').exists():continue
             try:publish(flag)
             except Exception as exc:print(dt.datetime.now(dt.timezone.utc),flag.name,type(exc).__name__,flush=True)
         time.sleep(10)
