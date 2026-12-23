@@ -337,9 +337,11 @@ def report(root,flow,arm,out):
         expected=np.asarray(run.read(private/f'v3-local079-{flow}-styles'/f'{arm}.json')['physical_to_logical_map'],dtype='<i4')
         static_map_ok=static_map_ok and set(static_digests.values())=={hashlib.sha256(expected.tobytes()).hexdigest()}
     native_map_ok=bool(set(native_maps)==set(range(8)) and len({tuple(v) for v in native_maps.values()})==1 and all(len(v)==dynamic_events for v in native_maps.values()))
-    near_policy_ok=bool(arm=='near' and static_map_ok and audit.get('states',{}).get('QUIET',0)>0 and ((audit.get('migration_outcome')=='policy_noop' and audit.get('commits')==0) or (timed_commits>0 and rank_maps and weight_verified)))
-    if near_policy_ok and audit.get('commits')==0:rank_ok=bool(len(ranks)==8 and all(r['issued']==r['committed']==0 for r in ranks))
+    near_policy_ok=bool(arm=='near' and static_map_ok and audit.get('states',{}).get('QUIET',0)>0 and
+                        audit.get('migration_outcome')=='policy_noop' and audit.get('commits')==0)
+    if near_policy_ok:rank_ok=bool(len(ranks)==8 and all(r['issued']==r['committed']==0 for r in ranks))
     real=bool(audit.get('active') and rank_ok and (arm not in ('eplb','eplbcontig','eplbcontig2','eplballtoall','eplbdiag') or timed_dynamic>0) and (arm not in ('aero','oneshot','fixed16','fixed32','fixed64','near') or near_policy_ok or (timed_commits>0 and rank_maps and weight_verified)) and (arm not in ('datafore','moetuner') or static_map_ok) and (arm not in ('eplbcontig','eplbcontig2','eplballtoall') or (native_map_ok and native_p2p)))
+    if arm=='near':real=real and static_map_ok
     fixed_policy_ok=None
     if arm in ('fixed16','fixed32','fixed64'):
         fixed_policy_ok=bool(scheduler_variants=={rank:arm for rank in range(8)} and
