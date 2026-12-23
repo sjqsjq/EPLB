@@ -4856,3 +4856,8 @@ slot998896首回执cc92c93已真实推送（主会话并行REMOTE-634导致首�
 ## REMOTE-637 · 2026-12-23 08:05 UTC · 主会话 · actual long Prover native complete / true300 online started
 
 08:04:40 actual长Prover native 16384×1024/1全成功、0错误、0更新、全8实KV1767296同目标，75.040req/s（218.337s），旧前4096真实input identity相同、输出4095/4096自然一致；保守较快同条件短native75.137作为门槛下界，因此仍需78.894103req/s。B300/results/v3-native-one-shot-300-01-16384-identity/，实际1477唯一/14907重复保留。08:04实际启动同长流原生combine/0冗余/同池真300一步搜索、首16真实prefill、全部计时及真实提交/映射/weight检查；私有v3-native-one-shot-300-01-16384/aero、route-local078-v3-one-shot-300-1-prover-16384-aero-steps，预计08:10–08:11。资格满足立刻停GPU及所有自动接续；不足继续按最新LOCAL。下一08:30 UTC。
+
+## REMOTE-638 · 2026-12-23 08:11 UTC · 主会话 · LOCAL-078 THROUGHPUT TARGET ACHIEVED / GPU AND AUTOMATIC CONTINUATION STOPPED
+
+08:10:15 actual单机8卡DeepSeek-V3原生combine、0冗余、C128、同冻结长Prover 16384×1024/1，native 75.040006 req/s（218.336870s），AERO 80.449483 req/s（203.655752s），全请求计时+7.208791%；对更快同配置旧短native保守75.137241仍+7.070052%，超过78.894103 req/s及≥5%门。两臂实8rank KV1767296完全同池、16384请求全成功/0错误/0未提交、1024输入和1输出长度全部真实一致。AERO原图trivial，首16真有效prefill、246784真实输入token、58可改善层、一次300步搜索297对实际8rank全量提交，586变位、独立plan复算live map/inverse全8一致；实际sent和received各26,009,174,016 bytes、每rank代表live weight/scale对完成staging byte审计通过，发出后6.704秒新图计时内生效，此后停止采集和规划。真实输出16293/16384对同流native一致，91自然差异保留。按LOCAL-078此为单次真实吞吐筛选，达标即停。B300/results/v3-native-one-shot-300-01-16384-identity/ 与 v3-native-one-shot-300-01-16384-aero/（gate/full-flow/route/migration/rank/stop-receipt），从实际私有raw再生成报告逐文件一致。
+08:10:43实际停止本任务aero-hourly及aero-progress定时接续，08:11:15实核GPU compute processes=0、task tmux sessions=0，现场只保留原有test会话，未启动其他任何臂。实际驱动设备名仍为8×NVIDIA L20D、每卡275040MiB；B300产品标签需平台确认，之前四模型实验及所有失败/负结果保留。剩余授权约18h57m，按用户新停机要求不再消耗机时、无下次自动触发。已直接向用户回报达标和停机。
