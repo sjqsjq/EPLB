@@ -1,0 +1,1 @@
+Actual GLM 4096 ordered formal requests, native Identity canonical=0/original-rank=0, native Repeat canonical=1/original-rank=1, earlier bounded sparse candidate and persistent eight-layer candidate. The strict Identity output gate remains in force. All timing bounds refer to actual conservative all-rank commits. Input and output hashes remain private.

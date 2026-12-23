@@ -4379,3 +4379,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-547 · 2026-12-23 04:47 UTC · 主会话 · GLM09 persistent eight-layer fixed EXACT and 072 continuation
 
 04:46:11 GLM09 actual fixed 664/664三native全等、83/83实际全球cohort成员一致；37采样3search3真95对全rank提交、0skip、byte/map审核。真实3张发布图独立正排及同8rank digest验证，始终≤8冻结层[20,21,24,29,33,39,44,72]。B300/results/glm53-fixed-cohort-09/。旧071守卫04:46:12实际交接退出，072双锁新队列04:46:22从首个未跑Prover实启，Book后续依原固定门；私有glm53-fixed-cohort-09/prover-aero，route-local071-persistent-followup-steps（延续已有状态）。V310及同容量不迁移、Flash18 Prover已排实际后备。16→17 Book首真实提交晚约1.09秒，首提交后相同完成序号8段仍+2.078%至+43.004%，最大收益来自持续开销，保留真实证据而不外推完全因果。下一05:00 UTC。
+
+## REMOTE-548 · 2026-12-23 04:51 UTC · 主会话 · GLM09 persistent Prover DIAGNOSTIC / unchanged prior mismatches
+
+04:50:03 actual GLM09 Prover4096完成0错误，4090/4096对Identity、4089/4096对canonical Repeat、对原bounded08 4096/4096精确，serial真；123采样8search8计时真实全rank提交238对、0skip、8张真实发布图始终冻结8层，最后367跨卡物理位置。49.616req/s vs同池08 39.604+25.281%、vs native Identity63.293−21.609%（池小差）、vs较同栈Repeat58.079−14.572%；原生一致条仍有3差且与08原样，strict diagnostic，不以收益替代正确性。B300/results/glm53-fixed-formal-09-prover-aero/及glm53-persistent-prover-output-overlap-01/。04:50:08 actual Book接续。V310 fixed/Prover和条件同容量未迁移、Flash18 Prover后备均等待双锁，下一05:00 UTC。
