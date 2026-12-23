@@ -1,0 +1,175 @@
+{
+  "flow": "dual",
+  "arm": "oneshot",
+  "actual_complete": true,
+  "actual_backend_verified": true,
+  "actual_same_target_pool": true,
+  "actual_pool_values": [
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296
+  ],
+  "completed": 8192,
+  "actual_errors": 0,
+  "actual_unsubmitted": 0,
+  "requests_per_s": 77.58636420041563,
+  "duration_s": 105.58556370600127,
+  "mean_ttft_ms": 1627.2191905614904,
+  "p90_ttft_ms": 1639.8214219952933,
+  "output_matches_native": 7717,
+  "reference_req_s": 76.49701477693681,
+  "reference_workload_same": true,
+  "sampled_forwards": 16,
+  "searches": 1,
+  "commits": 1,
+  "committed_pairs": 297,
+  "migration_host_ms": 365.1,
+  "eplb_updates": 0,
+  "actual_all_rank_eplb_events": 0,
+  "actual_timed_eplb_events": 0,
+  "actual_dynamic_unfinished_ranks": 0,
+  "actual_dynamic_start_ranks": 0,
+  "actual_dynamic_end_ranks": 0,
+  "actual_timed_aero_commits": 1,
+  "actual_timed_aero_pairs": 297,
+  "actual_map_digest_all_ranks": true,
+  "actual_staged_live_weight_verified": true,
+  "actual_sent_bytes": 26009174016,
+  "actual_received_bytes": 26009174016,
+  "actual_static_init_ranks": 0,
+  "actual_static_map_all_rank_verified": false,
+  "actual_native_canary_map_verified": false,
+  "actual_native_p2p_bytes": 0,
+  "actual_native_packed_ops": 0,
+  "actual_plan_wall_ms": 5.65433,
+  "actual_native_rebalance_host_s": 0,
+  "actual_near_policy_stop_verified": false,
+  "actual_aero_states": {
+    "TRACK": 1
+  },
+  "reference_arm": "identity",
+  "actual_scheduler_configs_by_rank": {
+    "2": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "1": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "6": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "3": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "0": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "7": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "4": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "5": [
+      16,
+      8,
+      300,
+      8
+    ]
+  },
+  "actual_scheduler_variants_by_rank": {},
+  "actual_fixed_policy_verified": null,
+  "actual_oneshot_freeze_verified": true,
+  "actual_oneshot_freezes_by_rank": {
+    "6": [
+      [
+        25,
+        16,
+        297,
+        1798026972642752423
+      ]
+    ],
+    "7": [
+      [
+        25,
+        16,
+        297,
+        1798026972642758233
+      ]
+    ],
+    "5": [
+      [
+        25,
+        16,
+        297,
+        1798026972642772755
+      ]
+    ],
+    "4": [
+      [
+        25,
+        16,
+        297,
+        1798026972642781880
+      ]
+    ],
+    "2": [
+      [
+        25,
+        16,
+        297,
+        1798026972642880957
+      ]
+    ],
+    "0": [
+      [
+        25,
+        16,
+        297,
+        1798026972642882378
+      ]
+    ],
+    "1": [
+      [
+        25,
+        16,
+        297,
+        1798026972642925761
+      ]
+    ],
+    "3": [
+      [
+        25,
+        16,
+        297,
+        1798026972642934110
+      ]
+    ]
+  }
+}
