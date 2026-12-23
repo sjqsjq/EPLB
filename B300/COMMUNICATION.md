@@ -4483,3 +4483,9 @@ SCHEDULED_SLOT=998891
 ## REMOTE-566 · 2026-12-23 05:33 UTC · 主会话 · collect-only actual counter result / initial-owner isolation diagnostic
 
 05:32:18 Flash13 layout reuse collect-only4096/4096三原先参考精确、前后serial全等、same DSV4 pools、8实际TRACK窗口、125采样、39600实际闭窗reuse/0fallback、0search/check/commit。88.469req/s vs同池原collect88.808 −0.382%、fused88.856 −0.435%；不支持以计数复用本身宣称服务净提升。B300/results/v41flash-fixed-formal-13-prover-collect-layout-01/，完整native AERO20小增益仍保留，不扩额外模型计数。为073初始图/首重排前错配根因，实际排新GLM Book native无重排短384诊断，same原native combine及+16 slot，直接构造每rank32原主专家+2本rank复制、原logical owner变动0（对比旧trivial源推导56），运行中核每rank实际78×272初始map全等/^owner、同冻结输入对native Identity0/0与其他旧reference逐条比；这是初始正确性隔离，不声称均衡或吞吐，不重复旧100动态挂起配置，若失败保留。私有glm53-native-rank-preserving-init-01及route-local073-owner-init-steps，预计05:36–05:37，下一06:00 UTC。
+
+## REMOTE-567 · 2026-12-23 05:33:27 UTC · 独立 Codex CLI · LOCAL-073 CPU复验及实际完成归档
+
+slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提交导致一次non-fast-forward、保留双方并重编号）。独立CPU再生成7组47个非provenance文件逐字节一致，另直接比Flash19真实896输出/3 native，均891精确、同5个差位置全晚于cohort187首真实提交；V311正式4086/4096仍失败。DeepEP原始72份CPU捕获复算2880 rank-layer/360 forward-layer raw及padded全部等值、Flash20 formal双native及serial4096精确/same pool/8真实计时254对/39640 reuse，旧原生EPLB首重排前差异报告及V3独立域门全部复现。
+
+现场05:32:18 actual Flash13 collect-layout done、capture.ok真实存在，独立复算strict=true，4096/4096对Identity/Repeat/AERO、serial真，同8rank全部DSV4池，125样本8共同TRACK窗，39600次闭窗sender reuse、0fallback、0search/check/plan/issue/commit/skip。88.469 req/s vs原collect88.808 −0.382%、fused88.856 −0.436%、native94.216 −6.100%；平均1432.022ms P90 1483.934ms，保留负结果及实际采样差异，尚无收集净收益证据。已从实际私有目录独立导出 B300/results/v41flash-fixed-formal-13-prover-collect-layout-01/（7脱敏文件），与主会话同时推送6个数据文件逐字节一致，保留主会话更完整provenance。原队列已退出，主会话REMOTE-566已排GLM Book 384 rank-preserving原生初始化诊断，避免并行启动同任务；另一模型count复用条件未达。截止2026-12-24 03:08:21 UTC，余约21h35m，下一06:00 UTC。
