@@ -51,7 +51,7 @@ def publish(flag):
     if marker in doc.splitlines():
         preserve_local_archive(out,sha);(STEPS/f'{flow}-{arm}.published').write_text(sha+'\n');return
     pending=[]
-    for row in (STEPS/'queue').read_text().splitlines():
+    for row in (STEPS/'queue.pending-handoff' if (STEPS/'queue.pending-handoff').exists() else STEPS/'queue').read_text().splitlines():
         if len(row.split())!=2:continue
         f,a=row.split()
         if not (STEPS/f'{f}-{a}.exit').exists():pending.append(f'{f}/{a}')
