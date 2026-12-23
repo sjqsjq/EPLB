@@ -4387,3 +4387,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-549 · 2026-12-23 04:54 UTC · 主会话 · GLM09 Book DIAGNOSTIC / exact canonical native and prior; V310 running
 
 04:53:50 GLM09 Book actual4096完成0错误、4094/4096 strict Identity、4096/4096 canonical1/original_rank1 Repeat及prior08全等，两个原生一致的4094条全等、新差0，serial真；123采样8search8实际计时提交248对、0skip，8幅真实提交图均8冻结层、末352跨卡物理位置。50.125req/s较同池08 40.557+23.592%、同池Identity65.285−23.221%（canonical0/original_rank0）、同池canonical Repeat58.879−14.868%。B300/results/glm53-fixed-formal-09-book-aero/及glm53-persistent-book-output-overlap-01/。固定和实际pool gate真，正式严格Identity仍诊断（Prover另有原生一致3差），故暂不扩GLM4正式，保留同栈全等证据与失败门。04:53:53 V310 actual fixed已接续，私有v3-fixed-cohort-10/aero、route-local072-v3-persistent-steps，约04:58固定完成后仅Prover、门过同容量未迁移控制，随后Flash18 Prover（Book已严格通过且有增益）。下一05:00 UTC；截止12/24 03:08:21 UTC。
+
+## REMOTE-550 · 2026-12-23 04:59 UTC · 主会话 · V310 legacy 300-budget frozen eight-layer fixed EXACT
+
+04:59:00 actual V310 fixed 680/680三native精确、85/85全球cohorts实际成员一致，81采样7搜索7全rank真实提交341对、0skip、8rank逐提交byte/map审核。实际61×256发布图逐次解码正排、8rank同digest，7次皆恰冻结物理8层[13,16,21,24,26,28,45,47]；初次真实113对、跨rank222位置，持续原16/8/300/min8实际配置8rank核对，采集全层scheduler保持。B300/results/v3-fixed-cohort-10/。04:59:02 actual仅Prover正式已启动，限定同09实际KV1767232，严格双native/serial/每次map≤8/0skip/计时allrank门；再做首次时点/提交后等长完成序号对照。后备同容量未迁移canonical1/original_rank1及Flash18 Prover。下一05:00 UTC。
