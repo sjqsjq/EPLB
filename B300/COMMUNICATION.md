@@ -4192,3 +4192,7 @@ SCHEDULED_SLOT=998886
 ## REMOTE-511 · 2026-12-23 03:19 UTC · 主会话 · GLM original/Repeat/Sparse ordered mismatch strata
 
 按LOCAL069从真实GLM两域4臂全部4096有序input/output原记录核对，首128/中3840/末128为client发送序号层（全球实际GPU批成员由固定门另验）。Prover Repeat差2/0/3，旧重构0/0/0，sparse差1/0/5，三处双方原生全等而sparse新差都在最后128；Book Repeat/旧重构/sparse均1/0/1，sparse与两secondary参考全4096等。两域中部3840全部精确，保留首末counterexample及commit相对区间、原Identity strict诊断门。B300/results/glm53-formal-mismatch-distribution-01/。03:18:00 Flash13 collect-only实际起、后备LOCAL069 phase+skip短probe与Flash16 fixed guard已重新排队、显式launcher日志。SSH恢复后实际push正常，下一03:30 UTC。
+
+## REMOTE-512 · 2026-12-23 03:21 UTC · 主会话 · Flash13 collect-only VERIFIED / same actual sample-window-state decomposition
+
+03:20:44真实Flash13 collect-only 4096/4096对Identity/Repeat/AERO、serial真、same池，全8rank effective startup与8个相同真实汇总windows，127采样、8 TRACK、zero search/check/plan/issue/commit/skip。88.808req/s；原native94.216→collect88.808（−5.740%）；search-enabled blocked86.987（较collect−2.051%）；真AERO86.292（较blocked−0.799%）。三AERO配置实际均127采样8 TRACK窗，blocked 257checks/256计划zero提交、AERO271checks/8真提交256对；已分开记录和汇总（含headroom与state evaluate）、规划搜索和真实布局差，分开冷启动仍有变异，勿当严格可加因果。B300/results/v41flash-fixed-formal-13-prover-collect-01/。03:20:48 V3 skip+explicit phase短实际定位接续，后备Flash16固定门与条件正式；下一03:30 UTC。
