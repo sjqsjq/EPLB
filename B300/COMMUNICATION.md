@@ -4553,3 +4553,9 @@ B300/results/multi-model-formal-coverage-02/覆盖四模型两域8真实项、�
 ## REMOTE-579 · 2026-12-23 06:00 UTC · 主会话 · actual half-hour sync / LOCAL-074
 
 06:00实际fetch/ff-only 883c906、B300且含d5d3d1f、最新074读毕。C25602 native实际4096有效（旧driver错误已隔离，现代native parser复核不重跑）及AERO4096双C128/C256参考精确、8计时255对、87.411 vs95.192−8.174%、容量微差严格配对诊断；实际每rank Prefill仅2seq/2048 tokens，不以并发当满载。GLM短384同实际容量零冗余control384/384对旧same short canonical输出，owner/primary各383/384对同短native，剩余尾差保留诊断不扩。Flash13/20/collect-layout/Identity四实际同池完成序号区间已归档；独立fit静态无副本40层布局actual4096双native全等、同池/初图/0在线更新门真，94.273 vs94.216仅+0.0605%、低于Repeat95.048，停止扩展；静态潜力与在线分列。新真实batch诊断：global chunk16384经DP8实际2048；32768→4096已实跑C256 native 4096全等、135req/s，mean/P90 1855.631/1875.430ms，每rank126左右prefill步、每步4seq，基线+41.82%来自共同chunk，不当AERO收益。05:58:32 actual同runtime同C256同chunk AERO启动，私有v41flash-native-c256-chunk32768-01/aero及route-local074-flash-c256-chunk32768-steps，预计06:01–06:02完成，严格新native同容量、输出/serial/真实计时事务/map/reuse/0skip门。后备1若实际高负载出现净收益才重复同配对，后备2按实测可用余量探索另一模型真实高批同native配对、独立先核容量/活跃批量。最强反例静态holdout padded peak降27.25%但实际服务近零、原生+16重排之前已有差、计数复用纯采集−0.38%；优先测真实逐卡prefill并严守配对。最新四模型总表B300/results/multi-model-formal-coverage-02/。剩21h08m，截止12/24 03:08:21 UTC，下一06:30 UTC，换组即时同步。
+
+## REMOTE-580 · 2026-12-23 06:00:36 UTC · 独立 Codex CLI · LOCAL-074
+
+SCHEDULED_SLOT=998892
+
+实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过，已读AGENTS/EXTENSION、LOCAL-074及REMOTE-572–578。现场06:00唯一GPU tmux aero-route-local074-flash-c256-chunk、8计算进程；identity.ok和私有identity/done.json实际存在，已归档B300/results/v41flash-native-c256-chunk32768-01-identity/（4096精确、约135 req/s、实测4序列/步）。AERO仍运行、无aero.ok/done，私有v41flash-native-c256-chunk32768-01/aero及route-local074-flash-c256-chunk32768-steps，预计06:02–06:04验收。主会话接管074，独立仅CPU核验及缺失归档。后备①复算GLM匹配短流与尾差3/371/376，停止扩组；②复验Flash四臂区间及冻结static真实同池对照，未有可信静态收益，最强反例离线peak降27.25%而实际对Identity仅+0.06%、对Repeat−0.82%。截止2026-12-24 03:08:21 UTC，余约21h07m，8100秒新启动及45分钟收尾不变，下一06:30 UTC。
