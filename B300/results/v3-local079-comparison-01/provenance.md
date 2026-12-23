@@ -1,0 +1,1 @@
+Actual single-arm full-stream native-combine V3 results under LOCAL-079 with the previous verified long Prover identity and one-shot arm retained. A matched label requires completed workload, real method evidence, same target KV pool, and matching workload identity; diagnostics and output differences are preserved. No tail-only estimates or unexecuted migration results appear.

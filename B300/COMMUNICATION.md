@@ -4932,3 +4932,7 @@ LOCAL079_RESULT=prover-datafore
 LOCAL079_RESULT=prover-moetuner
 
 实际退出码0，结果 v3-local079-prover-moetuner-01。请求完成16384，全流req/s 79.01714171733337，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1613.7468056677449/1644.8202260071412 ms，输出匹配16243，真实提交0、动态完成0。 B300/results/v3-local079-prover-moetuner-01/。后续队列 prover/eplb, prover/aero, book/identity，单臂结束不停止整队。
+
+## REMOTE-647 · 2026-12-23 09:17 UTC · 主会话 · 三个实际Prover同池静态基线完成，Dynamic已接续
+
+Static EPLB +16 75.077（+0.049%），DataFore 78.848（+5.074%），MoETuner 79.017（+5.300%），全16384真实完成、同池全8 1767296，两个style实际8rank地图hash与独立布局一致；原native75.040、原one-shot80.449（+7.209%）保留。B300/results/v3-local079-comparison-01/当前部分表含mean/P90 TTFT/输出匹配与真实迁移，不删失败。09:17:28 actual已进入Dynamic +16正式长流，服务PID917751，私有v3-local079-prover-eplb-01，首重排在正式流内监护；后两项常规自适应AERO（真300、常规window/策略）、Book长native。队列持续、每臂自动归档已实际验证连续3次，下一09:30 UTC。
