@@ -84,11 +84,43 @@ def patch_eplb_contiguous(cfg):
     if text.count(anchor)!=1:raise ValueError('Native manager audit anchor differs')
     text=text.replace(anchor,"        from sglang.srt.eplb.expert_location import get_global_expert_location_metadata\n        actual = get_global_expert_location_metadata().physical_to_logical_map_cpu\n        expected = expert_location_metadata.physical_to_logical_map_cpu\n        if not __import__('torch').equal(actual, expected):\n            raise RuntimeError('Native EPLB live expert placement differs from computed layout')\n        digest = __import__('hashlib').sha256(actual.to(__import__('torch').int32).contiguous().numpy().tobytes()).hexdigest()\n        logger.info('[B300-LOCAL079-EPLB] native-canary-and-map rank=%d sha=%s', __import__('torch').distributed.get_rank(), digest)\n        logger.info(msg)");compile(text,str(manager),'exec');manager.write_text(text)
 
+def patch_eplb_map_scope(cfg):
+    manager=cfg/'sglang/srt/eplb/eplb_manager.py';text=manager.read_text()
+    anchor='        update_layer_ids_chunks = self._compute_update_layer_ids_chunks()'
+    replacement=anchor+"\n        from sglang.srt.eplb.expert_location import get_global_expert_location_metadata\n        routed_layers = sorted({layer for chunk in update_layer_ids_chunks for layer in chunk})\n        dense_layers = sorted(set(range(expert_location_metadata.num_layers)) - set(routed_layers))\n        old_meta = get_global_expert_location_metadata()\n        old_dense = old_meta.physical_to_logical_map_cpu[dense_layers].clone()"
+    if text.count(anchor)!=1:raise ValueError('Scoped EPLB audit anchor missing')
+    text=text.replace(anchor,replacement)
+    anchor="""        from sglang.srt.eplb.expert_location import get_global_expert_location_metadata
+        actual = get_global_expert_location_metadata().physical_to_logical_map_cpu
+        expected = expert_location_metadata.physical_to_logical_map_cpu
+        if not __import__('torch').equal(actual, expected):
+            raise RuntimeError('Native EPLB live expert placement differs from computed layout')
+        digest = __import__('hashlib').sha256(actual.to(__import__('torch').int32).contiguous().numpy().tobytes()).hexdigest()
+        logger.info('[B300-LOCAL079-EPLB] native-canary-and-map rank=%d sha=%s', __import__('torch').distributed.get_rank(), digest)"""
+    replacement="""        actual_meta = get_global_expert_location_metadata()
+        actual = actual_meta.physical_to_logical_map_cpu
+        expected = expert_location_metadata.physical_to_logical_map_cpu
+        if not torch.equal(actual[dense_layers], old_dense):
+            raise RuntimeError('Native EPLB altered an unrouted placeholder layer')
+        for field in ('physical_to_logical_map', 'physical_to_logical_map_cpu', 'logical_to_all_physical_map',
+                      'logical_to_all_physical_map_cpu', 'logical_to_all_physical_map_num_valid', 'logical_to_rank_dispatch_physical_map'):
+            live = getattr(actual_meta, field)
+            planned = getattr(expert_location_metadata, field)
+            if live is not None and not torch.equal(live[routed_layers], planned[routed_layers]):
+                raise RuntimeError(f'Native EPLB routed {field} differs from computed layout')
+        digest = __import__('hashlib').sha256(actual.to(torch.int32).contiguous().numpy().tobytes()).hexdigest()
+        dense_planner_diff = int((actual[dense_layers] != expected[dense_layers]).sum())
+        logger.info('[B300-LOCAL079-EPLB] native-canary-and-map rank=%d sha=%s routed_layers=%d dense_planner_diff=%d',
+                    torch.distributed.get_rank(), digest, len(routed_layers), dense_planner_diff)"""
+    if text.count(anchor)!=1:raise ValueError('Original map audit anchor missing')
+    text=text.replace(anchor,replacement);compile(text,str(manager),'exec');tmp=manager.with_suffix('.new');tmp.write_text(text);tmp.replace(manager)
+
+
 def execute(root,flow,arm,end):
     private,folder=paths(root,flow,arm);folder.mkdir(exist_ok=False)
     stream=stream_path(private,flow);jobs,config=client.prepare(stream);concurrency=256 if flow=='c256' else 128
     prior=private/'v3-fixed-cohort-06';src=run.read(prior/('prover-aero' if arm in ('aero','oneshot','fixed16','fixed32','fixed64','near') else 'prover-repeat')/'launch.json');cmd,flags=src['argv'],src['flags']
-    runtime_kind='near' if arm=='near' else ('static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('aero','fixed16','fixed32','fixed64','near') else (arm if arm in ('eplbcontig','eplbdiag') else 'native')))
+    runtime_kind='near' if arm=='near' else ('static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('aero','fixed16','fixed32','fixed64','near') else (arm if arm in ('eplbcontig','eplbcontig2','eplbdiag') else 'native')))
     cfg=(private/'v3-native-one-shot-300-01-16384/runtime' if arm=='oneshot' else private/'v3-local079-runtimes'/runtime_kind)
     fresh_runtime=not cfg.exists()
     if fresh_runtime:
@@ -96,7 +128,7 @@ def execute(root,flow,arm,end):
     (folder/'runtime').symlink_to(cfg,target_is_directory=True)
     flags.update(PYTHONPATH=str(cfg),AERO_VERIFY_MIGRATION_BYTES='0')
     if any(flags[k]!='0' for k in ('AERO_CANONICAL_MOE_SUM','AERO_NATIVE_RANK_REDUCE','AERO_VIRTUAL_RANK_SUM')):raise ValueError('Native combine required')
-    proof={};redundancy=16 if arm in ('static','eplb','eplbcontig','eplbdiag') else 0
+    proof={};redundancy=16 if arm in ('static','eplb','eplbcontig','eplbcontig2','eplbdiag') else 0
     cmd[cmd.index('--ep-num-redundant-experts')+1]=str(redundancy)
     cmd[cmd.index('--mem-fraction-static')+1]='0.84' if redundancy else '0.801'
     cmd.extend(('--max-total-tokens',str(CAP)))
@@ -113,11 +145,13 @@ def execute(root,flow,arm,end):
         cmd.extend(('--init-expert-location',str(profile)))
         if fresh_runtime:
             patch_location(cfg)
-    elif arm in ('eplb','eplbcontig','eplbdiag'):
+    elif arm in ('eplb','eplbcontig','eplbcontig2','eplbdiag'):
         cmd.extend(('--enable-eplb','--eplb-rebalance-num-iterations','100','--expert-distribution-recorder-buffer-size','32'))
-        if arm=='eplbcontig':
+        if arm in ('eplbcontig','eplbcontig2'):
             flags['SGLANG_EXPERT_LOCATION_UPDATER_CANARY']='1'
-            if fresh_runtime:patch_eplb_contiguous(cfg)
+            if fresh_runtime:
+                patch_eplb_contiguous(cfg)
+                if arm=='eplbcontig2':patch_eplb_map_scope(cfg)
         elif arm=='eplbdiag':
             flags['B300_EPLB_DIAG_DIR']=str(folder/'diagnostic');(folder/'diagnostic').mkdir()
             if fresh_runtime:patch_eplb_diagnostic(cfg)
@@ -144,7 +178,7 @@ def execute(root,flow,arm,end):
     run.write(folder/'launch.json',dict(argv=cmd,flags=flags,workload_sha256=config['workload_sha256']))
     runtime_files=('eplb/expert_location.py','eplb/eplb_manager.py','eplb/expert_location_updater.py','managers/pb_oeplb/controller.py','managers/pb_oeplb/async_swapper.py','layers/moe/token_dispatcher/deepep.py')
     run.write(folder/'manifest.json',dict(flow=flow,arm=arm,workload=config,profile=proof,requested_pool=CAP,redundancy=redundancy,runtime_source_sha256={name:run.sha(cfg/'sglang/srt'/name) for name in runtime_files}))
-    url='http://127.0.0.1:'+cmd[cmd.index('--port')+1];kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64') else ('eplb' if arm in ('eplbcontig','eplbdiag') else arm))
+    url='http://127.0.0.1:'+cmd[cmd.index('--port')+1];kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplbdiag') else arm))
     run.event(folder,'starting',trial=arm)
     with (folder/'server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,env=dict(os.environ,**flags),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
@@ -182,7 +216,7 @@ def window_ledger(folder,out,summary):
 def report(root,flow,arm,out):
     private,folder=paths(root,flow,arm);out.mkdir(exist_ok=False,parents=True)
     summary=run.read(folder/'summary.json') if (folder/'summary.json').exists() else {};audit=run.read(folder/'audit.json') if (folder/'audit.json').exists() else {};manifest=run.read(folder/'manifest.json') if (folder/'manifest.json').exists() else {}
-    kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64') else ('eplb' if arm in ('eplbcontig','eplbdiag') else arm))
+    kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplbdiag') else arm))
     ranks,rank_ok=evidence(folder,kind);rows=[json.loads(x) for x in (folder/'requests.jsonl').open()] if (folder/'requests.jsonl').exists() else []
     ok=bool(summary.get('valid') and summary.get('completed')==manifest.get('workload',{}).get('count') and not summary.get('errors'))
     actual=[r['kv_tokens'] for r in ranks];same=len(actual)==8 and all(x==CAP for x in actual)
@@ -204,7 +238,7 @@ def report(root,flow,arm,out):
             if m:=re.search(r'\[B300-(?:LOCAL079|ONE-SHOT)\] live map rank=(\d+) digest=([a-f0-9]{64}) changed=(\d+) at_ns=(\d+)',line):maps.setdefault(int(m[1]),[]).append((m[2],int(m[3]),int(m[4])))
             if m:=re.search(r'\[B300-(?:LOCAL079|ONE-SHOT)\] installed rank=(\d+) tensors=(\d+) sent_bytes=(\d+) received_bytes=(\d+) sampled_live_tensors=(\d+)',line):installs.setdefault(int(m[1]),[]).append(tuple(map(int,m.groups()[1:])))
         if start and duration:
-            if arm in ('eplb','eplbcontig','eplbdiag'):dynamic_rows,dynamic_events,timed_dynamic=native_eplb_evidence(folder,summary)
+            if arm in ('eplb','eplbcontig','eplbcontig2','eplbdiag'):dynamic_rows,dynamic_events,timed_dynamic=native_eplb_evidence(folder,summary)
             if arm in ('aero','oneshot','fixed16','fixed32','fixed64','near'):
                 bounds=commit_bounds(folder/'server.log',start/1e9);timed=[c for c in bounds if c[3]>=0 and c[4]<=duration];timed_commits=len(timed);timed_pairs=sum(c[1] for c in timed)
     rank_maps=bool(set(maps)==set(range(8)) and len({tuple(x[0] for x in v) for v in maps.values()})==1)
@@ -217,7 +251,7 @@ def report(root,flow,arm,out):
     native_map_ok=bool(set(native_maps)==set(range(8)) and len({tuple(v) for v in native_maps.values()})==1 and all(len(v)==dynamic_events for v in native_maps.values()))
     near_policy_ok=bool(arm=='near' and static_map_ok and audit.get('states',{}).get('QUIET',0)>0 and ((audit.get('migration_outcome')=='policy_noop' and audit.get('commits')==0) or (timed_commits>0 and rank_maps and weight_verified)))
     if near_policy_ok and audit.get('commits')==0:rank_ok=bool(len(ranks)==8 and all(r['issued']==r['committed']==0 for r in ranks))
-    real=bool(audit.get('active') and rank_ok and (arm not in ('eplb','eplbcontig','eplbdiag') or timed_dynamic>0) and (arm not in ('aero','oneshot','fixed16','fixed32','fixed64','near') or near_policy_ok or (timed_commits>0 and rank_maps and weight_verified)) and (arm not in ('datafore','moetuner') or static_map_ok) and (arm!='eplbcontig' or (native_map_ok and native_p2p)))
+    real=bool(audit.get('active') and rank_ok and (arm not in ('eplb','eplbcontig','eplbcontig2','eplbdiag') or timed_dynamic>0) and (arm not in ('aero','oneshot','fixed16','fixed32','fixed64','near') or near_policy_ok or (timed_commits>0 and rank_maps and weight_verified)) and (arm not in ('datafore','moetuner') or static_map_ok) and (arm not in ('eplbcontig','eplbcontig2') or (native_map_ok and native_p2p)))
     result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),actual_errors=summary.get('errors'),actual_unsubmitted=summary.get('unsubmitted'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'),actual_all_rank_eplb_events=dynamic_events,actual_timed_eplb_events=timed_dynamic,actual_dynamic_start_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='start'}),actual_dynamic_end_ranks=len({r['rank'] for r in dynamic_rows if r['event']=='end'}),actual_timed_aero_commits=timed_commits,actual_timed_aero_pairs=timed_pairs,actual_map_digest_all_ranks=rank_maps,actual_staged_live_weight_verified=weight_verified,actual_sent_bytes=sent,actual_received_bytes=received,actual_static_init_ranks=len(static_ranks),actual_static_map_all_rank_verified=static_map_ok,actual_native_canary_map_verified=native_map_ok,actual_native_p2p_bytes=sum(x[3] for x in native_p2p),actual_native_packed_ops=sum(x[2] for x in native_p2p),actual_near_policy_stop_verified=near_policy_ok,actual_aero_states=audit.get('states'),reference_arm='moetuner' if arm=='near' else 'identity')
     if ok and flow=='dual':
         phase_rows=[];start_book=None
