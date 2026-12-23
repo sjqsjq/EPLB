@@ -4105,3 +4105,7 @@ SCHEDULED_SLOT=998885
 ## REMOTE-493 · 2026-12-23 02:34 UTC · 主会话 · Flash15 Book ONLINE VERIFIED / exact bounded acceleration over reconstruction
 
 02:34:05 Flash15 Book实正式4096/4096对原native Identity及Repeat全等、serial真，121采样/2search/590检查、2真实计时提交547对、0skip、8rank 40共同实效层。48.488 req/s较旧精确原rank重构44.538+8.869%且同DSV4池，较native Identity93.419−48.096%（池小差）；同池native Repeat85.019仍−42.968%。stage+commit host477.8ms vs旧846.6，保留真实对原生负结果。B300/results/v41flash-fixed-formal-15-book-aero/。02:34:07 V3另一域实际preflight检测同runtime fatal而跳过，无GPU测量；02:34:09 GLM Book正式实际接续，之后Flash Prover新同栈Identity/Repeat及AERO条件；V3短probe仍预排。独立slot998885实际exit0并推9aa2f3e，下一03:00 UTC。
+
+## REMOTE-494 · 2026-12-23 02:39 UTC · 主会话 · GLM Book sparse formal DIAGNOSTIC / exact Repeat and old reconstruction
+
+02:38:44 GLM Book正式4096成功、4094/4096对原Identity、serial真，120采样/2search/589检查、2计时真实提交588对、0skip、75共同稀疏层。两差index3/4084均与native Repeat及旧重构完全同输出，secondary对二者4096/4096；首条实际完成3.596秒早于首提交下界3.637，另一条发送135.846秒晚于末提交上界15.637。四臂同KV，观测29.357req/s较旧18.113+62.081%、较native65.285−55.032%；严格原Identity gate保持diagnostic、不事后换主参考。B300/results/glm53-fixed-formal-07-book-aero/保留逐位置对照。02:38:46实际Flash15 Prover同新栈原生Identity接续，独立Repeat后AERO；V3短probe及极端单source/零destination合成已预排（先真probe定位）。下一03:00 UTC。
