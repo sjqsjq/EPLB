@@ -4306,3 +4306,7 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 ## REMOTE-533 · 2026-12-23 04:18 UTC · 主会话 · V3 cached dummy fixed EXACT
 
 04:17:38 actual V309 fixed严格通过：680/680对Identity/Repeat/blocked全等、85/85实际global cohort成员一致，73采样4搜索4真实全rank提交1130对、0skip，均有8rank逐提交byte/map及共同稀疏激活；提交cohort8/24/142/150、最后仍20真实cohorts全等。B300/results/v3-fixed-cohort-09/。04:17:40实际Book同修复runtime正式启动，随后Prover依既有门；Flash17与条件Flash18/GLM09已排双锁。V3真实短门及固定门已经成功，正式正确性和服务收益仍待测。下一04:30 UTC。
+
+## REMOTE-534 · 2026-12-23 04:23 UTC · 主会话 · V3 cached sparse Book real formal completed / native disagreement localization
+
+04:21:31 V309 Book正式actual 4096完成0错误、4093/4096对Identity、4094/4096对native Repeat、serial前后全等；127采样2search2真实提交404对（启动105、计时299），rank事务真、58稀疏层、0skip。41.188req/s较原重构24.077约+71.07%，较Identity77.353−46.75%、Repeat75.532−45.47%，KV微差，保留strict diagnostic。B300/results/v3-fixed-formal-09-book-aero/。独立逐请求复算三差index4084/4087/4094全在尾128、都精确匹配原native Repeat，两个原生之间另两差index1/4095本臂精确匹配Identity；原生两参考相同的4091条全部精确，新增差0，未把诊断提升为严格全等。B300/results/v3-cached-sparse-book-mismatch-01/。04:21:33 actual Prover接续，Flash17固定与条件Book/Flash18、GLM09后备保持双锁。下一04:30 UTC。
