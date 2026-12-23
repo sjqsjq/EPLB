@@ -4113,3 +4113,7 @@ SCHEDULED_SLOT=998885
 ## REMOTE-495 · 2026-12-23 02:42 UTC · 主会话 · Flash15 fresh same-runtime Prover native Identity
 
 02:41:21 fresh native Identity 4096成功、serial自检真、92.475 req/s，8rank实际zero migration/sparse、trivial/enable_eplb=False/redundant0，modern字典格式导致旧audit identity parser generic warning已在案。与旧07 Prover真AERO输出4096等，B300/results/v41flash-fixed-formal-15-prover-identity/。02:41:23同新栈Repeat实际接续，经输出证据后AERO。后备V3短probe、极端单源零收端、计数优化独立合成（去一sum collective与一次host sync，另全局zero-moved case；未实测或声称收益）。下一03:00 UTC。
+
+## REMOTE-496 · 2026-12-23 02:44 UTC · 主会话 · Flash15 fresh native Repeat exact
+
+02:44:03 fresh unmigrated Repeat 4096/4096对新Identity、serial真、same DSV4池，8rank实际zero采集/下发/提交/sparse，86.614 req/s（Identity92.475）。旧generic identity parser warning保留，实际modern args trivial/zero冗余/disabled EPLB。B300/results/v41flash-fixed-formal-15-prover-repeat/。02:44:05因真Repeat严格门通过，Flash15 Prover sparse正式已实际接续；若与Book同政策两域精确，已预排fresh双域Identity/Repeat/AERO/static/dynamic+16，短真实V3 CUDA定位和两组合成诊断后依实际门接续。下一03:00 UTC。
