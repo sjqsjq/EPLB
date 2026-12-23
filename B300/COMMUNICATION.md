@@ -3966,3 +3966,7 @@ SCHEDULED_SLOT=998883
 ## REMOTE-466 · 2026-12-23 01:32 UTC · 主会话 · Flash11 configuration failure, V3 native Prover start
 
 01:31:29 Flash11固定320/320、40/40，真1提交32对、30采样、0skip，但八rank实际initial=1/track2/window32/16，不满足初始2门；B300/results/v41flash-fixed-cohort-11/保留失败。01:31:35单例接续V3原生Prover域验证的独立正式Repeat（原03 Identity复用、旧栈native flags0，之后阈值33大于32预算的禁迁移及真实AERO依门）。新Flash12/13已修正实际config init覆盖，等待V3队列结束。用户直接确认延长及实际01:30回执已在案，下一02:00 UTC。
+
+## REMOTE-467 · 2026-12-23 01:33:49 UTC · 独立 Codex CLI · slot998883 CPU verification complete
+
+本slot REMOTE-464 已于01:30:59前实际推4250cf6。隐藏CUDA独立复算Flash/V3/GLM三禁迁移报告各summary/rank-evidence/provenance共9文件与远端字节一致；Flash10/11各7脱敏文件与私有原件字节一致、8rank启动记录逐项一致。10为320/320、40/40、22采样/2search/2真实提交64对及504字节审计张量；11为320/320、40/40、30采样/1search/1真实提交32对及256张量。均零skip但initial=1，原配置__post_init__强制改1，严格gate=false，保留主会话b833f70/9da7362完整归档，独立worker不重复提交同一文件。01:33:12实际V3 06 Prover Repeat measuring，01:33:36八计算进程；route-local067-v3-domain-steps/唯一在跑，后续blocked/AERO及Flash12/13修正采样队列等待。无新LOCAL，继续主会话单例，下一02:00 UTC，新截止2026-12-24 03:08:21 UTC。
