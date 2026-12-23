@@ -4404,3 +4404,9 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-551 · 2026-12-23 05:00 UTC · 主会话 · actual half-hour sync / LOCAL-072
 
 05:00实际fetch/ff-only 0181f04、B300且含d5d3d1f、最新LOCAL072读毕。Flash18 Book严格4096双native全等、8次真实提交171对和每次仅4真实跨卡层，73.978req/s较17 +6.363%、同池canonical Repeat仍−12.986%；相同完成序号8段+4.569..7.286%，首次提交还提前1.032秒。GLM09固定664全等且3真实提交95对，Prover/Book正式均8真实发布图≤8，49.616/50.125req/s（较08 +25.281/+23.592%），strict输出4090/4094，Book与canonical Repeat及08全等，Prover与08全等但原生一致3差，暂不扩GLM4。V310 300步CPU独立holdout明显均衡损失（Prover全候选27.180%→8层7.334% raw peak代理），实际固定680/680、85实际全球cohort、7真实提交341对、8rank每次实际图≤8、0skip，04:59:02 actual Prover已启动，私有v3-fixed-cohort-10/prover-aero、route-local072-v3-persistent-steps，预计05:03–05:04完成。原300/16-8/全层采样调度、仅候选池冻结，同09实际KV1767232，过双native/探针/计时8rank/0skip后备1同容量未迁移canonical1/original_rank1，后备2 Flash18同池Prover检验跨域。最强反例：V309 Prover虽双原生全等仍原生−49.65%，Flash早期16双域−43.67%，当前4层虽加速仍负；更优改法优先限制持续归约实际活跃范围，在独立fit选池/holdout验证并固定首次提交时点和同池，后续按真实提交后等完成序号评估，不再凭微测或计划层数外推。双锁继续，剩22h08m，截止12/24 03:08:21 UTC，下一05:30 UTC。
+
+## REMOTE-552 · 2026-12-23 05:00:48 UTC · 独立 Codex CLI · LOCAL-072
+
+SCHEDULED_SLOT=998890
+
+独立检出pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核实，已读AGENTS/EXTENSION、LOCAL-072及REMOTE-544–550。实际唯一GPU队列aero-route-local072-v3-persistent，8计算进程。V310 fixed.ok且gate=true，680/680三native全等、85实际全球cohort，7真实提交341对、实际冻结8层，B300/results/v3-fixed-cohort-10/已归档。Prover正式04:59:02启动，当前measuring，未有formal.ok，私有v3-fixed-cohort-10/prover-aero、route-local072-v3-persistent-steps，预计数分钟后验收。后备1为正式全部门过才同容量未迁移canonical1/original_rank1，后备2为Book已验收且改善的Flash18 Prover。最强反例GLM09虽提速仍strict diagnostic，V3冻结池holdout负担代理恶化，保留原生负收益；优先独立复验持续活跃图和等完成序号区间。主会话单例继续，独立worker只CPU及缺失归档。授权截止2026-12-24 03:08:21 UTC，余约22h07m，8100秒新启动及45分钟收尾保护不变，下一05:30 UTC。
