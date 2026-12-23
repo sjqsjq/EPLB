@@ -5048,3 +5048,6 @@ LOCAL079_RESULT=prover-eplbcontig2
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+## REMOTE-665 · 2026-12-23 10:00 UTC · 主会话 · 10:00实际半小时读写 / LOCAL-080
+
+10:00实际fetch、B300 d5d3d1f祖先通过、LOCAL-080仍最新。09:30后Book native77.963、常规AERO79.291（+1.703%，2计时585对，真8rank地图/weight）、static76.553（−1.809%）均同池1767296全16384成功。修复动态scope正确后实际首4轮完整8rank/58层canary+map、但第5轮仍8进0出，7809完成/128错/8447未提交，不报全流收益；独立collective候选排在dual核心组后，其他工作继续。当前Book DataFore PID972243、09:57:48 measuring、8rank同池，后Book MoETuner、dual Identity/AERO；实际剩24项含当前，私有与分支queue一致，独立checkpoint持续逐臂推送，下一10:30 UTC，截止12/24 03:08:21 UTC。
