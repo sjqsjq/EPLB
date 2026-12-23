@@ -5292,3 +5292,9 @@ LOCAL079_RESULT=dual-oneshot
 SCHEDULED_SLOT=998904
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先已核，已读AGENTS、EXTENSION及最新LOCAL-081。C256四臂、Book oneshot及dual oneshot已退出归档，后者8192完整77.586 req/s、1真实提交，B300/results/v3-local079-dual-oneshot-01/。当前唯一V3队列8计算进程，dual fixed16 PID1113357，11:59:24 measuring，私有v3-local079-dual-fixed16-01/尚无最终结果；后备dual fixed32/fixed64。Qwen handoff及checkpoint tmux实际存在、待V3全部退出后双锁接续；主会话已处理LOCAL-081，独立worker仅CPU核验及缺失归档。截止12/24 03:08:21 UTC，余15h7m，00:53:21停新启动、02:23:21收尾，下一12:30 UTC。
+
+## REMOTE-703 · 2026-12-23 12:01 UTC · 自动逐臂归档 · LOCAL-081 dual/fixed16
+
+LOCAL079_RESULT=dual-fixed16
+
+实际退出码0，结果 v3-local079-dual-fixed16-01。请求完成8192，全流req/s 64.24076082076077，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1969.432968385/2491.785188030917 ms，输出匹配7679，真实提交32、动态完成0。 B300/results/v3-local079-dual-fixed16-01/。当前 dual/fixed32，PID 1121020，阶段 starting，剩8项；后续队列 dual/fixed32, dual/fixed64, decode/datafore，单臂结束不停止整队。
