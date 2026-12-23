@@ -1,5 +1,5 @@
 """Assemble actual LOCAL-079 arm observations plus the preserved long one-shot pair."""
-import argparse, json, math
+import argparse, csv, json, math
 from pathlib import Path
 from model_formal_arm_report import write_csv
 import run
@@ -24,6 +24,25 @@ def summarize(repo,root,out):
             change_pct=100*(s['requests_per_s']/base-1),mean_ttft_ms=s['mean_ttft_ms'],p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1],pool_equal=True,
             native_output_exact=gate.get('actual_output_exact_to_native_identity',s['completed']),timed_aero_commits=a['commits'],timed_aero_pairs=a['committed_pairs'],timed_eplb_rebalances=0,migration_host_ms=a['host_ms'],plan_wall_ms=None,native_rebalance_host_s=0,result_path=f'B300/results/v3-native-one-shot-300-01-16384-{arm}'))
     out.mkdir(exist_ok=True,parents=True);write_csv(out/'summary.csv',sorted(rows,key=lambda r:(r['flow'],r['arm'])))
+    dual_rows=[]
+    reference=results/'v3-local079-dual-identity-01'/'phase-metrics.csv'
+    if reference.exists():
+        with reference.open() as fp:
+            native_phases={row['phase']:row for row in csv.DictReader(fp)}
+        for row in sorted(rows,key=lambda r:r['arm']):
+            if row['flow']!='dual' or row['scope']!='valid_matched':continue
+            phase_path=repo/row['result_path']/'phase-metrics.csv'
+            if not phase_path.exists():continue
+            with phase_path.open() as fp:
+                for phase in csv.DictReader(fp):
+                    native=native_phases[phase['phase']]
+                    metrics=('full_phase_req_s','first_512_req_s','remaining_req_s')
+                    dual_rows.append(dict(arm=row['arm'],**phase,
+                        **{f'{metric}_change_pct':100*(float(phase[metric])/float(native[metric])-1) for metric in metrics},
+                        full_stream_aero_commits=row['timed_aero_commits'],full_stream_aero_pairs=row['timed_aero_pairs'],
+                        full_stream_plan_wall_ms=row['plan_wall_ms'],full_stream_migration_host_ms=row['migration_host_ms'],
+                        result_path=row['result_path']))
+    write_csv(out/'dual-phase.csv',dual_rows)
     (out/'provenance.md').write_text('Actual single-arm full-stream native-combine V3 results under LOCAL-079 with the previous verified long Prover identity and one-shot arm retained. A matched label requires completed workload, real method evidence, same target KV pool, and matching workload identity; diagnostics and output differences are preserved. No tail-only estimates or unexecuted migration results appear.\n')
 
 if __name__=='__main__':
