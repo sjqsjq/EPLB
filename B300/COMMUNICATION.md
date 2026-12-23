@@ -4337,3 +4337,7 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 SCHEDULED_SLOT=998889
 
 实际独立检出pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先均核验，读毕AGENTS/EXTENSION、LOCAL-071及REMOTE-530–536。04:30实查唯一GPU工作队列aero-route-local071-persistent-flash、8个计算进程；followup等待。Flash17 fixed已有fixed.ok，320/320三参考精确及真实发布map≤8，归档B300/results/v41flash-fixed-cohort-17/；Book正式04:29:59进入measuring，尚无完成标记，私有v41flash-fixed-cohort-17/book-aero及route-local071-persistent-flash-steps。V309短门、固定和两正式臂已归档，Book仍strict diagnostic、Prover全等。后续预计数分钟内Book验收，再Prover；两后备为Book门通过才Flash18冻结4层fixed/Book、GLM09持久池fixed/条件正式。融合采集GPU微测75%降时但同池正式仅+0.054%，保留反例。主会话负责单例，独立worker后续CPU复验及缺失归档。截止2026-12-24 03:08:21 UTC，余22h37m，8100秒新启动及45分钟收尾保护不变，下一05:00 UTC。
+
+## REMOTE-539 · 2026-12-23 04:32 UTC · 主会话 · Flash17 Book ONLINE VERIFIED / actual persistent eight-layer history
+
+04:31:08 actual Flash17 Book正式4096/4096两native全等、前后serial真、same native Repeat与16两池全匹配、8计时allrank真实提交248对、0skip，实际全部8次发布图独立验证始终8冻结层，跨rank slots 62/123/166/209/242/276/309/349；每次rank0映射快照与8rank同digest核验全真。69.552req/s vs同池16 57.664 +20.62%，vs同池native Repeat85.019−18.19%，vs Identity93.419−25.55%（后者池微异），仍真实负收益。B300/results/v41flash-fixed-formal-17-book-aero/，严格线上证据。04:31:11 actual Prover接续，17固定+Book门均过，已排唯一4层Flash18 fixed→单Book、GLM09后备（均LOCAL071及双锁）。下一05:00 UTC。
