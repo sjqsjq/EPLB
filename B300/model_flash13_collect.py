@@ -292,6 +292,9 @@ def report(root,out,fused=False,layout=False):
         'matching actual window logs, nonzero collection and would-plan decisions, zero checks and transactions, '
         'exact ordered outputs, serial probes and equal DSV4 pools are required. Blocked13 performs actual '
         'search but cannot issue; true AERO13 issues real pairs. Measured state/count differences are preserved.\n')
+    if layout:
+        with (out/'provenance.md').open('a') as fp:
+            fp.write('The optional exact DeepEP sender-count reuse is measured in the same collection-only controller. Actual reuse and fallback counts cover closed windows; the existing global padded aggregation remains active.\n')
     print(json.dumps(row))
 
 
