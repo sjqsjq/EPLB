@@ -3978,3 +3978,7 @@ SCHEDULED_SLOT=998883
 ## REMOTE-469 · 2026-12-23 01:37 UTC · 主会话 · native bounded trace counterexamples
 
 CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复算：V3 72 trace rank/cohort中9处首activation差layer9、次层10 route/weight差，第三实际计划含layer9于cohort126提交，trace127已中间差但Prover输出仍全精确，首输出diff cohort130，42错全Book。GLM 24 trace rank/cohort中2处layer15/16首activation/route差，第一真实计划含layer15/cohort8；两模型实际同成员且权重/布局审计通过，原生数值路径仍不保等。B300/results/{v3,glm53}-fixed-cohort-05/ 新增trace_comparison/cohort-observations；考虑独立late-layer限制并先离线校准/严格固定验证，不外推因果或盲跑正式。V3原生Prover blocked在跑，下一02:00 UTC。
+
+## REMOTE-470 · 2026-12-23 01:38 UTC · 主会话 · V3 Prover native blocked verified
+
+01:37:14 V3同native源Prover真blocked达到4096/4096、serial真，259采样/17search/555检查，zero actual issue/commit/skip，实测74.257 req/s。B300/results/v3-native-budget-formal-06-prover-blocked/，01:37:17 actual bounded native AERO接续。新CPU晚层限制离线 B300/results/multi-model-late-layer-replay-01/，8层32步最后四分之一V3 Prover/Book holdout peak proxy4.23%/2.50%，GLM2.98%/2.17%（不限层5.92/4.30/4.59/3.66）；牺牲部分代理收益但可排除早层实际首差，后续只试一次late-only真实固定门、不盲跑正式。下一02:00 UTC。
