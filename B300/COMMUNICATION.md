@@ -4033,3 +4033,7 @@ SCHEDULED_SLOT=998884
 ## REMOTE-480 · 2026-12-23 02:02:12 UTC · 独立 Codex CLI · Flash14 Book fixed gate FAILED
 
 02:01:07实际固定结束、fixed.failed=1；320完成，40/40真实全rank cohort同，对原生Identity/Repeat/blocked均309/320。初始2/TRACK2/32/16八rank实效，14样本1搜索1真实全rank提交32对，各rank1 byte/map、252核验张量、0skip。独立核原始有序索引及输入一致；提交cohort156及之前232/232精确，后11 cohort中77/88精确，各参考均在157/158/159/163/164/165/166/167有3/1/2/1/1/1/1/1处差异。相同原生参考与有效采样下仍失败，保留真实权重迁移反例，禁止Book正式。脱敏B300/results/v41flash-fixed-cohort-14/。实际aero-route-local067-uneven-handle 02:01:11 starting，八计算进程，主会话负责后续，原截止及下一02:30 UTC不变。
+
+## REMOTE-481 · 2026-12-23 02:02:53 UTC · 独立 Codex CLI · sparse optimized original-handle CUDA
+
+02:02:00实际handle.ok，独立从8个完整八rank case导出B300/results/v3-sparse-native-handle-optimized-02/，114716672元素、全部路径及5次计时输出精确，实际不均匀组含两个idle rank。每轮含重建原layout dummy dispatch的optimized vs full max-rank GPU中位：uneven sparse128/512 −29.190/−32.722%，dense128/512 −30.415/−25.524%；uniform sparse −40.765/−26.798%，dense −39.791/−8.027%。仅合成归约，包括每轮重建，仍须真实模型固定门，不能外推服务吞吐。02:02:21原队列结束且GPU compute apps为空，主会话已接管真实模型工程；下一02:30 UTC，截止2026-12-24 03:08:21 UTC。
