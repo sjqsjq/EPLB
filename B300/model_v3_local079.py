@@ -3,7 +3,8 @@ import argparse, asyncio, hashlib, json, math, os, re, shutil, signal, subproces
 from pathlib import Path
 import numpy as np
 import client, engine, run
-from model_formal_arm_report import evidence, write_csv
+from model_formal_arm_report import evidence, write_csv, native_eplb_evidence
+from model_commit_progress import commit_bounds
 
 CAP=1767296
 
@@ -22,11 +23,28 @@ def check_profile(private,domain,stream):
     if a&b or meta['profile_sha256']!=run.sha(profile):raise ValueError('Independent calibration overlaps test or profile differs')
     return profile,dict(calibration_unique=len(a),test_unique=len(b),overlap=0,profile_sha256=run.sha(profile),actual_native_forward_count=meta['actual_native_forward_count'])
 
+def patch_location(cfg):
+    loc=cfg/'sglang/srt/eplb/expert_location.py';code=loc.read_text()
+    for physical,logical in (('physical_to_logical_map','logical_to_all_physical_map'),('physical_to_logical_map.to(server_args.device)','logical_to_all_physical_map.to(\n                server_args.device\n            )')):
+        anchor=(f'        return ExpertLocationMetadata._init_raw(\n'
+                f'            server_args=server_args,\n            ep_size=common["ep_size"],\n'
+                f'            physical_to_logical_map={physical},\n'
+                f'            logical_to_all_physical_map={logical},\n        )')
+        if code.count(anchor)!=1:raise ValueError('Static mapping audit anchor missing')
+        replacement=anchor.replace('return ExpertLocationMetadata','result = ExpertLocationMetadata')+"\n        actual = result.physical_to_logical_map_cpu\n        digest = __import__('hashlib').sha256(actual.to(torch.int32).contiguous().numpy().tobytes()).hexdigest()\n        logger.info(\"[B300] static map verified rank=%d sha=%s\", torch.distributed.get_rank(), digest)\n        return result"
+        code=code.replace(anchor,replacement)
+    compile(code,str(loc),'exec');loc.write_text(code)
+
 def execute(root,flow,arm,end):
     private,folder=paths(root,flow,arm);folder.mkdir(exist_ok=False)
     stream=stream_path(private,flow);jobs,config=client.prepare(stream);concurrency=256 if flow=='c256' else 128
     prior=private/'v3-fixed-cohort-06';src=run.read(prior/('prover-aero' if arm=='aero' else 'prover-repeat')/'launch.json');cmd,flags=src['argv'],src['flags']
-    cfg=folder/'runtime';shutil.copytree(prior/'runtime',cfg,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
+    runtime_kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm=='aero' else 'native')
+    cfg=private/'v3-local079-runtimes'/runtime_kind
+    fresh_runtime=not cfg.exists()
+    if fresh_runtime:
+        cfg.parent.mkdir(exist_ok=True);shutil.copytree(prior/'runtime',cfg,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
+    (folder/'runtime').symlink_to(cfg,target_is_directory=True)
     flags.update(PYTHONPATH=str(cfg),AERO_VERIFY_MIGRATION_BYTES='0')
     if any(flags[k]!='0' for k in ('AERO_CANONICAL_MOE_SUM','AERO_NATIVE_RANK_REDUCE','AERO_VIRTUAL_RANK_SUM')):raise ValueError('Native combine required')
     proof={};redundancy=16 if arm in ('static','eplb') else 0
@@ -35,30 +53,28 @@ def execute(root,flow,arm,end):
     cmd.extend(('--max-total-tokens',str(CAP)))
     if arm in ('static','datafore','moetuner'):
         domain='book' if flow=='book' else 'prover';profile,proof=check_profile(private,domain,stream)
+        if flow=='dual':
+            second,second_proof=check_profile(private,'book',stream);profile=private/'v3-local079-dual-styles'/'pooled-profile.json'
+            profile.parent.mkdir(exist_ok=True);run.write(profile,dict(logical_count=(np.asarray(run.read(private/'v3-independent-calibration-01/prover-profile.json')['logical_count'])+np.asarray(run.read(second)['logical_count'])).tolist()))
+            proof=dict(prover=proof,book=second_proof,actual_pooled_profile_sha256=run.sha(profile))
         if arm!='static':
             profile=private/f'v3-local079-{flow}-styles'/f'{arm}.json'
             if not profile.is_file():raise ValueError('Actual independently constructed map missing')
+            stats=run.read(profile.with_suffix('.stats.json'));proof=dict(proof,style=stats)
         cmd.extend(('--init-expert-location',str(profile)))
-        loc=cfg/'sglang/srt/eplb/expert_location.py';code=loc.read_text();anchor='''        return ExpertLocationMetadata._init_raw(
-            server_args=server_args,
-            ep_size=common["ep_size"],
-            physical_to_logical_map=physical_to_logical_map,
-            logical_to_all_physical_map=logical_to_all_physical_map,
-        )'''
-        if code.count(anchor)!=1:raise ValueError('Static mapping audit anchor missing')
-        code=code.replace(anchor,'''        result = ExpertLocationMetadata._init_raw(
-            server_args=server_args,
-            ep_size=common["ep_size"],
-            physical_to_logical_map=physical_to_logical_map,
-            logical_to_all_physical_map=logical_to_all_physical_map,
-        )
-        actual = result.physical_to_logical_map_cpu
-        digest = __import__('hashlib').sha256(actual.to(torch.int32).contiguous().numpy().tobytes()).hexdigest()
-        logger.info("[B300] static map verified rank=%d sha=%s", torch.distributed.get_rank(), digest)
-        return result''');compile(code,str(loc),'exec');loc.write_text(code)
+        if fresh_runtime:
+            patch_location(cfg)
     elif arm=='eplb':cmd.extend(('--enable-eplb','--eplb-rebalance-num-iterations','100','--expert-distribution-recorder-buffer-size','32'))
     elif arm=='aero':
-        loc=cfg/'sglang/srt/managers/pb_oeplb/controller.py';code=loc.read_text();anchor='        cfg.max_total_ops = 32\n';assert code.count(anchor)==1;code=code.replace(anchor,'');compile(code,str(loc),'exec');loc.write_text(code)
+        if fresh_runtime:
+            loc=cfg/'sglang/srt/managers/pb_oeplb/controller.py';code=loc.read_text();anchor='        cfg.max_total_ops = 32\n';assert code.count(anchor)==1;code=code.replace(anchor,'')
+            code=code.replace('sorted(eligible, key=lambda i: (-stats.delta[i], i))[:8]', 'sorted(eligible, key=lambda i: (-stats.delta[i], i))')
+            code=code.replace('layer_cap=8 selected=', 'all_eligible selected=')
+            code=code.replace('if ipc is not None and getattr(ipc, "verify_bytes", False) is True:', 'if ipc is not None:')
+            code=code.replace('logger.info("[AERO-DIAGNOSTIC] published mapping audit passed")','logger.info("[AERO-DIAGNOSTIC] published mapping audit passed")\n            logger.info("[B300-LOCAL079] live map rank=%d digest=%s changed=%d at_ns=%d", self._rank, digest.hex(), int((p2l != logical_ids).sum()), time.time_ns())')
+            compile(code,str(loc),'exec');loc.write_text(code)
+            verified=private/'v3-native-one-shot-300-01-16384/runtime/sglang/srt/managers/pb_oeplb/async_swapper.py'
+            swapper=cfg/'sglang/srt/managers/pb_oeplb/async_swapper.py';swapper.write_text(verified.read_text().replace('[B300-ONE-SHOT]','[B300-LOCAL079]'))
         cmd[cmd.index('--pb-oeplb-max-total-ops')+1]='300'
     config.update(concurrency=concurrency,probes=0)
     run.write(folder/'launch.json',dict(argv=cmd,flags=flags,workload_sha256=config['workload_sha256']))
@@ -92,9 +108,24 @@ def report(root,flow,arm,out):
     if ok and refsum.get('workload_sha256')==summary.get('workload_sha256'):
         refs=[json.loads(x) for x in (ref/'requests.jsonl').open()];exact=round(len(rows)*client.agreement(rows,refs))
     ttft=sorted(r['ttft_ms'] for r in rows if 'error' not in r and r.get('ttft_ms') is not None)
-    real=bool(audit.get('active') and rank_ok and (arm!='eplb' or audit.get('eplb_updates',0)>=8) and (arm!='aero' or audit.get('commits',0)>0))
-    result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'))
-    run.write(out/'summary.json',result);run.write(out/'manifest.json',manifest);write_csv(out/'rank-evidence.csv',ranks)
+    start=summary.get('start_unix_ns');duration=summary.get('duration_s');dynamic_rows=[];dynamic_events=timed_dynamic=timed_commits=timed_pairs=0
+    maps={};installs={};static_ranks=set()
+    if (folder/'server.log').exists():
+        for line in (folder/'server.log').open(errors='replace'):
+            rank=engine._RANK.search(line)
+            if rank and 'init_expert_location from init_by_eplb' in line:static_ranks.add(int(rank[1]))
+            if m:=re.search(r'\[B300-LOCAL079\] live map rank=(\d+) digest=([a-f0-9]{64}) changed=(\d+) at_ns=(\d+)',line):maps.setdefault(int(m[1]),[]).append((m[2],int(m[3]),int(m[4])))
+            if m:=re.search(r'\[B300-LOCAL079\] installed rank=(\d+) tensors=(\d+) sent_bytes=(\d+) received_bytes=(\d+) sampled_live_tensors=(\d+)',line):installs.setdefault(int(m[1]),[]).append(tuple(map(int,m.groups()[1:])))
+        if start and duration:
+            if arm=='eplb':dynamic_rows,dynamic_events,timed_dynamic=native_eplb_evidence(folder,summary)
+            if arm=='aero':
+                bounds=commit_bounds(folder/'server.log',start/1e9);timed=[c for c in bounds if c[3]>=0 and c[4]<=duration];timed_commits=len(timed);timed_pairs=sum(c[1] for c in timed)
+    rank_maps=bool(set(maps)==set(range(8)) and len({tuple(x[0] for x in v) for v in maps.values()})==1)
+    sent=sum(x[1] for v in installs.values() for x in v);received=sum(x[2] for v in installs.values() for x in v)
+    weight_verified=bool(set(installs)==set(range(8)) and sent==received>0 and all((x[3]==2 if x[0] else x[3]==0) for v in installs.values() for x in v))
+    real=bool(audit.get('active') and rank_ok and (arm!='eplb' or timed_dynamic>0) and (arm!='aero' or (timed_commits>0 and rank_maps and weight_verified)))
+    result=dict(flow=flow,arm=arm,actual_complete=ok,actual_backend_verified=real,actual_same_target_pool=same,actual_pool_values=actual,completed=summary.get('completed'),requests_per_s=summary.get('requests_per_s'),duration_s=summary.get('duration_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),p90_ttft_ms=ttft[math.ceil(.9*len(ttft))-1] if ttft else None,output_matches_native=exact,reference_req_s=refsum.get('requests_per_s'),reference_workload_same=refsum.get('workload_sha256')==summary.get('workload_sha256'),sampled_forwards=audit.get('sampled_forwards'),searches=audit.get('searches'),commits=audit.get('commits'),committed_pairs=audit.get('committed_pairs'),migration_host_ms=audit.get('host_ms'),eplb_updates=audit.get('eplb_updates'),actual_all_rank_eplb_events=dynamic_events,actual_timed_eplb_events=timed_dynamic,actual_timed_aero_commits=timed_commits,actual_timed_aero_pairs=timed_pairs,actual_map_digest_all_ranks=rank_maps,actual_staged_live_weight_verified=weight_verified,actual_sent_bytes=sent,actual_received_bytes=received,actual_static_init_ranks=len(static_ranks))
+    run.write(out/'summary.json',result);run.write(out/'manifest.json',manifest);write_csv(out/'rank-evidence.csv',ranks);write_csv(out/'eplb-events.csv',dynamic_rows)
     (out/'provenance.md').write_text('LOCAL-079 actual native-combine V3 service arm. Full client clock and actual pool are reported. Pool mismatch and incomplete or unverified work are retained as diagnostics. No output equality gate for continuation.\n')
     return result
 

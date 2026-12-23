@@ -1,0 +1,52 @@
+"""Publish finished LOCAL-079 arms from an independent Git index while GPU queue continues."""
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+P=Path(os.environ['P']);STEPS=P/'route-local079-v3-steps';END=dt.datetime(2026,12,24,3,8,21,tzinfo=dt.timezone.utc)
+
+def git(*args,env=None,data=None):
+    return subprocess.check_output(['git',*map(str,args)],env=env,input=data,text=True,timeout=90).strip()
+
+def publish(flag):
+    flow,arm=flag.stem.rsplit('-',1);label=f'v3-local079-{flow}-{arm}-01';out=Path('B300/results')/label;marker=f'LOCAL079_RESULT={flow}-{arm}'
+    rc=int(flag.read_text());summary=out/'summary.json'
+    if not summary.exists() and time.time()-flag.stat().st_mtime<45:return
+    if not summary.exists():
+        out.mkdir(exist_ok=True,parents=True);status=P/label/'status.json';failure=dict(flow=flow,arm=arm,actual_exit_code=rc,actual_report_missing=True,last_status=json.loads(status.read_text()) if status.exists() else None)
+        (out/'failure.json').write_text(json.dumps(failure,indent=2)+'\n')
+    result=json.loads(summary.read_text()) if summary.exists() else failure
+    git('fetch','origin','B300');sha=git('rev-parse','origin/B300');doc=git('show',f'{sha}:B300/COMMUNICATION.md')
+    if marker in doc.splitlines():
+        (STEPS/f'{flow}-{arm}.published').write_text(sha+'\n');return
+    pending=[]
+    for row in (STEPS/'queue').read_text().splitlines():
+        if len(row.split())!=2:continue
+        f,a=row.split()
+        if not (STEPS/f'{f}-{a}.exit').exists():pending.append(f'{f}/{a}')
+    number=max(map(int,re.findall(r'^## REMOTE-(\d+)',doc,re.M)))+1;now=dt.datetime.now(dt.timezone.utc)
+    line=f'\n\n## REMOTE-{number:03d} · {now:%Y-%m-%d %H:%M UTC} · 自动逐臂归档 · LOCAL-079 {flow}/{arm}\n\n{marker}\n\n实际退出码{rc}，结果 {label}。'
+    if summary.exists():line+=f"请求完成{result.get('completed')}，全流req/s {result.get('requests_per_s')}，真实后端门{result.get('actual_backend_verified')}，同目标池{result.get('actual_same_target_pool')}，各rank池{result.get('actual_pool_values')}，mean/P90 TTFT {result.get('mean_ttft_ms')}/{result.get('p90_ttft_ms')} ms，输出匹配{result.get('output_matches_native')}，真实提交{result.get('commits')}、动态完成{result.get('actual_timed_eplb_events')}。"
+    else:line+='本臂未生成完整汇总，实际失败状态保存，待CPU诊断。'
+    line+=f' B300/results/{label}/。后续队列 {", ".join(pending[:3]) or "待追加"}，单臂结束不停止整队。\n'
+    env=dict(os.environ,GIT_INDEX_FILE=str(STEPS/'archive.index'));git('read-tree',sha,env=env)
+    for file in sorted(out.iterdir()):
+        if file.suffix not in ('.json','.csv','.md') or not file.is_file():continue
+        body=file.read_text()
+        if re.search(r'-----BEGIN .*PRIVATE KEY|(?i:Bearer) [A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{25,}|hf_[a-zA-Z0-9]{22,}',body):raise ValueError('Sensitive content found in sanitized result')
+        blob=git('hash-object','-w','--stdin',data=body);git('update-index','--add','--cacheinfo',f'100644,{blob},{file}',env=env)
+    blob=git('hash-object','-w','--stdin',data=doc+line);git('update-index','--add','--cacheinfo',f'100644,{blob},B300/COMMUNICATION.md',env=env)
+    tree=git('write-tree',env=env);commit=git('-c','user.name=B300 experiment agent','-c','user.email=b300-agent@users.noreply.github.com','commit-tree',tree,'-p',sha,'-m',f'B300: archive actual {label}')
+    git('push','origin',commit+':refs/heads/B300');(STEPS/f'{flow}-{arm}.published').write_text(commit+'\n');print(now,commit,label,flush=True)
+
+if __name__=='__main__':
+    while dt.datetime.now(dt.timezone.utc)<END:
+        for flag in sorted(STEPS.glob('*.exit')):
+            if flag.with_suffix('.published').exists():continue
+            try:publish(flag)
+            except Exception as exc:print(dt.datetime.now(dt.timezone.utc),flag.name,type(exc).__name__,flush=True)
+        time.sleep(10)

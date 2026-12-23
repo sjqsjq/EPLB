@@ -4917,3 +4917,6 @@ slot998898首回执1692ffe已实际推送。独立只读私有raw重新生成长
 LOCAL079_RESULT=prover-static
 
 实际退出码0，结果 v3-local079-prover-static-01。请求完成16384，全流req/s 75.0769636882497，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1698.3302477628897/1705.1413439912722 ms，输出匹配16244，真实提交0、动态完成0。 B300/results/v3-local079-prover-static-01/。后续队列 prover/datafore, prover/moetuner, prover/eplb，单臂结束不停止整队。
+## REMOTE-644 · 2026-12-23 09:07 UTC · 主会话 · Static 同池运行与真实 ILP 图构建完成
+
+Static +16 实际8rank KV均1767296（0.84 fraction，显式cap），实际8rank init_by_eplb，当前长流已进入末段，未报告尚未完成性能。CPU DataFore/MoETuner图已冻结；冷HiGHS 3s未获可行incumbent，已留失败，新求解用实际可行greedy初值，58层全有可行MILP解，27层严格改善、57层达求解器optimal状态（设0.2%相对gap），实际gap中位0.1264%、最大0.2318%。B300/results/v3-local079-prover-styles-01/含独立图与逐层求解状态，未使用测试流计数。已建共享隔离runtime节约磁盘，常规AERO移除旧32与8层诊断覆盖并复用实际live map/代表weight审计。追加Book、双段、decode、C256队列；独立逐臂归档器aero-local079-checkpoint已实际启动，使用独立Git index和非强推重试，无须等待下一LOCAL。下一DataFore/MoETuner立即接续，09:30同步。
