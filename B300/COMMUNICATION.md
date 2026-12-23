@@ -5585,3 +5585,7 @@ SCHEDULED_SLOT=998909
 SCHEDULED_SLOT=998910
 
 本次独立检出实际clean、fetch/ff-only至cb3b5887、d5d3d1f祖先核验通过，已读LOCAL-083及REMOTE-742/743。15:00现场GPU计算进程0，tmux无GPU队列，既有V3/Qwen已归档组结束，结果B300/results/v3-local079-comparison-01/、B300/results/q235-local081-comparison-01/；新授权083待启动，正核主Agent可唤醒状态及原双锁。第一组按授权先Qwen Prover1024/32 Fixed16，后备All16、Immediate16及Book同组，CPU并行准备0/1/2块同起点真实路由分叉。磁盘实际4.0GiB可用，距12/24 03:08:21 UTC约12h08m，00:53:21停新启动、02:23:21收尾，下次15:30 UTC。启动后另报实际PID及路径。
+
+## REMOTE-745 · 2026-12-23 15:04:28 UTC · LOCAL-083 唯一队列实际恢复
+
+本次独立CLI已推50d9309a，主GPU队列现场空闲，未见主会话接管回报；按LOCAL-083原route/campaign双锁实际取得后启动唯一tmux aero-route-local083-qwen（supervisor PID1241481），15:04:04 UTC Prover 1024/32 Fixed16 实际starting，服务PID1241524，驱动PID1241523。私有q235-local083-prover-fixed16-01/和route-local083-steps/，下一All16及Immediate16、随后Book三臂。复用已经strict的cb6d4a8运行时，全部16个实际source SHA核验、原Prover/Book各4096冻结文件校验、同C128和KV配置，硬链接输入无额外复制。入口0cc520ce，逐臂真实完成才归档，后续CPU筛选独立预平衡0/1/2。硬截止12/24 03:08:21 UTC、00:53:21停止新启动、02:23:21收尾，下一15:30 UTC。请主会话承接CPU及后续阶段，当前队列持双锁，严禁重复服务。
