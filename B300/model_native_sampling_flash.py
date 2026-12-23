@@ -12,10 +12,10 @@ import engine
 import run
 from model_fixed_cohort import one_arm
 from model_native_budget_flash import formal, fixed_gate, report_fixed
-from model_formal_arm_report import report as formal_report
+from model_formal_arm_report import report as formal_report, write_csv
 
 
-VARIANTS = {'10': (16, 8), '11': (32, 16)}
+VARIANTS = {'10': (16, 8), '11': (32, 16), '12': (16, 8), '13': (32, 16)}
 STRIDE = 2
 
 
@@ -24,7 +24,7 @@ def paths(root, session):
     return private, private / 'v41flash-fixed-cohort-09', private / f'v41flash-fixed-cohort-{session}'
 
 
-def patch(source, target, regular, recovery):
+def patch(source, target, regular, recovery, fix_initial=False):
     shutil.copytree(source, target, symlinks=True, ignore=shutil.ignore_patterns('__pycache__'))
     package = target / 'sglang/srt/managers/pb_oeplb'
     edits = {
@@ -42,6 +42,8 @@ def patch(source, target, regular, recovery):
             '                            self._sample_interval, self._aero.sample_interval,\n'
             '                            cfg.regular_window, cfg.recovery_window)'),
     }
+    if fix_initial:
+        edits['config.py'] = ('        self.sample_interval = 1\n', f'        self.sample_interval = {STRIDE}\n')
     hashes = {}
     for name, (old, new) in edits.items():
         path = package / name
@@ -57,15 +59,23 @@ def patch(source, target, regular, recovery):
     return hashes
 
 
-def active_sampling(path, session):
-    regular, recovery = VARIANTS[session]
-    ranks = set()
-    pattern = rf'\[AERO-LOCAL067-SAMPLING\] initial={STRIDE} track={STRIDE} regular={regular} recovery={recovery}\b'
+def sampling_rows(path):
+    rows = []
     for line in (path / 'server.log').open(errors='replace'):
         rank = engine._RANK.search(line)
-        if rank and re.search(pattern, line):
-            ranks.add(int(rank[1]))
-    return ranks == set(range(8))
+        match = re.search(r'\[AERO-LOCAL067-SAMPLING\] initial=(\d+) track=(\d+) regular=(\d+) recovery=(\d+)', line)
+        if rank and match:
+            rows.append(dict(rank=int(rank[1]), initial=int(match[1]), track=int(match[2]),
+                             regular=int(match[3]), recovery=int(match[4])))
+    return rows
+
+
+def active_sampling(path, session):
+    regular, recovery = VARIANTS[session]
+    rows = sampling_rows(path)
+    return len(rows) == 8 and {r['rank'] for r in rows} == set(range(8)) and all(
+        (r['initial'], r['track'], r['regular'], r['recovery']) == (STRIDE, STRIDE, regular, recovery)
+        for r in rows)
 
 
 def prepare(root, session):
@@ -75,11 +85,13 @@ def prepare(root, session):
     folder.mkdir()
     shutil.copyfile(previous / 'cohorts.json', folder / 'cohorts.json')
     regular, recovery = VARIANTS[session]
-    fixed = patch(previous / 'fixed-runtime', folder / 'fixed-runtime', regular, recovery)
-    timed = patch(previous / 'formal-runtime', folder / 'formal-runtime', regular, recovery)
+    fix_initial = session in ('12', '13')
+    fixed = patch(previous / 'fixed-runtime', folder / 'fixed-runtime', regular, recovery, fix_initial)
+    timed = patch(previous / 'formal-runtime', folder / 'formal-runtime', regular, recovery, fix_initial)
     metadata = run.read(previous / 'manifest.json')
     metadata.update(previous_bounded_reference=previous.name, track_sample_interval=STRIDE,
                     quiet_sample_interval=4, regular_window=regular, recovery_window=recovery,
+                    initial_config_override_corrected=fix_initial,
                     fixed_sampling_policy_sha256=fixed, formal_sampling_policy_sha256=timed)
     run.write(folder / 'manifest.json', metadata)
 
@@ -98,6 +110,8 @@ def main():
         prepare(args.root, args.session)
     elif args.action == 'report-fixed':
         report_fixed(folder, args.out)
+        if (folder / 'aero/server.log').is_file():
+            write_csv(args.out / 'sampling-startup.csv', sampling_rows(folder / 'aero'))
         with (args.out / 'provenance.md').open('a') as fp:
             fp.write(f'Lower sample interval {STRIDE} in TRACK/RECOVER, quiet interval four; '
                      f'regular/recovery windows {VARIANTS[args.session]}. '
@@ -106,6 +120,8 @@ def main():
         formal_report(args.root, 'v41flash', args.session, 'prover', 'aero', args.out)
         if (folder / 'formal-policy-windows.csv').is_file():
             shutil.copyfile(folder / 'formal-policy-windows.csv', args.out / 'policy-windows.csv')
+        if (folder / 'prover-aero/server.log').is_file():
+            write_csv(args.out / 'sampling-startup.csv', sampling_rows(folder / 'prover-aero'))
         with (args.out / 'provenance.md').open('a') as fp:
             fp.write(f'Effective all-rank lower sampling startup: {active_sampling(folder / "prover-aero", args.session)}. '
                      f'Regular/recovery windows {VARIANTS[args.session]}, native cap8 and 32-step budget preserved.\n')

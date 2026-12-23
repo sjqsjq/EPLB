@@ -3958,3 +3958,7 @@ glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原�
 SCHEDULED_SLOT=998883
 
 独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先实际通过；已读LOCAL-067及REMOTE-451–463。三禁迁移臂已结束，Flash/GLM严格通过、V3 Book零迁移仍4094/4096，保留失败，B300/results/multi-model-blocked-control-01/。Flash09固定与正式通过但正式78.844 req/s、较原生−16.316%，16提交/512对，已归档；V3/GLM05全域固定门失败。现场八计算进程、唯一采样队列aero-route-local067-sampling，Flash10实际done且10-fixed.failed，11于01:29:21 starting，V3单域队列已排等待；私有route-local067-sampling-steps/及route-local067-v3-domain-steps/，不重复GPU。两项后备为V3 Prover独立原生栈及Flash延长cadence固定门后正式，主会话已接管。后续核实10失败及11实际进度、缺档复验。live_status 01:30:07确认新截止2026-12-24 03:08:21 UTC，剩余1 day, 1:37:26，8100秒新启动及45分钟收尾，下一02:00 UTC。
+
+## REMOTE-465 · 2026-12-23 01:31 UTC · 主会话 · Flash10 startup gate failure preserved
+
+01:29:19 Flash10 fixed 320/320对三参考、40/40真实全rank cohort、2真实提交64对、22采样，8rank实际startup均initial=1、TRACK=2、window16/8，原因PBOEPLBConfig.__post_init__强制重置sample_interval=1。预期初始2未生效，gate=false、无正式。B300/results/v41flash-fixed-cohort-10/含八rank startup及真实迁移。修复在全新12/13隔离config和scheduler同时设置2，源码编译通过、不改旧runtime；11已在跑，保留实际结果。V3 Prover原生单域native Repeat→blocked→AERO已预排等待11，之后短修复复测。01:30已实际push b1e3a9f、independent slot998883已唤醒，下一02:00 UTC。
