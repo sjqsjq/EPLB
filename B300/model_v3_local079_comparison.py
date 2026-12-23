@@ -43,6 +43,19 @@ def summarize(repo,root,out):
                         full_stream_plan_wall_ms=row['plan_wall_ms'],full_stream_migration_host_ms=row['migration_host_ms'],
                         result_path=row['result_path']))
     write_csv(out/'dual-phase.csv',dual_rows)
+    decode_rows=[]
+    for row in sorted(rows,key=lambda r:r['arm']):
+        if row['flow']!='decode':continue
+        actual_path=private/f"v3-local079-decode-{row['arm']}-01"/'summary.json'
+        if not actual_path.exists():continue
+        actual=run.read(actual_path)
+        metrics=('output_len','output_tokens','output_tokens_per_s','mean_tpot_ms','p95_tpot_ms','p95_ttft_ms','duration_s')
+        decode_rows.append(dict(arm=row['arm'],scope=row['scope'],completed=row['completed'],
+            requests_per_s=row['requests_per_s'],change_pct=row['change_pct'],
+            **{metric:actual.get(metric) for metric in metrics},
+            native_output_exact=row['native_output_exact'],timed_aero_commits=row['timed_aero_commits'],
+            timed_eplb_rebalances=row['timed_eplb_rebalances'],result_path=row['result_path']))
+    write_csv(out/'decode-metrics.csv',decode_rows)
     (out/'provenance.md').write_text('Actual single-arm full-stream native-combine V3 results under LOCAL-079 with the previous verified long Prover identity and one-shot arm retained. A matched label requires completed workload, real method evidence, same target KV pool, and matching workload identity; diagnostics and output differences are preserved. No tail-only estimates or unexecuted migration results appear.\n')
 
 if __name__=='__main__':
