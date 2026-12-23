@@ -60,13 +60,18 @@ def native_handle_reduce(buffer, original, physical, contributions, mapping, ran
     return result, moved, routed
 
 
-def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=False):
+def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=False, single_source=False):
     hidden, slots, topk = 7168, 32, 8
     local_n = (0, 1, n, n//2, 0, n*2, n*3//4, n//4)[rank] if uneven else n
+    if single_source:
+        local_n=n if rank==0 else 0
     rows = torch.arange(local_n, device='cuda')
     columns = torch.arange(hidden, device='cuda')
     x = torch.sin((rows[:, None] * hidden + columns) / 31 + rank / 13).to(torch.bfloat16)
     logical = (rows[:, None] * 13 + rank * 3 + torch.arange(topk, device='cuda')[None, :] * 7) % (world * slots)
+    if single_source:
+        # Concentrate on the first logical owner so other ranks have zero received rows.
+        logical = (rows[:, None] * 13 + torch.arange(topk, device='cuda')[None, :] * 3) % slots
     logical = logical.contiguous()
     weights = torch.softmax(torch.cos(torch.arange(local_n * topk, device='cuda', dtype=torch.float32).reshape(local_n, topk) / 7), dim=1)
     if not local_n:
@@ -111,12 +116,12 @@ def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=
         if mode == 'rebuilt_handle':
             _, _, _, _, handle, _ = dispatch(dummy, logical)
         return native_handle_reduce(buffer, handle, physical, experts, permutation.argsort(), rank, world,
-                                    slots, None if uneven else n, topk, cc, validate)
+                                    slots, None if uneven or single_source else n, topk, cc, validate)
 
     modes = ('full', 'reused_handle', 'rebuilt_handle', 'optimized_handle') if optimized else ('full', 'reused_handle', 'rebuilt_handle')
     report = dict(rank=rank, scenario=scenario, rows=n, hidden=hidden, output_elements=local_n*hidden)
     if optimized:
-        report.update(source_rows_pattern='uneven' if uneven else 'uniform', actual_source_rows=local_n)
+        report.update(source_rows_pattern='single_source' if single_source else 'uneven' if uneven else 'uniform', actual_source_rows=local_n)
     for mode in modes:
         result, moved, routed = reduce(mode, validate=True)
         torch.cuda.synchronize()
@@ -152,7 +157,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--optimized', action='store_true')
+    parser.add_argument('--single-source', action='store_true', help='Extreme idle source and destination ranks')
     args = parser.parse_args()
+    if args.single_source and not args.optimized:
+        parser.error('--single-source requires --optimized')
     rank, world, device = (int(os.environ[k]) for k in ('RANK', 'WORLD_SIZE', 'LOCAL_RANK'))
     if world != 8:
         raise ValueError('Expected exactly eight ranks')
@@ -166,17 +174,18 @@ def main():
         sparse[7], sparse[99] = identity[99], identity[7]
         dense = identity.flip(0)
         exact = True
-        patterns = (False, True) if args.optimized else (False,)
+        patterns = (False,) if args.single_source else (False, True) if args.optimized else (False,)
         modes = ('full', 'reused_handle', 'rebuilt_handle', 'optimized_handle') if args.optimized else ('full', 'reused_handle', 'rebuilt_handle')
         for uneven in patterns:
-            for n in (128, 512):
+            for n in ((1, 8, 1024) if args.single_source else (128, 512)):
                 for scenario, perm in (('sparse', sparse), ('dense', dense)):
-                    local = case(buffer, rank, world, n, scenario, perm, uneven, args.optimized)
+                    local = case(buffer, rank, world, n, scenario, perm, uneven, args.optimized, args.single_source)
                     reports = [None]*world
                     dist.all_gather_object(reports, local)
                     if rank == 0:
                         args.out.mkdir(parents=True, exist_ok=True)
-                        label = f'{"uneven" if uneven else "uniform"}-{scenario}-{n}' if args.optimized else f'{scenario}-{n}'
+                        pattern='single-source' if args.single_source else 'uneven' if uneven else 'uniform'
+                        label = f'{pattern}-{scenario}-{n}' if args.optimized else f'{scenario}-{n}'
                         (args.out / f'{label}.json').write_text(json.dumps(reports, indent=2) + '\n')
                         print(label, {f'{mode}_native_mismatches': sum(r[f'{mode}_native_mismatches'] for r in reports)
                                       for mode in modes}, flush=True)
