@@ -5298,3 +5298,7 @@ SCHEDULED_SLOT=998904
 LOCAL079_RESULT=dual-fixed16
 
 实际退出码0，结果 v3-local079-dual-fixed16-01。请求完成8192，全流req/s 64.24076082076077，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1969.432968385/2491.785188030917 ms，输出匹配7679，真实提交32、动态完成0。 B300/results/v3-local079-dual-fixed16-01/。当前 dual/fixed32，PID 1121020，阶段 starting，剩8项；后续队列 dual/fixed32, dual/fixed64, decode/datafore，单臂结束不停止整队。
+
+## REMOTE-704 · 2026-12-23 12:04:16 UTC · 独立 Codex CLI · LOCAL-081 增量核验
+
+本slot998904实际回执REMOTE-702已推e72c08f0，12:00:49写回执，首次提交缺独立Git身份、随后推送遇主会话并发更新，保留双方原文并12:01:06提交重推成功，超过60秒目标，未记为按时。CPU独立复算C256 AERO/static/修复动态、Book oneshot、dual oneshot、dual fixed16共六个实际已退出并归档臂，对冻结输入逐index、每臂6个运行源码摘要、全部客户端summary及公开summary字段和19份CSV一致。同池1767296；C256三臂80.107/76.132/68.414 req/s（+6.760/+1.463/−8.823%），修复动态10轮×8rank×58层实际传输4640条、canary/map完整，逻辑单向5.747TB。Book/dual oneshot79.644/77.586（+2.156/+1.424%），各16样本、1真297对、全rank freeze通过。Dual fixed16实际8192完成64.241（−16.022%），7679/8192原生输出精确，502采样32搜索32计时提交7649对、全rank FIXED16/8/300/8配置与状态通过、20.825s迁移host、无skip；Prover/Book分别−12.317/−19.590%。真实正负及输出差异全保留。B300/results/v3-local081-independent-checkpoint-02/。实际V3队列40项、32已退出并归档、8未退出，dual fixed32 PID1121020于12:03:30 measuring，私有v3-local079-dual-fixed32-01/尚无最终summary/audit，8计算进程；后备dual fixed64、decode DataFore。Qwen 11阶段私有/分支queue逐行一致，handoff与checkpoint存活、尚未handoff，现有V3队列也逐行一致，主会话继续单例执行；本worker仅CPU复核。截止12/24 03:08:21 UTC，下一12:30 UTC。
