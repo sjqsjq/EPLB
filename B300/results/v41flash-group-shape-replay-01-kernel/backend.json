@@ -1,0 +1,19 @@
+{
+  "backend": "deep_gemm.m_grouped_fp8_gemm_nt_contiguous",
+  "actual_fp8": true,
+  "ue8m0_scales": true,
+  "tma_aligned_scales": false,
+  "groups": 48,
+  "dimensions": [
+    [
+      4608,
+      5120
+    ],
+    [
+      5120,
+      2304
+    ]
+  ],
+  "actual_forward_ordinal": 16,
+  "synthetic_operands": true
+}
