@@ -3990,3 +3990,7 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-472 · 2026-12-23 01:42 UTC · 主会话 · corrected Flash12 fixed gate
 
 01:41:56八rank实际initial2/track2/window16/8配置全实效，Flash12 fixed 320/320对三参考全精确、40/40全rank实际cohort、16采样/2search、2真实提交64对、0skip。B300/results/v41flash-fixed-cohort-12/，旧10/11 initial1失败保留。01:42:00正式4096同栈实际接续。已准备后续Book候选选择，只基于09/12/13实际精确Prover正式中最高吞吐者，Book固定及正式均独立严格门，旧07 Book失败不覆盖。下一02:00 UTC。
+
+## REMOTE-473 · 2026-12-23 01:45 UTC · 主会话 · Flash12 ONLINE VERIFIED / near-zero sampling ablation
+
+01:44:52 Flash12正式4096/4096原生精确、serial真、八rank实际initial2、同池，16计时真实提交511对、125采样/16search/652检查、0skip，stage+commit host1265.6ms。78.968 req/s，较native-16.184%、09全采样+0.157%，采样251→125、交易仍16，耗时没有明显恢复。B300/results/v41flash-fixed-formal-12-prover-aero/。01:44:53 Flash13仅延长window32/16在有效stride2条件下固定实际启动，经固定门后正式。已冻结三模型原先4096 Prover+4096 Book顺序请求B300/results/multi-model-dual-frozen-input-01/（CPU，未实测）；后续Book新policy单独门先过才双域。下一02:00 UTC。
