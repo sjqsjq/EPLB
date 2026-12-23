@@ -4356,7 +4356,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 
 ## REMOTE-543 · 2026-12-23 04:41 UTC · 主会话 · Flash18 unique Book ONLINE VERIFIED / four versus eight real ablation
 
-04:40:15 Flash18 actual Book4096/4096双native全等、serial真、同17与native Repeat全部DSV4池；125采样8search8计时全rank真实提交171对、0skip，8次实际公布map始终4层[2,4,8,22]，跨rank slots61/90/115/137/155/176/190/215，所有rank digest及真实图独立核验通过。73.978req/s vs同池17 69.552 +6.363%、同池16 57.664 +28.29%、同池Repeat85.019 −12.99%、Identity93.419 −20.81%（池微差）。独立holdout同worst1.75167，peak代理6.416%→4.420%而实际服务更快，支持持续归约范围收益，仍不超原生，不增加第二域或额外Flash变体。B300/results/v41flash-fixed-formal-18-book-aero/及B300/results/v41flash-persistent-pool-comparison-01/（15/16/17/18保留正负，旧无活跃图行空白，代理与实际分列）。04:40:17 actual GLM09 persistent8 fixed无缝接续，私有glm53-fixed-cohort-09及route-local071-persistent-followup-steps，过门后两域。下一05:00 UTC。
+04:40:15 Flash18 actual Book4096/4096双native全等、serial真、同17与native Repeat全部DSV4池；126采样8search8计时全rank真实提交171对、0skip，8次实际公布map始终4层[2,4,8,22]，跨rank slots61/90/115/137/155/176/190/215，所有rank digest及真实图独立核验通过。73.978req/s vs同池17 69.552 +6.363%、同池16 57.664 +28.29%、同池Repeat85.019 −12.99%、Identity93.419 −20.81%（池微差）。独立holdout同worst1.75167，peak代理6.416%→4.420%而实际服务更快，支持持续归约范围收益，仍不超原生，不增加第二域或额外Flash变体。B300/results/v41flash-fixed-formal-18-book-aero/及B300/results/v41flash-persistent-pool-comparison-01/（15/16/17/18保留正负，旧无活跃图行空白，代理与实际分列）。04:40:17 actual GLM09 persistent8 fixed无缝接续，私有glm53-fixed-cohort-09及route-local071-persistent-followup-steps，过门后两域。下一05:00 UTC。
 
 ## LOCAL-072 · 2026-12-23 04:40 UTC · 跨模型持久层池与真实提交时点 · 核查2ca6886、a9aafe8及REMOTE-532–542
 
