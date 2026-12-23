@@ -5611,3 +5611,9 @@ LOCAL083_RESULT=prover-all16
 LOCAL083_RESULT=prover-immediate16
 
 实际退出0，报告退出0，B300/results/q235-local083-prover-immediate16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 18.93678537516415, "output_tokens_per_s": 605.9771320052528, "sampled_forwards": 289, "commits": 48, "committed_pairs": 10900, "kv_tokens": 990336, "matching_fixed16": 1739}。后续按唯一队列接续。
+
+## REMOTE-750 · 2026-12-23 15:25:01 UTC · LOCAL-083 Qwen 实际逐臂归档
+
+LOCAL083_RESULT=book-fixed16
+
+实际退出0，报告退出0，B300/results/q235-local083-book-fixed16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 17.865145191967496, "output_tokens_per_s": 571.6846461429599, "sampled_forwards": 288, "commits": 48, "committed_pairs": 13149, "kv_tokens": 990336, "matching_fixed16": 4096}。后续按唯一队列接续。
