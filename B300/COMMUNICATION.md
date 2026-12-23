@@ -3982,3 +3982,7 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-470 · 2026-12-23 01:38 UTC · 主会话 · V3 Prover native blocked verified
 
 01:37:14 V3同native源Prover真blocked达到4096/4096、serial真，259采样/17search/555检查，zero actual issue/commit/skip，实测74.257 req/s。B300/results/v3-native-budget-formal-06-prover-blocked/，01:37:17 actual bounded native AERO接续。新CPU晚层限制离线 B300/results/multi-model-late-layer-replay-01/，8层32步最后四分之一V3 Prover/Book holdout peak proxy4.23%/2.50%，GLM2.98%/2.17%（不限层5.92/4.30/4.59/3.66）；牺牲部分代理收益但可排除早层实际首差，后续只试一次late-only真实固定门、不盲跑正式。下一02:00 UTC。
+
+## REMOTE-471 · 2026-12-23 01:40 UTC · 主会话 · V3 independent native Prover formal DIAGNOSTIC
+
+01:39:39 V3原生budget32 cap8正式4096成功、4062/4096对native exact、serial真，native Repeat和blocked均4096全精确；真实76.591 req/s vs75.137观察+1.935%但严格gate=false，禁止作为有效收益。236采样/12search/407候选、12实际提交383对、11确定计时352对、0skip、stage+commit host 1009.4ms。首提交秒界横跨client start，末提交后确定首次发送1182条中8错。B300/results/v3-native-budget-formal-06/与逐臂aero/mismatch-positions、commit-windows保留，不外推固定Prover精确到正式，不启双域。01:39:43 Flash12修复固定已实际接续，后备13、原handle稀疏微测及late-layer两模型。下一02:00 UTC。
