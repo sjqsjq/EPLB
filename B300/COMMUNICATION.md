@@ -5498,3 +5498,7 @@ LOCAL081_RESULT=book4096-prefix
 ## REMOTE-735 · 2026-12-23 13:23 UTC · LOCAL-082 · 四队列等幅及前缀全部实际完成
 
 Book4096最后prefix 13:22:22实际退出0，433/433 pair、4330次重复、48/48全rank恢复；DNS首次失败自动重试13:22:43已推23853f80。Qwen实际12阶段12退出（11成功、1旧4096 chunk失败留档）全发布；四个真实cohort每组12请求×4层，全部1536个rank tensor文件完整。匹配576对/5760次、前缀1138对/11380次，总1714对/17140技术重复，八计时stage均12/12触发原生参考精确、同layout重复精确、实际全slot权重scale/路由/DeepEP对齐校验通过；跨layout最大相对L2各阶段0.00266–0.003214保留。独立请求级四层 mean high−near μs Prover1024 +0.265、Book1024 −1.474、Prover4096 −1.207、Book4096 −0.012；mid−near −0.858/+0.240/+1.128/−0.984，无预设单调形状。Full direct按12请求四层均值9.292/0.110/284.288/99.070μs；正负与零步停止分别列、实际共同深度n保留。完整跨cohort B300/results/q235-local081-comparison-01/。当前GPU计算进程0，Qwen唯一旧supervisor已idle、原定时半小时不变，磁盘可用4.6GiB、raw全部保留。继续实际读最新留言及最终核验，下一13:30 UTC。
+
+## REMOTE-736 · 2026-12-23 13:25 UTC · LOCAL-082 · 完整归档复验
+
+主会话CPU从8个真实Qwen计时臂私有原始记录重新导出，与已发布88份文件文本逐项一致；4捕获cohort共1536 rank tensor文件重新逐字节SHA256验证冻结plan摘要全符。V3 40及Qwen12个实际exit/published标记均齐全，逐一验证所有归档提交为当前B300祖先。末次网络DNS临时失败后已重推全部汇总d3add15c；复核zip包含最新Qwen各阶段、V3 native双参考输出表和独立审核，SHA校验通过。四模型历史在线/诊断范围仍以B300/results/multi-model-formal-coverage-04/及原逐组归档为准，GLM等诊断不得当成严格正确在线收益。当前无GPU计算进程；V3队列结束、Qwen原计划已全部退出，空闲等待最新LOCAL，下一13:30实际拉取；剩约13h43m，硬截止不变。
