@@ -11,7 +11,7 @@ import torch.distributed as dist
 from sglang.srt.distributed.parallel_state import get_moe_ep_group
 from sglang.srt.layers.moe.token_dispatcher.deepep import normal_expert_alignment
 from sglang.srt.models.b300_near_layer_prior_hooks import (
-    NAMES, all_ok, emit, measure, raw_bytes, received, remap,
+    NAMES, all_ok, emit, measure, raw_bytes, received, reduce_values, remap,
 )
 
 ROOT = Path(os.environ['B300_NEAR_LAYER_DIR'])
@@ -39,6 +39,9 @@ def collect_identity_weights(params, device, group):
     catalog = {}
     for name in sorted(params):
         local = raw_bytes(params[name]).reshape(-1)
+        size = [local.numel(),params[name].element_size()]
+        if reduce_values(size,device,group,dist.ReduceOp.MIN)!=reduce_values(size,device,group,dist.ReduceOp.MAX):
+            raise RuntimeError('Expert catalog byte counts or dtype sizes differ across ranks')
         full = torch.empty(local.numel()*RANKS, dtype=torch.uint8, device=device)
         dist.all_gather_into_tensor(full, local, group=group.device_group)
         full = full.reshape(EXPERTS, -1)

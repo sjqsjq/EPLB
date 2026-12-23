@@ -254,12 +254,16 @@ def report(root, mode, out):
                     incremental_cuda_saving_us=0 if step==0 else increment['median_cuda_saving_us'] if increment else None,
                     actual_valid=bool(key in restored and (step==0 or direct and increment))))
         write(out/'prefix-measurements.csv',prefixes);write(out/'prefix-full-by-input.csv',[r for r in prefixes if r['full']])
-        common=[]
-        for step in sorted({r['step'] for r in prefixes}):
-            rows=[r for r in prefixes if r['step']==step and r['actual_valid']]
-            if rows:common.append(dict(step=step,n=len(rows),mean_direct_wall_saving_us=statistics.mean(r['direct_wall_saving_us'] for r in rows),
-                                       mean_incremental_wall_saving_us=statistics.mean(r['incremental_wall_saving_us'] for r in rows),
-                                       mean_padded_peak_mean=statistics.mean(r['padded_peak_mean'] for r in rows),mean_headroom=statistics.mean(r['headroom'] for r in rows)))
+        common=[];valid_steps=defaultdict(set)
+        for row in prefixes:
+            if row['actual_valid']:valid_steps[row['layer'],row['sample']].add(row['step'])
+        for depth in sorted({r['step'] for r in prefixes}):
+            support={key for key,steps in valid_steps.items() if set(range(depth+1))<=steps}
+            for step in range(depth+1):
+                rows=[r for r in prefixes if r['step']==step and (r['layer'],r['sample']) in support]
+                if rows:common.append(dict(common_support_depth=depth,step=step,n=len(rows),mean_direct_wall_saving_us=statistics.mean(r['direct_wall_saving_us'] for r in rows),
+                                           mean_incremental_wall_saving_us=statistics.mean(r['incremental_wall_saving_us'] for r in rows),
+                                           mean_padded_peak_mean=statistics.mean(r['padded_peak_mean'] for r in rows),mean_headroom=statistics.mean(r['headroom'] for r in rows)))
         write(out/'prefix-common-support.csv',common)
     client_check=run.read(folder/'client-check.json') if (folder/'client-check.json').exists() else {}
     status=run.read(folder/'status.json') if (folder/'status.json').exists() else {}
