@@ -1,6 +1,7 @@
 """Short native Flash identity/frozen profile using the existing /start_profile endpoint."""
 import argparse
 import asyncio
+import gzip
 import json
 import os
 from pathlib import Path
@@ -104,9 +105,17 @@ def assess(root,arm):
     for trace in traces:
         if m:=re.search(r'EP-(\d+)',trace.name):ranks.add(int(m[1]))
     coverage=len(traces)==8 and ranks==set(range(8)) and all(p.stat().st_size>0 for p in traces)
+    actual_steps=0;actual_kernels=0
+    if coverage:
+        for trace in traces:
+            with gzip.open(trace,'rt') as fp:events=json.load(fp)['traceEvents']
+            steps=sum(e.get('ph')=='X' and e.get('name','').startswith('step[') and 'forward_id=' in e.get('name','') for e in events)
+            kernels=sum(e.get('cat')=='kernel' and e.get('ph')=='X' for e in events)
+            coverage=coverage and steps>0 and kernels>0;actual_steps+=steps;actual_kernels+=kernels
     passed=bool(exact==[[128,1024,24],[128,1024,24]] and initial and native and same and coverage)
     run.write(dest/'gate.json',dict(passed=passed,actual_exact_warmup_main_serial=exact,actual_initial_map_verified=initial,actual_native_no_updates=native,
-        actual_capacity_complete=same,actual_trace_count=len(traces),actual_trace_ranks=sorted(ranks),actual_trace_bytes=sum(p.stat().st_size for p in traces)))
+        actual_capacity_complete=same,actual_trace_count=len(traces),actual_trace_ranks=sorted(ranks),actual_trace_bytes=sum(p.stat().st_size for p in traces),
+        actual_annotated_steps=actual_steps,actual_gpu_kernel_events=actual_kernels))
     return passed
 
 
