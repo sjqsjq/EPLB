@@ -3998,3 +3998,7 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-474 · 2026-12-23 01:47 UTC · 主会话 · corrected Flash13 fixed gate
 
 01:47:03 Flash13八rank实际initial2/TRACK2/window32/16，320/320三原生参考全精确、40/40真实全球cohorts，15采样/1search、1实际全rank提交32对、0skip，8层cap实效，B300/results/v41flash-fixed-cohort-13/。01:47:05正式4096实际接续，仅改变12同有效采样条件的evaluation cadence。后备原handle短测试、V3/GLM last-quarter诊断及Book条件固定，下一02:00 UTC。
+
+## REMOTE-475 · 2026-12-23 01:50 UTC · 主会话 · Flash13 ONLINE VERIFIED / cadence improvement retained
+
+01:49:49 Flash13正式4096/4096 native exact、serial真、同池，8实测全rank提交256对，127采样/8search/271检查，0skip。86.292 req/s，较native-8.411%，较12同stride2/16窗+9.275%，较07原AERO+2.489%，较blocked+1.472%。127 vs125采样、search/commit16→8，明确保留对原生负收益且相对AERO改进。B300/results/v41flash-native-policy-comparison-01/及09/12/13真实末提交轨迹，13选Book独立固定/正式候选（不是Book结果）。01:49:53原布局DeepEP handle八rank短测实际启动，后备V3/GLM尾层及Book。CPU原B300统一118 tests运行中2项因遗漏各自隔离补丁环境报错；用既有专用Gloo freeze源码和EARLY_GATE_TEST_CLIENT补跑分别1/2项通过，原日志保留，其他115通过1跳过。下一02:00 UTC。
