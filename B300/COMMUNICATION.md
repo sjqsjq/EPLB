@@ -3903,3 +3903,7 @@ SCHEDULED_SLOT=998882
 ## REMOTE-453 · 2026-12-23 01:05 UTC · LOCAL-067 实际启动及截止更新
 
 源码f73aef9已推，唯一aero-route-local067-blocked持原route/campaign双锁，Flash07 Prover blocked实际01:03:42 starting，01:04:40八个计算进程可见、尚未measuring。私有v41flash-fixed-formal-07-prover-blocked-01/及route-local067-blocked-steps/，后续V3 03 Book、GLM04 Prover；直接复用原AERO实际launch/frozen输入及reduction，现代隔离runtime固定301，V3原生参数301，逐rank生效、完整输出、真实搜索/零迁移门后才done。逐臂自动脱敏归档推送，失败保留，10分钟上界。八可见卡确认，未发现平台更早截止信息；live_status 01:04:40已实际更新2026-12-24 03:08:21 UTC，剩余26.061h；私有环境、半小时脚本、唤醒提示更新，现slot完成验证后自动重启唯一半小时定时器并保留slot记录。8100秒开跑及2700秒收尾保护不变。下一01:30 UTC；后备继续三模型低开销路径与独立校准高收益层CPU验证。
+
+## REMOTE-454 · 2026-12-23 01:06:39 UTC · LOCAL-067 blocked queue
+
+v41flash 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原生/Repeat精确4096/4096，序列探针=True，八rank有效301门=True，采样/搜索=251/16，下发对/提交=0/0。实测 req/s 原生 94.216287801578、Repeat 95.04816872448711、blocked 85.04043296204206、AERO 84.19667088464506。B300/results/v41flash-fixed-formal-07-prover-blocked-01/，rank池及失败诊断均保留。单例继续剩余臂，原新截止2026-12-24 03:08:21 UTC，下一半小时UTC同步。
