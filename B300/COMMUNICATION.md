@@ -4196,3 +4196,7 @@ SCHEDULED_SLOT=998886
 ## REMOTE-512 · 2026-12-23 03:21 UTC · 主会话 · Flash13 collect-only VERIFIED / same actual sample-window-state decomposition
 
 03:20:44真实Flash13 collect-only 4096/4096对Identity/Repeat/AERO、serial真、same池，全8rank effective startup与8个相同真实汇总windows，127采样、8 TRACK、zero search/check/plan/issue/commit/skip。88.808req/s；原native94.216→collect88.808（−5.740%）；search-enabled blocked86.987（较collect−2.051%）；真AERO86.292（较blocked−0.799%）。三AERO配置实际均127采样8 TRACK窗，blocked 257checks/256计划zero提交、AERO271checks/8真提交256对；已分开记录和汇总（含headroom与state evaluate）、规划搜索和真实布局差，分开冷启动仍有变异，勿当严格可加因果。B300/results/v41flash-fixed-formal-13-prover-collect-01/。03:20:48 V3 skip+explicit phase短实际定位接续，后备Flash16固定门与条件正式；下一03:30 UTC。
+
+## REMOTE-513 · 2026-12-23 03:24 UTC · 主会话 · V3 actual phase-local CUDA error isolated to one-row dummy
+
+03:22:30实skip+explicit phase同步同四probe再现前三精确、第四失败，4采样/1search/105真实提交；rank3 layer3所有阶段直至native combine已同步成功，layer4 logical(1,8)/local receive(0,8)，entry和before dummy CUDA synchronize都成功，随后`logical.new_zeros((1,128), BF16)`实际报invalid configuration，after dummy未到；其余空源rank完成dummy/layout。B300/results/v3-sparse-book-probe-diagnostic-04/含脱敏phase/stack。单独准备已有source weight初始化128宽dummy、只用原handle（CPU空/1/128/8192 shape检查通过），再实际serial短门；不盲重跑formal。Flash16 bounded已排优先固定，后接V3新修复短probe。下一03:30 UTC。

@@ -18,9 +18,9 @@ from model_sparse_handle_service import activation, paths
 from patch_native_rank_reduce import skip_unused_virtual_groups
 
 
-def diagnostic_folder(root,mid,domain,phase_sync,skip_virtual=False):
+def diagnostic_folder(root,mid,domain,phase_sync,skip_virtual=False,weight_dummy=False):
     private,_,single,_,_=paths(root,mid)
-    session='04' if phase_sync and skip_virtual else '03' if skip_virtual else '02' if phase_sync else '01'
+    session='05' if weight_dummy else '04' if phase_sync and skip_virtual else '03' if skip_virtual else '02' if phase_sync else '01'
     return private/f'{single.name}-{domain}-probe-diagnostic-{session}'
 
 
@@ -63,14 +63,29 @@ def instrument(runtime):
     dispatcher.write_text(code)
 
 
-def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False):
+def use_weight_dummy(package):
+    """Supply initialized dummy rows without the failing new_zeros BF16 launch."""
+    path=package/'srt/layers/moe/sparse_native_reduce.py'
+    if path.is_symlink():
+        raise ValueError('Sparse source must be isolated')
+    code=path.read_text()
+    old='    dummy = logical.new_zeros((logical.shape[0], 128), dtype=torch.bfloat16)'
+    new='    dummy = weights[:, :1].to(torch.bfloat16).expand(-1, 128).contiguous()'
+    if code.count(old)!=1:
+        raise ValueError('Dummy source anchor differs')
+    code=code.replace(old,new)
+    compile(code,str(path),'exec')
+    path.write_text(code)
+
+
+def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False,weight_dummy=False):
     private, _, single, _, _=paths(root,mid)
     failed=single/f'{domain}-aero'
     if (failed/'done.json').exists() or not (failed/'server.log').is_file():
         raise ValueError('No failed actual sparse formal attempt to reproduce')
     if end-time.time()<8100:
         raise RuntimeError('Startup reserve reached')
-    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual)
+    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy)
     dest.mkdir()
     previous=run.read(failed/'launch.json')
     cmd,flags=previous['argv'],previous['flags']
@@ -80,6 +95,8 @@ def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False):
         instrument(runtime)
     if skip_virtual:
         skip_unused_virtual_groups(runtime/'sglang')
+    if weight_dummy:
+        use_weight_dummy(runtime/'sglang')
     flags.update(PYTHONPATH=str(runtime),CUDA_LAUNCH_BLOCKING='0' if skip_virtual and not phase_sync else '1')
     stream=private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl'
     jobs,config=client.prepare(stream)
@@ -108,9 +125,9 @@ def launch(root,mid,domain,end,phase_sync=False,skip_virtual=False):
     run.event(dest,'done',trial='serial-probes')
 
 
-def report(root,mid,domain,out,phase_sync=False,skip_virtual=False):
+def report(root,mid,domain,out,phase_sync=False,skip_virtual=False,weight_dummy=False):
     private,_,single,_,_=paths(root,mid)
-    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual)
+    dest=diagnostic_folder(root,mid,domain,phase_sync,skip_virtual,weight_dummy)
     actual=run.read(dest/'probes.json') if (dest/'probes.json').exists() else []
     ref_file=single/f'{domain}-identity/probes_before.jsonl'
     refs={r['index']:r for r in (json.loads(line) for line in ref_file.open())}
@@ -146,6 +163,7 @@ def report(root,mid,domain,out,phase_sync=False,skip_virtual=False):
         + ('The isolated native-rank dispatcher skips unused virtual groups, retaining logical-ID bounds checks. ' if skip_virtual else
            'The isolated runtime retains the previous sparse service configuration with CUDA_LAUNCH_BLOCKING=1. ') +
         ('Explicit per-phase CUDA synchronization and layer markers localize errors. ' if phase_sync else '')+
+        ('The dummy payload is initialized from an existing source route weight; only its original-layout handle is consumed. ' if weight_dummy else '')+
         'This is a failure localization experiment; no formal service throughput is measured.\n')
 
 
@@ -159,12 +177,13 @@ if __name__=='__main__':
     parser.add_argument('--out',type=Path)
     parser.add_argument('--phase-sync',action='store_true')
     parser.add_argument('--skip-virtual',action='store_true')
+    parser.add_argument('--weight-dummy',action='store_true')
     args=parser.parse_args()
     os.umask(0o077)
     if args.action=='report':
-        report(args.root,args.model,args.domain,args.out,args.phase_sync,args.skip_virtual)
+        report(args.root,args.model,args.domain,args.out,args.phase_sync,args.skip_virtual,args.weight_dummy)
     else:
         def interrupted(*_):
             raise TimeoutError('Diagnostic probe interrupted')
         signal.signal(signal.SIGTERM,interrupted)
-        launch(args.root,args.model,args.domain,run.deadline(args.until),args.phase_sync,args.skip_virtual)
+        launch(args.root,args.model,args.domain,run.deadline(args.until),args.phase_sync,args.skip_virtual,args.weight_dummy)

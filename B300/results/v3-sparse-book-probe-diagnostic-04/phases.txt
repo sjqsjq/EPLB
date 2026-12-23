@@ -1,0 +1,207 @@
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] rank=2 entry logical=(0, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] rank=1 entry logical=(0, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] rank=2 entry logical=(0, 8) local=(0, 8) synchronized
+[SPARSE-PHASE] rank=2 before dummy entering synchronize
+[SPARSE-PHASE] rank=1 entry logical=(0, 8) local=(0, 8) synchronized[SPARSE-PHASE] rank=2 before dummy synchronized
+[SPARSE-PHASE] rank=1 before dummy entering synchronize
+[SPARSE-PHASE] rank=1 before dummy synchronized
+[SPARSE-PHASE] rank=2 after dummy entering synchronize
+[SPARSE-PHASE] rank=2 after dummy synchronized
+[SPARSE-PHASE] rank=1 after dummy entering synchronize
+[SPARSE-PHASE] rank=1 after dummy synchronized
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] rank=2 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=2 dispatch layout synchronized
+[SPARSE-PHASE] rank=3 entry logical=(1, 8) local=(1, 8) entering synchronize[SPARSE-PHASE] rank=1 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=1 dispatch layout synchronized
+[SPARSE-PHASE] rank=3 entry logical=(1, 8) local=(1, 8) synchronized
+[SPARSE-PHASE] rank=3 before dummy entering synchronize
+[SPARSE-PHASE] rank=3 before dummy synchronized
+[SPARSE-PHASE] rank=3 after dummy entering synchronize
+[SPARSE-PHASE] rank=3 after dummy synchronized
+[SPARSE-PHASE] rank=3 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=3 dispatch layout synchronized
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] rank=6 entry logical=(0, 8) local=(1, 8) entering synchronize
+[SPARSE-PHASE] rank=6 entry logical=(0, 8) local=(1, 8) synchronized
+[SPARSE-PHASE] rank=6 before dummy entering synchronize
+[SPARSE-PHASE] rank=6 before dummy synchronized
+[SPARSE-PHASE] rank=6 after dummy entering synchronize
+[SPARSE-PHASE] rank=6 after dummy synchronized
+[SPARSE-PHASE] rank=6 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=6 dispatch layout synchronized
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] rank=0 entry logical=(0, 8) local=(1, 8) entering synchronize
+[SPARSE-PHASE] rank=0 entry logical=(0, 8) local=(1, 8) synchronized
+[SPARSE-PHASE] rank=0 before dummy entering synchronize
+[SPARSE-PHASE] rank=0 before dummy synchronized
+[SPARSE-PHASE] rank=0 after dummy entering synchronize
+[SPARSE-PHASE] rank=0 after dummy synchronized
+[SPARSE-PHASE] rank=0 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=0 dispatch layout synchronized
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] rank=4 entry logical=(0, 8) local=(1, 8) entering synchronize
+[SPARSE-PHASE] rank=4 entry logical=(0, 8) local=(1, 8) synchronized
+[SPARSE-PHASE] rank=4 before dummy entering synchronize
+[SPARSE-PHASE] rank=4 before dummy synchronized
+[SPARSE-PHASE] rank=4 after dummy entering synchronize
+[SPARSE-PHASE] rank=4 after dummy synchronized
+[SPARSE-PHASE] rank=4 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=4 dispatch layout synchronized
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] rank=5 entry logical=(0, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] rank=5 entry logical=(0, 8) local=(0, 8) synchronized
+[SPARSE-PHASE] rank=5 before dummy entering synchronize
+[SPARSE-PHASE] rank=5 before dummy synchronized
+[SPARSE-PHASE] rank=5 after dummy entering synchronize
+[SPARSE-PHASE] rank=5 after dummy synchronized
+[SPARSE-PHASE] entering layer=3
+[SPARSE-PHASE] rank=5 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=5 dispatch layout synchronized
+[SPARSE-PHASE] rank=7 entry logical=(0, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] rank=7 entry logical=(0, 8) local=(0, 8) synchronized
+[SPARSE-PHASE] rank=7 before dummy entering synchronize
+[SPARSE-PHASE] rank=7 before dummy synchronized
+[SPARSE-PHASE] rank=7 after dummy entering synchronize
+[SPARSE-PHASE] rank=7 after dummy synchronized
+[SPARSE-PHASE] rank=7 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=7 dispatch layout synchronized
+[SPARSE-PHASE] rank=7 dummy dispatch entering synchronize[SPARSE-PHASE] rank=5 dummy dispatch entering synchronize
+[SPARSE-PHASE] rank=1 dummy dispatch entering synchronize
+[SPARSE-PHASE] rank=0 dummy dispatch entering synchronize[SPARSE-PHASE] rank=2 dummy dispatch entering synchronize
+[SPARSE-PHASE] rank=3 dummy dispatch entering synchronize[SPARSE-PHASE] rank=6 dummy dispatch entering synchronize[SPARSE-PHASE] rank=4 dummy dispatch entering synchronize
+[SPARSE-PHASE] rank=7 dummy dispatch synchronized
+[SPARSE-PHASE] rank=5 dummy dispatch synchronized
+[SPARSE-PHASE] rank=1 dummy dispatch synchronized
+[SPARSE-PHASE] rank=2 dummy dispatch synchronized
+[SPARSE-PHASE] rank=0 dummy dispatch synchronized
+[SPARSE-PHASE] rank=3 dummy dispatch synchronized[SPARSE-PHASE] rank=6 dummy dispatch synchronized[SPARSE-PHASE] rank=4 dummy dispatch synchronized
+[SPARSE-PHASE] rank=1 physical source keys entering synchronize
+[SPARSE-PHASE] rank=2 physical source keys entering synchronize
+[SPARSE-PHASE] rank=7 physical source keys entering synchronize[SPARSE-PHASE] rank=5 physical source keys entering synchronize
+[SPARSE-PHASE] rank=1 physical source keys synchronized
+[SPARSE-PHASE] rank=2 physical source keys synchronized
+[SPARSE-PHASE] rank=7 physical source keys synchronized
+[SPARSE-PHASE] rank=5 physical source keys synchronized
+[SPARSE-PHASE] rank=6 physical source keys entering synchronize
+[SPARSE-PHASE] rank=3 physical source keys entering synchronize
+[SPARSE-PHASE] rank=6 physical source keys synchronized
+[SPARSE-PHASE] rank=3 physical source keys synchronized
+[SPARSE-PHASE] rank=0 physical source keys entering synchronize
+[SPARSE-PHASE] rank=0 physical source keys synchronized
+[SPARSE-PHASE] rank=4 physical source keys entering synchronize
+[SPARSE-PHASE] rank=4 physical source keys synchronized
+[SPARSE-PHASE] rank=2 moved slot exchange entering synchronize[SPARSE-PHASE] rank=0 moved slot exchange entering synchronize[SPARSE-PHASE] rank=1 moved slot exchange entering synchronize
+[SPARSE-PHASE] rank=5 moved slot exchange entering synchronize[SPARSE-PHASE] rank=6 moved slot exchange entering synchronize[SPARSE-PHASE] rank=3 moved slot exchange entering synchronize[SPARSE-PHASE] rank=7 moved slot exchange entering synchronize
+[SPARSE-PHASE] rank=4 moved slot exchange entering synchronize
+[SPARSE-PHASE] rank=2 moved slot exchange synchronized
+[SPARSE-PHASE] rank=0 moved slot exchange synchronized
+[SPARSE-PHASE] rank=1 moved slot exchange synchronized
+[SPARSE-PHASE] rank=6 moved slot exchange synchronized
+[SPARSE-PHASE] rank=5 moved slot exchange synchronized[SPARSE-PHASE] rank=3 moved slot exchange synchronized
+[SPARSE-PHASE] rank=7 moved slot exchange synchronized
+[SPARSE-PHASE] rank=4 moved slot exchange synchronized
+[SPARSE-PHASE] rank=2 original group index entering synchronize
+[SPARSE-PHASE] rank=1 original group index entering synchronize
+[SPARSE-PHASE] rank=2 original group index synchronized
+[SPARSE-PHASE] rank=1 original group index synchronized
+[SPARSE-PHASE] rank=2 native gather entering synchronize
+[SPARSE-PHASE] rank=1 native gather entering synchronize
+[SPARSE-PHASE] rank=2 native gather synchronized
+[SPARSE-PHASE] rank=1 native gather synchronized[SPARSE-PHASE] rank=5 original group index entering synchronize
+[SPARSE-PHASE] rank=7 original group index entering synchronize[SPARSE-PHASE] rank=5 original group index synchronized
+[SPARSE-PHASE] rank=5 native gather entering synchronize
+[SPARSE-PHASE] rank=5 native gather synchronized
+[SPARSE-PHASE] rank=7 original group index synchronized
+[SPARSE-PHASE] rank=7 native gather entering synchronize
+[SPARSE-PHASE] rank=7 native gather synchronized
+[SPARSE-PHASE] rank=6 original group index entering synchronize
+[SPARSE-PHASE] rank=6 original group index synchronized
+[SPARSE-PHASE] rank=3 original group index entering synchronize
+[SPARSE-PHASE] rank=3 original group index synchronized
+[SPARSE-PHASE] rank=4 original group index entering synchronize
+[SPARSE-PHASE] rank=4 original group index synchronized
+[SPARSE-PHASE] rank=0 original group index entering synchronize
+[SPARSE-PHASE] rank=0 original group index synchronized
+[SPARSE-PHASE] rank=4 native gather entering synchronize
+[SPARSE-PHASE] rank=4 native gather synchronized
+[SPARSE-PHASE] rank=6 native gather entering synchronize
+[SPARSE-PHASE] rank=6 native gather synchronized
+[SPARSE-PHASE] rank=3 native gather entering synchronize
+[SPARSE-PHASE] rank=3 native gather synchronized
+[SPARSE-PHASE] rank=0 native gather entering synchronize
+[SPARSE-PHASE] rank=0 native gather synchronized
+[SPARSE-PHASE] rank=1 native combine entering synchronize
+[SPARSE-PHASE] rank=0 native combine entering synchronize
+[SPARSE-PHASE] rank=7 native combine entering synchronize[SPARSE-PHASE] rank=4 native combine entering synchronize[SPARSE-PHASE] rank=1 native combine synchronized[SPARSE-PHASE] rank=0 native combine synchronized
+[SPARSE-PHASE] rank=6 native combine entering synchronize
+[SPARSE-PHASE] rank=3 native combine entering synchronize
+[SPARSE-PHASE] rank=2 native combine entering synchronize
+[SPARSE-PHASE] rank=7 native combine synchronized[SPARSE-PHASE] rank=4 native combine synchronized
+[SPARSE-PHASE] rank=6 native combine synchronized
+[SPARSE-PHASE] rank=3 native combine synchronized[SPARSE-PHASE] rank=5 native combine entering synchronize
+[SPARSE-PHASE] rank=2 native combine synchronized
+[SPARSE-PHASE] rank=5 native combine synchronized
+[SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] rank=3 entry logical=(1, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] rank=7 entry logical=(0, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] rank=3 entry logical=(1, 8) local=(0, 8) synchronized
+[SPARSE-PHASE] rank=3 before dummy entering synchronize
+[SPARSE-PHASE] rank=3 before dummy synchronized
+[SPARSE-PHASE] rank=5 entry logical=(0, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] rank=7 entry logical=(0, 8) local=(0, 8) synchronized
+[SPARSE-PHASE] rank=7 before dummy entering synchronize
+[SPARSE-PHASE] rank=7 before dummy synchronized
+[SPARSE-PHASE] rank=5 entry logical=(0, 8) local=(0, 8) synchronized
+[SPARSE-PHASE] rank=5 before dummy entering synchronize
+[SPARSE-PHASE] rank=7 after dummy entering synchronize
+[SPARSE-PHASE] rank=5 before dummy synchronized
+[SPARSE-PHASE] rank=7 after dummy synchronized
+[SPARSE-PHASE] rank=5 after dummy entering synchronize
+[SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] rank=5 after dummy synchronized[2026-12-23 03:22:30 DP0 TP0 EP0] [SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] rank=7 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=1 entry logical=(0, 8) local=(1, 8) entering synchronize
+[SPARSE-PHASE] rank=7 dispatch layout synchronized[SPARSE-PHASE] rank=2 entry logical=(0, 8) local=(1, 8) entering synchronize
+[SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] rank=0 entry logical=(0, 8) local=(1, 8) entering synchronize
+[SPARSE-PHASE] rank=1 entry logical=(0, 8) local=(1, 8) synchronized
+[SPARSE-PHASE] rank=1 before dummy entering synchronize
+[SPARSE-PHASE] rank=2 entry logical=(0, 8) local=(1, 8) synchronized
+[SPARSE-PHASE] rank=5 dispatch layout entering synchronize[SPARSE-PHASE] rank=2 before dummy entering synchronize
+[SPARSE-PHASE] rank=6 entry logical=(0, 8) local=(1, 8) entering synchronize[SPARSE-PHASE] rank=0 entry logical=(0, 8) local=(1, 8) synchronized[SPARSE-PHASE] rank=1 before dummy synchronized
+[SPARSE-PHASE] rank=5 dispatch layout synchronized
+[SPARSE-PHASE] rank=2 before dummy synchronized
+[SPARSE-PHASE] rank=0 before dummy entering synchronize
+[SPARSE-PHASE] rank=1 after dummy entering synchronize
+[SPARSE-PHASE] rank=0 before dummy synchronized
+[SPARSE-PHASE] rank=2 after dummy entering synchronize[SPARSE-PHASE] rank=1 after dummy synchronized[SPARSE-PHASE] rank=6 entry logical=(0, 8) local=(1, 8) synchronized
+[SPARSE-PHASE] rank=0 after dummy entering synchronize
+[SPARSE-PHASE] rank=6 before dummy entering synchronize
+[SPARSE-PHASE] rank=2 after dummy synchronized
+[SPARSE-PHASE] rank=0 after dummy synchronized
+[SPARSE-PHASE] rank=6 before dummy synchronized
+[SPARSE-PHASE] rank=6 after dummy entering synchronize
+[SPARSE-PHASE] rank=6 after dummy synchronized
+[SPARSE-PHASE] rank=1 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=2 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=0 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=1 dispatch layout synchronized
+[SPARSE-PHASE] rank=2 dispatch layout synchronized
+[SPARSE-PHASE] rank=0 dispatch layout synchronized
+[SPARSE-PHASE] rank=6 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=6 dispatch layout synchronized
+[SPARSE-PHASE] entering layer=4
+[SPARSE-PHASE] rank=4 entry logical=(0, 8) local=(0, 8) entering synchronize
+[SPARSE-PHASE] rank=4 entry logical=(0, 8) local=(0, 8) synchronized
+[SPARSE-PHASE] rank=4 before dummy entering synchronize
+[SPARSE-PHASE] rank=4 before dummy synchronized
+[SPARSE-PHASE] rank=4 after dummy entering synchronize
+[SPARSE-PHASE] rank=4 after dummy synchronized
+[SPARSE-PHASE] rank=4 dispatch layout entering synchronize
+[SPARSE-PHASE] rank=4 dispatch layout synchronized
