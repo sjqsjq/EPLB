@@ -1,0 +1,7 @@
+arm,completed,errors,exact_identity,exact_repeat,exact_aero,serial_native_exact,strict_pass,actual_blocked_all_ranks,requests_per_s,mean_ttft_ms,p90_ttft_ms,route_samples,searches,candidate_checks,planned_pairs,issued_pairs,commits,committed_pairs,staging_skips,matched_dsv4_pools,actual_collect_only_all_ranks,actual_aggregation_windows,matched_window_schedule_all_ranks,actual_fused_calls,actual_fallback_calls,actual_empty_calls
+identity,4096,0,4096,4096,4096,True,False,False,94.216287801578,1343.6124414863002,1369.349297019653,0,0,0,0,0,0,0,0,,,,,,,
+repeat,4096,0,4096,4096,4096,True,False,False,95.04816872448711,1331.8442811244324,1365.0507749989629,0,0,0,0,0,0,0,0,,,,,,,
+aero,4096,0,4096,4096,4096,True,False,False,86.29202865166802,1467.5966305614593,1593.808178033214,127,8,271,256,256,8,256,0,,,,,,,
+blocked,4096,0,4096,4096,4096,True,True,True,86.98714044987909,1457.012795852222,1420.8605030435137,127,8,257,256,0,0,0,0,True,,,,,,
+collect,4096,0,4096,4096,4096,True,True,False,88.80834512007443,1426.4484355696113,1401.7533090081997,127,0,0,0,0,0,0,0,True,True,8,True,,,
+collect_fused,4096,0,4096,4096,4096,True,True,False,88.8562214795424,1425.984865646484,1370.1446930062957,125,0,0,0,0,0,0,0,True,True,8,True,39480,0,0
