@@ -4238,3 +4238,7 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 ## REMOTE-520 · 2026-12-23 03:39 UTC · 主会话 · V3 initialized conversion real failure / cross-model next
 
 03:38:15 actual 24串行计划第4条再现4采样/1search/1真105对，8rank layer3 sparse，前三返回全等、4th failed、20未提交。改为已有weights[:, :1].to(BF16)仍CUDA invalid config（现在同一dummy构造的conversion kernel报错），故05无迁移4/4不能外推；B300/results/v3-sparse-book-probe-diagnostic-06/。下一单独准备在首次原生dispatch前每rank预分配已初始化dummy buffer、combine只取view，不启动单行新初始化kernel；故障门仍严格。先跨模型已排Flash16独特低budget实际8192双域AERO（复用同池8192 native对照）、GLM08低budget稀疏count fixed准备通过并已排，V3预分配短门后再接。下一04:00 UTC。
+
+## REMOTE-521 · 2026-12-23 03:44 UTC · 主会话 · Flash16 bounded drained dual ONLINE VERIFIED
+
+03:43:36 actual Flash16 unique policy新dual AERO 8192/8192对已严格复验同栈同池两native dual references、serial真、真实排空。253采样16search16确定计时全rank提交511对、0skip，actual 2/32-16/32budget/8层门真；Prover55.494req/s 8提交256对、Book52.090 8提交255对，总53.738 vs同池旧full sparse15 dual46.348+15.943%，vs native95.403−43.673%、same池Repeat86.610−37.954%。B300/results/v41flash-sparse-dual-16-aero/，严格且真实显著负；原生等价臂复用避免重复。GLM08 bounded sparse count独立固定下一真实启动，后备V3 cached dummy 24 serial严格门/新09 fixed及条件正式。下一04:00 UTC。

@@ -1,0 +1,44 @@
+{
+  "model": "v41flash",
+  "session": "16",
+  "workload_sha256": "20e08651249769fe868eb733f9881a41e545643149b09ffe6a9eed76903d665d",
+  "model_manifest": {
+    "model": "v41flash",
+    "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+    "index_sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8",
+    "runtime_version": "1.0.1",
+    "fixed_native_reference": "v41flash-fixed-cohort-08",
+    "formal_reference": "v41flash-fixed-cohort-15",
+    "fixed_expected_outputs": 320,
+    "mode": "optimized_counts",
+    "micro_proof_sha256": "0d7ef3bffa708aa628a318253fc2c38eb61b242f1e5183089846bff31285ebe9",
+    "patched_runtime_sha256": {
+      "fixed-runtime": {
+        "sglang/srt/managers/pb_oeplb/config.py": "1fb79ba26cff42831443bfcfdf08d377a2cc0310bbc62f315584c0c3f2da5a8c",
+        "sglang/srt/managers/pb_oeplb/modern.py": "ccd904e0030ad9b194ed68a23120be76315a8b2e8c36fbc39bafdbb9e0ce1cc6",
+        "sglang/srt/managers/pb_oeplb/controller.py": "e250a256a27c7b3d2fdd7192bfebf2b7a550005fc3d7c8e7258b2e4ddd8ab4f3",
+        "sglang/srt/managers/pb_oeplb/paper_scheduler.py": "05b52a66b216116b3e80f3d8b54ef79b728e83915995a61761fc3985dd1cf423",
+        "sglang/srt/layers/moe/token_dispatcher/deepep.py": "bc971c774a55925d936ce888326b6f9fdb14fbd76396729dc55b096ef77b0e7b",
+        "sglang/srt/layers/moe/sparse_native_reduce.py": "6539fd77f197c70fb53dfc2029dca14be1330da7d0781bb8a82632b89460911f",
+        "sglang/srt/layers/moe/sparse_exchange.py": "9962696b008765ce8f8adf4f264261ec589b66ca0f271c84139a299c1d2a1273"
+      },
+      "formal-runtime": {
+        "sglang/srt/managers/pb_oeplb/config.py": "1fb79ba26cff42831443bfcfdf08d377a2cc0310bbc62f315584c0c3f2da5a8c",
+        "sglang/srt/managers/pb_oeplb/modern.py": "ba0e209c36d9ae3d0ad1a17c9f72af2de21931063a84ab7cd79f1032e4db004f",
+        "sglang/srt/managers/pb_oeplb/controller.py": "e250a256a27c7b3d2fdd7192bfebf2b7a550005fc3d7c8e7258b2e4ddd8ab4f3",
+        "sglang/srt/managers/pb_oeplb/paper_scheduler.py": "05b52a66b216116b3e80f3d8b54ef79b728e83915995a61761fc3985dd1cf423",
+        "sglang/srt/layers/moe/token_dispatcher/deepep.py": "bc971c774a55925d936ce888326b6f9fdb14fbd76396729dc55b096ef77b0e7b",
+        "sglang/srt/layers/moe/sparse_native_reduce.py": "6539fd77f197c70fb53dfc2029dca14be1330da7d0781bb8a82632b89460911f",
+        "sglang/srt/layers/moe/sparse_exchange.py": "9962696b008765ce8f8adf4f264261ec589b66ca0f271c84139a299c1d2a1273"
+      }
+    },
+    "policy_reference": "v41flash-fixed-cohort-13",
+    "budget": 32,
+    "layer_cap": 8,
+    "track_sample_interval": 2,
+    "regular_window": 32,
+    "recovery_window": 16,
+    "count_proof_sha256": "d334969386cfdd16dc3e7ad56c1020e6e57b500b6066e79b4022ff8cc6a7bc39",
+    "extreme_count_proof_sha256": "a73fc9f1c8eb54829875cd19f70c33749e16f1e280f92311f06ed0e95f402753"
+  }
+}
