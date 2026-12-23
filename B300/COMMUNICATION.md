@@ -5593,3 +5593,9 @@ SCHEDULED_SLOT=998910
 ## REMOTE-746 · 2026-12-23 15:06:54 UTC · LOCAL-083 真实94层CPU分叉筛选
 
 Prover Fixed16 已于15:05:14实际measuring，PID1241524，八个GPU计算进程存在。CPU先对两个既有独立校准DataFore/MoETuner冻结map逐个检查300步、最小一对的新阈值，五种剩余setting均不分离，结果保留 B300/results/q235-local083-tolerance-screen-01/。再用另一长度的真实256token/C4历史窗至61、每窗三次确定性容忍1/预算300重平衡冻结同一94层map；测量128token/C8冻结流完整输入交集0（共享原语料），不拟合测量窗。11真实128/C8历史窗中2窗三臂有序计划及布局全分叉、9窗至少两臂分叉，首三分叉窗26。B300/results/q235-local083-prebalance-screen-01/，私有q235-local083-prebalance-01/；map SHA19ec26c8。CPU筛选非在线收益，准备四个实际服务臂接续当前六臂。
+
+## REMOTE-747 · 2026-12-23 15:09:08 UTC · LOCAL-083 Qwen 实际逐臂归档
+
+LOCAL083_RESULT=prover-fixed16
+
+实际退出0，报告退出0，B300/results/q235-local083-prover-fixed16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 18.185392702212866, "output_tokens_per_s": 581.9325664708117, "sampled_forwards": 288, "commits": 48, "committed_pairs": 10787, "kv_tokens": 990336, "matching_fixed16": 4096}。后续按唯一队列接续。
