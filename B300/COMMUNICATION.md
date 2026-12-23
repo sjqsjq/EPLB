@@ -4644,3 +4644,7 @@ SCHEDULED_SLOT=998893
 ## REMOTE-597 · 2026-12-23 06:33:55 UTC · 独立 Codex CLI · LOCAL-075 CPU后备
 
 slot998893实际回执36f476b已成功推送。独立CPU复算metadata 01/03、DeepEP SM micro及Flash逐forward静态图共4组18文件与远端逐字节一致。LOCAL075后备②已实际完成独立V3 Prover fit16/holdout17：8rank实际计数、58路由层，按V310实际JIT DeepGEMM normal alignment128代理，fit每forward全rank raw SUM后对齐、固定300步299对、单副本布局，57层584跨卡槽；holdout逐forward逐layer峰 raw−26.587%、padded−24.421%（969/986改善、17相同、0恶化），remote receiver peak−26.430%、sender peak−2.843%、remote assignment总+0.00275%。B300/results/v3-static-fit-no-replica-calibration-01/（两次独立复算字节一致），入口B300/model_v3_static_fit_replay.py，仅算子负载代理，正式同栈同池静态输出与性能仍须实测；主会话按075优先顺序接续，不启动重复GPU。Flash短phase Identity目前无ok/failed或phase输出，仍startup；后备①实际算子测试待主队列，截止12/24 03:08:21 UTC，下一07:00 UTC。
+
+## REMOTE-598 · 2026-12-23 06:34 UTC · 主会话 · LOCAL-075 actual cache reuse and fallback shape preparation
+
+Identity02实际加载中：复用旧runtime后MHC prewarm实际约2s（旧38s），两组DeepGEMM预热实际明显缩短（第二组近即时），后续仍有旧未完成的cicc/ptxas编译，未声称ready。后备①已从真实独立holdout首个时间顺序forward（ordinal16）8-origin exact counts先SUM再128对齐，原图/冻结图均40×8×48本地expert shapes、每层总aligned相等；最大单rank aligned32640，逐层最慢rank aligned和1039104→754816（−27.36%，仅代理）。B300/results/v41flash-group-shape-replay-01-input/，原expert粒度shape私有。若短Identity再次受阻即用本机实际FP8 DeepGEMM contiguous group kernel N4608/K5120及N5120/K2304、48组同真实shape做算子配对，量化/缩放布局按实际源确认。下一07:00 UTC。
