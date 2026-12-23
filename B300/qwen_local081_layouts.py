@@ -141,7 +141,7 @@ def plan_sample(raw, layer, sample, capture_sha):
 def write_csv(path, rows):
     if rows:
         with path.open('w', newline='') as fp:
-            writer = csv.DictWriter(fp, fieldnames=list(rows[0])); writer.writeheader(); writer.writerows(rows)
+            writer = csv.DictWriter(fp, fieldnames=list(rows[0]), lineterminator='\n'); writer.writeheader(); writer.writerows(rows)
 
 
 def prepare(capture_folder, private_out, public_out, tokens=1024):

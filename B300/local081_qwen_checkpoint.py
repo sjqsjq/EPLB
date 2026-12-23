@@ -54,7 +54,8 @@ def publish(flag):
                         r'.*PRIVATE KEY|(?i:Bearer) [A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{25,}|hf_[a-zA-Z0-9]{22,}')
         if re.search(secret_pattern,body):
             raise ValueError('Sensitive content in sanitized replay export')
-        blob=git('hash-object','-w','--stdin',data=body);git('update-index','--add','--cacheinfo',f'100644,{blob},{file}',env=env)
+        blob=subprocess.check_output(['git','hash-object','-w','--stdin'],input=file.read_bytes(),timeout=90).decode().strip()
+        git('update-index','--add','--cacheinfo',f'100644,{blob},{file}',env=env)
     blob=git('hash-object','-w','--stdin',data=doc+line);git('update-index','--add','--cacheinfo',f'100644,{blob},B300/COMMUNICATION.md',env=env)
     tree=git('write-tree',env=env);commit=git('-c','user.name=B300 experiment agent','-c','user.email=b300-agent@users.noreply.github.com','commit-tree',tree,'-p',base,'-m',f'B300: actual {label} stage archive')
     git('push','origin',commit+':refs/heads/B300')

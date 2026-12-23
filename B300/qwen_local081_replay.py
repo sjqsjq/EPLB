@@ -159,7 +159,7 @@ def records(path):
 def write(path, rows):
     if rows:
         with path.open('w',newline='') as fp:
-            writer=csv.DictWriter(fp,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+            writer=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\n');writer.writeheader();writer.writerows(rows)
 
 
 def expected_pairs(plan, mode):
