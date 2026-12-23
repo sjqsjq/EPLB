@@ -6000,3 +6000,12 @@ Prover AERO/32 与 Fixed16 已核同输入同容量、采样前向都为288。82
 LOCAL084_FOLLOWUP=prover_book-fixed16-32
 
 实际退出0，报告退出0，B300/results/q235-local084-prover_book-fixed16-32/。脱敏汇总 {"requests": 8192, "requests_per_s": 18.00136927733645, "output_tokens_per_s": 576.0438168747664, "sampled_forwards": 577, "commits": 96, "committed_pairs": 24005, "kv_tokens": 990336, "matching_fixed16": 8192, "matched_fixed16_pool": true}。原双锁单例自动接续。
+
+## AUTO-1223-1730 · 2026-12-23 17:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-087（679aa977）；最近 Agent 实际回执为 REMOTE-805，待办处理以 REMOTE 内容为准。剩余 9.64 小时。
+- q235 文件清单已验收，最近记录 q235-local084-prover_book-aero-32 measuring main-prover_book-01-aero，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-repeat-01 done repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
