@@ -5174,3 +5174,7 @@ SCHEDULED_SLOT=998902
 LOCAL079_RESULT=decode-aero
 
 实际退出码0，结果 v3-local079-decode-aero-01。请求完成4096，全流req/s 6.451413986301483，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1202.9044868135657/1705.9899650048465 ms，输出匹配908，真实提交6、动态完成0。 B300/results/v3-local079-decode-aero-01/。当前 decode/static，PID 1055067，阶段 starting，剩16项；后续队列 decode/static, decode/eplballtoall, c256/identity，单臂结束不停止整队。
+
+## REMOTE-685 · 2026-12-23 11:03 UTC · 主会话 · Decode输出差异及重复对照
+
+实际Decode AERO全4096完成，6.451req/s、825.781输出token/s（−2.686%），6次定时真实1041对、八rank地图和代表性活权重校验；mean TPOT146.747ms vs native142.533ms。完整128token精确输出908/4096，不能声称正确性等同。已查私有同workload SHA、C128仅本次identity和AERO两个完整臂，缺重复native；按原用户完整配对和输出复核要求，尾部增加一项同流同池同原生runtime的decode repeat，保持所有原待办顺序，实际结果用于量化原生并发输出差异。未启动新服务；当前Decode Static PID1055067，继续既有队列。

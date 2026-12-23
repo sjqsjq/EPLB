@@ -243,7 +243,7 @@ def execute(root,flow,arm,end):
     run.write(folder/'launch.json',dict(argv=cmd,flags=flags,workload_sha256=config['workload_sha256']))
     runtime_files=('eplb/expert_location.py','eplb/eplb_manager.py','eplb/expert_location_updater.py','managers/pb_oeplb/controller.py','managers/pb_oeplb/async_swapper.py','layers/moe/token_dispatcher/deepep.py')
     run.write(folder/'manifest.json',dict(flow=flow,arm=arm,workload=config,profile=proof,requested_pool=CAP,redundancy=redundancy,runtime_source_sha256={name:run.sha(cfg/'sglang/srt'/name) for name in runtime_files}))
-    url='http://127.0.0.1:'+cmd[cmd.index('--port')+1];kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else arm))
+    url='http://127.0.0.1:'+cmd[cmd.index('--port')+1];kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else ('identity' if arm=='repeat' else arm)))
     run.event(folder,'starting',trial=arm)
     with (folder/'server.log').open('wb') as log:
         proc=subprocess.Popen(cmd,env=dict(os.environ,**flags),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
@@ -295,7 +295,7 @@ def eplb_matched_prefix(events,duration):
 def report(root,flow,arm,out):
     private,folder=paths(root,flow,arm);out.mkdir(exist_ok=False,parents=True)
     summary=run.read(folder/'summary.json') if (folder/'summary.json').exists() else {};audit=run.read(folder/'audit.json') if (folder/'audit.json').exists() else {};manifest=run.read(folder/'manifest.json') if (folder/'manifest.json').exists() else {}
-    kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else arm))
+    kind='static' if arm in ('static','datafore','moetuner') else ('aero' if arm in ('oneshot','fixed16','fixed32','fixed64','near') else ('eplb' if arm in ('eplbcontig','eplbcontig2','eplballtoall','eplbdiag') else ('identity' if arm=='repeat' else arm)))
     ranks,rank_ok=evidence(folder,kind);rows=[json.loads(x) for x in (folder/'requests.jsonl').open()] if (folder/'requests.jsonl').exists() else []
     ok=bool(summary.get('valid') and summary.get('completed')==manifest.get('workload',{}).get('count') and not summary.get('errors'))
     actual=[r['kv_tokens'] for r in ranks];same=len(actual)==8 and all(x==CAP for x in actual)
