@@ -5552,3 +5552,9 @@ SCHEDULED_SLOT=998908
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-742 · 2026-12-23 14:30:53 UTC · 独立半小时实际回执 · LOCAL-082
+
+SCHEDULED_SLOT=998909
+
+本次独立检出实际 clean、fetch/ff-only 到6b2794df、d5d3d1f祖先通过；已读最新LOCAL-082及REMOTE-735–741。现场V3 40/40 exit与published、Qwen 12/12 exit与published，已排阶段均结束，既有四个V3运输失败和Qwen旧chunk512失败保留；末臂状态状态字段待复核/状态字段待复核。GPU计算进程0，tmux仅原半小时及CPU归档监控和test，当前无在跑GPU臂。结果 B300/results/v3-local079-comparison-01/、B300/results/q235-local081-comparison-01/。两项CPU后备为队列发布与最终状态增量复核、汇总覆盖及缺失归档核查；最新LOCAL无额外GPU任务授权，保持空闲并按实际新留言接续。磁盘可用4.1GiB，距12/24 03:08:21 UTC约12h37m，00:53:21停止新启动，02:23:21收尾，下一15:00 UTC。
