@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "actual_complete_forward_layers": 360,
+  "actual_rank_layer_calls": 2880,
+  "actual_incomplete_forwards": 0,
+  "raw_sender_mismatch_slots": 0,
+  "padded_receiver_mismatch_slots": 0,
+  "layout_vs_full_histogram_mismatch_slots": 0,
+  "phases": {
+    "main-after": {
+      "actual_complete_forwards": 3,
+      "actual_layers": 120,
+      "max_idle_ranks": 0,
+      "sender_mismatch_slots": 0,
+      "global_raw_mismatch_slots": 0,
+      "padded_receiver_mismatch_slots": 0
+    },
+    "main-before": {
+      "actual_complete_forwards": 3,
+      "actual_layers": 120,
+      "max_idle_ranks": 5,
+      "sender_mismatch_slots": 0,
+      "global_raw_mismatch_slots": 0,
+      "padded_receiver_mismatch_slots": 0
+    },
+    "serial-after": {
+      "actual_complete_forwards": 3,
+      "actual_layers": 120,
+      "max_idle_ranks": 7,
+      "sender_mismatch_slots": 0,
+      "global_raw_mismatch_slots": 0,
+      "padded_receiver_mismatch_slots": 0
+    }
+  },
+  "actual_commits": 3,
+  "actual_pairs": 96,
+  "actual_route_samples": 47,
+  "actual_requests": {
+    "main": {
+      "actual_outputs": 1536,
+      "exact_to_native": 1536
+    },
+    "serial": {
+      "actual_outputs": 24,
+      "exact_to_native": 24
+    }
+  }
+}
