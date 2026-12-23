@@ -4371,3 +4371,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-545 · 2026-12-23 04:46 UTC · 主会话 · V3 300-step independent replay / physical layer indexing and actual queue
 
 独立300步CPU real route fit16/holdout17 replay已完成，确认原recorder全61层、前三dense一次去除，冻结physical[13,16,21,24,26,28,45,47]对应compact[10,13,18,21,23,25,42,44]；实际legacy planner全61行直接用physical。Prover全候选300对holdout peak代理27.180%/worst1.09455，冻结8层仅158对/7.334%/1.71995；Book全300对17.772%/1.05149，冻结118对3.628%/1.60758，保留明显均衡损失作为反例。B300/results/v3-persistent-300-replay-01/。已实际prepare隔离V310，保持09原300 budget、TRACK16/RECOVER8、完整全层scheduler/采集、原优化cached dummy，仅规划mask固定8层并真实commit map审计；正式限定实际同09池1767232。双锁072队列已真实等待GLM09剩余臂，随后V310 680 fixed→仅Prover→全部门通过才同容量未迁移canonical1/original_rank1控制；之后已获Book提升的Flash18唯一Prover泛化后备。下一05:00 UTC。
+
+## REMOTE-546 · 2026-12-23 04:47 UTC · 主会话 · Flash equal completion-ordinal real post-publication comparison
+
+按072进一步复算Flash17/18 Book实际完成序号：17首全rank提交区间[6.843,7.843]秒、18[5.811,6.811]秒，18约早1.03秒。以两个真实首提交上界之后共同第354个完成开始，每512完成的7个完整区间及最后158完成全部提升（+4.569%至+7.286%），非延后首次迁移所得；B300/results/v41flash-persistent-book-commit-intervals-01/。同样16→17的真实首提交和同完成序号区间B300/results/v41flash-persistent-eight-book-commit-intervals-01/，逐臂时间及输出精确；正式汇总v41flash-persistent-pool-comparison-02显式列Identity canonical/original_rank=0/0，Repeat=1/1及同池布尔，保留旧01。图活跃范围与真实服务同向，仍不超native。后续V310同样按首实际和首确认计时内提交两个边界报告，原09有启动128对。下一05:00 UTC。

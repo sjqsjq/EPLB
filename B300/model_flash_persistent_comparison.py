@@ -31,8 +31,6 @@ def compare(root, results, out):
         previous_rate=None
         for session,policy,cap in (('15','full_sparse',None),('16','per_window_eight',None),
                                    ('17','persistent_eight',8),('18','persistent_four',4)):
-            if domain=='prover' and session=='18':
-                continue
             source=results/f'v41flash-fixed-formal-{session}-{domain}-aero'
             if not (source/'summary.csv').is_file():
                 continue
@@ -54,6 +52,8 @@ def compare(root, results, out):
             rate=float(row['observed_requests_per_s']) if row['observed_requests_per_s'] else None
             def pct(base):
                 return 100*(rate/float(base)-1) if rate is not None and base else ''
+            native_flags=run.read(folder/f'{domain}-identity/launch.json')['flags']
+            repeat_flags=run.read(folder/f'{domain}-repeat/launch.json')['flags']
             native_rate=refs['native_identity']['observed_requests_per_s']
             repeat_rate=refs['native_repeat']['observed_requests_per_s']
             rows.append(dict(domain=domain,session=session,policy=policy,scope=row['scope'],
@@ -65,9 +65,11 @@ def compare(root, results, out):
                  maximum_actual_active_layers=max(int(r['active_layers']) for r in hist) if hist else '',
                  last_actual_cross_rank_slots=hist[-1]['cross_rank_slots'] if hist else '',
                  observed_requests_per_s=rate,previous_policy_observed_requests_per_s=previous_rate,
-                 observed_pct_vs_previous=pct(previous_rate),native_identity_req_s=native_rate,
+                 observed_pct_vs_previous=pct(previous_rate),native_identity_req_s=native_rate,native_identity_canonical=native_flags.get('AERO_CANONICAL_MOE_SUM'),
+                 native_identity_original_rank=native_flags.get('AERO_NATIVE_RANK_REDUCE'),
                  observed_pct_vs_identity=pct(native_rate),same_identity_pool=actual is not None and actual==identity,
-                 native_repeat_req_s=repeat_rate,observed_pct_vs_repeat=pct(repeat_rate),
+                 native_repeat_req_s=repeat_rate,native_repeat_canonical=repeat_flags.get('AERO_CANONICAL_MOE_SUM'),
+                 native_repeat_original_rank=repeat_flags.get('AERO_NATIVE_RANK_REDUCE'),observed_pct_vs_repeat=pct(repeat_rate),
                  same_repeat_pool=actual is not None and actual==repeat,
                  holdout_peak_reduction_proxy_pct=fit.get('peak_reduction_pct',''),
                  holdout_simulated_worst_ratio=fit.get('simulated_worst_ratio',''),source_result=source.name))
@@ -75,11 +77,11 @@ def compare(root, results, out):
     out.mkdir(parents=True,exist_ok=False)
     write_csv(out/'comparison.csv',rows)
     (out/'provenance.md').write_text('Actual independently measured single-domain Flash service policy arms. '
-         'Same native Repeat capacity is recomputed from eight rank allocation records. '
+         'Same native Repeat capacity is recomputed from eight rank allocation records. Native Identity and Repeat use distinct canonical and original-rank configurations shown in separate columns. '
          'Live active layer counts are available only for candidates with published mapping snapshots; earlier '
          'first-hit logs or cumulative planned layers cannot establish current active counts. The frozen common '
          'pool holdout rows are offline raw-token peak proxies from independent calibration, distinct from '
-         'measured service throughput. The four-layer arm is restricted to Book. Strict correctness and timed '
+         'measured service throughput. The four-layer Prover row is included only if the newly authorized cross-domain arm was actually measured. Strict correctness and timed '
          'migration scope are retained even if observed throughput is favorable.\n')
 
 
