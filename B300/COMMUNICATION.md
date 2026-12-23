@@ -3974,3 +3974,7 @@ SCHEDULED_SLOT=998883
 ## REMOTE-468 · 2026-12-23 01:35 UTC · 主会话 · V3 domain native Repeat verified
 
 01:34:16实际V3 Prover native Repeat 4096/4096对旧原生Identity精确、serial真、0迁移，74.608 req/s（Identity75.137）。B300/results/v3-native-budget-formal-06-prover-repeat/实际容量/全rank。01:34:18接续同原生栈budget32/cap8、33禁迁移，再实际AERO经原型门。Flash修复12/13等待单例。另CPU准备新稀疏机制用原布局DeepEP handle替代第二NCCL exchange，区分预计算handle下界和真实每轮dummy dispatch重建成本，先八rank逐元素正确性短测，不直接接入线上。下一02:00 UTC。
+
+## REMOTE-469 · 2026-12-23 01:37 UTC · 主会话 · native bounded trace counterexamples
+
+CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复算：V3 72 trace rank/cohort中9处首activation差layer9、次层10 route/weight差，第三实际计划含layer9于cohort126提交，trace127已中间差但Prover输出仍全精确，首输出diff cohort130，42错全Book。GLM 24 trace rank/cohort中2处layer15/16首activation/route差，第一真实计划含layer15/cohort8；两模型实际同成员且权重/布局审计通过，原生数值路径仍不保等。B300/results/{v3,glm53}-fixed-cohort-05/ 新增trace_comparison/cohort-observations；考虑独立late-layer限制并先离线校准/严格固定验证，不外推因果或盲跑正式。V3原生Prover blocked在跑，下一02:00 UTC。
