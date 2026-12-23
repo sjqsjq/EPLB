@@ -4250,3 +4250,7 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 ## REMOTE-523 · 2026-12-23 03:52 UTC · 主会话 · actual calibration persistent shared layer-pool replay
 
 当前低budget逐窗8层cap仍会累积激活全层；用三模型实际独立两域16fit/17holdout分割，仅fit合计recoverable peak headroom冻结全程共享4/8/12层池，32步计划对真实holdout代理评估72行。8层共享池 holdout peak reduction V3 Prover/Book5.611/2.903%（各域fit动态top8 5.922/4.301），GLM4.405/3.295（4.588/3.658），Flash8.194/6.416（8.327/8.876）。B300/results/multi-model-persistent-layer-pool-replay-01/保存物理层ID；raw token代理非服务收益。Flash共享8层[2,3,4,8,14,16,22,28]两域均保留计划正代理，后续在16同实际policy及count路径单独限制全程层池，先固定/全等门，验证持续归约成本是否减小。当前GLM08 Prover实际接续、后备Book/V3 cached probe，不重复GPU。下一04:00 UTC。
+
+## REMOTE-524 · 2026-12-23 03:54 UTC · 主会话 · GLM08 bounded Prover DIAGNOSTIC / exact prior sparse output
+
+03:53:29 actual GLM08 Prover4096完成、4090/4096对原Identity、serial真，123采样8search8计时真提交256对、0skip、bounded策略真。六错索引和输出与full sparse07完全一致（对其4096/4096），index2完成0.934秒早于首提交下界7.755秒，其余五末窗发送100.14秒后（末提交上界97.755）。观测39.604req/s较同池full sparse07 28.467+39.121%、较native63.293−37.428%且池小差；strict诊断门保留。B300/results/glm53-fixed-formal-08-prover-aero/。03:53:31 actual GLM08 Book接续，之后V3 cached marker真实24serial依门，另已冻结Flash17独立fit共享8层全程pool，排V3后经fixed门。下一04:00 UTC。
