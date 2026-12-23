@@ -35,9 +35,11 @@ def report(raw,out):
         summary.append(dict(metric=metric,actual_layers=40,actual_iterations=3,median_layer_paired_change_pct=median(medians),
             improved_layers=sum(v<0 for v in medians),worst_layer_change_pct=max(medians),best_layer_change_pct=min(medians)))
     write_csv(out/'summary.csv',summary);run.write(out/'backend.json',run.read(raw/'backend.json'));run.write(out/'manifest.json',data['proof'])
-    (out/'provenance.md').write_text('Actual paired eight-rank FP8 contiguous grouped GEMM kernel timings with original and frozen '
+    fp4=run.read(raw/'backend.json').get('actual_fp4_weight',False)
+    precision='FP8 activation / packed FP4 weight' if fp4 else 'FP8'
+    (out/'provenance.md').write_text(f'Actual paired eight-rank {precision} contiguous grouped GEMM kernel timings with original and frozen '
         'expert row shapes from the first independent native holdout forward. Real global raw counts are aligned128 before '
-        'applying the single-copy map. Same synthetic FP8 operands, native-style scale layout, 48 groups and gate/up and down '
+        f'applying the single-copy map. Same synthetic {precision} operands, native-style scale layout, 48 groups and gate/up and down '
         'matrix dimensions as the actual source. Three alternating iterations per layer. Max rank is taken separately for each '
         'observed phase and the measured sequential pair; separate phase maxima are never added. No actual model weights, '
         'activation function, scatter, combine, routing, migration or service throughput is measured.\n')
