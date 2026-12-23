@@ -1,0 +1,36 @@
+{
+  "flow": "prover",
+  "arm": "near",
+  "workload": {
+    "scenario": "prover",
+    "count": 16384,
+    "input_len": 1024,
+    "output_len": 1,
+    "recipe": "native-chat-body-pack-v2",
+    "workload_sha256": "b491dd9336092bcf22c705f064a43899c1d118db6e9d3692f4a3a5ebb11049e4",
+    "unique_inputs": 1477,
+    "concurrency": 128,
+    "probes": 0
+  },
+  "profile": {
+    "selected": "moetuner",
+    "actual_independent_native_forwards": 33,
+    "two_full_16_forward_windows": true,
+    "maximum_normalized_headroom": 0.0011760846399309541,
+    "small_threshold": 0.00625,
+    "map_sha256": "428af7ac2e8e434ff2208d7a4fc93a72155f1df5d98660e93bef18d08a365d5e",
+    "checkpoint_model_revision": "e815299b0bcbac849fa540c768ef21845365c9eb",
+    "actual_gpu_experiment": false,
+    "actual_layout_sha256": "428af7ac2e8e434ff2208d7a4fc93a72155f1df5d98660e93bef18d08a365d5e"
+  },
+  "requested_pool": 1767296,
+  "redundancy": 0,
+  "runtime_source_sha256": {
+    "eplb/expert_location.py": "63f6e73fae930f598b6ff81be423026a2af4020a3480f0d716b8e1a12895b114",
+    "eplb/eplb_manager.py": "7bc1cc1b365bd9015119d4bb2592054b2f1c3889713a519163e79fed67a2d12c",
+    "eplb/expert_location_updater.py": "ecb3a62ed63f616632488d86805b9327ffd075ed0b10aabbd04efb43ad3c3855",
+    "managers/pb_oeplb/controller.py": "cf6c9d610ee0035bde3ac6f7c8dfba44720e08b9e062730b29e20c74ae1e8031",
+    "managers/pb_oeplb/async_swapper.py": "7562e5537a7b718fbad286695c7c1eb8bcb2259a390523ce5ac3fc5d4cde7d11",
+    "layers/moe/token_dispatcher/deepep.py": "aa3bb2e82ba8b13e8776ae06480f32293b3ab45f1c10bd9d7f50cd16d30be106"
+  }
+}

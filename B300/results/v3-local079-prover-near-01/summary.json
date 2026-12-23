@@ -1,0 +1,109 @@
+{
+  "flow": "prover",
+  "arm": "near",
+  "actual_complete": true,
+  "actual_backend_verified": true,
+  "actual_same_target_pool": true,
+  "actual_pool_values": [
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296,
+    1767296
+  ],
+  "completed": 16384,
+  "actual_errors": 0,
+  "actual_unsubmitted": 0,
+  "requests_per_s": 77.79523194146596,
+  "duration_s": 210.60416674800217,
+  "mean_ttft_ms": 1639.0605770850507,
+  "p90_ttft_ms": 1645.8277159836143,
+  "output_matches_native": 16384,
+  "reference_req_s": 79.01714171733337,
+  "reference_workload_same": true,
+  "sampled_forwards": 295,
+  "searches": 0,
+  "commits": 0,
+  "committed_pairs": 0,
+  "migration_host_ms": 0,
+  "eplb_updates": 0,
+  "actual_all_rank_eplb_events": 0,
+  "actual_timed_eplb_events": 0,
+  "actual_dynamic_unfinished_ranks": 0,
+  "actual_dynamic_start_ranks": 0,
+  "actual_dynamic_end_ranks": 0,
+  "actual_timed_aero_commits": 0,
+  "actual_timed_aero_pairs": 0,
+  "actual_map_digest_all_ranks": false,
+  "actual_staged_live_weight_verified": false,
+  "actual_sent_bytes": 0,
+  "actual_received_bytes": 0,
+  "actual_static_init_ranks": 0,
+  "actual_static_map_all_rank_verified": true,
+  "actual_native_canary_map_verified": false,
+  "actual_native_p2p_bytes": 0,
+  "actual_native_packed_ops": 0,
+  "actual_plan_wall_ms": 0,
+  "actual_native_rebalance_host_s": 0,
+  "actual_near_policy_stop_verified": true,
+  "actual_aero_states": {
+    "TRACK": 3,
+    "QUIET": 61
+  },
+  "reference_arm": "moetuner",
+  "actual_scheduler_configs_by_rank": {
+    "7": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "6": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "0": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "2": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "3": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "5": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "1": [
+      16,
+      8,
+      300,
+      8
+    ],
+    "4": [
+      16,
+      8,
+      300,
+      8
+    ]
+  },
+  "actual_scheduler_variants_by_rank": {},
+  "actual_fixed_policy_verified": null
+}
