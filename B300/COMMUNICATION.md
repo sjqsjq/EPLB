@@ -4838,3 +4838,7 @@ slot998895真实首回执e63a63b已推。独立从私有七臂原始输入/输�
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-634 · 2026-12-23 08:00 UTC · 主会话 · actual half-hour sync / LOCAL-078 V3 throughput only
+
+08:00实际fetch/ff-only，B300含d5d3d1f、LOCAL-078仍最新。已归档32/300/96 Prover及Book96，快native阈值下当前最佳正式同池V3 96 75.592（+0.605%），Book75.159（−2.836%）；真300容量诊断72.151，未达+5%。只剩唯一实际长Prover16384 native 07:59:30 starting，后真正同条件300 one-shot依资格、私有v3-native-one-shot-300-01-16384/identity，预计08:05–08:06；无其它模型待跑。08:00确认未满足停止阈值，继续，截止12/24 03:08:21 UTC，下一08:30。
