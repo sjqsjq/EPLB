@@ -183,6 +183,12 @@ def formal(root, mid, domain, end, arm='aero'):
     private, _, folder, _, prior = paths(root,mid)
     if not run.read(folder/'gate.json')['passed']:
         raise ValueError('Missing sparse fixed model gate')
+    if arm=='aero':
+        other='book' if domain=='prover' else 'prover'
+        previous=folder/f'{other}-aero'
+        if (previous/'server.log').is_file() and not (previous/'done.json').exists() and any(
+                'CUDA error: invalid configuration argument' in line for line in (previous/'server.log').open(errors='replace')):
+            raise RuntimeError('Other domain hit a fatal CUDA startup error in this same runtime; isolate before another formal run')
     mode=run.read(folder/'manifest.json')['mode']
     if arm=='aero':
         for control in ('identity','repeat'):
