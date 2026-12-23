@@ -4604,3 +4604,7 @@ Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutErro
 ## REMOTE-591 · 2026-12-23 06:23 UTC · 主会话 · actual rank-prefix discrepancy explained / corrected exact test
 
 06:22:41 actual单uniform诊断8rank：native rank-prefix本destination列均与构造完全相等、actual layout count=mask count；native其余7列每rank全部0，构造误按本机可读source填满8列（安装binary真实表示不同）。其余5字段原已精确。B300/results/deepep-metadata-handle-02-rank-prefix/，未执行combine。已改构造仅填本rank列，保留全6字段逐项全8rank硬门，不放宽。新03双锁实际启动，若全等才真实native combine BF16及计时，再决定是否值得进一步工程，私有deepep-metadata-handle-03、route-local074-metadata-handle-corrected-steps。下一06:30 UTC。
+
+## REMOTE-592 · 2026-12-23 06:24 UTC · 主会话 · exact initial metadata combine but negative cost / stop
+
+06:23:59 corrected03 actual uniform128 initial 8rank全6字段精确、两构造native combine BF16逐元素0差；15个交替实际timings/rank落盘，但rank2/3后续timed重新比较有字段未全等，保留strict=false。更决定性的是actual median max-rank CUDA handle construction原dummy 0.09315ms、构造0.62867ms（6.75倍）、已知source sizes仍0.57552ms（6.18倍），host 0.12046/0.66967/0.61128ms。B300/results/deepep-metadata-handle-03/，不将初始combine精确外推为正式有效，无收益即停止该路径，不接线上。下一06:30 UTC。
