@@ -1,0 +1,219 @@
+{
+  "flow": "decode",
+  "arm": "datafore",
+  "workload": {
+    "scenario": "prover",
+    "count": 4096,
+    "input_len": 1024,
+    "output_len": 128,
+    "recipe": "native-chat-body-pack-v2",
+    "workload_sha256": "b975e4fbde101fdf681dc8debf608d22f6b376eb628d079ea7727f057b0f8e6f",
+    "unique_inputs": 1477,
+    "concurrency": 128,
+    "probes": 0
+  },
+  "profile": {
+    "calibration_unique": 512,
+    "test_unique": 1477,
+    "overlap": 0,
+    "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+    "actual_native_forward_count": 33,
+    "style": {
+      "calibration_unique": 512,
+      "test_unique": 1477,
+      "overlap": 0,
+      "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+      "actual_native_forward_count": 33,
+      "actual_layers": 58,
+      "seconds": 0.029782106052152812,
+      "method": "datafore",
+      "map_sha256": "383078b24d66ef2c0f8712ddb6b7b2157f56508acf45f828d2d668bb76e61123",
+      "layers": [
+        {
+          "peak_ratio": 1.0010242462158203
+        },
+        {
+          "peak_ratio": 1.0013504028320312
+        },
+        {
+          "peak_ratio": 1.0045452117919922
+        },
+        {
+          "peak_ratio": 1.0013504028320312
+        },
+        {
+          "peak_ratio": 1.0010757446289062
+        },
+        {
+          "peak_ratio": 1.0025310516357422
+        },
+        {
+          "peak_ratio": 1.0181732177734375
+        },
+        {
+          "peak_ratio": 1.0012874603271484
+        },
+        {
+          "peak_ratio": 1.0072689056396484
+        },
+        {
+          "peak_ratio": 1.0229415893554688
+        },
+        {
+          "peak_ratio": 1.0976219177246094
+        },
+        {
+          "peak_ratio": 1.0012588500976562
+        },
+        {
+          "peak_ratio": 1.000509262084961
+        },
+        {
+          "peak_ratio": 1.002960205078125
+        },
+        {
+          "peak_ratio": 1.0010871887207031
+        },
+        {
+          "peak_ratio": 1.001852035522461
+        },
+        {
+          "peak_ratio": 1.0056705474853516
+        },
+        {
+          "peak_ratio": 1.0011463165283203
+        },
+        {
+          "peak_ratio": 1.0029964447021484
+        },
+        {
+          "peak_ratio": 1.0009307861328125
+        },
+        {
+          "peak_ratio": 1.0024833679199219
+        },
+        {
+          "peak_ratio": 1.0050373077392578
+        },
+        {
+          "peak_ratio": 1.0022430419921875
+        },
+        {
+          "peak_ratio": 1.0141525268554688
+        },
+        {
+          "peak_ratio": 1.0022830963134766
+        },
+        {
+          "peak_ratio": 1.0187950134277344
+        },
+        {
+          "peak_ratio": 1.0017509460449219
+        },
+        {
+          "peak_ratio": 1.0010490417480469
+        },
+        {
+          "peak_ratio": 1.010354995727539
+        },
+        {
+          "peak_ratio": 1.0018634796142578
+        },
+        {
+          "peak_ratio": 1.0150814056396484
+        },
+        {
+          "peak_ratio": 1.0008087158203125
+        },
+        {
+          "peak_ratio": 1.0034847259521484
+        },
+        {
+          "peak_ratio": 1.0066490173339844
+        },
+        {
+          "peak_ratio": 1.0006656646728516
+        },
+        {
+          "peak_ratio": 1.0016441345214844
+        },
+        {
+          "peak_ratio": 1.0006103515625
+        },
+        {
+          "peak_ratio": 1.0009078979492188
+        },
+        {
+          "peak_ratio": 1.0007610321044922
+        },
+        {
+          "peak_ratio": 1.0001945495605469
+        },
+        {
+          "peak_ratio": 1.0012874603271484
+        },
+        {
+          "peak_ratio": 1.0007553100585938
+        },
+        {
+          "peak_ratio": 1.0273303985595703
+        },
+        {
+          "peak_ratio": 1.0166606903076172
+        },
+        {
+          "peak_ratio": 1.0216312408447266
+        },
+        {
+          "peak_ratio": 1.000396728515625
+        },
+        {
+          "peak_ratio": 1.002248764038086
+        },
+        {
+          "peak_ratio": 1.0012474060058594
+        },
+        {
+          "peak_ratio": 1.0024089813232422
+        },
+        {
+          "peak_ratio": 1.0017585754394531
+        },
+        {
+          "peak_ratio": 1.0020980834960938
+        },
+        {
+          "peak_ratio": 1.0014801025390625
+        },
+        {
+          "peak_ratio": 1.0010910034179688
+        },
+        {
+          "peak_ratio": 1.001089096069336
+        },
+        {
+          "peak_ratio": 1.0131359100341797
+        },
+        {
+          "peak_ratio": 1.0021514892578125
+        },
+        {
+          "peak_ratio": 1.0008697509765625
+        },
+        {
+          "peak_ratio": 1.0012969970703125
+        }
+      ]
+    }
+  },
+  "requested_pool": 1767296,
+  "redundancy": 0,
+  "runtime_source_sha256": {
+    "eplb/expert_location.py": "63f6e73fae930f598b6ff81be423026a2af4020a3480f0d716b8e1a12895b114",
+    "eplb/eplb_manager.py": "7bc1cc1b365bd9015119d4bb2592054b2f1c3889713a519163e79fed67a2d12c",
+    "eplb/expert_location_updater.py": "ecb3a62ed63f616632488d86805b9327ffd075ed0b10aabbd04efb43ad3c3855",
+    "managers/pb_oeplb/controller.py": "b4d09d20eb05c2f6bce930ad24e60844b7dcb84d2d378963babc5dd217e97420",
+    "managers/pb_oeplb/async_swapper.py": "6bd01dba3e3961c446e7817fa7c32683ec359e6841a81c1d486d3d761288a464",
+    "layers/moe/token_dispatcher/deepep.py": "aa3bb2e82ba8b13e8776ae06480f32293b3ab45f1c10bd9d7f50cd16d30be106"
+  }
+}
