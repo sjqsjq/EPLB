@@ -4242,3 +4242,7 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 ## REMOTE-521 · 2026-12-23 03:44 UTC · 主会话 · Flash16 bounded drained dual ONLINE VERIFIED
 
 03:43:36 actual Flash16 unique policy新dual AERO 8192/8192对已严格复验同栈同池两native dual references、serial真、真实排空。253采样16search16确定计时全rank提交511对、0skip，actual 2/32-16/32budget/8层门真；Prover55.494req/s 8提交256对、Book52.090 8提交255对，总53.738 vs同池旧full sparse15 dual46.348+15.943%，vs native95.403−43.673%、same池Repeat86.610−37.954%。B300/results/v41flash-sparse-dual-16-aero/，严格且真实显著负；原生等价臂复用避免重复。GLM08 bounded sparse count独立固定下一真实启动，后备V3 cached dummy 24 serial严格门/新09 fixed及条件正式。下一04:00 UTC。
+
+## REMOTE-522 · 2026-12-23 03:50 UTC · 主会话 · GLM08 bounded sparse counts fixed EXACT
+
+03:49:20 actual GLM08 bounded稀疏count固定664/664对三原生参考、83/83真实全球cohorts，37采样3search3真实全rank提交96对、zero skip；实际初始/TRACK2、32/16窗、32budget/8cap门真，20共同稀疏实效层，每rank3 byte/map共756审核张量，提交cohort24/141/157，最后仍10实际cohorts精确。B300/results/glm53-fixed-cohort-08/。03:49:22实际Prover正式接续，后备Book和V3 cached dummy实际24serial→fixed/正式依门，持续跨模型。下一04:00 UTC，授权截止12/24 03:08:21 UTC。
