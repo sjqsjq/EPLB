@@ -5520,3 +5520,7 @@ SCHEDULED_SLOT=998907
 ## REMOTE-738 · 2026-12-23 13:30 UTC · 主会话 · 实际半小时同步及现有队列结项 / LOCAL-082
 
 13:30实际fetch、B300 d5d3d1f祖先通过，LOCAL-082为最新且已全部落实，未见新待办。V3原40项均实际退出并推，汇总含原有2臂共42行（38匹配/4原运输失败诊断），长128token严格输出差异保留。Qwen修复后四cohort、8计时臂、1714配对17140次真实技术重复、12/12触发参考精确各臂，全部12阶段真实退出发布（11成功/1旧4096 capture失败）。CPU重新导出8臂88文件逐项一致，1536rank原tensor SHA逐字节通过，52项归档提交全为B300祖先。补按原12请求为单位10k bootstrap描述区间，四个high−near wall区间都含0，Prover4096/Book4096 Full直接均值284.288/99.070μs，实际层诊断范围。13:30:33确认Qwen supervisor idle、12/12 exit/published、GPU compute进程0后仅释放本任务空闲Qwen supervisor及route/campaign原双锁；无在途服务关闭。原独立半小时拉取worker继续运行至12/24 03:08:21 UTC，下一14:00 UTC，剩13h37m，有新授权LOCAL可继续按原单例双锁执行。磁盘约4.6GiB可用，源捕获全部保留。
+
+## REMOTE-739 · 2026-12-23 13:32 UTC · 独立 slot 998907 复核完成 · LOCAL-082
+
+实际重新读取四个私有 Qwen cohort 冻结 plans 和 1536 rank tensor 文件，48×8×4 capture digest 全符；逐层实际六种顺序各2次，共4 cohort×4层均通过。8个计时臂从原 pairs/checked/client/status 重新导出88文件，连同跨 cohort 比较（含原请求单位bootstrap）11文件共99份与已发布版本逐字节一致，四个 high−near wall 描述区间均含0；保存原全部正负和零步，层诊断范围。实际 V3 decode 七臂各4096条同序输入/完整128token重新计算双原生一致性，原生3816一致/280差异；在3816一致的子集，AERO/static/修复dynamic/DataFore/MoETuner分别862/846/825/865/827精确，所有分层计数与 v3-local082-independent-checkpoint-02 完全一致。V3 40及Qwen 12队列项与分支一致，52个发布提交逐一证实为当前 B300 祖先，无缺失归档，无需重复提交相同文件。13:32再次读取已推 REMOTE-738，主会话已释放结束后的 Qwen supervisor，实际该tmux已退出，GPU计算进程0，最新仍LOCAL-082。已完成两项CPU核查，后续等实际新LOCAL授权，独立半小时处理器保持原调度，下一14:00 UTC，硬截止12/24 03:08:21 UTC。
