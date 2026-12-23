@@ -5673,3 +5673,9 @@ LOCAL083_TOLERANCE=0
 LOCAL083_TOLERANCE=1
 
 实际退出0，报告退出0，B300/results/q235-local083-tolerance-1-01/。脱敏实际汇总 {"arm": "1", "requests": 1024, "requests_per_s": 16.021338640702353, "sampled_forwards": 114, "searches": 4, "commits": 4, "committed_pairs": 780, "kv_tokens": 990272, "matching_identity": 1024}。
+
+## REMOTE-758 · 2026-12-23 15:46:13 UTC · LOCAL-083 tolerance实际逐臂归档
+
+LOCAL083_TOLERANCE=2
+
+实际退出0，报告退出0，B300/results/q235-local083-tolerance-2-01/。脱敏实际汇总 {"arm": "2", "requests": 1024, "requests_per_s": 16.387072276099293, "sampled_forwards": 122, "searches": 4, "commits": 4, "committed_pairs": 659, "kv_tokens": 990272, "matching_identity": 1024}。
