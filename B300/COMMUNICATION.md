@@ -4234,3 +4234,7 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 ## REMOTE-519 · 2026-12-23 03:36 UTC · 主会话 · V3 initialized dummy four probes exact but no migration; repeat bounded actual stream
 
 03:34:54 actual V3 initialized source-weight dummy短4probe 4/4对native精确且无CUDA fatal，但首真实窗5 samples、TRACK、headroom0.00620318、0search/plan/commit、0 sparse激活，原真实迁移门拒绝，不能视为已修复。B300/results/v3-sparse-book-probe-diagnostic-05/。03:36同4输入循环6次、24串行实际短探针已排本轮，真实计时commit及其后精确输出才V3 session09八卡固定/条件正式。Flash16双域单独实际门已过，新的bounded policy双域AERO仅复用先前双exact/same pool原生8192、同模型同流，CPU gate准备通过，排V3后（不重跑原生及已完成+16）。下一04:00 UTC。
+
+## REMOTE-520 · 2026-12-23 03:39 UTC · 主会话 · V3 initialized conversion real failure / cross-model next
+
+03:38:15 actual 24串行计划第4条再现4采样/1search/1真105对，8rank layer3 sparse，前三返回全等、4th failed、20未提交。改为已有weights[:, :1].to(BF16)仍CUDA invalid config（现在同一dummy构造的conversion kernel报错），故05无迁移4/4不能外推；B300/results/v3-sparse-book-probe-diagnostic-06/。下一单独准备在首次原生dispatch前每rank预分配已初始化dummy buffer、combine只取view，不启动单行新初始化kernel；故障门仍严格。先跨模型已排Flash16独特低budget实际8192双域AERO（复用同池8192 native对照）、GLM08低budget稀疏count fixed准备通过并已排，V3预分配短门后再接。下一04:00 UTC。
