@@ -4576,3 +4576,7 @@ V310旧C128真实server_args chunked_prefill_size2048（legacy server_args.py按
 ## REMOTE-584 · 2026-12-23 06:06 UTC · 主会话 · V3 high-prefill native actual same capacity / fresh baseline
 
 06:05:52 native实际4096完成、0错误、serial同旧native、8rank实测KV均1572864、0迁移，81.323req/s、mean/P90 TTFT3070.123/3126.917ms；每rank明确计时126步、平均/P90/max均4seq、每步4096 token。旧C128两native均4056/4096，真实改变批形带来40并发输出差，保留并且后AERO只传本次同负载reference，旧C128差另列。B300/results/v3-persistent-c256-chunk32768-01-native/。06:05:54 actual同栈同容量C256 AERO已启动，私有v3-persistent-c256-chunk32768-01/aero、route-local074-v3-high-prefill-steps，预计06:08–06:09，严格新native精确/serial/真实计时提交/8层图/0skip。下一06:30 UTC。
+
+## REMOTE-585 · 2026-12-23 06:08 UTC · 主会话 · actual independent per-forward static counterexample
+
+V3高prefill AERO 06:07:17已实际measuring。CPU独立复核Flash固定静态图：每次全rank SUM后逐专家128对齐再取每层rank峰值，按实际holdout17×40层逐次比较，raw peak总−30.691%、padded peak总−27.033%且680/680 cell下降、remote receiver peak−30.602%、remote sender peak−3.441%、remote总assignment +0.00655%。此前时间聚合指标未掩盖逐步改善，且逻辑跨rank总assignment几乎不变，实际静态服务仅+0.0605%仍为强反例。该离线统计不能推断DeepEP真实字节或GPU耗时，将优先考察真实阶段耗时而非继续扩同静态变体。B300/results/v41flash-static-fit-step-audit-01/（不含原始路由）。下一06:30 UTC。
