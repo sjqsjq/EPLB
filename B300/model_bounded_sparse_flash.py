@@ -15,12 +15,15 @@ from model_native_budget_flash import cap_evidence, effective_budget
 from model_native_sampling_flash import active_sampling, sampling_rows
 
 
-def configure():
-    service.CASES['v41flash']=('08','16','v41flash-rank-exact-cohort-runtime-08','15','book')
+def configure(mid='v41flash'):
+    if mid=='v41flash':
+        service.CASES[mid]=('08','16','v41flash-rank-exact-cohort-runtime-08','15','book')
+    else:
+        service.CASES[mid]=('03','08','glm53-rank-exact-cohort-runtime-03','07','prover')
 
 
-def prepare(root,ordinary,extreme):
-    private,original,folder,_,full=service.paths(root,'v41flash')
+def prepare(root,ordinary,extreme,mid='v41flash'):
+    private,original,folder,_,full=service.paths(root,mid)
     bounded=private/'v41flash-fixed-cohort-13'
     if not run.read(full/'gate.json')['passed'] or not run.read(bounded/'gate.json')['passed']:
         raise ValueError('Missing actual fixed sparse or bounded-policy proof')
@@ -28,8 +31,10 @@ def prepare(root,ordinary,extreme):
         path=full/f'{domain}-aero'
         summary=run.read(path/'summary.json')
         active,_=service.activation(path,'optimized')
-        if not (path/'done.json').is_file() or summary['reference_match_rate']!=1 or not active:
-            raise ValueError('Full sparse source lacks exact single-domain online evidence')
+        if not (path/'done.json').is_file() or summary.get('completed')!=4096 or not active:
+            raise ValueError('Full sparse source lacks actual single-domain service evidence')
+        if mid=='v41flash' and summary['reference_match_rate']!=1:
+            raise ValueError('Flash full sparse source lacks exact single-domain online evidence')
     with ordinary.open() as fp:
         uniform=list(csv.DictReader(fp))
     with extreme.open() as fp:
@@ -56,7 +61,16 @@ def prepare(root,ordinary,extreme):
             rel=f'{package}/{name}'
             if (target/rel).is_symlink():
                 raise ValueError('Controller must remain isolated')
-            shutil.copyfile(bounded/runtime/rel,target/rel)
+            if mid=='glm53' and name=='modern.py':
+                code=(target/rel).read_text()
+                old='max_total_ops=1 if diagnostic else 300, min_swap_ops=1 if diagnostic else 8)'
+                if code.count(old)!=1:
+                    raise ValueError('GLM actual full-policy configuration anchor differs')
+                code=code.replace(old,'max_total_ops=32, min_swap_ops=8, sample_interval=2, regular_window=32, recovery_window=16)')
+                compile(code,str(target/rel),'exec')
+                (target/rel).write_text(code)
+            else:
+                shutil.copyfile(bounded/runtime/rel,target/rel)
             paths.append(rel)
         moe=target/'sglang/srt/layers/moe'
         dispatcher=moe/'token_dispatcher/deepep.py'
@@ -93,13 +107,13 @@ def policy(path):
     return valid
 
 
-def report(root,domain,out):
-    _,_,folder,_,_=service.paths(root,'v41flash')
+def report(root,domain,out,mid='v41flash'):
+    _,_,folder,_,_=service.paths(root,mid)
     if domain is None:
-        service.report_fixed(root,'v41flash',out)
+        service.report_fixed(root,mid,out)
         path=folder/'aero'
     else:
-        service.report_formal(root,'v41flash',domain,'aero',out)
+        service.report_formal(root,mid,domain,'aero',out)
         path=folder/f'{domain}-aero'
     for name in ('bounded-policy-gate.json','bounded-policy-windows.csv','sampling-startup.csv'):
         if (path/name).is_file():
@@ -122,6 +136,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('prepare','fixed','formal','report-fixed','report'))
     parser.add_argument('--root',required=True,type=Path)
+    parser.add_argument('--model',choices=('v41flash','glm53'),default='v41flash')
     parser.add_argument('--ordinary',type=Path)
     parser.add_argument('--extreme',type=Path)
     parser.add_argument('--domain',choices=('prover','book'))
@@ -129,12 +144,12 @@ if __name__=='__main__':
     parser.add_argument('--out',type=Path)
     args=parser.parse_args()
     os.umask(0o077)
-    configure()
-    _,_,folder,_,_=service.paths(args.root,'v41flash')
+    configure(args.model)
+    _,_,folder,_,_=service.paths(args.root,args.model)
     if args.action=='prepare':
-        prepare(args.root,args.ordinary,args.extreme)
+        prepare(args.root,args.ordinary,args.extreme,args.model)
     elif args.action in ('report-fixed','report'):
-        report(args.root,args.domain if args.action=='report' else None,args.out)
+        report(args.root,args.domain if args.action=='report' else None,args.out,args.model)
     else:
         def interrupted(*_):
             raise TimeoutError('Bounded sparse arm interrupted')
@@ -145,9 +160,9 @@ if __name__=='__main__':
         path=folder/('aero' if args.action=='fixed' else f'{args.domain}-aero')
         try:
             if args.action=='fixed':
-                service.fixed(args.root,'v41flash',end)
+                service.fixed(args.root,args.model,end)
             else:
-                service.formal(args.root,'v41flash',args.domain,end)
+                service.formal(args.root,args.model,args.domain,end)
         finally:
             if (path/'server.log').is_file():
                 passed=policy(path)
