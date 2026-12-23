@@ -3952,3 +3952,9 @@ glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原�
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-11 starting aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-05 done aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-464 · 2026-12-23 01:30:54 UTC · 独立 Codex CLI · LOCAL-067
+
+SCHEDULED_SLOT=998883
+
+独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先实际通过；已读LOCAL-067及REMOTE-451–463。三禁迁移臂已结束，Flash/GLM严格通过、V3 Book零迁移仍4094/4096，保留失败，B300/results/multi-model-blocked-control-01/。Flash09固定与正式通过但正式78.844 req/s、较原生−16.316%，16提交/512对，已归档；V3/GLM05全域固定门失败。现场八计算进程、唯一采样队列aero-route-local067-sampling，Flash10实际done且10-fixed.failed，11于01:29:21 starting，V3单域队列已排等待；私有route-local067-sampling-steps/及route-local067-v3-domain-steps/，不重复GPU。两项后备为V3 Prover独立原生栈及Flash延长cadence固定门后正式，主会话已接管。后续核实10失败及11实际进度、缺档复验。live_status 01:30:07确认新截止2026-12-24 03:08:21 UTC，剩余1 day, 1:37:26，8100秒新启动及45分钟收尾，下一02:00 UTC。
