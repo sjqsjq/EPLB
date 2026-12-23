@@ -25,13 +25,17 @@ def report(raw, out):
         if len(reports) != 8 or {row['rank'] for row in reports} != set(range(8)):
             raise ValueError('Incomplete actual eight-rank case')
         first = reports[0]
+        modes = MODES + ('optimized_handle',) if 'optimized_handle_native_mismatches' in first else MODES
         base = dict(scenario=first['scenario'], source_rows_per_rank=first['rows'], hidden=first['hidden'])
+        if 'source_rows_pattern' in first:
+            base.update(source_rows_pattern=first['source_rows_pattern'],
+                        actual_source_rows=' '.join(str(r['actual_source_rows']) for r in sorted(reports,key=lambda r:r['rank'])))
         values = dict(**base, output_elements=sum(row['output_elements'] for row in reports),
                       moved_slots=sum(row['moved_slots'] for row in reports),
                       routed_slots=sum(row['routed_slots'] for row in reports))
-        measured = all(len(row.get('measurements', [])) == len(MODES)*5 for row in reports)
+        measured = all(len(row.get('measurements', [])) == len(modes)*5 for row in reports)
         values['timed'] = measured
-        for mode in MODES:
+        for mode in modes:
             values[f'{mode}_native_mismatches'] = sum(row[f'{mode}_native_mismatches'] for row in reports)
             for metric in ('gpu_ms', 'host_ms'):
                 samples = [
@@ -41,13 +45,13 @@ def report(raw, out):
                 ] if measured else []
                 values[f'{mode}_median_max_rank_{metric}'] = median(samples) if samples else ''
         if measured:
-            for mode in MODES[1:]:
+            for mode in modes[1:]:
                 for metric in ('gpu_ms', 'host_ms'):
                     values[f'{mode}_vs_full_pct_{metric}'] = 100*(
                         values[f'{mode}_median_max_rank_{metric}'] / values[f'full_median_max_rank_{metric}'] - 1)
             for i in range(5):
                 samples = dict(**base, iteration=i)
-                for mode in MODES:
+                for mode in modes:
                     for metric in ('gpu_ms', 'host_ms'):
                         samples[f'{mode}_max_rank_{metric}'] = max(next(
                             e[metric] for e in row['measurements'] if e['mode'] == mode and e['iteration'] == i)
@@ -56,7 +60,7 @@ def report(raw, out):
             for row in reports:
                 rank_samples.extend(dict(**base, rank=row['rank'], **e) for e in row['measurements'])
         else:
-            for mode in MODES[1:]:
+            for mode in modes[1:]:
                 for metric in ('gpu_ms', 'host_ms'):
                     values[f'{mode}_vs_full_pct_{metric}'] = ''
         values['timed_output_mismatches'] = sum(e['mismatches'] for row in reports for e in row.get('measurements', []))

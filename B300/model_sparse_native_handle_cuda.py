@@ -29,10 +29,20 @@ def native_handle_reduce(buffer, original, physical, contributions, mapping, ran
     boundaries = prefix[:, rank].contiguous()
     source_ranks = torch.bucketize(torch.arange(n, device='cuda', dtype=boundaries.dtype),
                                    boundaries, right=True).long()
-    origin_keys = source_ranks * rows_per_source + source_indices.long()
-    lookup = torch.full((world * rows_per_source,), -1, dtype=torch.long, device='cuda')
-    lookup[origin_keys] = torch.arange(n, device='cuda')
-    group = lookup[keys[:, 0] * rows_per_source + keys[:, 1]]
+    if rows_per_source is None:
+        origin_keys = (source_ranks << 32) | source_indices.long()
+        ordered, order = origin_keys.sort()
+        keys_encoded = (keys[:, 0] << 32) | keys[:, 1]
+        positions = torch.searchsorted(ordered, keys_encoded)
+        if validate and keys_encoded.numel() and (bool((positions >= n).any())
+                                                   or not torch.equal(ordered[positions], keys_encoded)):
+            raise ValueError('Original handle variable receive groups mismatch')
+        group = order[positions]
+    else:
+        origin_keys = source_ranks * rows_per_source + source_indices.long()
+        lookup = torch.full((world * rows_per_source,), -1, dtype=torch.long, device='cuda')
+        lookup[origin_keys] = torch.arange(n, device='cuda')
+        group = lookup[keys[:, 0] * rows_per_source + keys[:, 1]]
     if validate and (int(boundaries[-1]) != n or origin_keys.unique().numel() != n
                      or int((group < 0).sum()) != 0):
         raise ValueError('Original handle does not match actual restored source groups')
@@ -50,15 +60,19 @@ def native_handle_reduce(buffer, original, physical, contributions, mapping, ran
     return result, moved, routed
 
 
-def case(buffer, rank, world, n, scenario, permutation):
+def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=False):
     hidden, slots, topk = 7168, 32, 8
-    rows = torch.arange(n, device='cuda')
+    local_n = (0, 1, n, n//2, 0, n*2, n*3//4, n//4)[rank] if uneven else n
+    rows = torch.arange(local_n, device='cuda')
     columns = torch.arange(hidden, device='cuda')
     x = torch.sin((rows[:, None] * hidden + columns) / 31 + rank / 13).to(torch.bfloat16)
     logical = (rows[:, None] * 13 + rank * 3 + torch.arange(topk, device='cuda')[None, :] * 7) % (world * slots)
     logical = logical.contiguous()
-    weights = torch.softmax(torch.cos(torch.arange(n * topk, device='cuda', dtype=torch.float32).reshape(n, topk) / 7), dim=1)
-    dummy = torch.zeros((n, 128), device='cuda', dtype=torch.bfloat16)
+    weights = torch.softmax(torch.cos(torch.arange(local_n * topk, device='cuda', dtype=torch.float32).reshape(local_n, topk) / 7), dim=1)
+    if not local_n:
+        logical = logical.new_empty(logical.shape)
+        weights = weights.new_empty(weights.shape)
+    dummy = torch.zeros((local_n, 128), device='cuda', dtype=torch.bfloat16)
     dc, cc = deep_ep.Buffer.get_dispatch_config(world), deep_ep.Buffer.get_combine_config(world)
 
     def dispatch(payload, ids):
@@ -87,14 +101,21 @@ def case(buffer, rank, world, n, scenario, permutation):
             result = combine_native_rank(buffer, physical, experts, weights, logical, rank, world, slots,
                                          cc, True, dist.group.WORLD, False, direct=False)[0]
             return result, None, None
+        if mode == 'optimized_handle':
+            from sparse_native_reduce import combine_sparse_original
+            result, _, moved, routed = combine_sparse_original(buffer, physical, experts, weights, logical, permutation.argsort(),
+                                                                rank, world, slots, dc, cc, True, validate)
+            return result, moved, routed
         handle = original
         if mode == 'rebuilt_handle':
             _, _, _, _, handle, _ = dispatch(dummy, logical)
         return native_handle_reduce(buffer, handle, physical, experts, permutation.argsort(), rank, world,
-                                    slots, n, topk, cc, validate)
+                                    slots, None if uneven else n, topk, cc, validate)
 
-    modes = ('full', 'reused_handle', 'rebuilt_handle')
-    report = dict(rank=rank, scenario=scenario, rows=n, hidden=hidden, output_elements=n*hidden)
+    modes = ('full', 'reused_handle', 'rebuilt_handle', 'optimized_handle') if optimized else ('full', 'reused_handle', 'rebuilt_handle')
+    report = dict(rank=rank, scenario=scenario, rows=n, hidden=hidden, output_elements=local_n*hidden)
+    if optimized:
+        report.update(source_rows_pattern='uneven' if uneven else 'uniform', actual_source_rows=local_n)
     for mode in modes:
         result, moved, routed = reduce(mode, validate=True)
         torch.cuda.synchronize()
@@ -110,7 +131,7 @@ def case(buffer, rank, world, n, scenario, permutation):
             reduce(mode)
     report['measurements'] = []
     for i in range(5):
-        order = modes[i % 3:] + modes[:i % 3]
+        order = modes[i % len(modes):] + modes[:i % len(modes)]
         for mode in order:
             dist.barrier()
             torch.cuda.synchronize()
@@ -129,6 +150,7 @@ def case(buffer, rank, world, n, scenario, permutation):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--optimized', action='store_true')
     args = parser.parse_args()
     rank, world, device = (int(os.environ[k]) for k in ('RANK', 'WORLD_SIZE', 'LOCAL_RANK'))
     if world != 8:
@@ -143,20 +165,23 @@ def main():
         sparse[7], sparse[99] = identity[99], identity[7]
         dense = identity.flip(0)
         exact = True
-        for n in (128, 512):
-            for scenario, perm in (('sparse', sparse), ('dense', dense)):
-                local = case(buffer, rank, world, n, scenario, perm)
-                reports = [None]*world
-                dist.all_gather_object(reports, local)
-                if rank == 0:
-                    args.out.mkdir(parents=True, exist_ok=True)
-                    (args.out / f'{scenario}-{n}.json').write_text(json.dumps(reports, indent=2) + '\n')
-                    print(scenario, n, {key: sum(r[key] for r in reports) for key in
-                          ('full_native_mismatches', 'reused_handle_native_mismatches', 'rebuilt_handle_native_mismatches')}, flush=True)
-                exact = exact and all(not r[f'{mode}_native_mismatches'] for r in reports
-                                      for mode in ('full', 'reused_handle', 'rebuilt_handle'))
-                exact = exact and all(not sample['mismatches'] for r in reports for sample in r.get('measurements', []))
-                dist.barrier()
+        patterns = (False, True) if args.optimized else (False,)
+        modes = ('full', 'reused_handle', 'rebuilt_handle', 'optimized_handle') if args.optimized else ('full', 'reused_handle', 'rebuilt_handle')
+        for uneven in patterns:
+            for n in (128, 512):
+                for scenario, perm in (('sparse', sparse), ('dense', dense)):
+                    local = case(buffer, rank, world, n, scenario, perm, uneven, args.optimized)
+                    reports = [None]*world
+                    dist.all_gather_object(reports, local)
+                    if rank == 0:
+                        args.out.mkdir(parents=True, exist_ok=True)
+                        label = f'{"uneven" if uneven else "uniform"}-{scenario}-{n}' if args.optimized else f'{scenario}-{n}'
+                        (args.out / f'{label}.json').write_text(json.dumps(reports, indent=2) + '\n')
+                        print(label, {f'{mode}_native_mismatches': sum(r[f'{mode}_native_mismatches'] for r in reports)
+                                      for mode in modes}, flush=True)
+                    exact = exact and all(not r[f'{mode}_native_mismatches'] for r in reports for mode in modes)
+                    exact = exact and all(not sample['mismatches'] for r in reports for sample in r.get('measurements', []))
+                    dist.barrier()
         if not exact:
             raise ValueError('Native handle reconstruction differs from native output')
     except BaseException:
