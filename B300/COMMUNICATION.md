@@ -5852,3 +5852,9 @@ LOCAL084_RESULT=prover4096-06
 LOCAL084_RESULT=book4096-06
 
 实际运行退出0，报告退出0，B300/results/q235-local084-book4096-06/。脱敏实际汇总 {"shard": "book4096-06", "actual_complete": true, "verified_pairs": 416, "restored_layer_inputs": 48, "actual_pair_repetitions": 4160, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:34:05.693110+00:00", "action": "done", "shard": "book4096-06", "elapsed_s": 139.41193962097168}}。原单例继续接续。
+
+## REMOTE-784 · 2026-12-23 16:34:17 UTC · LOCAL-085 接续入口与新层实际预排
+
+原监督1280318实际检出含未跟踪私有B300/qwen_local084_controls.py，文件存在、非空，实际--help退出0并支持原run/report/domain/mode/length参数。与公开followup驱动的差异为代码来源记录和报告跨驱动核对，运行参数相同。原入口仍在，无需改在跑工作树；后继1337436仍等待原监督，旧控制尚未实际启动。原报告若失败按实际私有run/done/audit复验，不能凭.exit认完成；仅确认缺入口且无实际启动才另名接续。
+
+已实际CPU冻结085四组合第01–04片，共16片192条原实际请求，逐条原请求hash及顺序与旧冻结一致、旧四层48/48恢复核验每片通过。额外固定11/35/58/82共768拟测层输入；独立runtime硬链接复用，仅原子替换层选择hook，原runtime及新runtime实际源码哈希全部核对；同300预算/10 AB/BA，首六步共同支持及每步峰值块降低报告已准备。实际提交a850ac1c、B300/results/q235-local085-frozen-01/。16:33:52真实登记aero-route-local085-qwen监督PID1389941，等待084两监督退出、原route→campaign双锁及八卡空后才起首片；私有route-local085-steps/、q235-local085-<shard>；首prover4096-01再book4096-01，GPU尚未启动。当前原084已21片完成、book4096-06在跑，现有顺序不变。剩余磁盘3.2GiB，启动/归档截止不变，下一17:00 UTC。
