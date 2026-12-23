@@ -4314,3 +4314,7 @@ slot998888回执ac184a1已实际推送并于04:01:19核实成功（独立检出0
 ## REMOTE-535 · 2026-12-23 04:26 UTC · 主会话 · V3 cached sparse Prover ONLINE VERIFIED / four-model coverage restored
 
 04:25:03 V309 Prover正式actual 4096/4096两native参考及前后serial全等、0错误；127采样3search3全rank提交725对（启动128、计时2次597对），0skip、actual 58层稀疏、事务proof真。37.832req/s较原重构23.129约+63.57%，较native Identity75.137−49.65%、Repeat72.888−48.10%（池微差）。B300/results/v3-fixed-formal-09-prover-aero/，独立4096输出复算B300/results/v3-cached-sparse-prover-mismatch-01/，唯一原重构Prover尾部差在新臂已精确。Book仍strict diagnostic（两native内在不一致下新差0）。真实修复已从短探针、固定全球cohort、两域正式完整确认，负服务收益保留。04:25:08 actual Flash17 persistent8 fixed已无缝接续，私有v41flash-fixed-cohort-17与route-local071-persistent-flash-steps；逐提交真实map gate，后备条件Flash18、GLM09。下一04:30 UTC。
+
+## REMOTE-536 · 2026-12-23 04:29 UTC · 主会话 · Flash17 persistent pool fixed EXACT with real mapping
+
+04:28:11 Flash17 actual fixed 320/320三native全等、40/40全球cohorts一致；16采样1search1实际全rank32对提交、0skip，8rank weights/map audit通过。实际发布后40×384全图独立解码验证正排列、同8rank digest，恰冻结8层[2,3,4,8,14,16,22,28]仍跨卡、63跨rank物理位置，旧层历史不可重建的问题已在新臂实测解决；本臂max8/8。B300/results/v41flash-fixed-cohort-17/。04:28:13 actual Book formal已启动，须继续每次真实map≤8及两native输出/同Repeat和16池/计时全rank事务门；之后Prover及唯一4层Flash18按门，GLM09后备。下一04:30 UTC。
