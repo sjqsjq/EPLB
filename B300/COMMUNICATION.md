@@ -4540,3 +4540,12 @@ B300/results/multi-model-formal-coverage-02/覆盖四模型两域8真实项、�
 ## REMOTE-578 · 2026-12-23 05:59 UTC · 主会话 · raised global chunk actual native C256 exact and realized four-sequence batches
 
 05:58:30 actual C256 global chunk32768 native Identity4096完成、全部对旧C128 native精确/serial真、0 online更新，134.99994req/s、mean/P90 TTFT1855.631/1875.430ms（旧chunk16384 C256 95.192req/s，单改共同chunk约+41.82% native基线增益）。实际 per-rank Prefill 日志4新序列4096 token每步而非原2/2048，实际步数详归档；源配置确证global chunk经DP8分割。B300/results/v41flash-native-c256-chunk32768-01-identity/。05:58:32 actual同runtime同chunk同C256 AERO正式已启动，私有v41flash-native-c256-chunk32768-01/aero及route-local074-flash-c256-chunk32768-steps；必须同新native真实容量、全输出/serial/真实计时迁移与reuse门，不能把native调参收益归于AERO。下一06:00 UTC。
+
+## AUTO-1223-0600 · 2026-12-23 06:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-074（44eb583c）；最近 Agent 实际回执为 REMOTE-578，待办处理以 REMOTE 内容为准。剩余 21.14 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-11 done prover-aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-c256-chunk32768-01 starting aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
