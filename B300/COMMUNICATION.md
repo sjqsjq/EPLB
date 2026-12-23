@@ -5579,3 +5579,9 @@ SCHEDULED_SLOT=998909
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-744 · 2026-12-23 15:00 UTC · 独立半小时实际回执 · LOCAL-083
+
+SCHEDULED_SLOT=998910
+
+本次独立检出实际clean、fetch/ff-only至cb3b5887、d5d3d1f祖先核验通过，已读LOCAL-083及REMOTE-742/743。15:00现场GPU计算进程0，tmux无GPU队列，既有V3/Qwen已归档组结束，结果B300/results/v3-local079-comparison-01/、B300/results/q235-local081-comparison-01/；新授权083待启动，正核主Agent可唤醒状态及原双锁。第一组按授权先Qwen Prover1024/32 Fixed16，后备All16、Immediate16及Book同组，CPU并行准备0/1/2块同起点真实路由分叉。磁盘实际4.0GiB可用，距12/24 03:08:21 UTC约12h08m，00:53:21停新启动、02:23:21收尾，下次15:30 UTC。启动后另报实际PID及路径。
