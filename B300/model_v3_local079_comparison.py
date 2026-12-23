@@ -2,6 +2,7 @@
 import argparse, csv, json, math
 from pathlib import Path
 from model_formal_arm_report import write_csv
+import client
 import run
 
 
@@ -56,6 +57,20 @@ def summarize(repo,root,out):
             native_output_exact=row['native_output_exact'],timed_aero_commits=row['timed_aero_commits'],
             timed_eplb_rebalances=row['timed_eplb_rebalances'],result_path=row['result_path']))
     write_csv(out/'decode-metrics.csv',decode_rows)
+    repeat_result=next((row for row in decode_rows if row['arm']=='repeat' and row['scope']=='valid_matched'),None)
+    if repeat_result:
+        repeat_folder=private/'v3-local079-decode-repeat-01'
+        reference=[json.loads(line) for line in (repeat_folder/'requests.jsonl').open()]
+        agreement=[]
+        for row in decode_rows:
+            if row['scope']!='valid_matched':continue
+            folder=private/f"v3-local079-decode-{row['arm']}-01"
+            actual=[json.loads(line) for line in (folder/'requests.jsonl').open()]
+            exact=round(len(actual)*client.agreement(actual,reference))
+            agreement.append(dict(arm=row['arm'],completed=len(actual),output_exact_to_native_first=row['native_output_exact'],
+                                  output_exact_to_native_repeat=exact,repeat_agreement_fraction=exact/len(actual),
+                                  result_path=row['result_path']))
+        write_csv(out/'decode-repeat-agreement.csv',agreement)
     (out/'provenance.md').write_text('Actual single-arm full-stream native-combine V3 results under LOCAL-079 with the previous verified long Prover identity and one-shot arm retained. A matched label requires completed workload, real method evidence, same target KV pool, and matching workload identity; diagnostics and output differences are preserved. No tail-only estimates or unexecuted migration results appear.\n')
 
 if __name__=='__main__':
