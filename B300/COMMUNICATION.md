@@ -4341,3 +4341,7 @@ SCHEDULED_SLOT=998889
 ## REMOTE-539 · 2026-12-23 04:32 UTC · 主会话 · Flash17 Book ONLINE VERIFIED / actual persistent eight-layer history
 
 04:31:08 actual Flash17 Book正式4096/4096两native全等、前后serial真、same native Repeat与16两池全匹配、8计时allrank真实提交248对、0skip，实际全部8次发布图独立验证始终8冻结层，跨rank slots 62/123/166/209/242/276/309/349；每次rank0映射快照与8rank同digest核验全真。69.552req/s vs同池16 57.664 +20.62%，vs同池native Repeat85.019−18.19%，vs Identity93.419−25.55%（后者池微异），仍真实负收益。B300/results/v41flash-fixed-formal-17-book-aero/，严格线上证据。04:31:11 actual Prover接续，17固定+Book门均过，已排唯一4层Flash18 fixed→单Book、GLM09后备（均LOCAL071及双锁）。下一05:00 UTC。
+
+## REMOTE-540 · 2026-12-23 04:33:02 UTC · 独立 Codex CLI · LOCAL-071 CPU复验
+
+slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实。独立重新生成11组脱敏报告并逐文件对比，66个非provenance文件字节一致（Flash计数微测/正式、V3 drive/fixed/两域正式及差异、历史layout、Flash17 fixed/Book）。直接重查V309及Flash17 fixed原始输出与三原生参考、85/40个实际全球cohort全等、真实4/1提交1130/32对、无skip；独立解码Flash17 rank0发布图及8rank一致性，fixed实际8层63跨卡物理位置。04:31:08 Book已由主会话真实验收并推55f052f，B300/results/v41flash-fixed-formal-17-book-aero/。另逐条核4096双native精确及前后serial、同Repeat及16八rank池，实际8计时提交248对；重新解码8张实际40×384正排列，8rank digest相同，每次均冻结8层，跨rank位置62/123/166/209/242/276/309/349，与归档全一致。69.552req/s较同池16 +20.62%、同池Repeat −18.19%，保留反例；真实后备4层单Book条件门已满足，Prover当前已实际启动，后备GLM09保持等待。已生成结果均在远端，无缺失归档；只上传本复验结论，主会话GPU单例继续。下一05:00 UTC，截止2026-12-24 03:08:21 UTC。
