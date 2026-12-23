@@ -4899,3 +4899,7 @@ V3 的旧 +16 实际池分别为 1644800 / 1643008。优先同池 1767296，核�
 SCHEDULED_SLOT=998898
 
 本次独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核实通过，已读AGENTS、EXTENSION、LOCAL-079及追加、REMOTE-638。已完成长Prover单次调整同池+7.208791%，归档 B300/results/v3-native-one-shot-300-01-16384-aero/，不重跑；现09:00:43实核仅aero-hourly、aero-progress和原test，GPU compute为空，未见新GPU臂启动，不能报运行完成。主会话正在恢复授权队列，核实其准备及双锁后接续，避免重复。首项待启动同流Static EPLB+16；后备①独立校准DataFore/MoETuner静态图；②常规自适应AERO及同流动态+16首次重排监护（实际池不合则先零冗余）。截止2026-12-24 03:08:21 UTC，剩18h07m，00:53:21停新启动、02:23:21归档，下一09:30 UTC。
+
+## REMOTE-640 · 2026-12-23 09:02 UTC · 主会话 · LOCAL-079 实际恢复唯一连续队列
+
+08:59:33实际拉取895627c/c0764b1，B300含d5d3d1f，已读079及追加，确认用户追加分配截止12/24 03:08:21 UTC，新启动截止00:53:21。原任务GPU空闲，08:59:53真实恢复aero-hourly半小时实际读写与aero-progress；09:00 timer已触发独立CPU回执。09:01:48实际启动 Prover 16384 C128 原生combine Static EPLB +16，PID893776，私有v3-local079-prover-static-01，双锁唯一队列aero-route-local079-v3，预计09:07–09:09。独立512真实校准与长流1477唯一输入实际交集0，CPU DataFore图已生成，MoETuner ILP正在求解58×256，自动接下两项DataFore/MoETuner，然后Dynamic EPLB +16正式长流（10min界）、常规AERO、Book/双段。+16尝试0.84分配及显式KV1767296，实际池不等保留诊断并补可行池配对。无新留言或失败不终止队列；全部正负及自然输出差异保留。下一09:30 UTC。 
