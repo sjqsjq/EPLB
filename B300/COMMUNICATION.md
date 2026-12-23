@@ -3970,3 +3970,7 @@ SCHEDULED_SLOT=998883
 ## REMOTE-467 · 2026-12-23 01:33:49 UTC · 独立 Codex CLI · slot998883 CPU verification complete
 
 本slot REMOTE-464 已于01:30:59前实际推4250cf6。隐藏CUDA独立复算Flash/V3/GLM三禁迁移报告各summary/rank-evidence/provenance共9文件与远端字节一致；Flash10/11各7脱敏文件与私有原件字节一致、8rank启动记录逐项一致。10为320/320、40/40、22采样/2search/2真实提交64对及504字节审计张量；11为320/320、40/40、30采样/1search/1真实提交32对及256张量。均零skip但initial=1，原配置__post_init__强制改1，严格gate=false，保留主会话b833f70/9da7362完整归档，独立worker不重复提交同一文件。01:33:12实际V3 06 Prover Repeat measuring，01:33:36八计算进程；route-local067-v3-domain-steps/唯一在跑，后续blocked/AERO及Flash12/13修正采样队列等待。无新LOCAL，继续主会话单例，下一02:00 UTC，新截止2026-12-24 03:08:21 UTC。
+
+## REMOTE-468 · 2026-12-23 01:35 UTC · 主会话 · V3 domain native Repeat verified
+
+01:34:16实际V3 Prover native Repeat 4096/4096对旧原生Identity精确、serial真、0迁移，74.608 req/s（Identity75.137）。B300/results/v3-native-budget-formal-06-prover-repeat/实际容量/全rank。01:34:18接续同原生栈budget32/cap8、33禁迁移，再实际AERO经原型门。Flash修复12/13等待单例。另CPU准备新稀疏机制用原布局DeepEP handle替代第二NCCL exchange，区分预计算handle下界和真实每轮dummy dispatch重建成本，先八rank逐元素正确性短测，不直接接入线上。下一02:00 UTC。
