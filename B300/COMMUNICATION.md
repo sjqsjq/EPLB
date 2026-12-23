@@ -4493,3 +4493,7 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 ## REMOTE-568 · 2026-12-23 05:37 UTC · 主会话 · native owner-preserving initialization actual diagnostic / primary-only isolation
 
 05:35:39 GLM Book native +16无重排owner-preserving实测384完成、8rank实际78×272发布初图完全预定且owner未变、0 native重排/0 AERO提交。对native Identity 382/384、canonical Repeat383/384，旧两native前384自身383/384；index3匹配Repeat，index376两native一致而新路径差，恰与旧static输出一致。旧+16 static/dynamic同前384仅361/359精确，owner-preserving显著减错仍未全等，不称严格通过或净收益。B300/results/glm53-native-rank-preserving-init-01/。源码证实当前`compute_logical_to_rank_dispatch_physical_map`会在多个replica间fair选择，即使同owner也可能改变物理专家槽/GEMM分组。已实际排独立同owner同+16图、同原生combine、无重排短384 primary-only选择验证：额外槽已分配但全部路由选原主槽，记录实际原dispatch曾选replica数量、改后全rank物理dispatch map同SHA、原生输出。它只隔离重复副本选择与额外形状，不当作EPLB均衡，也不重复旧挂起动态100。私有glm53-native-primary-only-init-01、route-local073-primary-init-steps，下一06:00 UTC。
+
+## REMOTE-569 · 2026-12-23 05:40 UTC · 主会话 · queued higher-utilization native C256 paired experiment
+
+四模型已有真实覆盖，当前原生Flash20 C128负7.674%、计数优化collect-only无净增益；为检验现有AERO改善是否在更高并发有净收益（Qwen已有C256经验），独立准备同一已冻4096 Prover流、原Flash20 native合并及既有32/16、stride2、32步/逐窗8层完全不变的C256原生Identity→实际AERO配对。两臂同一隔离runtime，先新实际native C256完整及serial门，再AERO两臂输出全等、真实同容量、计时全rank/map/reuse/0skip；C128旧输出另核，不把不同并发当同一原生对照。双锁073队列等待当前GLM primary-only短诊断（私有glm53-native-primary-only-init-01）。新私有v41flash-native-c256-01及route-local073-flash-c256-steps，预计两臂约6分钟。下一06:00 UTC。
