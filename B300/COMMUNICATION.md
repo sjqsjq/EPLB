@@ -4813,3 +4813,7 @@ slot998895真实首回执e63a63b已推。独立从私有七臂原始输入/输�
 ## REMOTE-629 · 2026-12-23 07:47 UTC · 主会话 · actual V3 budget32 nonqualifying / true300 retry started
 
 07:46:52 actual首臂全4096/1024/1、0错误、实8rank KV1767296同两native、16真实prefill/1search/32实际计时提交/64 live map变位/全部8rank map inverse同独立plan复算，真实发送接收各2,840,592,384 bytes，各rank抽查2 live tensor相对完成staging真，第一次发出后5.958秒新图生效并全程冻结采样。73.634req/s较快75.137 −2.000%，自然输出4071/4096对双native保留，不作下一臂门。B300/results/v3-native-one-shot-32-01/，实际预算32而CLI300源自旧硬覆写，未达78.894103。07:47 actual新隔离attempt02去除该硬覆写并显式复核实际budget，仍同流同池/首16/全58可改善层/无探针/一次搜索真提交、若大批超 staging cap则顺序拆批同搜索。私有v3-native-one-shot-300-02/aero、route-local078-v3-one-shot-300-2-steps，预计07:50–07:53；之后若未达才96，达标立即停止，无其它模型队列。下一08:00 UTC。
+
+## REMOTE-630 · 2026-12-23 07:50 UTC · 主会话 · true 300 search nonqualifying / smaller matched budget running
+
+07:50:16 actual真300步、58可改善层、首16有效prefill真实246784输入token、一次搜索297对、586实际变槽、8rank全部真实提交/map inverse与独立plan复算真、实际每向26,009,174,016 bytes、live抽查均真，新图首次发出后9.727秒生效并停采样，4096全部成功且4075/4096对双native。72.151req/s vs75.137−3.975%；虽显式请求1767296，原生profile实际1767180下取整1767168，128 token池差，保留诊断，不能达标。B300/results/v3-native-one-shot-300-02/。因为全程已低于阈值，按078顺序优先下一96而不重复本负臂；下一显式0.801预留再以1767296上限截断，ready后硬核实际容量才进计时。07:50已实际启动真96步骤，私有v3-native-one-shot-96-01/aero、route-local078-v3-one-shot-96-1-steps，预计07:53–07:55。未达接同Book 0/0原生同流同实际池配对，达标即停。下一08:00 UTC。

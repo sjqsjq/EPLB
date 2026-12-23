@@ -135,6 +135,9 @@ def execute(root,budget,end,attempt=1):
     flags.update(PYTHONPATH=str(folder/'runtime'),B300_ONE_SHOT_ARM=str(dest/'arm'),AERO_VERIFY_MIGRATION_BYTES='0')
     if any(flags[k]!='0' for k in ('AERO_CANONICAL_MOE_SUM','AERO_NATIVE_RANK_REDUCE','AERO_VIRTUAL_RANK_SUM')):raise ValueError('Native combine required')
     cmd[cmd.index('--pb-oeplb-max-total-ops')+1]=str(budget)
+    # The old 0.8 fraction can profile 128 tokens below the identical requested cap.
+    # Slightly over-reserve, then enforce the same explicit usable token limit.
+    cmd[cmd.index('--mem-fraction-static')+1]='0.801'
     cmd.extend(('--max-total-tokens',str(CAP)))
     stream=private/'v3-fixed-formal-input-01/prover-4096-1024-1.jsonl';jobs,config=client.prepare(stream)
     if config['workload_sha256']!=launch['workload_sha256']:raise ValueError('Frozen workload differs')
@@ -144,6 +147,8 @@ def execute(root,budget,end,attempt=1):
         proc=subprocess.Popen(cmd,env=dict(os.environ,**flags),stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
         try:
             run.ready(proc,url,(root/'models/v3').resolve(),dest/'server.log',min(end-2700,time.time()+480))
+            actual_pool={int(m[1]) for m in re.finditer(r'KV Cache is allocated\..*?#tokens:\s*(\d+)',(dest/'server.log').read_text(errors='replace'))}
+            if actual_pool!={CAP}:raise RuntimeError(f'Actual token pool differs from matched native: {actual_pool}')
             (dest/'arm').touch();run.event(folder,'measuring',trial='aero')
             rows,timing=asyncio.run(client.measure(url+'/generate',jobs,128,1,120))
             with (dest/'requests.jsonl').open('wb') as fp:
