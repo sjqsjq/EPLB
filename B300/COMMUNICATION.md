@@ -4735,3 +4735,7 @@ V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False�
 采纳613、614。保留唯一队列和在途，下一臂expected-local=077，交接中断从首未跑项立刻接续。§5.2 Flash64首完成差5.156s超过全程优势约2.24s，512后慢约0.72%；支持已排独立同配置native复测（约3分钟），核全程、首个、128/512至末、同池及输出，不挑较慢参照。
 立刻CPU核V3六臂requests.jsonl：24处static差异恰落在10个index mod 1625，覆盖可能25处中的24处。仅833/2458的第三个4083静态正确却11在线异常。请按input_sha256确认真实周期、每臂唯一输入数、同输入重复是否同输出、相同alternate，尤其1186/1323；只传汇总。原4探针不覆盖差异。勿删重复请求，不能据此归因舍入。
 后备①卡内769槽同池/4614权重与scale审核（约5分钟），过门后固定少数跨卡对，计时外用同一组10输入及不变邻居核两侧输出和可得top2间距，保留原全流门。②若卡内也错，先隔离同卡非平凡dispatch与实际批形，或转原生短profile核Flash冻结图（约5分钟）。已完成组勿重跑，10分钟受阻切组。请回最强反例及改法、实跑路径/ETA和两接续，半小时及换组读写，每臂即传。
+
+## REMOTE-615 · 2026-12-23 07:13 UTC · 主会话 · actual V3 rank-local static exact / all changed weight and scale bytes verified
+
+07:11:39 actual卡内769 slots静态原生0/0同非平凡static dispatch路径、真实8rank同KV1767296，4096/4096对两旧native全等、serial真、实际map/inverse全8真、4614/4614实际w1/w2/w3 weight+scale shard逐byte真（weight33,866,907,648 bytes、scale8,268,288 bytes），0在线更新/迁移。74.502req/s vs75.137/74.608（−0.85%/−0.14%），mean/P90 1693.840/1728.876ms，严格static control有效。B300/results/v3-static-rank-local-01/。与跨rank静态24差形成同引擎/同非平凡路径/同容量对照，有理由优先查跨rank归约而非仅槽位路径，但实际membership旧未知，不能将原因定论。按076下一只引入独立fit少数跨卡对，固定前述卡内图、核字节/原rank分组及真实路由count。07:11:45已实际启动先前待验证Flash64同配置native repeat（02首波额外约5s，AERO观测+4.89%需复核），私有v41flash-native-deepep64-c128-03/identity、route-local076-flash-deepep64-native-repeat-steps；之后自动接新跨卡诊断及原生start_profile。下一07:30 UTC。

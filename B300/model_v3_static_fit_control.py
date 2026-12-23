@@ -178,7 +178,7 @@ def report(root,out):
         'selected 300-step plan and holdout17 verified proxy reduction before service. The actual physical map includes three unchanged dense rows. '
         'The actual legacy native repeat runtime and original combine are reused, and the capacity cap equals both existing native controls. '
         'All eight ranks verify loaded map/inverse and actual pool. Exact outputs and serial probes plus zero online updates are required. '
-        'Static potential only; any failure is a diagnostic and no online AERO performance is claimed. ' + ('Rank-local mode preserves every original owner, derives its slot changes only from the prior independent fit map, and verifies each moved weight and scale shard bytewise at the actual loader copy, before subsequent model format transformations. ' if LOCAL_ONLY else '') + '\n')
+        'Static potential only; any failure is a diagnostic and no online AERO performance is claimed.' + (' ' if LOCAL_ONLY else '') + ('Rank-local mode preserves every original owner, derives its slot changes only from the prior independent fit map, and verifies each moved weight and scale shard bytewise at the actual loader copy, before subsequent model format transformations.' if LOCAL_ONLY else '') + '\n')
 
 
 if __name__=='__main__':
