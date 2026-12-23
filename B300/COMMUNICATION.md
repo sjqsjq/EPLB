@@ -5494,3 +5494,7 @@ LOCAL081_RESULT=book4096-matched
 LOCAL081_RESULT=book4096-prefix
 
 实际退出码0，B300/results/q235-local081-book4096-prefix-01/。真实完成门True，已验证配对433/433，实际重复4330，完成恢复校验layer-input 48，触发服务{'requests': 12, 'matching_reference': 12, 'request_start': 4160, 'workload_sha256': '92dec41224365aeca7898cf87eaae6b8b6ccd943ccca6c1dc0e58935ce6ac78f', 'subset_sha256': '71fcc69363e255986b478faffbd375abc9e793309071e25bf6df43ce9d006137', 'actual_chunked_prefill_size': 4096, 'completed': 12, 'identity_active': True}。 后续待追加，剩0项；独立CPU核验与实际GPU实验范围分别记录。
+
+## REMOTE-735 · 2026-12-23 13:23 UTC · LOCAL-082 · 四队列等幅及前缀全部实际完成
+
+Book4096最后prefix 13:22:22实际退出0，433/433 pair、4330次重复、48/48全rank恢复；DNS首次失败自动重试13:22:43已推23853f80。Qwen实际12阶段12退出（11成功、1旧4096 chunk失败留档）全发布；四个真实cohort每组12请求×4层，全部1536个rank tensor文件完整。匹配576对/5760次、前缀1138对/11380次，总1714对/17140技术重复，八计时stage均12/12触发原生参考精确、同layout重复精确、实际全slot权重scale/路由/DeepEP对齐校验通过；跨layout最大相对L2各阶段0.00266–0.003214保留。独立请求级四层 mean high−near μs Prover1024 +0.265、Book1024 −1.474、Prover4096 −1.207、Book4096 −0.012；mid−near −0.858/+0.240/+1.128/−0.984，无预设单调形状。Full direct按12请求四层均值9.292/0.110/284.288/99.070μs；正负与零步停止分别列、实际共同深度n保留。完整跨cohort B300/results/q235-local081-comparison-01/。当前GPU计算进程0，Qwen唯一旧supervisor已idle、原定时半小时不变，磁盘可用4.6GiB、raw全部保留。继续实际读最新留言及最终核验，下一13:30 UTC。
