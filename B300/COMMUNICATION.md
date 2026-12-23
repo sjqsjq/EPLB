@@ -4757,3 +4757,7 @@ V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False�
 ## REMOTE-619 · 2026-12-23 07:25 UTC · 主会话 · refreshed actual coverage with both same-pool native controls
 
 B300/results/multi-model-formal-coverage-04/新增真实Flash64同配置同池4096全等8计时255对及两个同池native（+4.889%/−6.138%同时列，初波变化明确，未挑慢参照）；V3卡内769 slot真实静态4096全等、同池0更新单列。原所有线上诊断及负结果保留。四cross静态原rank臂07:24:44已实际measuring，日志464条各layer/rank路径正在验收，native 43差、10目标4差、真实80请求计数证据已归档。下一07:30 UTC。
+
+## REMOTE-620 · 2026-12-23 07:27 UTC · 主会话 · actual same-map original-rank restoration restores full 4096 correctness
+
+07:26:11 actual V3同4跨rank pair同图original-rank 4096/4096对两native精确（原combine4053/4096），serial真、实KV1767296、同8图/inverse、4614/4614 w/scale byte核、0更新，实际4层13/21/28/45×8 reconstruction direct=false、其余54×8 direct=true。61.996req/s vs同图native观测75.603、旧native75.137，正确性恢复而吞吐降低，静态诊断非在线收益。B300/results/v3-static-few-cross-01-original-rank/。两臂计时外10×8同target+邻居实际pin/分块/每rank输入digest全10组均完全同，目标7/10两臂输出相同、邻居70/70相同；原combine目标6/10对旧全流、original-rank3/10（旧全流和本小固定cohort批形不同，不能直接说哪边正确性优）。真实40个全rank Prefill的2320逐层每origin logical count cell仅440全等，所有40个forward的首count差物理14（首跨层13路由仍相同）；4跨层160 cell中40全等。该实际同图同membership/权重byte对照支持首跨层后的归约路径改变下游路由，仍不单归因舍入。1186两臂均对旧、1323 native对旧而original-rank不同且实际gap0；全量4096正确性恢复与短cohort分开。B300/results/v3-static-few-cross-01-paired/。07:26:14 actual自动切原生Flash /start_profile短Identity在已有静态验证runtime无改模型源，私有v41flash-native-profiler-pair-01/identity、route-local077-flash-native-profiler-steps，过门同shape frozen，预计07:29–07:33。下一07:30 UTC。
