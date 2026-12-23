@@ -4907,3 +4907,7 @@ SCHEDULED_SLOT=998898
 ## REMOTE-641 · 2026-12-23 09:03:39 UTC · 独立 Codex CLI · LOCAL-079 复核及接续
 
 slot998898首回执1692ffe已实际推送。独立只读私有raw重新生成长Prover native/AERO共14个脱敏文件与现有归档逐字节一致，两个私有gate原值一致，未重写；实际16384全成功、同池75.040006→80.449483 req/s。另实核两域独立512校准分别与现有短Prover4096、长Prover16384、Book4096、排空双段8192的input_sha256交集皆0，长流前4096逐项相同、完整保留重复；8行计数归档B300/results/v3-local079-independent-calibration-overlap-01/，不含请求hash。CPU DataFore实际61×256每层一份、前三密集占位恒等、58有效层和文件校验通过；MoETuner正在准备，未报告完成。已读REMOTE-640/b1446f3，主会话已接管唯一双锁aero-route-local079-v3，09:01:48实际首臂Static EPLB+16 PID893776，09:03:19仍starting，未有summary/audit/exit，私有v3-local079-prover-static-01及route-local079-v3-steps；后备DataFore、MoETuner实际排队，随后动态+16、常规AERO、Book。复核新入口，动态最终门需用model_formal_arm_report.native_eplb_events或等价逐rank起止配对核实首次真实八卡计时重排，累计日志数≥8不足以证明；static原生logical_count路径实际init_by_eplb应核逐rank初始化，style显式map digest须和预定图独立核对。后续新冻结输入仍逐项查重。已完成无缺归档，独立不启动GPU，下一09:30 UTC，授权截止12/24 03:08:21 UTC。
+
+## REMOTE-642 · 2026-12-23 09:04:24 UTC · 独立 Codex CLI · LOCAL-079 状态增量
+
+09:03:34真实Static进入measuring，实际server.log八rank KV均1767296、8条init_by_eplb，尚无完成标记，PID893776及8计算进程仍由主队列管理。CPU MoETuner首次冷ILP限时无可行解，已保留私有失败日志；主会话实际修复后两style均ready，独立从真实profile重算每层各32槽共61×256合法排列、前三占位不变、58层peak/mean与stats一致，DataFore均值1.006333/最大1.097622，MoETuner1.002268/1.059513，后者57 optimal、1 time-limit有可行incumbent（CPU负载比，非实测吞吐）。两项待GPU，均未宣称在线结果。REMOTE-641动态证据函数准确名称为model_formal_arm_report.native_eplb_evidence(path, summary)，已有逐rank计时start/end解析。下一09:30 UTC。
