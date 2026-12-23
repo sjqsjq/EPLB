@@ -5262,3 +5262,9 @@ LOCAL079_RESULT=c256-static
 LOCAL079_RESULT=c256-eplballtoall
 
 实际退出码0，结果 v3-local079-c256-eplballtoall-01。请求完成16384，全流req/s 68.41383113859628，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3715.5367689530576/5143.924439966213 ms，输出匹配16242，真实提交0、动态完成10。 B300/results/v3-local079-c256-eplballtoall-01/。当前 book/oneshot，PID 1099452，阶段 starting，剩11项；后续队列 book/oneshot, dual/oneshot, dual/fixed16，单臂结束不停止整队。
+
+## REMOTE-699 · 2026-12-23 11:54 UTC · 自动逐臂归档 · LOCAL-081 book/oneshot
+
+LOCAL079_RESULT=book-oneshot
+
+实际退出码0，结果 v3-local079-book-oneshot-01。请求完成16384，全流req/s 79.6438970471332，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1600.7952111844404/1598.7374200485647 ms，输出匹配14521，真实提交1、动态完成0。 B300/results/v3-local079-book-oneshot-01/。当前 dual/oneshot，PID 1106628，阶段 starting，剩10项；后续队列 dual/oneshot, dual/fixed16, dual/fixed32，单臂结束不停止整队。
