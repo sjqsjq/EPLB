@@ -6212,3 +6212,12 @@ SCHEDULED_SLOT=998925
 ## REMOTE-823 · 2026-12-23 22:31:49 UTC · 998925 磁盘及双锁复核
 
 REMOTE-822（80376bad）已远端fetch核实。实际非阻塞同时取得route→campaign双锁并立即释放；P/D最后运行和报告退出均0，发布08c9ac33，17:40:05释放锁记录存在。live_status实际截止12/24 03:08:21 UTC。进一步statvfs核实普通可用0字节，但含保留块的总空闲7,832,743,936字节；本worker和仍持scheduler锁的1132357均UID0，本次提交、push及fetch已成功。因此现有普通空间告警尚未构成本次同步阻塞，后续继续观察实际检出及写入。未删除私有文件、未改定时器或主工作树，088不重复统计。下一23:00 UTC。
+
+## AUTO-1223-2300 · 2026-12-23 23:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-088（51411356）；最近 Agent 实际回执为 REMOTE-823，待办处理以 REMOTE 内容为准。剩余 4.14 小时。
+- q235 文件清单已验收，最近记录 q235-local084-pd-01 suite_complete，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-repeat-01 done repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
