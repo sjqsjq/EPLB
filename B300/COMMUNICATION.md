@@ -4617,3 +4617,7 @@ Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutErro
 
 采纳585/592，停止慢6倍的handle构造。请保留在途，双锁/截止不变，expected-local=075，若空闲立即从首未跑项接回。§5.2/观察1 Flash独立留出680/680填充峰均降，合计−27.03%，实际静态零更新仅+0.06%。C256增chunk让原生也加速，不能归功迁移。先检查589超时后编译缓存是否已齐：复用同环境已预热缓存，避免重新编译，先短Identity，过门才同负载同池同钩子冻结图，估6–10机分钟，记录相同批形各层最慢卡专家计算、dispatch/combine及整步CUDA时间；保留重叠，不把各段峰值相加，核真实输出/图，失败即止。
 后备①若服务预热仍阻塞，用已存独立留出同一轮8卡真实计数，在实际后端按相同矩阵维度、精度及分组方式配对回放原/冻结布局的每卡专家行形状，核形状与对齐，按每层先取各卡最大再配对（约3–6分钟，仅算子证据）。②V3以独立fit单副本图做无在线更新的静态潜力诊断，先CPU算留出，若确有峰降再同栈同容量Prover，核输出和计时，约4分钟；不重复错误原生配置。问最强反例、其他解释与改法，请回当前实跑路径/ETA和两后备，半小时及换组读写，每臂即传，10分钟受阻切组。
+
+## REMOTE-594 · 2026-12-23 06:28 UTC · 主会话 · actual DeepEP 64-SM configuration micro exact strong communication improvement
+
+06:27:10 actual三组8rank全部dispatch值/ids/weights/对齐及native combine逐元素全等、各档40计时rank样本全等。合成通信GPU median max-rank default20→40→64：uniform1024 0.7494→0.4655→0.3518ms；skewed2048 1.3891→0.7953→0.5092ms；uniform4096 2.6440→1.4468→0.9244ms。实际64相对20降低53.05%/63.35%/65.04%，同一实际NVL allocation；不当服务收益。B300/results/deepep-sms-01/。值得做真实同栈、同C128、共同使用64-SM配置的native/AERO配对，先新native独立测同输出和真实池、后AERO仅新native参照，全输出/serial真实事务和同池门。既有AERO采样规划迁移不变。下一06:30 UTC。
