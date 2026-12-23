@@ -1,6 +1,7 @@
 """Actual isolated sparse-original-handle service correctness continuation."""
 import argparse
 import csv
+import json
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,7 @@ import run
 from model_fixed_cohort import one_arm, traces
 from model_formal_arm_report import evidence, report as formal_report, write_csv
 from patch_sparse_native_handle import patch
+from v3_dual_canonical import probes
 
 CASES = {
     'v3': ('03', '08', 'v3-rank-exact-cohort-runtime-03', '03', 'book'),
@@ -252,6 +254,61 @@ def report_fixed(root,mid,out):
        'Heavy diagnostics are excluded from conditional formal service timing.\n')
 
 
+def report_formal(root, mid, domain, arm, out):
+    private, _, folder, _, prior = paths(root,mid)
+    baseline = folder/f'{domain}-identity'
+    measured = folder/f'{domain}-{arm}'
+    row = formal_report(root,mid,CASES[mid][1],domain,arm,out)
+    if (measured/'sparse-layers.csv').is_file():
+        shutil.copyfile(measured/'sparse-layers.csv',out/'sparse-layers.csv')
+    keys=('kv_tokens','dsv4_max_num_reqs','dsv4_full_logical_tokens','dsv4_swa_tokens',
+          'dsv4_c4_tokens','dsv4_c128_tokens','dsv4_c4_state','dsv4_c128_state')
+    base_ranks,_=evidence(baseline,'identity')
+    base_pools={r['rank']:tuple(r[k] for k in keys) for r in base_ranks}
+
+    def outputs(path):
+        file=path/'requests.jsonl'
+        if not file.is_file():
+            return []
+        return [json.loads(line) for line in file.open()]
+
+    ref=outputs(baseline)
+    refs=[('native_identity',baseline,'identity'),('native_repeat',folder/f'{domain}-repeat','repeat'),
+          ('original_reconstruction',prior/f'{domain}-aero','aero'),('sparse_measured',measured,arm)]
+    if mid=='v41flash' and domain=='prover':
+        refs[2]=('original_native_aero',private/'v41flash-fixed-cohort-07/prover-aero','aero')
+    comparisons=[]
+    for role,path,method in refs:
+        if not (path/'summary.json').is_file():
+            continue
+        summary=run.read(path/'summary.json')
+        records=outputs(path)
+        exact=None
+        if len(records)==len(ref)==4096 and not any('error' in r for r in records+ref):
+            exact=round(4096*client.agreement(records,ref))
+        ranks,_=evidence(path,method)
+        pools={r['rank']:tuple(r[k] for k in keys) for r in ranks}
+        pools_match=len(ranks)==8 and all(r['kv_allocation_events'] or r['dsv4_pool_events'] for r in ranks) and pools==base_pools
+        audit=engine.audit(path/'server.log','aero' if method=='aero' else 'identity')
+        rate=summary.get('requests_per_s')
+        if rate is None and summary.get('completed')==4096 and not summary.get('errors') and summary.get('duration_s'):
+            rate=4096/summary['duration_s']
+        comparisons.append(dict(role=role,completed=summary.get('completed'),exact_to_identity=exact,
+              serial_native_exact=probes(path) is not None and probes(path)==probes(baseline),
+              observed_requests_per_s=rate,capacity_matches_identity=pools_match,
+              actual_samples=audit.get('sampled_forwards'),actual_searches=audit.get('searches'),
+              actual_commits=audit.get('commits'),actual_pairs=audit.get('committed_pairs'),
+              actual_stage_commit_host_ms=audit.get('host_ms')))
+    write_csv(out/'comparison.csv',comparisons)
+    with (out/'provenance.md').open('a') as fp:
+        fp.write('Sparse original-handle execution is checked on all eight ranks. Fixed-runtime and '
+                 'formal-runtime patch digests are available in the associated fixed-cohort manifest. '
+                 'Comparison rows retain original reconstruction, native Identity and Repeat where available; '
+                 'observed throughput is retained even for non-exact outputs. The Flash Prover original AERO '
+                 'reference uses the prior native path; it is a separate policy/path comparison.\n')
+    return row
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action',choices=('prepare','fixed','formal','report-fixed','report'))
@@ -268,9 +325,7 @@ def main():
     elif a.action=='report-fixed':
         report_fixed(a.root,a.model,a.out)
     elif a.action=='report':
-        formal_report(a.root,a.model,CASES[a.model][1],a.domain,a.arm,a.out)
-        p=paths(a.root,a.model)[2]/f'{a.domain}-{a.arm}'/'sparse-layers.csv'
-        if p.is_file():shutil.copyfile(p,a.out/p.name)
+        report_formal(a.root,a.model,a.domain,a.arm,a.out)
     else:
         def interrupted(*_):raise TimeoutError('Sparse model arm interrupted')
         signal.signal(signal.SIGTERM,interrupted)
