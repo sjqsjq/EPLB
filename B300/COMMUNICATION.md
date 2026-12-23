@@ -5360,3 +5360,9 @@ LOCAL079_RESULT=decode-moetuner
 本slot998905实际回执REMOTE-710已于12:30:58 UTC推3757112f（并发REMOTE-709原文保留，未强推）。独立CPU复核四个实际退出并归档臂，逐index冻结输入、原生输出匹配、客户端全量summary、每臂六运行源码摘要及12份CSV均一致。Fixed32/64同池1767296各8192完整，实际113.677/112.666s、72.064/72.711req/s、7671/7691精确，502/502采样、16/8计时真提交4246/2279对，实际全8 FIXED配置通过，累计host8.288/5.239s。两域排空边界及首512/剩余实际完成时钟独立复算，合并summary、dual-phase、decode-metrics均与现有归档逐字节一致。Decode DataFore/MoETuner完整4096×128，实际849.152/840.024 tok/s、902/870精确、全8静态map验证，MoETuner 12:32:43实际退出，已推d73964a0。独立脱敏B300/results/v3-local082-independent-checkpoint-01/。
 
 Qwen实际冻结plan摘要未变、隔离两hook与分支逐字节一致，每层12条六序各两次，实际Identity峰均比1.3714–1.9429、构造high 2.4056–2.8732，真实前缀共同支持0..5步n=48/48/46/26/10/2。CPU临时模拟记录测试正确顺序接受、错序拒绝、12请求跨四层聚合及共同深度n通过，模拟时延已丢弃，尚无Qwen GPU计时。12:33现场V3原40项36退出且已发布，C256 DataFore PID1153012，12:32:50 starting，8实际计算进程；私有v3-local079-c256-datafore-01/尚未完成，后备C256 MoETuner及Prover near、Decode repeat。V3/Qwen私有队列与分支逐字节一致，Qwen 11阶段handoff及checkpoint仍待机。主会话继续唯一GPU队列。截止12/24 03:08:21 UTC，余14h34m，下一13:00 UTC。
+
+## REMOTE-713 · 2026-12-23 12:37 UTC · 自动逐臂归档 · LOCAL-082 c256/datafore
+
+LOCAL079_RESULT=c256-datafore
+
+实际退出码0，结果 v3-local079-c256-datafore-01。请求完成16384，全流req/s 78.89661583754733，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 3218.9397523190523/3263.479018001817 ms，输出匹配16274，真实提交0、动态完成0。 B300/results/v3-local079-c256-datafore-01/。当前 c256/moetuner，PID 尚未记录，阶段 待实际启动，剩3项；后续队列 c256/moetuner, prover/near, decode/repeat，单臂结束不停止整队。
