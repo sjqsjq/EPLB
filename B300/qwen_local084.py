@@ -87,18 +87,18 @@ def prepare(private, out):
     print('Frozen', len(manifests), 'shards', len(used-excluded), 'unique new requests')
 
 
-def config(private, shard):
-    frozen = run.read(private/'q235-local084-frozen/manifest.json')
+def config(private, shard, study=84):
+    frozen = run.read(private/f'q235-local{study:03d}-frozen/manifest.json')
     return frozen, next(x for x in frozen['shards'] if x['shard']==shard)
 
 
-def folder(private, shard):
-    return private/f'q235-local084-{shard}'
+def folder(private, shard, study=84):
+    return private/f'q235-local{study:03d}-{shard}'
 
 
-def execute(private, shard, until):
-    target = private/'q235-local084-runtime'
-    frozen, spec = config(private, shard)
+def execute(private, shard, until, study=84, layers=previous.LAYERS):
+    target = private/f'q235-local{study:03d}-runtime'
+    frozen, spec = config(private, shard, study)
     cohort = spec['cohort']
     domain, tokens = decode_cohort(cohort)
     if len(spec['requests'])!=12:
@@ -107,7 +107,7 @@ def execute(private, shard, until):
         raise RuntimeError('Startup or disk budget')
     if any(run.sha(target/'python/sglang/srt'/name)!=sha for name,sha in frozen['source_sha256'].items()):
         raise ValueError('Frozen isolated runtime changed')
-    root = folder(private, shard)
+    root = folder(private, shard, study)
     root.mkdir(exist_ok=False)
     start = time.time()
     original = private/'q235-near-layer-matched-01'
@@ -122,11 +122,13 @@ def execute(private, shard, until):
         if meta['input_sha256']!=row['input_sha256'] or meta['domain']!=domain or meta['input_tokens']!=tokens:
             raise ValueError('Frozen independent request differs from actual source')
     flags.update(PYTHONPATH=str(target/'python'), PYTHONDONTWRITEBYTECODE='1', B300_NEAR_LAYER_DIR=str(root),
-                 B300_NEAR_LAYERS='24,28,44,71', B300_NEAR_SAMPLE_LIMIT='12', B300_LOCAL081_MODE='capture',
+                 B300_NEAR_LAYERS=','.join(map(str,layers)), B300_NEAR_SAMPLE_LIMIT='12', B300_LOCAL081_MODE='capture',
                  B300_LOCAL081_CAPTURE=str(root), B300_LOCAL081_TOKENS=str(tokens))
     manifest = dict(shard=shard, cohort=cohort, domain=domain, input_tokens=tokens, requests=12,
                     source_sha256=frozen['source_sha256'], code_sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                     model_revision=run.read(original/'manifest.json')['config']['index']['revision'], repeats=10)
+    if study!=84:
+        manifest.update(study=study, layers=list(layers), matched_prior_shard=shard)
     run.write(root/'manifest.json',manifest)
     run.write(root/'launch.json',dict(argv=command,flags=flags))
     port = command[command.index('--port')+1]
@@ -165,17 +167,18 @@ def execute(private, shard, until):
         raise
 
 
-def report(private, shard, out):
-    root = folder(private, shard)
-    _, spec = config(private,shard)
+def report(private, shard, out, study=84, layers=previous.LAYERS):
+    root = folder(private, shard, study)
+    _, spec = config(private,shard,study)
     domain,tokens = decode_cohort(spec['cohort'])
     plans = previous.records(root/'plans.jsonl')
     captures = previous.records(root/'capture-digests.jsonl')
     plan_digest = hashlib.sha256((root/'plans.jsonl').read_bytes()).hexdigest() if plans else None
-    expected = {(layer,sample) for layer in previous.LAYERS for sample in range(12)}
+    expected = {(layer,sample) for layer in layers for sample in range(12)}
     capture_keys = {(r['layer'],r['sample']) for r in captures if len(r['rank_sha256'])==8 and
                     sum(r['global_tokens'])==tokens and max(r['global_tokens'])==tokens}
     # Reuse the previous exact per-pair validation and K-common-support exporter.
+    previous.LAYERS = layers
     previous.paths = lambda *_:(private,root)
     previous.mode_config = lambda *_:(spec['cohort'],'prefix',domain,tokens)
     previous.plan_data = lambda *_:(root/'plans.jsonl',plan_digest,plans)

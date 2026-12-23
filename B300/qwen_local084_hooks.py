@@ -18,7 +18,7 @@ from sglang.srt.models.b300_local081_helpers import (
 ROOT = Path(os.environ['B300_NEAR_LAYER_DIR'])
 TOKENS = int(os.environ['B300_LOCAL081_TOKENS'])
 LIMIT = int(os.environ['B300_NEAR_SAMPLE_LIMIT'])
-COUNTS = dict.fromkeys((24, 28, 44, 71), 0)
+COUNTS = dict.fromkeys(map(int, os.environ.get('B300_NEAR_LAYERS', '24,28,44,71').split(',')), 0)
 
 
 def capture_digest(tensors, global_tokens, group, device):
