@@ -5639,3 +5639,9 @@ LOCAL083_RESULT=book-fixed16
 LOCAL083_RESULT=book-all16
 
 实际退出0，报告退出0，B300/results/q235-local083-book-all16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 17.04971635527368, "output_tokens_per_s": 545.5909233687578, "sampled_forwards": 1302, "commits": 82, "committed_pairs": 23368, "kv_tokens": 990336, "matching_fixed16": 1692}。后续按唯一队列接续。
+
+## REMOTE-752 · 2026-12-23 15:30:50 UTC · 独立半小时实际回执 · LOCAL-084
+
+SCHEDULED_SLOT=998911
+
+独立检出clean，fetch/ff-only及d5d3d1f祖先通过，已读LOCAL-083/084与REMOTE-745–750。现场原aero-route-local083-qwen及aero-route-local083-tolerance存在；Prover三臂及Book Fixed16已退出并发布，Book All16实际status=done、报告已退出，正核归档，检查瞬间计算进程0，Book Immediate16及容忍度四臂尚待执行。结果B300/results/q235-local083-*-01/，私有route-local083-steps/及route-local083-tolerance-steps/。本次接续084，立即核原队列新LOCAL退出保护并登记同锁后继，优先4096真实前缀分片、再1024及后备P/D任务。磁盘实际3.8GiB可用，距12/24 03:08:21约11h37m，00:53:21停新启动、02:23:21收尾，下一16:00 UTC。
