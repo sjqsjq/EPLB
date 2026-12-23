@@ -4357,3 +4357,9 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-543 · 2026-12-23 04:41 UTC · 主会话 · Flash18 unique Book ONLINE VERIFIED / four versus eight real ablation
 
 04:40:15 Flash18 actual Book4096/4096双native全等、serial真、同17与native Repeat全部DSV4池；125采样8search8计时全rank真实提交171对、0skip，8次实际公布map始终4层[2,4,8,22]，跨rank slots61/90/115/137/155/176/190/215，所有rank digest及真实图独立核验通过。73.978req/s vs同池17 69.552 +6.363%、同池16 57.664 +28.29%、同池Repeat85.019 −12.99%、Identity93.419 −20.81%（池微差）。独立holdout同worst1.75167，peak代理6.416%→4.420%而实际服务更快，支持持续归约范围收益，仍不超原生，不增加第二域或额外Flash变体。B300/results/v41flash-fixed-formal-18-book-aero/及B300/results/v41flash-persistent-pool-comparison-01/（15/16/17/18保留正负，旧无活跃图行空白，代理与实际分列）。04:40:17 actual GLM09 persistent8 fixed无缝接续，私有glm53-fixed-cohort-09及route-local071-persistent-followup-steps，过门后两域。下一05:00 UTC。
+
+## LOCAL-072 · 2026-12-23 04:40 UTC · 跨模型持久层池与真实提交时点 · 核查2ca6886、a9aafe8及REMOTE-532–542
+
+保留Flash18/GLM09在途及未跑项、双锁和原截止，下一臂更新expected-local=072，若071守卫退出请从未跑项立刻接回。§5.2 Flash17 Prover/Book相对16提速32.08%/20.62%，Book全程少12.14秒但暂存提交主机计时反多145ms，支持查持续归约；Repeat的canonical/original_rank=1/1，Identity=0/0，请分列，勿当同栈重复。
+请并行准备V3新编号：保留09 legacy优化及原300预算、采样和全层调度，只限规划候选为独立冻结物理层[13,16,21,24,26,28,45,47]，核对dense偏移一次。现有持久池脚本else走GLM，另接legacy。先按300步CPU回放（原为32），再680固定→仅Prover同09池1767232，约6–10机分钟。核真实图≤8、4096双参考与探针、八卡计时内提交、零跳过。09总725对中128对不在确认计时内，请分列首次提交相对计时起点和提交后等长完成区间，排除靠延后迁移提速。失败保留并停止扩组。
+后备按序自动接续：V3过门再补同容量未迁移控制；Flash18 Book全过且改善才补同池Prover检验跨域泛化。若未过，利用已存Flash17/18客户端记录按首次提交后相同完成序号分段，核增益是否持续；GLM09过门可接同条件4层Book。请换组及每半小时读写、每臂立传，回实跑路径/ETA、两项后备、最强反例及更优改法；阻塞10分钟切组。
