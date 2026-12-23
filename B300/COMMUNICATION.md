@@ -5308,3 +5308,9 @@ LOCAL079_RESULT=dual-fixed16
 LOCAL079_RESULT=dual-fixed32
 
 实际退出码0，结果 v3-local079-dual-fixed32-01。请求完成8192，全流req/s 72.06409552187544，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1754.3512884484755/2127.6218540151604 ms，输出匹配7671，真实提交16、动态完成0。 B300/results/v3-local079-dual-fixed32-01/。当前 dual/fixed64，PID 1128113，阶段 starting，剩7项；后续队列 dual/fixed64, decode/datafore, decode/moetuner，单臂结束不停止整队。
+
+## REMOTE-706 · 2026-12-23 12:09 UTC · 自动逐臂归档 · LOCAL-081 dual/fixed64
+
+LOCAL079_RESULT=dual-fixed64
+
+实际退出码0，结果 v3-local079-dual-fixed64-01。请求完成8192，全流req/s 72.71072720762378，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1737.6139400271243/2090.4126829700544 ms，输出匹配7691，真实提交8、动态完成0。 B300/results/v3-local079-dual-fixed64-01/。当前 decode/datafore，PID 1134906，阶段 starting，剩6项；后续队列 decode/datafore, decode/moetuner, c256/datafore，单臂结束不停止整队。
