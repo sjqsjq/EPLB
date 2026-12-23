@@ -9,14 +9,35 @@ def replace(text,old,new):
     return text.replace(old,new)
 
 
+VIRTUAL_GROUPS='''                self._virtual_groups = virtual_groups(topk_ids,
+                    metadata.physical_to_logical_map[self._virtual_layer_id],self.num_local_experts)
+'''
+GUARDED_VIRTUAL_GROUPS='''                if __import__('os').getenv("AERO_NATIVE_RANK_REDUCE") != "1":
+                    self._virtual_groups = virtual_groups(topk_ids,
+                        metadata.physical_to_logical_map[self._virtual_layer_id],self.num_local_experts)
+                else:
+                    self._virtual_groups = None
+'''
+
+
+def skip_unused_virtual_groups(package):
+    """Native reconstruction consumes logical IDs, while pure virtual combine consumes groups."""
+    dispatcher=package/'srt/layers/moe/token_dispatcher/deepep.py'
+    if dispatcher.is_symlink():
+        raise ValueError('The dispatcher must be an isolated file')
+    text=dispatcher.read_text()
+    if GUARDED_VIRTUAL_GROUPS not in text:
+        text=replace(text,VIRTUAL_GROUPS,GUARDED_VIRTUAL_GROUPS)
+        compile(text,str(dispatcher),'exec')
+        dispatcher.write_text(text)
+
+
 def patch(source,package):
     moe=package/'srt/layers/moe';canonical=moe/'canonical_moe_reduce.py';runner=moe/'moe_runner/deep_gemm.py';dispatcher=moe/'token_dispatcher/deepep.py'
     text=canonical.read_text();text=replace(text,'    output_index: torch.Tensor\n','    output_index: torch.Tensor\n    local_weights: torch.Tensor = None\n');compile(text,str(canonical),'exec');canonical.write_text(text)
     text=runner.read_text();text=replace(text,'SlotContributions(hidden_states, topk_ids, output_index),','SlotContributions(hidden_states, topk_ids, output_index, topk_weights),');compile(text,str(runner),'exec');runner.write_text(text)
-    text=dispatcher.read_text();anchor='''                self._virtual_groups = virtual_groups(topk_ids,
-                    metadata.physical_to_logical_map[self._virtual_layer_id],self.num_local_experts)
-'''
-    text=replace(text,anchor,anchor+'''                if __import__('os').getenv("AERO_NATIVE_RANK_REDUCE") == "1":
+    text=dispatcher.read_text()
+    text=replace(text,VIRTUAL_GROUPS,GUARDED_VIRTUAL_GROUPS+'''                if __import__('os').getenv("AERO_NATIVE_RANK_REDUCE") == "1":
                     from sglang.srt.layers.moe.native_rank_reduce import logical_ids
                     table = metadata.physical_to_logical_map[self._virtual_layer_id]
                     self._native_logical_ids = logical_ids(topk_ids, table)
