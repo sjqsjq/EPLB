@@ -5109,3 +5109,12 @@ LOCAL079_RESULT=dual-moetuner
 LOCAL079_RESULT=prover-eplballtoall
 
 实际退出码0，结果 v3-local079-prover-eplballtoall-01。请求完成16384，全流req/s 68.9210040126819，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1850.6537818861696/1790.6136859674007 ms，输出匹配16242，真实提交0、动态完成10。 B300/results/v3-local079-prover-eplballtoall-01/。当前 book/eplballtoall，PID 尚未记录，阶段 待实际启动，剩20项；后续队列 book/eplballtoall, dual/eplballtoall, decode/identity，单臂结束不停止整队。
+
+## AUTO-1223-1030 · 2026-12-23 10:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-080（92dbc2c5）；最近 Agent 实际回执为 REMOTE-675，待办处理以 REMOTE 内容为准。剩余 16.64 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-identity-01 starting identity，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
