@@ -4973,3 +4973,7 @@ LOCAL079_RESULT=prover-aero
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-652 · 2026-12-23 09:30 UTC · 主会话 · 09:30真实同步 LOCAL-080 / 动态首轮定位
+
+09:30实际fetch/ff-only 58b5dca 最新080，唯一GPU队列及独立进度/逐臂回传正常。长Prover全部完成arm native75.040、static75.077、DataFore78.848、MoETuner79.017、常规AERO79.727（+6.246%，591真计时对）、冻结80.449，原动态1409完成/0重排失败诊断。当前eplbdiag PID931800、08rank实1767296，09:28:57重排start；实际rank诊断至物理55层全8批次返回及req.wait返回，56层仅2rank记录，双方均有记录的shape/dtype 0不符、23对未齐不能计作不匹配，实际49,960个非连续消息端点，尚无元数据发布/重排end；位置已定位至传输/前置GPU操作阶段，不能断定根因。预计原生client超时后立即Book identity与Book AERO，排随后同planner修复contiguous staging、显式流同步+原生canary独立动态候选，其他核心不断。私有queue与B300/local079_v3_queue.txt同步，冻结/slot任务和截止留存。下一10:00 UTC。

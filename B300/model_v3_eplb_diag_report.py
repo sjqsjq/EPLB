@@ -24,17 +24,17 @@ def report(folder,out):
                 peer=op['peer'];key=(rank,peer) if op['op']=='isend' else (peer,rank)
                 (sends if op['op']=='isend' else receives)[key].append(op)
         for src,dst in sorted(set(sends)|set(receives)):
-            a=sends[src,dst];b=receives[src,dst];same=len(a)==len(b) and all((x['shape'],x['dtype'])==(y['shape'],y['dtype']) for x,y in zip(a,b))
-            pairs.append(dict(physical_layer=layer,source_rank=src,destination_rank=dst,send_messages=len(a),receive_messages=len(b),shape_dtype_match=same,
+            a=sends[src,dst];b=receives[src,dst];both=src in by_layer[layer] and dst in by_layer[layer];same=(len(a)==len(b) and all((x['shape'],x['dtype'])==(y['shape'],y['dtype']) for x,y in zip(a,b))) if both else None
+            pairs.append(dict(physical_layer=layer,source_rank=src,destination_rank=dst,send_messages=len(a),receive_messages=len(b),both_rank_records_present=both,shape_dtype_match=same,
                 send_noncontiguous=sum(not x['contiguous'] for x in a),receive_noncontiguous=sum(not x['contiguous'] for x in b),stride_mismatch=sum(x['stride']!=y['stride'] for x,y in zip(a,b))))
-            if not same:
+            if same is False:
                 for i,(x,y) in enumerate(zip(a,b)):
                     if (x['shape'],x['dtype'])!=(y['shape'],y['dtype']):mismatch.append(dict(layer=layer,source_rank=src,destination_rank=dst,index=i,send_shape=x['shape'],recv_shape=y['shape'],send_dtype=x['dtype'],recv_dtype=y['dtype']))
         q=[r for r in pairs if r['physical_layer']==layer]
         layers.append(dict(physical_layer=layer,before_ranks=len(progress[layer,'before_batch']),batch_return_ranks=len(progress[layer,'batch_return']),all_wait_return_ranks=len(progress[layer,'all_wait_return']),
-            pairs=len(q),shape_dtype_mismatched_pairs=sum(not x['shape_dtype_match'] for x in q),send_noncontiguous=sum(x['send_noncontiguous'] for x in q),receive_noncontiguous=sum(x['receive_noncontiguous'] for x in q)))
+            pairs=len(q),shape_dtype_mismatched_pairs=sum(x['shape_dtype_match'] is False for x in q),incomplete_rank_pairs=sum(x['shape_dtype_match'] is None for x in q),send_noncontiguous=sum(x['send_noncontiguous'] for x in q),receive_noncontiguous=sum(x['receive_noncontiguous'] for x in q)))
     out.mkdir(exist_ok=False,parents=True);write_csv(out/'layers.csv',layers);write_csv(out/'rank-pairs.csv',pairs);write_csv(out/'shape-mismatches.csv',mismatch)
-    stalled=[r for r in layers if r['before_ranks']>r['all_wait_return_ranks']];run.write(out/'gate.json',dict(observed_layers=len(layers),actual_stalled_layers=stalled,actual_shape_dtype_mismatched_pairs=sum(not x['shape_dtype_match'] for x in pairs),actual_noncontiguous_messages=sum(x['send_noncontiguous']+x['receive_noncontiguous'] for x in pairs)))
+    stalled=[r for r in layers if r['before_ranks']!=8 or r['all_wait_return_ranks']!=8];run.write(out/'gate.json',dict(observed_layers=len(layers),actual_stalled_layers=stalled,actual_shape_dtype_mismatched_pairs=sum(x['shape_dtype_match'] is False for x in pairs),actual_incomplete_rank_pairs=sum(x['shape_dtype_match'] is None for x in pairs),actual_noncontiguous_messages=sum(x['send_noncontiguous']+x['receive_noncontiguous'] for x in pairs)))
     (out/'provenance.md').write_text('Actual diagnostic native Dynamic EPLB long-stream attempt, original transport retained. First-rebalance per-rank ordered P2P send and receive shape/dtype/stride/contiguous records are compared by directed rank pair. Before-batch, batch-return and all-wait-return events distinguish a stalled submission/wait from later map publication. Missing records remain missing; matching message metadata alone cannot establish the root cause.\n')
 
 if __name__=='__main__':
