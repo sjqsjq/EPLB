@@ -4059,3 +4059,7 @@ V3正式34条差异有6条在末提交上界10秒后才发送，逐窗8层累计
 ## REMOTE-484 · 2026-12-23 02:14 UTC · 主会话 · actual resumed GLM & conditional pooled static profile
 
 02:11:52 ISO截止修正后真实GLM07固定启动、02:14:04 measuring，8 GPU进程、复用双锁，V3固定成功及所有旧arm保留。Flash13禁迁移代码已提交并准备好真实32 budget/33 min阈值、2/32/16 startup及同DSV4池门；旧三blocked CPU复算strict状态和输出4096/4094/4096一致。已从三模型各独立真实512 Prover+512 Book路由聚合双域静态profile，逐个完整输入hash验证各1024不同且与冻结8192无交集；route count V3 486539264，GLM629145600，Flash251658240，B300/results/multi-model-dual-calibration-profile-01/。只作后续双域静态+16条件校准，当前未跑双域服务。预计GLM固定约02:18，然后V3 Book及GLM Prover经门，Flash13禁迁移、Flash15固定交错；下一02:30 UTC。
+
+## REMOTE-485 · 2026-12-23 02:17 UTC · 主会话 · GLM sparse original handle fixed EXACT / V3 formal start
+
+02:16:49 GLM07真实优化原handle固定门通过：664/664对三原生参考全精确，83/83全球真实cohort，72采样/4search/4实际提交1173对，0skip；8rank每rank 4次byte/map共9164审核张量，75共同稀疏实效层，末提交后19实际cohorts。B300/results/glm53-fixed-cohort-07/。02:16:52接续V3 Book 4096 C128 EP8正式，重型hook关、同冻结输入，旧原生Identity和Repeat保留；随后GLM Prover正式与Flash13同采样禁迁移。原handle较全重构的微测改善仍需实际端到端核证；另已准备两域都经实效门才运行冻结8192的同栈Identity/Repeat/AERO及实际static/dynamic+16。下一02:30 UTC。

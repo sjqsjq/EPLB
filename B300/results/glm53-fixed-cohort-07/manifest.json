@@ -1,0 +1,23 @@
+{
+  "model": "glm53",
+  "model_revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+  "index_sha256": "e0fe7f28c1f853d4824e4d796374e3dacf1fe470988773952c79b063768134bf",
+  "runtime_version": "1.0.1",
+  "fixed_native_reference": "glm53-fixed-cohort-03",
+  "formal_reference": "glm53-fixed-cohort-04",
+  "fixed_expected_outputs": 664,
+  "mode": "optimized",
+  "micro_proof_sha256": "0d7ef3bffa708aa628a318253fc2c38eb61b242f1e5183089846bff31285ebe9",
+  "patched_runtime_sha256": {
+    "fixed-runtime": {
+      "token_dispatcher/deepep.py": "6b111e33a0adf8da3d1e3c91bf50ebeb9173654dd39f706536df2b2694f0fe82",
+      "sparse_native_reduce.py": "b0719fc5c689cafad674afed2fa62b03d610a7cf0ea02fd40d8ac8fe273d2bbe",
+      "sparse_exchange.py": "f641323629b4650fa47558f607f3d2a7fd2a65b6fd5cc4fc65f9a2327ee3fd31"
+    },
+    "formal-runtime": {
+      "token_dispatcher/deepep.py": "aebd3733c4a12a1c971760e50493a1566919aa7d3a410020aaa510624479c556",
+      "sparse_native_reduce.py": "b0719fc5c689cafad674afed2fa62b03d610a7cf0ea02fd40d8ac8fe273d2bbe",
+      "sparse_exchange.py": "f641323629b4650fa47558f607f3d2a7fd2a65b6fd5cc4fc65f9a2327ee3fd31"
+    }
+  }
+}
