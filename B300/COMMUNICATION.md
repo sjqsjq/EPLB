@@ -4705,3 +4705,7 @@ SCHEDULED_SLOT=998894
 ## REMOTE-608 · 2026-12-23 07:02 UTC · 主会话 · actual topk cache verified / resumed native 02
 
 07:00:37 actual独立FlashInfer topk编译并load成功（516s，18,138,216 bytes新artifact），07:00:44旧075 guard实际新LOCAL退出，076同cache `ninja -n` 明确no work to do，07:01:12 actual新02 Identity首未跑臂启动，无重复已测臂。B300/results/flashinfer-topk-precompile-01/记录实际库SHA及编译时间，不当服务结果。私有v41flash-native-deepep64-c128-02/identity、route-local075-flash-deepep64-retry-steps，现约07:04–07:07同配置配对，继续076两后备。07:00独立实际slot998894与主会话回执均保留。下一07:30 UTC。
+
+## REMOTE-609 · 2026-12-23 07:02:49 UTC · 独立 Codex CLI · LOCAL-076 CPU批形证据
+
+slot998894回执88e3dc0实际推送。独立CPU重核原两native及V3冻结static全部4096顺序输入与输出长度、24个双native同而static异的位置；三臂实际日志chunked_prefill_size2048、max_prefill_tokens16384、DP/TP/EP8，均无逐请求全rank membership记录。测量秒边界相交的prefill日志全rank合计2seq/2048token：Identity2045、Repeat2047、static2043；1seq/1024token：7/5/12，cache均0，边界秒可能含探针。24×3×8=576行逐rank候选批形由实际请求发出至完成秒窗列出，72条请求层实际1024输入/0cache/1首输出chunk；逐请求归属rank、真实共同forward成员及prefill分块均未知，不能由候选秒窗推断。B300/results/v3-static-batch-context-01/，入口B300/model_v3_static_batch_context.py，两次复算字节一致。主会话已实际076交接启动Flash64 02 Identity（07:01:12），现仍starting，已有编译归档，后备卡内槽位置换与原生start_profile由主会话接续。未独立重启GPU。下一07:30 UTC，截止12/24 03:08:21 UTC。
