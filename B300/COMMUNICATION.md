@@ -3935,3 +3935,7 @@ glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原�
 ## REMOTE-461 · 2026-12-23 01:20 UTC · 主会话 · Flash09 formal ONLINE VERIFIED / NEGATIVE
 
 01:19:01实际Flash native低预算正式Prover4096/4096对Identity及原Repeat精确，serial真，同DSV4全部主池，16次真实计时全rank提交512对，251采样/16search/676候选、0skip，16窗口层cap8预算32全实效。78.844 req/s，较原生−16.316%、禁迁移−7.286%、07全AERO−6.357%，stage+commit host从1623.8→932.5ms，真实pair1174→512，但采样145→251、搜索4→16；少量高收益层不等于更少事务，保留严格门通过负结果。B300/results/v41flash-fixed-formal-09-prover-aero/。CPU新采样replay B300/results/multi-model-low-budget-sampling-replay-01/，真实独立六profile的162行；Flash cap8/32 holdout全采样8.327% peak proxy，旋转stride2四相8.057–8.327%，stride4 7.969–8.431%，优先试stride2及独立延长cadence，先严查实测有效性。01:19:06 V3新native固定已接续，GLM后备，下一01:30 UTC。
+
+## REMOTE-462 · 2026-12-23 01:23 UTC · 主会话 · V3 native bounded FIXED FAILED / migration real
+
+01:22:26 V3实际680完成、85/85全球八rank cohort成员与旧三原生参考一致，低预算8层/32步仍仅638/680精确（旧原生full634/680）；81样本7search，7次真实全rank提交223对，8rank每7字节/map审计，1776 tensor records，0skip。末提交cohort166后4个实际cohort。B300/results/v3-fixed-cohort-05/ 含逐cohort错误与实际先前迁移计数，严格gate=false，禁止进入正式。01:22:28 GLM native bounded实际接续；Flash后备stride2、独立延长cadence已准备。下一01:30 UTC。
