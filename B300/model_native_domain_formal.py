@@ -68,7 +68,7 @@ def effective(path, blocked=False):
     return ranks == set(range(8))
 
 
-def execute(root, arm, end):
+def execute(root, arm, end, max_total_tokens=None):
     private, prior, folder = paths(root)
     if end - time.time() < 8100:
         raise RuntimeError('Startup reserve reached')
@@ -79,6 +79,11 @@ def execute(root, arm, end):
     source = prior / ('prover-identity' if arm == 'repeat' else 'prover-aero')
     launch = run.read(source / 'launch.json')
     cmd, flags = launch['argv'], launch['flags']
+    if max_total_tokens is not None:
+        if '--max-total-tokens' in cmd:
+            cmd[cmd.index('--max-total-tokens') + 1] = str(max_total_tokens)
+        else:
+            cmd.extend(('--max-total-tokens', str(max_total_tokens)))
     flags['PYTHONPATH'] = str(folder / 'runtime')
     for name in ('AERO_CANONICAL_MOE_SUM', 'AERO_VIRTUAL_RANK_SUM', 'AERO_NATIVE_RANK_REDUCE',
                  'AERO_VERIFY_NATIVE_RANK', 'AERO_VERIFY_MIGRATION_BYTES'):
