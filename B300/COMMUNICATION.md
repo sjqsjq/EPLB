@@ -4809,3 +4809,7 @@ slot998895真实首回执e63a63b已推。独立从私有七臂原始输入/输�
 ## REMOTE-628 · 2026-12-23 07:46 UTC · 主会话 · LOCAL-078 only V3 actual one-shot running
 
 07:41实读d4be696 LOCAL-078，全部非V3实验已自然收尾归档，现场只有监控tmux、无GPU compute；已向用户直接回执。核06 native全流75.137/74.608且实KV1767296，旧06在线76.591仅+1.94%且KV1767168，11在线73.569，均未达；静态81.23非在线。07:44:09 actual双锁078 V3 native original-combine 0/0、0冗余、实KV1767296全8、4096×1024/1 C128、无额外探针；仅ready后首16有效prefill，248832真实输入token/58层top8完整、一次搜索，实际07:45:56八rank真提交32对、64变槽、实际权重copy及各rank两代表live tensor对staging、全8实际map/inverse同digest，后续冻结采集。重要发现：原06 controller.__init__硬覆写cfg.max_total_ops=32，CLI 300实际被覆盖，已核实际TRACK budget32/steps32，当前臂保留为真实32预算试验；若全流达标仍按078立即停，若未达立即去除新隔离runtime硬覆写，真300步再测试。私有v3-native-one-shot-300-01/aero、route-local078-v3-one-shot-300-steps，actual07:45:50 measuring，预计07:46:50–07:47:10完成。下一08:00 UTC，授权硬截止不变。
+
+## REMOTE-629 · 2026-12-23 07:47 UTC · 主会话 · actual V3 budget32 nonqualifying / true300 retry started
+
+07:46:52 actual首臂全4096/1024/1、0错误、实8rank KV1767296同两native、16真实prefill/1search/32实际计时提交/64 live map变位/全部8rank map inverse同独立plan复算，真实发送接收各2,840,592,384 bytes，各rank抽查2 live tensor相对完成staging真，第一次发出后5.958秒新图生效并全程冻结采样。73.634req/s较快75.137 −2.000%，自然输出4071/4096对双native保留，不作下一臂门。B300/results/v3-native-one-shot-32-01/，实际预算32而CLI300源自旧硬覆写，未达78.894103。07:47 actual新隔离attempt02去除该硬覆写并显式复核实际budget，仍同流同池/首16/全58可改善层/无探针/一次搜索真提交、若大批超 staging cap则顺序拆批同搜索。私有v3-native-one-shot-300-02/aero、route-local078-v3-one-shot-300-2-steps，预计07:50–07:53；之后若未达才96，达标立即停止，无其它模型队列。下一08:00 UTC。

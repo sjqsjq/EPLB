@@ -22,9 +22,9 @@ CAP=1767296
 SAMPLES=16
 
 
-def paths(root,budget):
+def paths(root,budget,attempt=1):
     private=(root/'private').resolve()
-    return private,private/'v3-fixed-cohort-06',private/f'v3-native-one-shot-{budget}-01'
+    return private,private/'v3-fixed-cohort-06',private/f'v3-native-one-shot-{budget}-{attempt:02d}'
 
 
 def replace(text,anchor,new):
@@ -32,10 +32,11 @@ def replace(text,anchor,new):
     return text.replace(anchor,new)
 
 
-def prepare(root,budget):
-    _,prior,folder=paths(root,budget);folder.mkdir(exist_ok=False)
+def prepare(root,budget,attempt=1):
+    _,prior,folder=paths(root,budget,attempt);folder.mkdir(exist_ok=False)
     runtime=folder/'runtime';shutil.copytree(prior/'runtime',runtime,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
     controller=runtime/'sglang/srt/managers/pb_oeplb/controller.py';code=controller.read_text()
+    code=replace(code,'        cfg.max_total_ops = 32\n','')
     # The controller is armed only after the native readiness warmup drains.
     anchor='        self._sample_token_count = 0\n        if self._padding_work is None:'
     code=replace(code,anchor,'''        self._sample_token_count = 0
@@ -128,8 +129,8 @@ def prepare(root,budget):
         no_serial_probes=True,output_equality_gate=False,minimum_improvement_pct=5))
 
 
-def execute(root,budget,end):
-    private,prior,folder=paths(root,budget);dest=folder/'aero';dest.mkdir(exist_ok=False)
+def execute(root,budget,end,attempt=1):
+    private,prior,folder=paths(root,budget,attempt);dest=folder/'aero';dest.mkdir(exist_ok=False)
     launch=run.read(prior/'prover-aero/launch.json');cmd,flags=launch['argv'],launch['flags']
     flags.update(PYTHONPATH=str(folder/'runtime'),B300_ONE_SHOT_ARM=str(dest/'arm'),AERO_VERIFY_MIGRATION_BYTES='0')
     if any(flags[k]!='0' for k in ('AERO_CANONICAL_MOE_SUM','AERO_NATIVE_RANK_REDUCE','AERO_VIRTUAL_RANK_SUM')):raise ValueError('Native combine required')
@@ -153,8 +154,8 @@ def execute(root,budget,end):
     run.event(folder,'done',trial='aero')
 
 
-def report(root,budget,out):
-    _,prior,folder=paths(root,budget);dest=folder/'aero';out.mkdir(parents=True,exist_ok=False)
+def report(root,budget,out,attempt=1):
+    _,prior,folder=paths(root,budget,attempt);dest=folder/'aero';out.mkdir(parents=True,exist_ok=False)
     summary=run.read(dest/'summary.json') if (dest/'summary.json').exists() else {}
     refs=[prior/'prover-identity',prior/'prover-repeat']
     reference_summaries=[run.read(ref/'summary.json') for ref in refs]
@@ -171,8 +172,9 @@ def report(root,budget,out):
     pool_ok=len(ranks)==8 and all(r['kv_tokens']==CAP for r in ranks)
     native_pool_ok=all(all(r['kv_tokens']==CAP for r in evidence(ref,'identity')[0]) for ref in refs)
     audit=run.read(dest/'audit.json') if (dest/'audit.json').exists() else {}
-    live={r:[] for r in range(8)};installed={r:[] for r in range(8)};freezes={};window=[]
+    live={r:[] for r in range(8)};installed={r:[] for r in range(8)};freezes={};window=[];actual_budgets=set()
     for line in (dest/'server.log').open(errors='replace'):
+        if m:=re.search(r'\[AERO\] TRACK: window=\d+ recovery=\d+ budget=(\d+)',line):actual_budgets.add(int(m[1]))
         if m:=re.search(r'\[B300-ONE-SHOT\] live map rank=(\d+) digest=([a-f0-9]{64}) changed=(\d+) at_ns=(\d+)',line):
             live[int(m[1])].append(dict(digest=m[2],changed_slots=int(m[3]),commit_ns=int(m[4])))
         if m:=re.search(r'\[B300-ONE-SHOT\] installed rank=(\d+) tensors=(\d+) sent_bytes=(\d+) received_bytes=(\d+) sampled_live_tensors=(\d+)',line):
@@ -208,7 +210,7 @@ def report(root,budget,out):
     result=dict(qualifying_throughput=qualifies,actual_complete_workload=complete,actual_same_capacity=pool_ok and native_pool_ok,
         actual_online_transaction_verified=real,actual_route_window_verified=route_ok,actual_map_inverse_verified=final_maps,
         actual_live_weight_copy_verified=weights,actual_timed_migration=timed,actual_sampling_stopped=frozen,
-        actual_planned_pairs=len(planned),actual_changed_slots=changed,actual_sent_bytes=sent,actual_received_bytes=received,
+        actual_configured_budget=next(iter(actual_budgets)) if len(actual_budgets)==1 else None,actual_planned_pairs=len(planned),actual_changed_slots=changed,actual_sent_bytes=sent,actual_received_bytes=received,
         actual_completed=summary.get('completed'),actual_output_exact_to_native_identity=exact[0] if exact else None,
         actual_output_exact_to_native_repeat=exact[1] if exact else None,native_identity_req_s=reference_rates[0],native_repeat_req_s=reference_rates[1],
         required_req_s=threshold,actual_req_s=rate,observed_pct_vs_faster_native=100*(rate/max(reference_rates)-1) if rate else None,
@@ -224,9 +226,9 @@ def report(root,budget,out):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','run','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--budget',type=int,required=True);p.add_argument('--until');p.add_argument('--out',type=Path);a=p.parse_args();os.umask(0o077)
-    if a.action=='prepare':prepare(a.root,a.budget)
-    elif a.action=='report':print(json.dumps(report(a.root,a.budget,a.out),indent=2))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','run','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--budget',type=int,required=True);p.add_argument('--until');p.add_argument('--out',type=Path);p.add_argument('--attempt',type=int,default=1);a=p.parse_args();os.umask(0o077)
+    if a.action=='prepare':prepare(a.root,a.budget,a.attempt)
+    elif a.action=='report':print(json.dumps(report(a.root,a.budget,a.out,a.attempt),indent=2))
     else:
         def interrupted(*_):raise TimeoutError('One-shot interrupted')
-        signal.signal(signal.SIGTERM,interrupted);execute(a.root,a.budget,run.deadline(a.until))
+        signal.signal(signal.SIGTERM,interrupted);execute(a.root,a.budget,run.deadline(a.until),a.attempt)
