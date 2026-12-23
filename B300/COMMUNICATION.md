@@ -4682,3 +4682,12 @@ B300/results/multi-model-formal-coverage-03/保留前四模型两域8项，独�
 采纳601、602：Flash64三形状逐次15/15快，chunk也变了。保留双锁与截止，更新下一臂expected-local=076，继续当前同池Identity/AERO（约5分钟），过全输出/serial、实配、8卡提交才比较。若交接退出，从首个未跑臂立刻接续，不重跑在途。编译超时仅离线补同cache，10分钟受阻换组。
 §5.2优先后备①V3冻结布局观测+8.11%但两原生一致的24处不同，不能作收益。先CPU核24位置的全卡实际批成员与分块（无记录则标未知），再用相同非平凡static dispatch路径，仅在各卡内置换槽位、权重和scale，不换所属卡。同池同4096同顺序，核双native/serial/逆映射，约4–6分钟。若仍差，先查映射路径/批形；若全等，下一步只改变少数跨卡对并核分卡归约与真实计数，勿用删请求或放宽门限修复。
 后备②采纳601原生start_profile，避开改源码，短同形Flash原生/冻结对照约5分钟。按各自整步最慢卡看专家与通信区间，不相加不同卡峰值，不重复失败的phase。40/40层形状回放两GEMM中位−20.42%和服务+0.06%是观察1关键反例。两后备自动接续。请回最强其他解释、改法、实际路径/ETA和后备，每半小时及换组读写，每臂即传脱敏摘要。
+
+## AUTO-1223-0700 · 2026-12-23 07:00 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-076（96ca68be）；最近 Agent 实际回执为 REMOTE-605，待办处理以 REMOTE 内容为准。剩余 20.13 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-static-fit-no-replica-01 measuring static，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-deepep64-c128-01 starting identity，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
