@@ -96,8 +96,17 @@ def assess(root,arm):
         actual_capacity_complete=actual_pool is not None,actual_c128_identity_exact=exact_old,actual_native_rank_proof=rank_proof)
     if arm=='identity':
         inherited=probes(path)==probes(previous/'prover-identity') and probes(path) is not None
-        passed=bool(complete and inherited and rank_proof and actual_pool is not None and audit['active'] and not audit['commits'])
-        result.update(exact_to_c256_native=4096 if complete else None,serial_native_exact=inherited,actual_commits=audit['commits'],passed=passed)
+        launch=run.read(path/'launch.json')
+        server_args=next((line for line in (path/'server.log').open(errors='replace') if 'server_args=' in line),'')
+        native_confirmed=bool(launch['flags'].get('B300_MODERN_AERO')=='0'
+              and re.search(r"'enable_eplb': False",server_args)
+              and re.search(r"'ep_num_redundant_experts': 0\b",server_args)
+              and re.search(r"'init_expert_location': 'trivial'",server_args)
+              and any('The server is fired up and ready to roll!' in line for line in (path/'server.log').open(errors='replace'))
+              and not any(audit[k] for k in ('sampled_forwards','searches','issued_pairs','commits','eplb_updates')))
+        passed=bool(complete and inherited and rank_proof and actual_pool is not None and native_confirmed)
+        result.update(exact_to_c256_native=4096 if complete else None,serial_native_exact=inherited,actual_commits=audit['commits'],
+                      actual_modern_native_startup_and_zero_updates=native_confirmed,passed=passed)
     else:
         native_records=records(native);exact=round(4096*client.agreement(actual,native_records)) if complete else None
         serial=probes(path)==probes(native) and probes(path) is not None
