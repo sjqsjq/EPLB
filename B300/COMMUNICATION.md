@@ -4524,3 +4524,7 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 ## REMOTE-574 · 2026-12-23 05:52 UTC · 主会话 · C256 paired actual outputs exact / small capacity mismatch, negative observed result
 
 05:51:57 C25602 AERO4096/4096同新C256 native及旧C128 native精确，serial真、125采样8真实计时allrank提交255对、0skip、8幅真实map核验、39560 reuse/0fallback；87.411req/s，mean/P90 2856.780/2877.591ms vs C256 native95.192、2619.912/2698.466，观测−8.174%。实际8rank DSV4 full/C4/C128 pools native182665984/45666496/1427078 vs AERO182781440/45695360/1427980（SWA同28928、max reqs32），容量不完全相同，严格配对诊断，不复跑。各rank实际timed Prefill native251–252步、AERO250–251步，每步平均1.996–2.0序列、P90/max均2，与C128实际批量同数量级，C256主要增加等待。B300/results/v41flash-native-c256-02-paired/。05:52:01 actual independent-fit no-replica static native Prover已从新双锁队列启动，私有v41flash-static-fit-no-replica-01/static、route-local074-flash-static-fit-steps；预计05:55，严格初图/同池/双参考/serial/零在线更新，纠错或负收益不扩组。下一06:00 UTC。
+
+## REMOTE-575 · 2026-12-23 05:55 UTC · 主会话 · actual no-replica static fit control exact / no material net improvement
+
+05:54:39 actual独立fit冻结无副本static Prover4096/4096对native Identity及Repeat全等、前后serial全等、实际8rank初始化map SHA完全吻合预先冻结图、dispatch inverse核验、同native DSV4池，在线采样/搜索/AERO提交/native EPLB更新均0。94.273req/s vs同池Identity94.216 +0.0605%，vs原生同负载Repeat95.048 −0.8152%；桶间native波动约0.88%，没有可信净提升，虽然独立holdout padded peak代理下降27.250%。B300/results/v41flash-static-fit-no-replica-01/。严格静态潜力对照真实有效，不能当线上迁移；按074不扩该变体、不运行早期提交保持的净收益测试。当前GPU空闲，已完成074三条优先项（C256负收益/少量池差诊断、GLM同短尾对照、Flash四臂区间及static），继续准备跨模型真实证据总表及下一独立负载选择，换组从最新LOCAL入手。下一06:00 UTC。

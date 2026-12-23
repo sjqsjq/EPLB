@@ -1,0 +1,59 @@
+{
+  "model": "v41flash",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "index_sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8",
+  "runtime_version": "1.0.1",
+  "previous_fixed_reference": "v41flash-fixed-cohort-07",
+  "previous_formal_reference": "v41flash-fixed-formal-07-prover",
+  "budget": 32,
+  "layer_cap": 8,
+  "fixed_policy_sha256": {
+    "modern.py": "304237d5c84446c59d57cab48a5adf32b3e20bcf5cc4f8b5b369d7331526634f",
+    "controller.py": "d9aae043ccb93fb00e0206584776891f2d03e4d5d5f6302ccd317810a538aab1"
+  },
+  "formal_policy_sha256": {
+    "modern.py": "679253e6cc26f019ff419f41f6e3f73adf04697a55e94f40aef179ff96bb265c",
+    "controller.py": "d9aae043ccb93fb00e0206584776891f2d03e4d5d5f6302ccd317810a538aab1"
+  },
+  "source_formal_launch_sha256": "24c0f66ac3244c4f2ae4bfbcb0d41876a396b0d7e7ae205a66f306419ae931c5",
+  "driver_sha256_at_execution": "100df20a52bf4c0ef2d9dfce99eea18f3b0949d1e829ac50516ad311c230f6c6",
+  "previous_bounded_reference": "v41flash-fixed-cohort-09",
+  "track_sample_interval": 2,
+  "quiet_sample_interval": 4,
+  "regular_window": 32,
+  "recovery_window": 16,
+  "initial_config_override_corrected": true,
+  "fixed_sampling_policy_sha256": {
+    "modern.py": "ccd904e0030ad9b194ed68a23120be76315a8b2e8c36fbc39bafdbb9e0ce1cc6",
+    "paper_scheduler.py": "05b52a66b216116b3e80f3d8b54ef79b728e83915995a61761fc3985dd1cf423",
+    "controller.py": "e250a256a27c7b3d2fdd7192bfebf2b7a550005fc3d7c8e7258b2e4ddd8ab4f3",
+    "config.py": "1fb79ba26cff42831443bfcfdf08d377a2cc0310bbc62f315584c0c3f2da5a8c"
+  },
+  "formal_sampling_policy_sha256": {
+    "modern.py": "ba0e209c36d9ae3d0ad1a17c9f72af2de21931063a84ab7cd79f1032e4db004f",
+    "paper_scheduler.py": "05b52a66b216116b3e80f3d8b54ef79b728e83915995a61761fc3985dd1cf423",
+    "controller.py": "e250a256a27c7b3d2fdd7192bfebf2b7a550005fc3d7c8e7258b2e4ddd8ab4f3",
+    "config.py": "1fb79ba26cff42831443bfcfdf08d377a2cc0310bbc62f315584c0c3f2da5a8c"
+  },
+  "sampling_driver_sha256_at_execution": "83adc3d5054dcb80dab0692a15b5d2139e2005f65ec9f92ceca105e069e43d10",
+  "fit_layout_proof": {
+    "model": "v41flash",
+    "domain": "prover",
+    "fit_forwards": 16,
+    "holdout_forwards": 17,
+    "planner_budget": 300,
+    "actual_fit_planned_pairs": 299,
+    "physical_layer_count": 40,
+    "logical_experts": 384,
+    "extra_experts": 0,
+    "proposed_cross_rank_slots": 573,
+    "proposed_active_cross_rank_layers": 40,
+    "expected_mapping_sha256": "df1ddc880d33dd422666460a225cfa15c864a8395a99b0d44b36fa7850730967",
+    "mapping_file_sha256": "d62527c13067596dcf0b5ca1b18cfd242103a8519286e80dca069c1b0f8bda19"
+  },
+  "source_native_identity_launch_sha256": "f0b600d7ee16d1a7b4d229239b3f20f293d359b3224eb34d2d5df431ed8ef33c",
+  "static_layout_init_source_sha256": "41e26fdc9002c553d0309af5e352a747fab08e85c717a32d12675bb96a71147c",
+  "native_combine": true,
+  "online_aero": false,
+  "native_eplb": false
+}
