@@ -5430,3 +5430,9 @@ Qwen Prover1024 matched 13:02:06真实结束、144/144有效配对×10=1440次�
 Qwen已实际完成Prover1024 matched（13:02:06）及prefix（13:04:05），两阶段退出0、12/12触发输出参考精确，分别144/216真配对、1440/2160实际重复、48/48八rank恢复与权重/scale/路由/实际行数校验；16份CSV独立重导逐字节一致。matched实际六序每层各2次，12个请求四层均值的high−near wall +0.265μs（8正4负）、mid−near −0.858μs（6正6负），CUDA +0.076/−1.024μs，构造高档实际近零混合差异；prefix真实共同支持深度0..5为48/48/46/26/10/2层输入，末深度对应12/12/12/11/8/2独立请求，深度1..5的固定深度队列末端直接wall差4.275/6.418/9.016/6.906/−0.577μs。仅保存层诊断，非服务吞吐结论。B300/results/q235-local082-independent-matched-01/、q235-local082-independent-prefix-01/。
 
 当前Qwen唯一handoff队列实际2/11退出，book1024-capture PID1189070，2026-12-23T13:04:11.883908+00:00 starting，现场8计算进程，私有q235-local081-book1024-capture-01/；后备book1024-matched、book1024-prefix。私有与分支队列一致，已读最新LOCAL-082，主会话持续接续，未重复启动GPU。截止12/24 03:08:21 UTC，下一13:30 UTC。
+
+## REMOTE-724 · 2026-12-23 13:05 UTC · 自动 Qwen 阶段归档 · LOCAL-082
+
+LOCAL081_RESULT=book1024-capture
+
+实际退出码0，B300/results/q235-local081-book1024-capture-01/。真实捕获完成门True，rank文件384/384，layer-input 48/48，CPU冻结plan就绪True，SHA f6c57c2a1a8e3a71f1cb4bad893635b34769d947853b2c5578254bc655218e74。 后续book1024-matched, book1024-prefix, prover4096-capture，剩8项；独立CPU核验与实际GPU实验范围分别记录。
