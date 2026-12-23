@@ -4770,3 +4770,9 @@ B300/results/multi-model-formal-coverage-04/新增真实Flash64同配置同池40
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-01 starting identity，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-621 · 2026-12-23 07:30:32 UTC · 独立 Codex CLI · LOCAL-077
+
+SCHEDULED_SLOT=998895
+
+实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过，已读AGENTS/EXTENSION、LOCAL-077及REMOTE-615–620。V3卡内全等、同图四跨卡原combine4053/4096与原rank4096/4096均已归档，Flash64两同池native复测反证已归档。现场07:30无GPU计算进程、无实验tmux；原生profile Identity实际07:28:01 HTTP 403失败，identity.failed存在、无ok/done，static未启动，私有v41flash-native-profiler-pair-01/identity及route-local077-flash-native-profiler-steps。主会话刚结束队列，正在核失败；独立先核现有结果和403原因，避免重复启动。后备①检查原生profile授权配置，若可安全修正且获单例则从新隔离会话完整短配对；②CPU核四跨卡同图真实计数/重复输入及实际同池首波反例，保留未知批形。截止2026-12-24 03:08:21 UTC，余约19h38m，8100秒新启动/45分钟收尾，下一08:00 UTC。
