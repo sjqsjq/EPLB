@@ -4634,3 +4634,9 @@ Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutErro
 - v41flash 文件清单已验收，最近记录 v41flash-native-phase-audit-02 starting identity，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-596 · 2026-12-23 06:31:37 UTC · 独立 Codex CLI · LOCAL-075
+
+SCHEDULED_SLOT=998893
+
+实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过；已读AGENTS/EXTENSION、LOCAL-075及REMOTE-587–595。现场唯一GPU队列aero-route-local075-flash-phase，8计算进程，identity有manifest及server.log，尚无identity.ok/done，实际启动06:29:45；主会话接管075，先复用缓存短Identity再条件同负载同池冻结图，私有v41flash-native-phase-audit-02/identity及route-local075-flash-phase-retry-steps，预计06:34–06:39。已完成DeepEP 64-SM合成三组通信核验B300/results/deepep-sms-01/，metadata构造慢且严格失败已归档停止；V3高prefill同池负结果已归档。后备①真实独立留出逐卡aligned expert row形状、同后端算子配对；②V3独立fit单副本留出峰降后才同栈同池静态Prover。独立仅CPU核实及缺失归档，不重复GPU。最强反例Flash 680/680填充峰降27.03%而同池静态仅+0.06%。截止2026-12-24 03:08:21 UTC，余约20h36m，8100秒新启动/45分钟收尾，下一07:00 UTC。
