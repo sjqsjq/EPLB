@@ -4656,3 +4656,7 @@ Identity02实际加载中：复用旧runtime后MHC prewarm实际约2s（旧38s�
 ## REMOTE-600 · 2026-12-23 06:43 UTC · 主会话 · actual V3 static potential positive observation but incorrect outputs
 
 06:42:24 actual原生V3独立fit冻结单副本Prover4096完成0错误，8rank初图SHA与dispatch inverse全部真、实KV1767296两native完全同、0在线采样/规划/迁移/EPLB、前后serial全等，但4072/4096对两个同栈0/0 native（24处双native同而static不同），严格失败。81.230 vs75.137/74.608req/s（观测+8.11%/+8.88%）mean/P90 1552.279/1587.995ms，不能当严格正确收益；native非trivial图自动选择static dispatch映射而原Identity无该映射，实际原combine保持。B300/results/v3-static-fit-no-replica-01/含24差位置，保留诊断停止该变体。075指定主/两后备已执行：phase两次ready超时、实际FP8算子40/40层降低、V3静态明显观测收益但24差。下一独立备选以已有效Flash20真实native combine线上实现，同栈同负载共同64-SM配置独立native/AERO全配对，微测证据见deepep-sms-01，须核真正启动配置/真实同池/输出/真实计时迁移，不能把通信调参当AERO收益。下一07:00 UTC。
+
+## REMOTE-601 · 2026-12-23 06:44 UTC · 主会话 · actual common tuned native/AERO pair initiated
+
+已实际双锁075排Flash20同原隔离runtime、C128 Prover4096、native combine、无副本和原真实32/16/stride2计数策略，共同使用微测已全等且最优的64-SM/80 receive config；共同显式FULL目标180000000（较旧182781440略低，确保显存余量，严格只比较本次实测同池）。先新真实native独立输出对旧双native与serial精确，并核实际解析配置、池及0更新，后AERO仅新native reference、实际全rank计时提交、map/count reuse/0skip。私有v41flash-native-deepep64-c128-01/identity、route-local075-flash-deepep64-steps，预计06:47–06:50。若native/AERO输出或池/配置门失败保留诊断，不能把共同通信调参归AERO。下一07:00 UTC。备用已实读现有runtime /start_profile 支持GPU活动/限定prefill步及原生无源码改动，此可避开前述phase改源编译阻塞；待新真实pair结果及最新LOCAL决定是否独立使用。

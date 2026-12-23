@@ -121,12 +121,18 @@ def assess(root):
 
 
 def report(root,out):
-    _,_,folder=paths(root);dest=folder/'static';out.mkdir(parents=True,exist_ok=False)
+    _,prior,folder=paths(root);dest=folder/'static';out.mkdir(parents=True,exist_ok=False)
     assess(root)
     if (dest/'gate.json').exists():
         write_csv(out/'summary.csv',[run.read(dest/'gate.json')])
         for name in ('rank-evidence.csv','initial-map.csv'):
             if (dest/name).exists():shutil.copyfile(dest/name,out/name)
+        actual=records(dest);identity=records(prior/'prover-identity');repeat=records(prior/'prover-repeat')
+        if len(actual)==len(identity)==len(repeat)==4096 and not any('error' in r for r in actual):
+            write_csv(out/'mismatch-positions.csv',[dict(index=a['index'],completion_s=a['end_s'],
+                native_references_agree=b['output_sha256']==c['output_sha256'],match_identity=a['output_sha256']==b['output_sha256'],
+                match_repeat=a['output_sha256']==c['output_sha256']) for a,b,c in zip(actual,identity,repeat)
+                if a['output_sha256']!=b['output_sha256'] or a['output_sha256']!=c['output_sha256']])
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
     (out/'provenance.md').write_text('Same-stack legacy native V3 Prover no-replica frozen static fit. Independent real fit16 '
         'selected 300-step plan and holdout17 verified proxy reduction before service. The actual physical map includes three unchanged dense rows. '
