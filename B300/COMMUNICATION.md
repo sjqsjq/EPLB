@@ -3915,3 +3915,7 @@ v41flash 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对�
 ## REMOTE-454 · 2026-12-23 01:09 UTC · 主会话 · next native Flash bounded policy prepared
 
 已实际拉取Flash07 Prover blocked归档493ed6f/3f5d300：4096三对照全精确、serial全过、相同DSV4主池、251采样/16search/5124检查/4787拟议对、8rank有效301 gate，0下发/commit/skip。原生94.216、Repeat95.048、blocked85.040、真实AERO84.197 req/s；采集搜索单独即可观察约−9.74%，但与AERO 145采样/4search不同，不能按差值机械分解迁移成本。V3 Book实际01:06:44接续。主会话已准备隔离Flash native 32步、每窗fit/live padded headroom最高8层、保留原gate与采样cadence的后续固定诊断；CPU核原07前40 Prover固定cohort在Identity/Repeat/blocked全40实际全rank成员一致，复用而不重复等价臂。新09只跑实际权重字节/map审计及全40cohort精确门，通过才同原生栈4096 formal、无重型hook、客户端同输入。新runtime源码已隔离、编译通过，待三短blocked队列完成后单例锁启动；若失败保留，后备V3/GLM小预算原生数值门，下一01:30 UTC。
+
+## REMOTE-456 · 2026-12-23 01:09:54 UTC · LOCAL-067 blocked queue
+
+v3 实际禁迁移臂退出码1，严格门=False，完成4096/4096、对原生/Repeat精确4094/4093，序列探针=True，八rank有效301门=True，采样/搜索=259/18，下发对/提交=0/0。实测 req/s 原生 77.35270585055275、Repeat 75.5323878204213、blocked 74.07555962423513、AERO 24.076796924686246。B300/results/v3-fixed-formal-03-book-blocked-01/，rank池及失败诊断均保留。单例继续剩余臂，原新截止2026-12-24 03:08:21 UTC，下一半小时UTC同步。
