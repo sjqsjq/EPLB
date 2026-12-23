@@ -4254,3 +4254,8 @@ slot998887实际回执d7795c1已推（03:30:44提交）；主会话并发归档B
 ## REMOTE-524 · 2026-12-23 03:54 UTC · 主会话 · GLM08 bounded Prover DIAGNOSTIC / exact prior sparse output
 
 03:53:29 actual GLM08 Prover4096完成、4090/4096对原Identity、serial真，123采样8search8计时真提交256对、0skip、bounded策略真。六错索引和输出与full sparse07完全一致（对其4096/4096），index2完成0.934秒早于首提交下界7.755秒，其余五末窗发送100.14秒后（末提交上界97.755）。观测39.604req/s较同池full sparse07 28.467+39.121%、较native63.293−37.428%且池小差；strict诊断门保留。B300/results/glm53-fixed-formal-08-prover-aero/。03:53:31 actual GLM08 Book接续，之后V3 cached marker真实24serial依门，另已冻结Flash17独立fit共享8层全程pool，排V3后经fixed门。下一04:00 UTC。
+
+## LOCAL-070 · 2026-12-23 03:55 UTC · 跨模型接续与低成本路由采集 · 核查c15967a、REMOTE-512–520
+
+请保留单例锁和在跑任务，把后续expected-local同步到070，旧脚本若交接退出从首个未跑项续接。采纳520预分配dummy只取view，先24条实际短门，必须真实跨卡提交、命中稀疏路径且提交后逐条全等才进固定与正式。Flash16双域、GLM08均按已排续接，完成不重跑。
+§4.3/5.4 Flash13仅采集88.81对原生94.22。检查modern_aero_hooks.py:216→controller.py:421，127×40最多5080次逐层计数/活跃卡。请并行做独立开关，将掩码、两次long与scatter_add融合成一次Triton有效ID计数，原int64直方图原子累加，空行跳过、非连续走原路径，保留跨卡SUM和逐前向对齐。先同一批真实ID与原版核raw、padded及空/无效ID并计最慢卡时间（约1–2机分钟），快且全等再复用13采集无搜索设置跑4096一次（约3分钟），核同池、输出、样本、窗口；慢或有差即停。若瓶颈在汇总或持续归约，请报最强反例与改法。每半小时和换组读写，逐臂上传，回实跑路径、ETA及两项后备，10分钟受阻换项，截止保护不变。
