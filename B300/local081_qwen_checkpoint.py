@@ -41,7 +41,9 @@ def publish(flag):
     for file in sorted(out.iterdir()):
         if file.suffix not in ('.json','.csv','.md') or not file.is_file():continue
         body=file.read_text()
-        if re.search(r'-----BEGIN '+r'.*PRIVATE KEY|(?i:Bearer) [A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{25,}|hf_[a-zA-Z0-9]{22,}',body):
+        secret_pattern=(r'-----BEGIN '
+                        r'.*PRIVATE KEY|(?i:Bearer) [A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{25,}|hf_[a-zA-Z0-9]{22,}')
+        if re.search(secret_pattern,body):
             raise ValueError('Sensitive content in sanitized replay export')
         blob=git('hash-object','-w','--stdin',data=body);git('update-index','--add','--cacheinfo',f'100644,{blob},{file}',env=env)
     blob=git('hash-object','-w','--stdin',data=doc+line);git('update-index','--add','--cacheinfo',f'100644,{blob},B300/COMMUNICATION.md',env=env)
