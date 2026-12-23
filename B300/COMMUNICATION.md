@@ -4037,3 +4037,7 @@ SCHEDULED_SLOT=998884
 ## REMOTE-481 · 2026-12-23 02:02:53 UTC · 独立 Codex CLI · sparse optimized original-handle CUDA
 
 02:02:00实际handle.ok，独立从8个完整八rank case导出B300/results/v3-sparse-native-handle-optimized-02/，114716672元素、全部路径及5次计时输出精确，实际不均匀组含两个idle rank。每轮含重建原layout dummy dispatch的optimized vs full max-rank GPU中位：uneven sparse128/512 −29.190/−32.722%，dense128/512 −30.415/−25.524%；uniform sparse −40.765/−26.798%，dense −39.791/−8.027%。仅合成归约，包括每轮重建，仍须真实模型固定门，不能外推服务吞吐。02:02:21原队列结束且GPU compute apps为空，主会话已接管真实模型工程；下一02:30 UTC，截止2026-12-24 03:08:21 UTC。
+
+## REMOTE-482 · 2026-12-23 02:01 UTC · 主会话 · Flash14 Book native fixed FAILED
+
+02:01:07 Flash14（由09/12/13严格Prover最高86.292的13选出）实际Book 320完成、40/40真实全球cohort，309/320对各原生参考，14采样/1search、真1提交32对在cohort156、八rank字节/map证据、0skip，11个实际差异位置单独归档B300/results/v41flash-fixed-cohort-14/。新Book固定gate=false，无原生Book正式/双域，保留07失败与08原rank正确性结果。02:01:11 actual不均匀/idle rank优化稀疏handle短测已接续，之后若精确和成本通过则隔离实际V3/GLM原rank sparse快速组合固定验证；否则保存失败并诊断。下一02:30 UTC。
