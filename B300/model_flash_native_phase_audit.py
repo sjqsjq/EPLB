@@ -3,6 +3,7 @@ import argparse
 import asyncio
 from pathlib import Path
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -14,6 +15,7 @@ import client
 import engine
 import modern
 from model_formal_arm_report import evidence, write_csv
+from model_flash_long_window import capacity
 import run
 
 SESSION = 'v41flash-native-phase-audit-01'
@@ -101,6 +103,13 @@ def report(root,out):
     serial_exact=round(24*client.agreement(serial,source_rows[:24])) if len(serial)==24 else None
     ranks,rank_ok=evidence(folder,'identity')
     audit=run.read(folder/'audit.json')
+    server_args=next((line for line in (folder/'server.log').open(errors='replace') if 'server_args=' in line),'')
+    actual_native=bool(re.search(r"'enable_eplb': False",server_args)
+        and re.search(r"'ep_num_redundant_experts': 0\b",server_args)
+        and re.search(r"'init_expert_location': 'trivial'",server_args)
+        and any('The server is fired up and ready to roll!' in line for line in (folder/'server.log').open(errors='replace'))
+        and not any(audit[k] for k in ('sampled_forwards','searches','issued_pairs','commits','eplb_updates')))
+    same_pool=capacity(folder,'identity') is not None and capacity(folder,'identity')==capacity(source,'identity')
     rows=[]
     for rank in range(8):
         values=run.read(folder/f'phases/rank-{rank}.json')
@@ -132,8 +141,8 @@ def report(root,out):
                 slowest_rank_has_largest_count=bool(np.any(largest&slow)),
                 actual_max_dispatch_ms=max(r['dispatch_ms'] for r in values),actual_max_combine_ms=max(r['combine_ms'] for r in values)))
     write_csv(out/'rank-layer.csv',[dict(r,global_tokens=' '.join(map(str,r['global_tokens']))) for r in rows]);write_csv(out/'rank-forward.csv',forwards);write_csv(out/'layer-correlation.csv',layers)
-    valid=exact==1024 and serial_exact==24 and rank_ok and not any(audit[k] for k in ('sampled_forwards','searches','commits','eplb_updates'))
-    write_csv(out/'summary.csv',[dict(actual_phase_diagnostic_valid=valid,actual_main_exact=exact,actual_serial_exact=serial_exact,
+    valid=exact==1024 and serial_exact==24 and rank_ok and actual_native and same_pool
+    write_csv(out/'summary.csv',[dict(actual_phase_diagnostic_valid=valid,actual_main_exact=exact,actual_serial_exact=serial_exact,actual_native_config=actual_native,actual_same_native_capacity=same_pool,
        actual_forward_count=12,actual_rank_layer_observations=len(rows),actual_fraction_expert_interval_median_pct=float(np.median([r['expert_interval_pct'] for r in forwards])),
        actual_rank_correlation_median=float(np.median([r['actual_rank_pearson'] for r in layers if r['actual_rank_pearson'] is not None])),
        actual_highest_count_is_slowest_cells=sum(r['slowest_rank_has_largest_count'] for r in layers),actual_layer_forward_cells=len(layers),actual_online_updates=0)])

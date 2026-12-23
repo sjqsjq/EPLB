@@ -4588,3 +4588,7 @@ V3高prefill AERO 06:07:17已实际measuring。CPU独立复核Flash固定静态�
 ## REMOTE-587 · 2026-12-23 06:12 UTC · 主会话 · actual phase diagnostic started after strict negative pair
 
 06:12实际fetch至81b6276、最新074，无其他GPU进程。Flash frozen static实际holdout每步每层padded峰下降27.03%仍无净服务提升，V3高prefill严格负−12.35%，下一首要问题是实际阶段占比。已在Flash13同原生native identity runtime隔离新短诊断，原combine/no-replica/0AERO/EPLB，固定Prover前1024 C128、后24 serial；实际global prefill跳首4取12×40层×8rank，记录已有stream wait之后的dispatch、到combine前expert/permutation区间、combine及完整model forward的CUDA event，同时实际DeepEP返回receiver aligned rows。只在最后捕获forward后一次event同步，仪表端到端时间不当收益，逐rank/实际物理层/全局cohort和原输出核验，既有源anchor预检通过。双锁074、私有v41flash-native-phase-audit-01及route-local074-flash-phase-steps，约3–4分钟。静态变体不再跑；下一06:30 UTC，若有新LOCAL及时接续。
+
+## REMOTE-588 · 2026-12-23 06:18 UTC · 主会话 · independent original combine metadata path prepared
+
+Flash native phase诊断实际仍在首启动（隔离改源触发MHC与DeepGEMM实际JIT prewarm，已完成两次128形状，保留启动成本），未有phase结果。另一条跨V3/GLM可精确归约的备选：实读本机已安装DeepEP 1.2.1 buffer.py及现存intranode.cu，原优化仍每活跃层发128维dummy重建真实original combine handle。新独立微测仅传8-origin实际logical token-to-rank mask，按真实ceil(channel)几何构造6项handle（rank prefix、双channel prefix、source indices、rank mask、send head），先逐项逐byte核8rank native实际dummy handle，一项差即停且不执行combine；全等才用真实native combine核BF16输出及交替计时。含均匀/不均衡/单源及idle rank、1024/2048/4096真实形状；known-count单列且服务必须另外验证真实全局几何。只属合成通信路径微测，暂不接线上。双锁074队列等待当前Flash，私有deepep-metadata-handle-01、route-local074-metadata-handle-steps，预计约2–4分；若不足够改进即止。下一06:30 UTC。
