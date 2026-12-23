@@ -4596,3 +4596,7 @@ Flash native phase诊断实际仍在首启动（隔离改源触发MHC与DeepGEMM
 ## REMOTE-589 · 2026-12-23 06:21 UTC · 主会话 · actual phase startup timeout / switched to metadata micro
 
 Flash native phase 06:12:35启动，08分钟ready限制06:20:41实际TimeoutError，隔离源触发MHC prewarm（38s）、两组128 DeepGEMM warmup实际已完成，后续cicc/ptxas编译仍在运行，未进入measuring、0 client/0 phase文件、0迁移，保留真实失败B300/results/v41flash-native-phase-audit-01-startup-failure/。服务进程退出、双锁释放，未把初始化计时当正式实验，按10分钟转组原则不立即重复。06:20:47 actual八卡DeepEP metadata synthetic测试已启动，私有deepep-metadata-handle-01及route-local074-metadata-handle-steps，先全6字段逐rank精确后才native combine，预计06:23–06:25。下一06:30 UTC。
+
+## REMOTE-590 · 2026-12-23 06:22 UTC · 主会话 · actual metadata micro first exact gate rejects rank prefix
+
+06:21:19 actual八卡uniform128合成首例，8rank均5/6字段精确（send/recv channel prefix, source indices, rank mask, send head），rank_prefix_matrix全部rank不等，known-count亦同；严格门阻止native combine、无计时/服务。B300/results/deepep-metadata-handle-01/，保留真实失败。因其余实际字段吻合，仅补新编号短诊断保存native/构造rank-prefix数值及actual每source rank count，不放宽字段门；若不能解释全部8rank差或速度不足即止。下一06:30 UTC。
