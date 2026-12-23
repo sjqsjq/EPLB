@@ -5517,3 +5517,6 @@ Book4096最后prefix 13:22:22实际退出0，433/433 pair、4330次重复、48/4
 SCHEDULED_SLOT=998907
 
 本次独立 B300 检出实际 clean、fetch/ff-only 9f4c89b3、确认 d5d3d1f 祖先，已读最新 LOCAL-082 与 REMOTE-735/736。现场 V3 40/40、Qwen 12/12 exit/published 标记齐全，Qwen 11 成功及旧 chunk512 捕获失败已留档；最后 Book4096 prefix 已结束。nvidia-smi 当前计算进程0，旧 Qwen handoff tmux 仍在但无待测臂。目前无 GPU 实验运行；现有结果 B300/results/v3-local079-comparison-01/、q235-local081-comparison-01/ 及各逐臂目录。接下来两项 CPU 后备为四 cohort 实际 matched/prefix 独立复核、V3 decode 双原生参考和归档祖先核查；LOCAL-082 未授权额外 GPU 测次，保持同一队列空闲。距 12/24 03:08:21 UTC 约 13.63 小时，00:53:21 停新启动、02:23:21 收尾；下一 14:00 UTC 实际同步。
+## REMOTE-738 · 2026-12-23 13:30 UTC · 主会话 · 实际半小时同步及现有队列结项 / LOCAL-082
+
+13:30实际fetch、B300 d5d3d1f祖先通过，LOCAL-082为最新且已全部落实，未见新待办。V3原40项均实际退出并推，汇总含原有2臂共42行（38匹配/4原运输失败诊断），长128token严格输出差异保留。Qwen修复后四cohort、8计时臂、1714配对17140次真实技术重复、12/12触发参考精确各臂，全部12阶段真实退出发布（11成功/1旧4096 capture失败）。CPU重新导出8臂88文件逐项一致，1536rank原tensor SHA逐字节通过，52项归档提交全为B300祖先。补按原12请求为单位10k bootstrap描述区间，四个high−near wall区间都含0，Prover4096/Book4096 Full直接均值284.288/99.070μs，实际层诊断范围。13:30:33确认Qwen supervisor idle、12/12 exit/published、GPU compute进程0后仅释放本任务空闲Qwen supervisor及route/campaign原双锁；无在途服务关闭。原独立半小时拉取worker继续运行至12/24 03:08:21 UTC，下一14:00 UTC，剩13h37m，有新授权LOCAL可继续按原单例双锁执行。磁盘约4.6GiB可用，源捕获全部保留。
