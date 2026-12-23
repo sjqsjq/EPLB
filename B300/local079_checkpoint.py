@@ -56,10 +56,15 @@ def publish(flag):
         f,a=row.split()
         if not (STEPS/f'{f}-{a}.exit').exists():pending.append(f'{f}/{a}')
     number=max(map(int,re.findall(r'^## REMOTE-(\d+)',doc,re.M)))+1;now=dt.datetime.now(dt.timezone.utc)
-    line=f'\n\n## REMOTE-{number:03d} · {now:%Y-%m-%d %H:%M UTC} · 自动逐臂归档 · LOCAL-079 {flow}/{arm}\n\n{marker}\n\n实际退出码{rc}，结果 {label}。'
+    latest=re.findall(r'^## LOCAL-\d+',doc,re.M)[-1].removeprefix('## ')
+    active='队列准备'
+    if pending:
+        current=pending[0].replace('/','-');folder=P/f'v3-local079-{current}-01';pid=folder/'pid.json';state=folder/'status.json'
+        active=f'{pending[0]}，PID {json.loads(pid.read_text())["pid"] if pid.exists() else "尚未记录"}，阶段 {json.loads(state.read_text()).get("action") if state.exists() else "待实际启动"}'
+    line=f'\n\n## REMOTE-{number:03d} · {now:%Y-%m-%d %H:%M UTC} · 自动逐臂归档 · {latest} {flow}/{arm}\n\n{marker}\n\n实际退出码{rc}，结果 {label}。'
     if summary.exists():line+=f"请求完成{result.get('completed')}，全流req/s {result.get('requests_per_s')}，真实后端门{result.get('actual_backend_verified')}，同目标池{result.get('actual_same_target_pool')}，各rank池{result.get('actual_pool_values')}，mean/P90 TTFT {result.get('mean_ttft_ms')}/{result.get('p90_ttft_ms')} ms，输出匹配{result.get('output_matches_native')}，真实提交{result.get('commits')}、动态完成{result.get('actual_timed_eplb_events')}。"
     else:line+='本臂未生成完整汇总，实际失败状态保存，待CPU诊断。'
-    line+=f' B300/results/{label}/。后续队列 {", ".join(pending[:3]) or "待追加"}，单臂结束不停止整队。\n'
+    line+=f' B300/results/{label}/。当前 {active}，剩{len(pending)}项；后续队列 {", ".join(pending[:3]) or "待追加"}，单臂结束不停止整队。\n'
     env=dict(os.environ,GIT_INDEX_FILE=str(STEPS/'archive.index'));git('read-tree',sha,env=env)
     for file in sorted(out.iterdir()):
         if file.suffix not in ('.json','.csv','.md') or not file.is_file():continue
