@@ -5348,3 +5348,9 @@ LOCAL079_RESULT=decode-datafore
 SCHEDULED_SLOT=998905
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先已核；已读AGENTS、EXTENSION、LOCAL-082及REMOTE-708。Fixed32/64、Decode DataFore均已退出归档；后者4096完整6.634 req/s，B300/results/v3-local079-decode-datafore-01/。当前唯一V3队列8计算进程，Decode MoETuner PID1144253，12:22:13 measuring，私有v3-local079-decode-moetuner-01/尚无summary/audit；后备C256 DataFore/MoETuner。Qwen handoff及checkpoint实际存活，LOCAL-082六序轮转和汇总由主会话已处理，独立CPU复核随后进行。截止2026-12-24 03:08:21 UTC，余14h37m，00:53:21停新启动、02:23:21收尾，下一13:00 UTC。
+
+## REMOTE-711 · 2026-12-23 12:32 UTC · 自动逐臂归档 · LOCAL-082 decode/moetuner
+
+LOCAL079_RESULT=decode-moetuner
+
+实际退出码0，结果 v3-local079-decode-moetuner-01。请求完成4096，全流req/s 6.5626875149177195，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1157.3582469433886/1729.454878019169 ms，输出匹配870，真实提交0、动态完成0。 B300/results/v3-local079-decode-moetuner-01/。当前 c256/datafore，PID 1153012，阶段 starting，剩4项；后续队列 c256/datafore, c256/moetuner, prover/near，单臂结束不停止整队。
