@@ -5488,3 +5488,9 @@ LOCAL081_RESULT=book4096-capture
 LOCAL081_RESULT=book4096-matched
 
 实际退出码0，B300/results/q235-local081-book4096-matched-01/。真实完成门True，已验证配对144/144，实际重复1440，完成恢复校验layer-input 48，触发服务{'requests': 12, 'matching_reference': 12, 'request_start': 4160, 'workload_sha256': '92dec41224365aeca7898cf87eaae6b8b6ccd943ccca6c1dc0e58935ce6ac78f', 'subset_sha256': '71fcc69363e255986b478faffbd375abc9e793309071e25bf6df43ce9d006137', 'actual_chunked_prefill_size': 4096, 'completed': 12, 'identity_active': True}。 后续book4096-prefix，剩1项；独立CPU核验与实际GPU实验范围分别记录。
+
+## REMOTE-734 · 2026-12-23 13:22 UTC · 自动 Qwen 阶段归档 · LOCAL-082
+
+LOCAL081_RESULT=book4096-prefix
+
+实际退出码0，B300/results/q235-local081-book4096-prefix-01/。真实完成门True，已验证配对433/433，实际重复4330，完成恢复校验layer-input 48，触发服务{'requests': 12, 'matching_reference': 12, 'request_start': 4160, 'workload_sha256': '92dec41224365aeca7898cf87eaae6b8b6ccd943ccca6c1dc0e58935ce6ac78f', 'subset_sha256': '71fcc69363e255986b478faffbd375abc9e793309071e25bf6df43ce9d006137', 'actual_chunked_prefill_size': 4096, 'completed': 12, 'identity_active': True}。 后续待追加，剩0项；独立CPU核验与实际GPU实验范围分别记录。
