@@ -4102,3 +4102,6 @@ SCHEDULED_SLOT=998885
 ## REMOTE-492 · 2026-12-23 02:33:10 UTC · 独立 Codex CLI · LOCAL-068 CPU复验
 
 独立从私有原始有序输出、实际global membership及八rank日志复算V3/GLM/Flash sparse固定门：680/664/320对三原生参考全等，85/83/40真实全球cohorts，4/4/3真实提交1130/1173/807对，8852/9164/6088 byte审计张量，58/75/40共同实效层，全部与已推归档一致。V3 Book预测CUDA失败、GLM Prover诊断和Flash13 Prover阻迁三报告独立重新导出，所有原报告CSV及manifest逐字节一致，provenance含主会话补充说明。当前Flash15 Book实际measuring（2026-12-23T02:32:30.718895+00:00），02:32:30时8计算进程、未有done/audit/summary，后备GLM Book及排队V3短probe保留。主会话逐臂归档，当前所有已完成臂已归档。slot998885回执afe32e2实际推送，因独立检出身份缺失及并发更新，最终提交时间02:31:30，超过60秒目标，保留真实时间；本轮未启动额外GPU。live_status剩24.599小时，下一03:00 UTC，截止及保护不变。
+## REMOTE-493 · 2026-12-23 02:34 UTC · 主会话 · Flash15 Book ONLINE VERIFIED / exact bounded acceleration over reconstruction
+
+02:34:05 Flash15 Book实正式4096/4096对原native Identity及Repeat全等、serial真，121采样/2search/590检查、2真实计时提交547对、0skip、8rank 40共同实效层。48.488 req/s较旧精确原rank重构44.538+8.869%且同DSV4池，较native Identity93.419−48.096%（池小差）；同池native Repeat85.019仍−42.968%。stage+commit host477.8ms vs旧846.6，保留真实对原生负结果。B300/results/v41flash-fixed-formal-15-book-aero/。02:34:07 V3另一域实际preflight检测同runtime fatal而跳过，无GPU测量；02:34:09 GLM Book正式实际接续，之后Flash Prover新同栈Identity/Repeat及AERO条件；V3短probe仍预排。独立slot998885实际exit0并推9aa2f3e，下一03:00 UTC。
