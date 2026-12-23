@@ -9,7 +9,10 @@ def summarize(repo,root,out):
     private=(root/'private').resolve();results=repo/'B300/results';rows=[]
     for folder in sorted(results.glob('v3-local079-*-01')):
         if not (folder/'summary.json').exists():continue
-        s=run.read(folder/'summary.json');flow=s['flow'];arm=s['arm'];rate=s.get('requests_per_s');native=s.get('reference_req_s');valid=bool(s.get('actual_complete') and s.get('actual_backend_verified') and s.get('actual_same_target_pool') and s.get('reference_workload_same'))
+        s=run.read(folder/'summary.json');partial=folder/'partial-rebalance-evidence.json'
+        if partial.exists():
+            verified=run.read(partial);s['actual_timed_eplb_events']=verified['actual_complete_all_rank_rebalances'];s['actual_native_rebalance_host_s']=sum(verified['actual_rank0_rebalance_host_s'])
+        flow=s['flow'];arm=s['arm'];rate=s.get('requests_per_s');native=s.get('reference_req_s');valid=bool(s.get('actual_complete') and s.get('actual_backend_verified') and s.get('actual_same_target_pool') and s.get('reference_workload_same'))
         rows.append(dict(flow=flow,arm=arm,scope='valid_matched' if valid else 'diagnostic',completed=s.get('completed'),requests_per_s=rate,reference_arm=s.get('reference_arm','identity'),
             native_requests_per_s=native,change_pct=100*(rate/native-1) if rate and native else None,mean_ttft_ms=s.get('mean_ttft_ms'),p90_ttft_ms=s.get('p90_ttft_ms'),
             pool_equal=s.get('actual_same_target_pool'),native_output_exact=s.get('output_matches_native'),timed_aero_commits=s.get('actual_timed_aero_commits'),

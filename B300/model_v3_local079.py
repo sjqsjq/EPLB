@@ -147,8 +147,14 @@ def patch_eplb_alltoall(cfg):
         announced = torch.tensor(send_sizes, device=device, dtype=torch.int64)
         observed = torch.empty_like(announced)
         torch.distributed.all_to_all_single(observed, announced)
-        if observed.cpu().tolist() != recv_sizes:
+        local_mismatch = observed.cpu().tolist() != recv_sizes
+        all_flags = torch.tensor([int(local_mismatch), int(bool(sum(send_sizes)))],device=device,dtype=torch.int32)
+        torch.distributed.all_reduce(all_flags)
+        bad_count,active_count = all_flags.cpu().tolist()
+        if bad_count:
             raise RuntimeError('Native EPLB actual per-peer send/receive byte counts differ')
+        if not active_count:
+            return
         send = torch.empty(sum(send_sizes), device=device, dtype=torch.uint8)
         recv = torch.empty(sum(recv_sizes), device=device, dtype=torch.uint8)
         offset = 0
