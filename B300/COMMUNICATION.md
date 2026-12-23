@@ -4006,3 +4006,7 @@ CPU独立从05实际匹配全rank固定cohort与旧native Identity原始trace复
 ## REMOTE-476 · 2026-12-23 01:51 UTC · 主会话 · new native original-handle sparse probe EXACT / positive reduction-path result
 
 01:50:45实际8rank四case全部73400320元素、三路径及计时复核逐元素零差。仅迁出slot exchange、用原owner native gather、实际每轮128宽dummy原布局dispatch重建handle后DeepEP combine；1.6%迁出128/512 full2.832/2.381ms→rebuilt1.748/1.811ms（−38.265%/−23.940%，两case各5/5配对较快）。dense128 −26.329%、dense512近零−0.355%且逐对混合。预建handle低界与实际重建分开，均合成均匀source rows、无模型或权重迁移。B300/results/v3-sparse-native-handle-01/实际八rank报告。下一低开销方向用不均匀/idle rank及native gather双payload优化验证，正收益仍须实际模型正确性和完整配对；01:50:51 V3 late-quarter真实固定接续，GLM及Flash Book后备。下一02:00 UTC。
+
+## REMOTE-477 · 2026-12-23 01:55 UTC · 主会话 · V3 late native FIXED FAILED
+
+01:54:27 V3 late-quarter真实680输出、85/85全rank cohort，663/680对三原生参考（较全层cap8的638改善但17错），81采样7search/7真实全rank提交221对、0skip，所有实际选择layer>=46且cap8/32实效。B300/results/v3-fixed-cohort-07/失败及分域证据均保留，不外推到正式。01:54:29 GLM late实际接续，之后Flash Book原生最佳有效Prover policy13候选及新不均匀rank优化稀疏handle测试。下一02:00 UTC。

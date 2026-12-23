@@ -10,8 +10,8 @@ from model_native_budget_other import paths
 from model_formal_arm_report import write_csv
 
 
-def report(root, mid, out):
-    _, original, folder, _, _ = paths(root, mid)
+def report(root, mid, out, late=False):
+    _, original, folder, _, _ = paths(root, mid, late)
     target = folder / 'aero'
     config = run.read(folder / 'cohorts.json')
     records = run.read(target / 'outputs.json')
@@ -69,5 +69,6 @@ if __name__ == '__main__':
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--model', choices=('v3','glm53'), required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--late', action='store_true')
     args = parser.parse_args()
-    report(args.root, args.model, args.out)
+    report(args.root, args.model, args.out, args.late)
