@@ -261,6 +261,9 @@ def report_formal(root, mid, domain, arm, out):
     row = formal_report(root,mid,CASES[mid][1],domain,arm,out)
     if (measured/'sparse-layers.csv').is_file():
         shutil.copyfile(measured/'sparse-layers.csv',out/'sparse-layers.csv')
+    elif (measured/'server.log').is_file():
+        _, sparse_rows=activation(measured,'optimized')
+        write_csv(out/'sparse-layers.csv',sparse_rows)
     keys=('kv_tokens','dsv4_max_num_reqs','dsv4_full_logical_tokens','dsv4_swa_tokens',
           'dsv4_c4_tokens','dsv4_c128_tokens','dsv4_c4_state','dsv4_c128_state')
     base_ranks,_=evidence(baseline,'identity')
@@ -279,9 +282,9 @@ def report_formal(root, mid, domain, arm, out):
         refs[2]=('original_native_aero',private/'v41flash-fixed-cohort-07/prover-aero','aero')
     comparisons=[]
     for role,path,method in refs:
-        if not (path/'summary.json').is_file():
+        if not (path/'server.log').is_file():
             continue
-        summary=run.read(path/'summary.json')
+        summary=run.read(path/'summary.json') if (path/'summary.json').is_file() else {}
         records=outputs(path)
         exact=None
         if len(records)==len(ref)==4096 and not any('error' in r for r in records+ref):

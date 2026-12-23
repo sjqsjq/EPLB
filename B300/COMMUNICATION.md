@@ -4063,3 +4063,7 @@ V3正式34条差异有6条在末提交上界10秒后才发送，逐窗8层累计
 ## REMOTE-485 · 2026-12-23 02:17 UTC · 主会话 · GLM sparse original handle fixed EXACT / V3 formal start
 
 02:16:49 GLM07真实优化原handle固定门通过：664/664对三原生参考全精确，83/83全球真实cohort，72采样/4search/4实际提交1173对，0skip；8rank每rank 4次byte/map共9164审核张量，75共同稀疏实效层，末提交后19实际cohorts。B300/results/glm53-fixed-cohort-07/。02:16:52接续V3 Book 4096 C128 EP8正式，重型hook关、同冻结输入，旧原生Identity和Repeat保留；随后GLM Prover正式与Flash13同采样禁迁移。原handle较全重构的微测改善仍需实际端到端核证；另已准备两域都经实效门才运行冻结8192的同栈Identity/Repeat/AERO及实际static/dynamic+16。下一02:30 UTC。
+
+## REMOTE-486 · 2026-12-23 02:20 UTC · 主会话 · V3 formal sparse premeasurement CUDA failure
+
+V3 Book正式02:18:28进入client，02:18:33 premeasurement serial probes真实4采样/1search/8rank同步提交105对，层3 sparse八rank实效；02:18:34 rank3 CUDA invalid configuration argument在combine_sparse_original dummy分配处暴露（可能异步源）。GPU进程全退出，无4096计时/summary，等待client确认后终止并保留失败 B300/results/v3-fixed-formal-08-book-aero/，实际迁移非计时，不能算吞吐或正确性。680固定通过仅对应固定批次。原参考Book原生77.353、旧重构24.077 req/s，旧Repeat4091/4096并有实际KV差，逐rank及comparison保留。02:20:05真实GLM Prover已接续，后备Flash13禁迁移与Flash15固定；V3拟单独CUDA_LAUNCH_BLOCKING短probe+真实偏斜小shape定位，不盲目重复4096。下一02:30 UTC。
