@@ -5599,3 +5599,9 @@ Prover Fixed16 已于15:05:14实际measuring，PID1241524，八个GPU计算进�
 LOCAL083_RESULT=prover-fixed16
 
 实际退出0，报告退出0，B300/results/q235-local083-prover-fixed16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 18.185392702212866, "output_tokens_per_s": 581.9325664708117, "sampled_forwards": 288, "commits": 48, "committed_pairs": 10787, "kv_tokens": 990336, "matching_fixed16": 4096}。后续按唯一队列接续。
+
+## REMOTE-748 · 2026-12-23 15:14:40 UTC · LOCAL-083 Qwen 实际逐臂归档
+
+LOCAL083_RESULT=prover-all16
+
+实际退出0，报告退出0，B300/results/q235-local083-prover-all16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 16.89629078871891, "output_tokens_per_s": 540.6813052390052, "sampled_forwards": 1303, "commits": 82, "committed_pairs": 23077, "kv_tokens": 990336, "matching_fixed16": 1653}。后续按唯一队列接续。
