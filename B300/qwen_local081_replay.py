@@ -22,7 +22,8 @@ import run
 
 LAYERS = (24,28,44,71)
 REPEATS = 10
-COHORTS = {'prover1024':('prover',1024), 'book1024':('book',1024), 'prover4096':('prover',4096), 'book4096':('book',4096)}
+COHORTS = {'prover1024':('prover',1024), 'book1024':('book',1024), 'prover4096':('prover',4096),
+           'prover4096-full':('prover',4096), 'book4096':('book',4096)}
 BACKGROUND_ORDERS = tuple(permutations(('near','mid','high')))
 
 
@@ -95,9 +96,9 @@ def execute(root, mode, until):
         if shutil.disk_usage(private).free<estimated_bytes:
             raise OSError('Insufficient disk capacity for the actual saved tensor cohort')
     previous = run.read(original_capture/'launch.json'); command = previous['argv']; flags = previous['overrides']
-    # The original runtime defaults to a 2048-token Prefill chunk. The new
-    # 4096-token cohorts require one actual full 4096-token forward.
-    if tokens==4096:command.extend(('--chunked-prefill-size','4096'))
+    # With DP attention the runtime divides this argument by dp_size.
+    # Each rank must permit a complete 4096-token captured Prefill forward.
+    if tokens==4096:command.extend(('--chunked-prefill-size',str(4096*int(command[command.index('--dp-size')+1]))))
     source = private/('q235-prover-book-01' if tokens==1024 else 'q235-prover-book-long-4096')
     stream = next((source/'inputs').glob('*.jsonl'))
     if run.sha(stream)!=stream.with_suffix('.sha256').read_text().strip():
@@ -119,7 +120,7 @@ def execute(root, mode, until):
                   'layers/moe/token_dispatcher/deepep.py','layers/moe/ep_moe/layer.py')
     manifest = dict(mode=mode,cohort=cohort,domain=domain,input_tokens=tokens, plan_sha=plan_sha, source_capture=capture.name, subset_sha256=subset_sha,
                     captured_rank_file_digests_verified=operation!='capture',
-                    requested_chunked_prefill_size=4096 if tokens==4096 else None,
+                    requested_chunked_prefill_size=int(command[command.index('--chunked-prefill-size')+1]) if tokens==4096 else None,
                     workload_sha256=spec['workload_sha256'], source_config=run.read(original_capture/'manifest.json')['config']['index']['revision'],
                     code_sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                     runtime_sha256={name:run.sha(target/'python/sglang/srt'/name) for name in source_files}, repeats=REPEATS)
@@ -200,6 +201,8 @@ def report_capture(root,mode,out):
     result=dict(mode=mode,cohort=cohort,domain=domain,input_tokens=tokens,actual_capture_complete=complete,actual_rank_files=file_count,
                 actual_layer_inputs=len(valid),expected_rank_files=384,expected_layer_inputs=48,plan_ready=plan_ready,plan_sha=plan_sha,
                 actual_complete=complete and plan_ready,client_check=client_check,status=status)
+    if tokens==4096 and client_check.get('actual_chunked_prefill_size')!=4096:
+        result['reason']='Actual per-rank Prefill chunk does not permit a full 4096-token capture after DP adjustment'
     run.write(out/'summary.json',result)
     if (folder/'manifest.json').exists():shutil.copyfile(folder/'manifest.json',out/'manifest.json')
     with (out/'provenance.md').open('a') as fp:
