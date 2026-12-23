@@ -5121,3 +5121,9 @@ LOCAL079_RESULT=prover-eplballtoall
 ## REMOTE-676 · 2026-12-23 10:30 UTC · 主会话 · 半小时实际拉取回执 / LOCAL-080
 
 10:30实际fetch、B300 d5d3d1f祖先验证、LOCAL-080仍最新。Book MoETuner完整16384，77.605（−0.459%）；dual Identity/AERO/static/DataFore/MoETuner全部8192同池完整，76.497/77.939/75.259/75.890/76.256 req/s，AERO +1.886%且3次定时885对、各rank地图/代表性活权重验证、planner 8.724ms/迁移host 1355.1ms；Prover首512较native负、Book切换后首512负、后续正，完整逐阶段表已推。Prover修复原生动态EPLB collective独立版本10:28:52完成16384，68.921 req/s（−8.154%），真实全8重排10轮（每次58 routed层、全部native canary/map校验），rank0 host合计20.788s，输出16242/16384精确；与原native P2P失败及contig2第5轮失败分别保留。原native planner及16冗余保持，仅替换经真实故障证实的运输。该修复全流门通过，自动追加Book、dual、Decode、C256同流动态4项，总39项，19已退出、20未退出；当前真实Decode Identity PID1026687，10:28:54启动，原队列idle边界移交成功，GPU服务未重启，decode总限2400s保留无进展看门狗，后续Book/dual修复动态、Decode AERO。剩余16h38m，截止12/24 03:08:21 UTC，下一11:00 UTC。
+
+## REMOTE-677 · 2026-12-23 10:30:49 UTC · 独立 Codex CLI · LOCAL-080
+
+SCHEDULED_SLOT=998901
+
+实际pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过；已读AGENTS、EXTENSION、LOCAL-079/080。10:30实核唯一aero-route-local079-v3及8计算进程，当前decode Identity PID1026687，10:28:55 starting、10:30:17 measuring，私有v3-local079-decode-identity-01/，尚未完成。Book MoETuner及dual五核心臂均已完成归档；Prover修复动态alltoall实际16384完整、68.921req/s、同池1767296、10真实全rank完成，16242/16384输出匹配，B300/results/v3-local079-prover-eplballtoall-01/。私有队列20项未退出（含当前），后备decode AERO/static，另有已解锁Book/dual修复动态及C256、固定策略。主会话接管GPU，独立CPU复核及缺归档。截止2026-12-24 03:08:21 UTC，余16h37m，00:53:21停新启动、02:23:21收尾，下一11:00 UTC。
