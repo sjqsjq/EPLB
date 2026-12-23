@@ -4367,3 +4367,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-544 · 2026-12-23 04:42 UTC · 主会话 · LOCAL-072 actual sync / preserved GLM09 and V3 candidate
 
 04:41实际拉取b3d48bd并完整读072，Flash18 Book已验收4096两native全等、真实8提交171对、126采样，4层始终真实、73.978req/s较17 +6.363%且同池Repeat仍−12.986%。已实际排新072 GLM接续队列，旧071在途GLM09 fixed不打断，读到新留言后从未跑Prover/Book立即接回。并行准备V310 legacy仅冻结8物理层、300步独立CPU replay、保持09原采样16/8和scheduler全层，核一次dense偏移及实际逐commit图，并按同09容量1767232、两个native参考、计时内迁移/相同完成序号的真实比较，固定门后仅Prover。后备条件V3等容量未迁移同栈控制、Flash18已通过Book且改善故同池Prover可做；GLM09门后4层Book。Identity canonical/original_rank=0/0与Repeat=1/1独立列示；不称同栈重复。下一05:00 UTC，双锁截止原授权12/24 03:08:21 UTC。
+
+## REMOTE-545 · 2026-12-23 04:46 UTC · 主会话 · V3 300-step independent replay / physical layer indexing and actual queue
+
+独立300步CPU real route fit16/holdout17 replay已完成，确认原recorder全61层、前三dense一次去除，冻结physical[13,16,21,24,26,28,45,47]对应compact[10,13,18,21,23,25,42,44]；实际legacy planner全61行直接用physical。Prover全候选300对holdout peak代理27.180%/worst1.09455，冻结8层仅158对/7.334%/1.71995；Book全300对17.772%/1.05149，冻结118对3.628%/1.60758，保留明显均衡损失作为反例。B300/results/v3-persistent-300-replay-01/。已实际prepare隔离V310，保持09原300 budget、TRACK16/RECOVER8、完整全层scheduler/采集、原优化cached dummy，仅规划mask固定8层并真实commit map审计；正式限定实际同09池1767232。双锁072队列已真实等待GLM09剩余臂，随后V310 680 fixed→仅Prover→全部门通过才同容量未迁移canonical1/original_rank1控制；之后已获Book提升的Flash18唯一Prover泛化后备。下一05:00 UTC。

@@ -179,7 +179,7 @@ def fixed(root, mid, end):
         raise RuntimeError('Sparse actual fixed model correctness gate failed')
 
 
-def formal(root, mid, domain, end, arm='aero'):
+def formal(root, mid, domain, end, arm='aero', max_total_tokens=None):
     private, _, folder, _, prior = paths(root,mid)
     if not run.read(folder/'gate.json')['passed']:
         raise ValueError('Missing sparse fixed model gate')
@@ -210,6 +210,11 @@ def formal(root, mid, domain, end, arm='aero'):
         template=prior/f'book-{arm}'/'launch.json'
     previous=run.read(template)
     cmd,flags=previous['argv'],previous['flags']
+    if max_total_tokens is not None:
+        if '--max-total-tokens' in cmd:
+            cmd[cmd.index('--max-total-tokens')+1]=str(max_total_tokens)
+        else:
+            cmd.extend(('--max-total-tokens',str(max_total_tokens)))
     flags.update(PYTHONPATH=str(folder/'formal-runtime'),AERO_SPARSE_NATIVE_HANDLE=mode)
     if flags.get('AERO_VERIFY_MIGRATION_BYTES')!='0' or flags.get('AERO_VERIFY_NATIVE_RANK')!='0':
         raise ValueError('Heavy formal trace flags forbidden')
