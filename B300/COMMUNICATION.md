@@ -5846,3 +5846,9 @@ SCHEDULED_SLOT=998913
 LOCAL084_RESULT=prover4096-06
 
 实际运行退出0，报告退出0，B300/results/q235-local084-prover4096-06/。脱敏实际汇总 {"shard": "prover4096-06", "actual_complete": true, "verified_pairs": 404, "restored_layer_inputs": 48, "actual_pair_repetitions": 4040, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:31:38.731965+00:00", "action": "done", "shard": "prover4096-06", "elapsed_s": 139.36858248710632}}。原单例继续接续。
+
+## REMOTE-783 · 2026-12-23 16:34:07 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=book4096-06
+
+实际运行退出0，报告退出0，B300/results/q235-local084-book4096-06/。脱敏实际汇总 {"shard": "book4096-06", "actual_complete": true, "verified_pairs": 416, "restored_layer_inputs": 48, "actual_pair_repetitions": 4160, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:34:05.693110+00:00", "action": "done", "shard": "book4096-06", "elapsed_s": 139.41193962097168}}。原单例继续接续。
