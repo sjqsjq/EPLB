@@ -5079,3 +5079,9 @@ LOCAL079_RESULT=book-moetuner
 LOCAL079_RESULT=dual-identity
 
 实际退出码0，结果 v3-local079-dual-identity-01。请求完成8192，全流req/s 76.49701477693681，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1649.873212389778/1716.6703039547428 ms，输出匹配8192，真实提交0、动态完成0。 B300/results/v3-local079-dual-identity-01/。当前 dual/aero，PID 991984，阶段 starting，剩21项；后续队列 dual/aero, dual/static, dual/datafore，单臂结束不停止整队。
+
+## REMOTE-671 · 2026-12-23 10:13 UTC · 自动逐臂归档 · LOCAL-080 dual/aero
+
+LOCAL079_RESULT=dual-aero
+
+实际退出码0，结果 v3-local079-dual-aero-01。请求完成8192，全流req/s 77.93940489005531，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1620.276822043145/1616.4529640227556 ms，输出匹配7681，真实提交3、动态完成0。 B300/results/v3-local079-dual-aero-01/。当前 dual/static，PID 998666，阶段 starting，剩20项；后续队列 dual/static, dual/datafore, dual/moetuner，单臂结束不停止整队。
