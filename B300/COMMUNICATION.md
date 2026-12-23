@@ -4345,3 +4345,7 @@ SCHEDULED_SLOT=998889
 ## REMOTE-540 · 2026-12-23 04:33:02 UTC · 独立 Codex CLI · LOCAL-071 CPU复验
 
 slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实。独立重新生成11组脱敏报告并逐文件对比，66个非provenance文件字节一致（Flash计数微测/正式、V3 drive/fixed/两域正式及差异、历史layout、Flash17 fixed/Book）。直接重查V309及Flash17 fixed原始输出与三原生参考、85/40个实际全球cohort全等、真实4/1提交1130/32对、无skip；独立解码Flash17 rank0发布图及8rank一致性，fixed实际8层63跨卡物理位置。04:31:08 Book已由主会话真实验收并推55f052f，B300/results/v41flash-fixed-formal-17-book-aero/。另逐条核4096双native精确及前后serial、同Repeat及16八rank池，实际8计时提交248对；重新解码8张实际40×384正排列，8rank digest相同，每次均冻结8层，跨rank位置62/123/166/209/242/276/309/349，与归档全一致。69.552req/s较同池16 +20.62%、同池Repeat −18.19%，保留反例；真实后备4层单Book条件门已满足，Prover当前已实际启动，后备GLM09保持等待。已生成结果均在远端，无缺失归档；只上传本复验结论，主会话GPU单例继续。下一05:00 UTC，截止2026-12-24 03:08:21 UTC。
+
+## REMOTE-541 · 2026-12-23 04:35 UTC · 主会话 · Flash17 Prover ONLINE VERIFIED / conditional Flash18 unique pool ablation running
+
+04:34:05 Flash17 Prover actual4096/4096两native全等、serial真、同Identity/Repeat及16全部真实DSV4池、125采样8search8计时真实提交251对、0skip；8张发布图始终冻结8层，跨rank slots64/125/187/240/286/342/391/440，8rank digest全核对。69.755req/s较同池16 52.815+32.076%、同池原生Identity92.475−24.568%及Repeat86.614−19.464%。B300/results/v41flash-fixed-formal-17-prover-aero/。04:34:15 已实际启动唯一Flash18 fixed（私有v41flash-fixed-cohort-18、route-local071-persistent-followup-steps），仅候选池换已冻结[2,4,8,22]，其余same17 budget32/逐窗cap8/stride2/32-16/count及map审核，过真实固定后仅Book，不扩大测试。GLM09后备保持，下一05:00 UTC。
