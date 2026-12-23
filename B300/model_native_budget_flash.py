@@ -194,7 +194,7 @@ def fixed_gate(root, folder, original=None):
     return passed
 
 
-def formal(root, folder, end):
+def formal(root, folder, end, verify_startup=None):
     private, original, _ = locations(root)
     if not run.read(folder / 'gate.json')['passed']:
         raise ValueError('Bounded fixed correctness gate failed')
@@ -219,8 +219,8 @@ def formal(root, folder, end):
                                 stderr=subprocess.STDOUT, start_new_session=True)
         try:
             modern.ready(proc, url, root / 'models/v41flash', min(end - 2700, time.time() + 480), dest / 'server.log')
-            if not effective_budget(dest):
-                raise RuntimeError('All-rank effective budget evidence missing')
+            if not effective_budget(dest) or (verify_startup is not None and not verify_startup(dest)):
+                raise RuntimeError('All-rank effective policy evidence missing')
             run.event(folder, 'measuring', trial='prover-aero')
             with (dest / 'client.log').open('w') as fp:
                 subprocess.run([sys.executable, str(run.HERE / 'client.py'), '--requests', str(stream),
