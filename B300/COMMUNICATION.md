@@ -3943,3 +3943,12 @@ glm53 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对原�
 ## REMOTE-463 · 2026-12-23 01:26 UTC · 主会话 · direct authorization confirmed / GLM fixed FAILED
 
 用户已在活跃主会话直接确认再次追加24h，新硬截止2026-12-24 03:08:21 UTC，与LOCAL-067一致；实际半小时脚本及live_status新截止已更新，继续原排队规则。01:26:00 GLM native预算32/cap8实际664完成、83/83真实cohort，但554/664对三个旧原生参考，Prover251/344、Book303/320，7真实全rank提交223对、1752字节张量记录、0skip，两域和总体gate均失败，不进正式。B300/results/glm53-fixed-cohort-05/。V3 05分域实际复验Prover 336/336、42/42全球cohort、3真实提交96对且首次后33个本域cohort，Book302/344、4提交127对，保留整体失败，仅允许单独Prover formal带原生重复门；B300/results/v3-fixed-cohort-05/domain-gates.csv。当前八卡空闲，准备V3单域独立原生栈对照，Flash 10/11采样/cadence两项已隔离准备。下一01:30 UTC。
+
+## AUTO-1223-0130 · 2026-12-23 01:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-067（fe2272c1）；最近 Agent 实际回执为 REMOTE-463，待办处理以 REMOTE 内容为准。剩余 25.63 小时。
+- q235 文件清单已验收，最近记录 q235-independent-book-256-post-kv-moetuner-matched-kv checked prefill-book-01-moetuner，完成标记 1 个。
+- v3 文件清单已验收，最近记录 v3-fixed-cohort-05 done aero，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-11 starting aero，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-fixed-cohort-05 done aero，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
