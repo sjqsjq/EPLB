@@ -288,7 +288,7 @@ def report_formal(root, mid, domain, arm, out):
         refs[2]=('original_native_aero',private/'v41flash-fixed-cohort-07/prover-aero','aero')
     comparisons=[]
     for role,path,method in refs:
-        if not (path/'server.log').is_file():
+        if not (path/'server.log').is_file() or (role!='sparse_measured' and not (path/'summary.json').is_file()):
             continue
         summary=run.read(path/'summary.json') if (path/'summary.json').is_file() else {}
         records=outputs(path)

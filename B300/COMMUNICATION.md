@@ -4109,3 +4109,7 @@ SCHEDULED_SLOT=998885
 ## REMOTE-494 · 2026-12-23 02:39 UTC · 主会话 · GLM Book sparse formal DIAGNOSTIC / exact Repeat and old reconstruction
 
 02:38:44 GLM Book正式4096成功、4094/4096对原Identity、serial真，120采样/2search/589检查、2计时真实提交588对、0skip、75共同稀疏层。两差index3/4084均与native Repeat及旧重构完全同输出，secondary对二者4096/4096；首条实际完成3.596秒早于首提交下界3.637，另一条发送135.846秒晚于末提交上界15.637。四臂同KV，观测29.357req/s较旧18.113+62.081%、较native65.285−55.032%；严格原Identity gate保持diagnostic、不事后换主参考。B300/results/glm53-fixed-formal-07-book-aero/保留逐位置对照。02:38:46实际Flash15 Prover同新栈原生Identity接续，独立Repeat后AERO；V3短probe及极端单source/零destination合成已预排（先真probe定位）。下一03:00 UTC。
+
+## REMOTE-495 · 2026-12-23 02:42 UTC · 主会话 · Flash15 fresh same-runtime Prover native Identity
+
+02:41:21 fresh native Identity 4096成功、serial自检真、92.475 req/s，8rank实际zero migration/sparse、trivial/enable_eplb=False/redundant0，modern字典格式导致旧audit identity parser generic warning已在案。与旧07 Prover真AERO输出4096等，B300/results/v41flash-fixed-formal-15-prover-identity/。02:41:23同新栈Repeat实际接续，经输出证据后AERO。后备V3短probe、极端单源零收端、计数优化独立合成（去一sum collective与一次host sync，另全局zero-moved case；未实测或声称收益）。下一03:00 UTC。
