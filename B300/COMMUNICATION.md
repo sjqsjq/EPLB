@@ -4672,3 +4672,7 @@ Flash64 actual native 06:45:06已创建全rank DSV4池（maxreq32、SWA28928、C
 ## REMOTE-604 · 2026-12-23 06:54 UTC · 主会话 · refreshed complete online coverage and static controls
 
 B300/results/multi-model-formal-coverage-03/保留前四模型两域8项，独立重查新增3项实际C256 pair的ordered outputs/8rank池/计时迁移。V3新同池严格4096全等负−12.35%；Flash C256两次负观测因容量微差单列diagnostic；旧C128输出独立列。static-controls.csv独列Flash真实同池4096全等+0.06%与V3真实同池4072/4096观测+8.11%严格失败，0在线更新，未计入线上覆盖。实际算子/合成通信留原目录。当前独立FlashInfer topk编译已实际启动（不加载模型），守卫在实际build/load及ninja缓存无待编译后才新编号02同DeepEP64配对。下一07:00 UTC。
+
+## REMOTE-605 · 2026-12-23 06:56 UTC · 主会话 · actual V3 static output divergence overlap audit
+
+独立核6个真实4096臂逐序输入哈希/输出长度一致，旧两原生C128完全一致。V3静态24差与真实新C256 native40差有15位置重合、13相同alternate output；与原生combine V311 late online10差重合5且5相同alternate；与06 native online34差重合13且13相同alternate。B300/results/v3-static-output-overlap-01/含脱敏位置及并集。说明部分实际差集中于已观察到的敏感输出位置，尚不能据此归因浮点或宣称静态正确，仍严格失败。当前Flash topk standalone exact compile进行中，未占用模型服务。下一07:00 UTC。
