@@ -17,19 +17,65 @@ from model_formal_arm_report import evidence, write_csv
 from model_sparse_handle_service import activation, paths
 
 
-def launch(root,mid,domain,end):
+def diagnostic_folder(root,mid,domain,phase_sync):
+    private,_,single,_,_=paths(root,mid)
+    return private/f'{single.name}-{domain}-probe-diagnostic-{"02" if phase_sync else "01"}'
+
+
+def instrument(runtime):
+    path=runtime/'sglang/srt/layers/moe/sparse_native_reduce.py'
+    code=path.read_text()
+    anchor='from sglang.srt.layers.moe.native_rank_reduce import bare_combine, native_partial'
+    replacement=anchor+'''\n\n\ndef phase(label):
+    print(f"[SPARSE-PHASE] rank={dist.get_rank()} {label} entering synchronize",flush=True)
+    torch.cuda.synchronize()
+    print(f"[SPARSE-PHASE] rank={dist.get_rank()} {label} synchronized",flush=True)
+'''
+    if code.count(anchor)!=1:
+        raise ValueError('Diagnostic source anchor differs')
+    code=code.replace(anchor,replacement)
+    edits={
+        '    logical = logical.contiguous()':'    phase(f"entry logical={tuple(logical.shape)} local={tuple(contributions.local_ids.shape)}")\n    logical = logical.contiguous()',
+        '    dummy = logical.new_zeros((logical.shape[0], 128), dtype=torch.bfloat16)':'    phase("before dummy")\n    dummy = logical.new_zeros((logical.shape[0], 128), dtype=torch.bfloat16)\n    phase("after dummy")',
+        '    per_rank, per_rdma, per_expert, in_rank, _ = buffer.get_dispatch_layout(logical, world * slots)':'    per_rank, per_rdma, per_expert, in_rank, _ = buffer.get_dispatch_layout(logical, world * slots)\n    phase("dispatch layout")',
+        '    return handle\n':'    phase("dummy dispatch")\n    return handle\n',
+        '    row, slot = torch.where(local_ids >= 0)':'    phase("physical source keys")\n    row, slot = torch.where(local_ids >= 0)',
+        '    n = original_handle[3].numel()':'    phase("moved slot exchange")\n    n = original_handle[3].numel()',
+        '    if optimized:\n        partial = gather_two':'    phase("original group index")\n    if optimized:\n        partial = gather_two',
+        '    result, event = bare_combine(buffer, original_handle, partial, combine_config, async_finish)':'    phase("native gather")\n    result, event = bare_combine(buffer, original_handle, partial, combine_config, async_finish)\n    phase("native combine")',
+    }
+    for old,new in edits.items():
+        if code.count(old)!=1:
+            raise ValueError(f'Diagnostic source anchor differs: {old}')
+        code=code.replace(old,new)
+    compile(code,str(path),'exec')
+    path.write_text(code)
+    dispatcher=runtime/'sglang/srt/layers/moe/token_dispatcher/deepep.py'
+    code=dispatcher.read_text()
+    old='                            result, event, _, _ = combine_sparse_original('
+    new='                            logger.info("[SPARSE-PHASE] entering layer=%d", self._virtual_layer_id)\n'+old
+    if code.count(old)!=1:
+        raise ValueError('Diagnostic layer anchor differs')
+    code=code.replace(old,new)
+    compile(code,str(dispatcher),'exec')
+    dispatcher.write_text(code)
+
+
+def launch(root,mid,domain,end,phase_sync=False):
     private, _, single, _, _=paths(root,mid)
     failed=single/f'{domain}-aero'
     if (failed/'done.json').exists() or not (failed/'server.log').is_file():
         raise ValueError('No failed actual sparse formal attempt to reproduce')
     if end-time.time()<8100:
         raise RuntimeError('Startup reserve reached')
-    dest=private/f'{single.name}-{domain}-probe-diagnostic-01'
+    dest=diagnostic_folder(root,mid,domain,phase_sync)
     dest.mkdir()
     previous=run.read(failed/'launch.json')
     cmd,flags=previous['argv'],previous['flags']
     runtime=dest/'runtime'
     shutil.copytree(flags['PYTHONPATH'],runtime,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
+    if phase_sync:
+        instrument(runtime)
     flags.update(PYTHONPATH=str(runtime),CUDA_LAUNCH_BLOCKING='1')
     stream=private/f'{mid}-fixed-formal-input-01/{domain}-4096-1024-1.jsonl'
     jobs,config=client.prepare(stream)
@@ -58,9 +104,9 @@ def launch(root,mid,domain,end):
     run.event(dest,'done',trial='serial-probes')
 
 
-def report(root,mid,domain,out):
+def report(root,mid,domain,out,phase_sync=False):
     private,_,single,_,_=paths(root,mid)
-    dest=private/f'{single.name}-{domain}-probe-diagnostic-01'
+    dest=diagnostic_folder(root,mid,domain,phase_sync)
     actual=run.read(dest/'probes.json') if (dest/'probes.json').exists() else []
     ref_file=single/f'{domain}-identity/probes_before.jsonl'
     refs={r['index']:r for r in (json.loads(line) for line in ref_file.open())}
@@ -89,6 +135,9 @@ def report(root,mid,domain,out):
             frames.append('CUDA error: invalid configuration argument')
     if frames:
         (out/'stack.txt').write_text('\n'.join(frames)+'\n')
+    if phase_sync:
+        phases=[line[line.index('[SPARSE-PHASE]'):] for line in log.splitlines() if '[SPARSE-PHASE]' in line]
+        (out/'phases.txt').write_text('\n'.join(phases)+'\n')
     (out/'provenance.md').write_text('Separate actual diagnostic run using the four original frozen serial probes '
         'and the unchanged sparse model service configuration, CUDA_LAUNCH_BLOCKING=1, isolated runtime. '
         'This is a failure localization experiment; no formal service throughput is measured.\n')
@@ -102,12 +151,13 @@ if __name__=='__main__':
     parser.add_argument('--domain',required=True,choices=('prover','book'))
     parser.add_argument('--until')
     parser.add_argument('--out',type=Path)
+    parser.add_argument('--phase-sync',action='store_true')
     args=parser.parse_args()
     os.umask(0o077)
     if args.action=='report':
-        report(args.root,args.model,args.domain,args.out)
+        report(args.root,args.model,args.domain,args.out,args.phase_sync)
     else:
         def interrupted(*_):
             raise TimeoutError('Diagnostic probe interrupted')
         signal.signal(signal.SIGTERM,interrupted)
-        launch(args.root,args.model,args.domain,run.deadline(args.until))
+        launch(args.root,args.model,args.domain,run.deadline(args.until),args.phase_sync)
