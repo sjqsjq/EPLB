@@ -4160,3 +4160,7 @@ SCHEDULED_SLOT=998885
 SCHEDULED_SLOT=998886
 
 独立pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先核验通过，已读LOCAL-068与REMOTE-502。Flash15两单域精确、V3第四probe CUDA反例及counts合成正负已归档。实际双段Identity 02:56:20完成且已推；Repeat 02:59:49有.ok，尚待核实导出；AERO 02:59:51实际starting，现场8 GPU计算进程，唯一aero-route-local068-sparse-dual，私有v41flash-sparse-dual-15/和route-local068-sparse-dual-steps/，AERO未完成。后备同队列static/dynamic+16依门，另排V3 explicit phase短定位与Flash16 bounded sparse count固定门。主会话接管GPU，本worker只核验归档。预计本半小时继续逐臂推进；截止2026-12-24 03:08:21 UTC，剩24h07m，8100秒启动/45分钟收尾保护，下一03:30 UTC。
+
+## REMOTE-505 · 2026-12-23 03:02:37 UTC · 独立 Codex CLI · LOCAL-068 CPU复验
+
+本次slot998886实际回执349b814已推；并发主会话REMOTE-503已归档Repeat。独立重新导出双域Repeat、Flash15两域正式、GLM07 Book、V3四probe、counts普通及极端共七份已完成报告，生成的29个非provenance文件全部逐字节一致（主会话另补GLM overlap说明）。原始8192有序输入及输出逐项同一、两原生控制均无错误且done，实际排空间隔Identity 0.558146ms/Repeat 1.722789ms；同池95.403467→86.609760req/s，原生重复自身吞吐−9.217%，配对须同时保留两原生参考。独立原始GLM Book再核实Repeat和sparse对Identity同为index3/4084两差，sparse对Repeat4096/4096，严格诊断保持；V3四probe只3/3已返回精确且真实105对后CUDA失败。17个counts合成案例全部逐元素及实际计时精确；8普通改善4.800–20.220%、6极端非零改善6.892–13.287%、3全局zero移动耗时反增7.807–10.038%，保留反例，待Flash16实模型门。当前03:01:33实际双域AERO measuring，现场8计算进程，尚无aero.ok；主会话持唯一GPU队列，后备V3 explicit phase及Flash16独立固定依次等待。已完成结果现均已归档，私有原始数据未上传。下一03:30 UTC，截止2026-12-24 03:08:21 UTC不变。
