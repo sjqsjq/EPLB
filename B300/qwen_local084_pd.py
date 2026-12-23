@@ -28,7 +28,7 @@ def inputs(private):
     return pd.prepare(private, model, 32)
 
 
-def counts(paths, prompt_tokens, count, length):
+def counts(paths, prompt_tokens, count, length, *, include_first64=False):
     import torch
     expected = torch.arange(pd.EXPERTS).expand(pd.LAYERS, -1)
     total = {}
@@ -78,6 +78,8 @@ def counts(paths, prompt_tokens, count, length):
     stages = {'prefill': prefill, 'decode_all': decode}
     if length == 256:
         stages.update(decode_first128=decode[:127], decode_last128=decode[127:])
+        if include_first64:
+            stages['decode_first64'] = decode[:63]
     matrices = {stage: sum((total[fid] for fid in fids)) for stage, fids in stages.items()}
     metadata = {stage: dict(tokens=sum(tokens[fid] for fid in fids), forwards=len(fids)) for stage, fids in stages.items()}
     return matrices, metadata
