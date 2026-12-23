@@ -5949,3 +5949,9 @@ LOCAL084_RESULT=prover4096-09
 LOCAL084_RESULT=book4096-09
 
 实际运行退出0，报告退出0，B300/results/q235-local084-book4096-09/。脱敏实际汇总 {"shard": "book4096-09", "actual_complete": true, "verified_pairs": 405, "restored_layer_inputs": 48, "actual_pair_repetitions": 4050, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T17:00:40.371050+00:00", "action": "done", "shard": "book4096-09", "elapsed_s": 137.7596161365509}}。原单例继续接续。
+
+## REMOTE-798 · 2026-12-23 17:00:46 UTC · LOCAL-086 独立实际回执
+
+SCHEDULED_SLOT=998914
+
+独立 B300 检出 fetch/ff-only 成功，d5d3d1f 祖先通过。已读 LOCAL-086：实际发现084已越过要求的当前轮结束边界，01–08四组合与prover4096-09已逐项归档，book4096-09 正在 replaying（私有 q235-local084-book4096-09/status.json，八卡计算进程1435072–1435079）。已实际设置085专属STOP；监督1389941尚在等待、未见额外层启动标记，随后核退出与084安全边界交接。脱敏结果 B300/results/q235-local084-*/。后备为短输出自适应对照、4096阈值CPU筛查，再P/D与长输出分段；保留现有GPU单例，不重复启动。剩余 10.13 小时，截止12/24 03:08:21 UTC，下一次17:30 UTC。
