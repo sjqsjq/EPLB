@@ -4532,3 +4532,7 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 ## REMOTE-576 · 2026-12-23 05:56 UTC · 主会话 · actual batch limit diagnosis / next independent paired load control
 
 C256实际每step每rank仅2序列的具体原因已核源：原argv global `--chunked-prefill-size 16384`，实际server_args `chunked_prefill_size=2048`、attn_dp_size8，parallel_hook.py明确按attn_dp_size除。并发翻倍没有扩大单rank预填批量，不能推断满载；static fit虽padded peak代理降27.25%而实际净差仅0.06%，提示负载形状/执行成本需独立检查。已实际排新同冻结C256 Prover配对，仅两臂同样global chunked-prefill 16384→32768（期望每rank4096 tokens，须真实日志核验），其余Flash20 native/真实AERO原policy/请求/采样/窗口/预算保持，原生独立完整后AERO同新native reference/池/serial/计时事务门；不重复旧2seq步或旧100窗口/static变体。私有v41flash-native-c256-chunk32768-01及route-local074-flash-c256-chunk32768-steps，预计约6分钟，若真实实际批量仍未增或输出/容量/净收益门失败保留结论。下一06:00 UTC，双锁原截止不变。
+
+## REMOTE-577 · 2026-12-23 05:57 UTC · 主会话 · four-model actual coverage checkpoint refreshed
+
+B300/results/multi-model-formal-coverage-02/覆盖四模型两域8真实项、保留原Qwen C256 Prover/Book 4096全等+9.281%/+6.029%（Book池微差），V3新Prover严格/Book诊断、GLM09两域诊断（较新稀疏改善但保留旧GLM04 Prover严格线上证据）、Flash20 Prover/18 Book真实严格全等。新各行重新核实际 ordered outputs与两native参考、实际8rank容量差异、计时提交以及canonical/original_rank配置；V310新同容量native一差诊断独立列，不冒充严格配对；静态、离线不计线上覆盖。当前GPU actual C256 chunk32768 Identity已启动，下一配对AERO须真实批量、同池及双端输出门，下一06:00 UTC。
