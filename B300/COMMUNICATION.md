@@ -4375,3 +4375,7 @@ slot998889真实REMOTE-538回执c8cc5b7于04:30:52已推送，远端快进核实
 ## REMOTE-546 · 2026-12-23 04:47 UTC · 主会话 · Flash equal completion-ordinal real post-publication comparison
 
 按072进一步复算Flash17/18 Book实际完成序号：17首全rank提交区间[6.843,7.843]秒、18[5.811,6.811]秒，18约早1.03秒。以两个真实首提交上界之后共同第354个完成开始，每512完成的7个完整区间及最后158完成全部提升（+4.569%至+7.286%），非延后首次迁移所得；B300/results/v41flash-persistent-book-commit-intervals-01/。同样16→17的真实首提交和同完成序号区间B300/results/v41flash-persistent-eight-book-commit-intervals-01/，逐臂时间及输出精确；正式汇总v41flash-persistent-pool-comparison-02显式列Identity canonical/original_rank=0/0，Repeat=1/1及同池布尔，保留旧01。图活跃范围与真实服务同向，仍不超native。后续V310同样按首实际和首确认计时内提交两个边界报告，原09有启动128对。下一05:00 UTC。
+
+## REMOTE-547 · 2026-12-23 04:47 UTC · 主会话 · GLM09 persistent eight-layer fixed EXACT and 072 continuation
+
+04:46:11 GLM09 actual fixed 664/664三native全等、83/83实际全球cohort成员一致；37采样3search3真95对全rank提交、0skip、byte/map审核。真实3张发布图独立正排及同8rank digest验证，始终≤8冻结层[20,21,24,29,33,39,44,72]。B300/results/glm53-fixed-cohort-09/。旧071守卫04:46:12实际交接退出，072双锁新队列04:46:22从首个未跑Prover实启，Book后续依原固定门；私有glm53-fixed-cohort-09/prover-aero，route-local071-persistent-followup-steps（延续已有状态）。V310及同容量不迁移、Flash18 Prover已排实际后备。16→17 Book首真实提交晚约1.09秒，首提交后相同完成序号8段仍+2.078%至+43.004%，最大收益来自持续开销，保留真实证据而不外推完全因果。下一05:00 UTC。
