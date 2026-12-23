@@ -1,0 +1,28 @@
+{
+  "mode": "book4096-matched",
+  "cohort": "book4096",
+  "domain": "book",
+  "input_tokens": 4096,
+  "plan_sha": "b78e9f10809e3faeb864915f1f5b89640007239ef089be7b7463cc024c6c54e4",
+  "expected_pairs": 144,
+  "actual_pair_repetitions": 1440,
+  "verified_pairs": 144,
+  "restored_layer_inputs": 48,
+  "unexpected_pair_keys": 0,
+  "actual_complete": true,
+  "client_check": {
+    "requests": 12,
+    "matching_reference": 12,
+    "request_start": 4160,
+    "workload_sha256": "92dec41224365aeca7898cf87eaae6b8b6ccd943ccca6c1dc0e58935ce6ac78f",
+    "subset_sha256": "71fcc69363e255986b478faffbd375abc9e793309071e25bf6df43ce9d006137",
+    "actual_chunked_prefill_size": 4096,
+    "completed": 12,
+    "identity_active": true
+  },
+  "status": {
+    "time": "2026-12-23T13:19:56.657465+00:00",
+    "action": "done",
+    "mode": "book4096-matched"
+  }
+}
