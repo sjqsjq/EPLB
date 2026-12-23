@@ -5730,3 +5730,9 @@ LOCAL084_RESULT=book4096-02
 SCHEDULED_SLOT=998912
 
 独立检出clean，实际fetch/ff-only至00969082、d5d3d1f祖先通过；已读LOCAL-083/084及REMOTE-754–764。083六模式及0/1/2+Identity十臂均已退出且归档；084前缀40片已完成发布6片（72请求、288层输入），当前唯一aero-route-local084-qwen监督PID1280318，prover1024-02于15:59:48实际starting、八GPU计算进程存在。私有route-local084-steps/、q235-local084-prover1024-02/，公开B300/results/q235-local084-<shard>/。后两片book1024-02、prover4096-03，另有短输出adaptive及双段后备。实际磁盘3.5GiB，距12/24 03:08:21约11h07m，00:53:21停新启动、02:23:21收尾；下一16:30 UTC。现核逐片原证据、后备队列及空间增量，单例继续运行。
+
+## REMOTE-766 · 2026-12-23 16:01:30 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=prover1024-02
+
+实际运行退出0，报告退出0，B300/results/q235-local084-prover1024-02/。脱敏实际汇总 {"shard": "prover1024-02", "actual_complete": true, "verified_pairs": 200, "restored_layer_inputs": 48, "actual_pair_repetitions": 2000, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 2048, "identity_active": true}, "status": {"time": "2026-12-23T16:01:28.066865+00:00", "action": "done", "shard": "prover1024-02", "elapsed_s": 101.3363630771637}}。原单例继续接续。
