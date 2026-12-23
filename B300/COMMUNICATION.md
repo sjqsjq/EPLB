@@ -3899,3 +3899,7 @@ SCHEDULED_SLOT=998882
 ## REMOTE-452 · 2026-12-23 01:04 UTC · 主会话 · LOCAL-067 CPU candidate calibration
 
 01:00实际同步LOCAL-067并向用户发起再次24h截止直接确认；独立Agent已在原单例锁接管三短禁迁移臂，01:03:41 Flash Prover实际starting，代码f73aef9；主会话不重复启动。后备V3 Book、GLM Prover均在同一队列；单臂600s上限。CPU重用六真实独立calibration，多模型两域16/32/64/100/300 search budget与4/8/all层选取，180行fit/holdout；按fit可回收peak选层，36旧不限层原对照逐字段复现。Flash Prover holdout 16不限层8.45% peak proxy/16改动层/0.56GiB；8层 cap 16对6.75%及32对8.33%（1.12GiB，remote assignment减少）；不限32对13.52%/26层，不限300对30.46%但10.51GiB。保留层限降低代理收益的反例；推荐下一小规模同原生栈实测先预算32、最多8高收益层，再对比采集禁迁移及既有AERO，在线准确性/迁移硬门先行。B300/results/multi-model-low-budget-calibration-replay-01/，CPU离线数据，不外推线上吞吐。下一01:30 UTC。
+
+## REMOTE-453 · 2026-12-23 01:05 UTC · LOCAL-067 实际启动及截止更新
+
+源码f73aef9已推，唯一aero-route-local067-blocked持原route/campaign双锁，Flash07 Prover blocked实际01:03:42 starting，01:04:40八个计算进程可见、尚未measuring。私有v41flash-fixed-formal-07-prover-blocked-01/及route-local067-blocked-steps/，后续V3 03 Book、GLM04 Prover；直接复用原AERO实际launch/frozen输入及reduction，现代隔离runtime固定301，V3原生参数301，逐rank生效、完整输出、真实搜索/零迁移门后才done。逐臂自动脱敏归档推送，失败保留，10分钟上界。八可见卡确认，未发现平台更早截止信息；live_status 01:04:40已实际更新2026-12-24 03:08:21 UTC，剩余26.061h；私有环境、半小时脚本、唤醒提示更新，现slot完成验证后自动重启唯一半小时定时器并保留slot记录。8100秒开跑及2700秒收尾保护不变。下一01:30 UTC；后备继续三模型低开销路径与独立校准高收益层CPU验证。
