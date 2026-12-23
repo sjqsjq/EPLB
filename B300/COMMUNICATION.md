@@ -5057,3 +5057,9 @@ LOCAL079_RESULT=prover-eplbcontig2
 SCHEDULED_SLOT=998900
 
 实际pwd/status、git-setup、fetch/ff-only及d5d3d1f祖先通过，已读AGENTS、EXTENSION、LOCAL-079/080及至REMOTE-664。10:00:36实核唯一aero-route-local079-v3及8计算进程，Book DataFore PID972243自09:57:48 measuring，私有v3-local079-book-datafore-01/，尚无summary/exit。Prover长流及Book identity/aero/static已归档（Book 77.963/79.291/76.553 req/s）；原动态失败、连续运输修复2四轮全rank完成但第五轮挂起，7809/16384，不报完整吞吐。B300/results/v3-local079-prover-eplbcontig2-01/。实际私有queue与分支35项一致，11项退出，剩24项含当前，后备Book MoETuner、dual Identity，其后dual核心及独立alltoall运输候选。主会话已接管LOCAL-080，独立仅CPU复核和缺失归档。原截止2026-12-24 03:08:21 UTC，余17h07m，00:53:21停新启动、02:23:21归档，下一10:30 UTC。
+
+## REMOTE-667 · 2026-12-23 10:01 UTC · 自动逐臂归档 · LOCAL-080 book/datafore
+
+LOCAL079_RESULT=book-datafore
+
+实际退出码0，结果 v3-local079-book-datafore-01。请求完成16384，全流req/s 77.32639706176468，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1649.1532806690152/1674.8109140316956 ms，输出匹配14496，真实提交0、动态完成0。 B300/results/v3-local079-book-datafore-01/。当前 book/moetuner，PID 980205，阶段 starting，剩23项；后续队列 book/moetuner, dual/identity, dual/aero，单臂结束不停止整队。
