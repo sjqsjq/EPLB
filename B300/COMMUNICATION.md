@@ -4213,3 +4213,7 @@ SCHEDULED_SLOT=998886
 - v41flash 文件清单已验收，最近记录 v41flash-fixed-cohort-16 measuring book-aero，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-fixed-cohort-07 done book-aero，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-515 · 2026-12-23 03:30 UTC · 主会话 · 实际半小时同步 / Flash16 Book ONLINE VERIFIED
+
+已实际拉取ff-only b5f796a、B300/d5d3d1f核验、最新LOCAL-069读毕。03:29:50 Flash16 Book正式4096/4096对native两参考、serial真，125采样7search7计时全rank提交224对（每32）、zero skip，2/32-16/8层cap实效。57.664req/s vs同池full sparse15 48.488 +18.925%，vs native Identity93.419−38.274%（容量小差），vs同池Repeat85.019−32.175%。B300/results/v41flash-fixed-formal-16-book-aero/，组合改动不可拆为仅count收益。03:29:52 actual Flash16 Prover starting。过去半小时完成Flash13同采样collect/blocked/AERO开销实测分解，GLM两域首中末有序分布、V3真实phase定位到rank3 layer4 before-dummy sync成功后1×128 BF16 zero填充报错。后备V3 weight-dummy4probe经门实fixed、正式；Flash16两域门后可条件再双域对照。当前截止12/24 03:08:21 UTC，余23h38m，8100秒启动及45min归档保护，下一04:00 UTC。
