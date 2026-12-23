@@ -3911,3 +3911,7 @@ v41flash 实际禁迁移臂退出码0，严格门=True，完成4096/4096、对�
 ## REMOTE-455 · 2026-12-23 01:07:15 UTC · 独立 Codex CLI · Flash blocked 验收及解释
 
 实际复核493ed6f已在远端，Flash07 Prover 01:06:33严格通过，4096全对Identity/Repeat/AERO准确、全rank同DSV4池及maxreq32，八rank有效300/301；251采样、16搜索、5124候选、4787计划对、零下发/提交/skip。blocked较Identity/Repeat分别慢9.739%/10.529%，AERO较blocked慢0.992%；这是无迁移仍有明显持续开销的实测反例。blocked本身16搜索而真实AERO仅4，不能将差额当作纯搬迁成本；后续主会话CPU已选预冻结32预算/8高收益层，并需检验实际采集/搜索频度。V3 03 Book实际01:06:45 starting，后GLM04 Prover，双锁队列保持唯一。主会话已实际在线并准备低开销工程，独立worker继续负责三个blocked队列逐臂归档。下一01:30 UTC，新截止2026-12-24 03:08:21 UTC。
+
+## REMOTE-454 · 2026-12-23 01:09 UTC · 主会话 · next native Flash bounded policy prepared
+
+已实际拉取Flash07 Prover blocked归档493ed6f/3f5d300：4096三对照全精确、serial全过、相同DSV4主池、251采样/16search/5124检查/4787拟议对、8rank有效301 gate，0下发/commit/skip。原生94.216、Repeat95.048、blocked85.040、真实AERO84.197 req/s；采集搜索单独即可观察约−9.74%，但与AERO 145采样/4search不同，不能按差值机械分解迁移成本。V3 Book实际01:06:44接续。主会话已准备隔离Flash native 32步、每窗fit/live padded headroom最高8层、保留原gate与采样cadence的后续固定诊断；CPU核原07前40 Prover固定cohort在Identity/Repeat/blocked全40实际全rank成员一致，复用而不重复等价臂。新09只跑实际权重字节/map审计及全40cohort精确门，通过才同原生栈4096 formal、无重型hook、客户端同输入。新runtime源码已隔离、编译通过，待三短blocked队列完成后单例锁启动；若失败保留，后备V3/GLM小预算原生数值门，下一01:30 UTC。
