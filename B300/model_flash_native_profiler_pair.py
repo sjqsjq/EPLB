@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import signal
 import subprocess
 import time
@@ -22,7 +23,7 @@ CAP=180000000
 
 def paths(root):
     private=(root/'private').resolve()
-    return private,private/'v41flash-fixed-cohort-13',private/'v41flash-native-profiler-pair-01'
+    return private,private/'v41flash-fixed-cohort-13',private/'v41flash-native-profiler-pair-02'
 
 
 def prepare(root):
@@ -33,7 +34,7 @@ def prepare(root):
         existing_static_runtime=True,static_map_sha256=proof['expected_mapping_sha256'],actual_fit_proof=proof,
         warmup_requests=128,main_requests=1024,serial_requests=24,concurrency=128,requested_full_token_cap=CAP,
         actual_profile_num_steps=12,profile_activities=['CPU','GPU'],profile_detailed_annotations=True,
-        model_source_changed=False,online_aero=False,online_eplb=False))
+        model_source_changed=False,online_aero=False,online_eplb=False,admin_auth_configured=True))
 
 
 def execute(root,arm,end):
@@ -52,6 +53,7 @@ def execute(root,arm,end):
     stream=private/'v41flash-fixed-formal-input-01/prover-4096-1024-1.jsonl';jobs,config=client.prepare(stream)
     if config['workload_sha256']!=launch['workload_sha256']:raise ValueError('Frozen reference differs')
     dest=folder/arm;dest.mkdir(exist_ok=False);traces=dest/'traces';traces.mkdir();run.write(dest/'launch.json',launch)
+    flags['SGLANG_ADMIN_API_KEY']=secrets.token_urlsafe(32)
     url=f"http://127.0.0.1:{cmd[cmd.index('--port')+1]}";http=run.build_opener(run.ProxyHandler({}));run.event(folder,'starting',trial=arm)
     def control(name,body):
         headers={'Content-Type':'application/json'}

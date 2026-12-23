@@ -6,7 +6,7 @@ P=/sgl-workspace/dct/aero-b300-private
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 end=$(date -d "${1:?authorized cutoff required}" +%s)
 end_utc=$(date -u -d "@$end" +%Y-%m-%dT%H:%M:%SZ)
-steps="$P/route-local077-flash-native-profiler-steps"
+steps="$P/route-local077-flash-native-profiler-02-steps"
 mkdir -p "$steps"
 status(){ printf '%s %s\n' "$(date -u +'%FT%TZ')" "$*" | tee -a "$steps/progress.log"; }
 while tmux has-session -t =aero-route-local077-v3-few-cross 2>/dev/null;do
