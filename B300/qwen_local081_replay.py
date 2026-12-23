@@ -9,6 +9,7 @@ from itertools import permutations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import signal
 import statistics
@@ -94,6 +95,9 @@ def execute(root, mode, until):
         if shutil.disk_usage(private).free<estimated_bytes:
             raise OSError('Insufficient disk capacity for the actual saved tensor cohort')
     previous = run.read(original_capture/'launch.json'); command = previous['argv']; flags = previous['overrides']
+    # The original runtime defaults to a 2048-token Prefill chunk. The new
+    # 4096-token cohorts require one actual full 4096-token forward.
+    if tokens==4096:command.extend(('--chunked-prefill-size','4096'))
     source = private/('q235-prover-book-01' if tokens==1024 else 'q235-prover-book-long-4096')
     stream = next((source/'inputs').glob('*.jsonl'))
     if run.sha(stream)!=stream.with_suffix('.sha256').read_text().strip():
@@ -115,6 +119,7 @@ def execute(root, mode, until):
                   'layers/moe/token_dispatcher/deepep.py','layers/moe/ep_moe/layer.py')
     manifest = dict(mode=mode,cohort=cohort,domain=domain,input_tokens=tokens, plan_sha=plan_sha, source_capture=capture.name, subset_sha256=subset_sha,
                     captured_rank_file_digests_verified=operation!='capture',
+                    requested_chunked_prefill_size=4096 if tokens==4096 else None,
                     workload_sha256=spec['workload_sha256'], source_config=run.read(original_capture/'manifest.json')['config']['index']['revision'],
                     code_sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                     runtime_sha256={name:run.sha(target/'python/sglang/srt'/name) for name in source_files}, repeats=REPEATS)
@@ -134,10 +139,13 @@ def execute(root, mode, until):
                 for _ in range(start):next(fp)
                 expected=[json.loads(next(fp)) for _ in selected]
             matching=sum(a.get('output_sha256')==b['output_sha256'] and a['input_sha256']==b['input_sha256'] for a,b in zip(rows,expected))
+            chunk_match=re.search(r'chunked_prefill_size=(\d+)',log.read_text(errors='replace'))
+            actual_chunk_size=int(chunk_match[1]) if chunk_match else None
             audit=engine.audit(log,'identity');run.write(folder/'client-check.json',dict(requests=len(rows),matching_reference=matching,request_start=start,
                                    workload_sha256=spec['workload_sha256'],subset_sha256=subset_sha,
+                                   actual_chunked_prefill_size=actual_chunk_size,
                                    completed=sum('error' not in row and row.get('output_tokens')==1 for row in rows),identity_active=audit['active']))
-            if len(rows)!=12 or any('error' in row or row.get('output_tokens')!=1 for row in rows) or not audit['active']:
+            if len(rows)!=12 or any('error' in row or row.get('output_tokens')!=1 for row in rows) or not audit['active'] or (tokens==4096 and actual_chunk_size!=4096):
                 raise ValueError('Saved replay trigger service incomplete')
         finally:
             run.stop(proc)
