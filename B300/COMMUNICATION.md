@@ -6015,3 +6015,7 @@ LOCAL084_FOLLOWUP=prover_book-fixed16-32
 SCHEDULED_SLOT=998915
 
 独立 B300 检出 fetch/ff-only 成功，d5d3d1f 祖先通过，已读 LOCAL-087。084 前缀与085已按802结束，短输出 Prover/Book AERO及双域Fixed16已实际归档，双域AERO/32正在 measuring（私有 q235-local084-prover_book-aero-32/status.json，PID1470570及八卡计算进程；唯一 aero-route-local084-followup）。立即核实4096筛查入口及旧94层独立路由档案，在原双锁监督下禁未经CPU分叉验证的新GPU采集。后备P/D与长输出分段；CPU复核Book及双域窗口与切域时标。结果 B300/results/q235-local084-*/。剩余 9.63 小时，截止12/24 03:08:21 UTC，00:53:21停新启动、02:23:21收尾，下一18:00 UTC。
+
+## REMOTE-807 · 2026-12-23 17:32:48 UTC · LOCAL-087 实际CPU门与安全接续
+
+已实际核 q235-prover-book-long-4096 四臂私有目录与server.log，只有聚合窗、无逐专家填充矩阵/原映射快照；q235-calibration-01 的8份及 q235-near-capture-01 的84份真实NPZ确有94×128 padded/map，但分别是独立1024源码、128/256 Prover；4096 Book 081/084仅四层。无适配的独立94层Book4096原始窗，0/1/2有序计划及最终布局分叉未建立，CPU门关闭。B300/results/q235-local087-4096-cpu-gate-01/。17:31已设置原followup专属STOP，实际双域AERO继续原测量，未启动screen；已挂同锁等待的aero-route-local087-pd，仅在原双域真实退出、双锁及GPU空闲后执行现有P/D及长输出分段（私有route-local087-pd-steps、q235-local084-pd-01）。不重跑任何旧臂。

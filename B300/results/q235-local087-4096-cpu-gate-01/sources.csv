@@ -1,0 +1,6 @@
+source,actual_input_tokens,domain,record_type,eligible_for_independent_94_layer_book4096_replay,reason
+q235-prover-book-long-4096,4096,prover_book,4 complete measured arms with aggregate window logs,no,no saved per-expert padded matrices or original full placement snapshots
+q235-calibration-01,1024,independent source code,8 real NPZ windows; padded and mapping each 94x128,no,input length and domain differ
+q235-near-capture-01,128/256,prover,84 real NPZ windows; padded and mapping each 94x128,no,input length and domain differ
+q235-local081-book4096-capture-01,4096,book,384 rank files across 4 layers and 12 requests,no,only 4 of 94 layers
+q235-local084-book4096-01..09,4096,book,4-layer matched/prefix captures,no,only 4 of 94 layers

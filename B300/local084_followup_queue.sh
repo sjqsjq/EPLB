@@ -10,6 +10,11 @@ source "$P/env.sh"
 export PYTHONDONTWRITEBYTECODE=1
 steps="$P/route-local084-followup-steps"
 old="$P/route-local084-steps"
+resume_pd=false
+if [[ "${1:-}" == --local087-pd ]]; then
+    resume_pd=true
+    steps="$P/route-local087-pd-steps"
+fi
 mkdir -p "$steps"
 end=$(date -d '2026-12-24 03:08:21 UTC' +%s)
 status(){ printf '%s %s\n' "$(date -u +'%FT%TZ')" "$*" | tee -a "$steps/progress.log"; }
@@ -31,6 +36,14 @@ while can_start; do
 done
 can_start || exit 0
 status 'acquired original route and campaign locks'
+if $resume_pd; then
+    original="$P/route-local084-followup-steps"
+    if [[ ! -e "$original/STOP" || ! -e "$original/prover_book-aero-32.exit" ||
+          -e "$original/tolerance-screen-4096.started" ]]; then
+        status 'LOCAL-087 handoff evidence incomplete; preserve private state'
+        exit 1
+    fi
+fi
 refresh(){
     if timeout 20s git fetch origin B300 > "$steps/fetch.log" 2>&1; then
         git show FETCH_HEAD:B300/COMMUNICATION.md | grep '^## LOCAL-' | tail -1 > "$steps/latest-local"
@@ -82,6 +95,14 @@ run_arm(){
     fi
     report_arm "$name" "$driver" "$out" "$(cat "$steps/$name.exit")" "$@"
 }
+# LOCAL-087 disallows fresh 4096 GPU screen without independent full-layer evidence.
+# The prior supervisor finishes its already-started dual arm and releases both locks.
+if $resume_pd; then
+    status 'LOCAL-087 CPU evidence insufficient; skip 4096 group and continue existing P/D'
+    run_arm pd-01 B300/qwen_local084_pd.py B300/results/q235-local084-pd-01 3600 || exit 0
+    status 'LOCAL-087 P/D successor exhausted; releasing locks'
+    exit 0
+fi
 # Recover missing CPU reports or genuinely unstarted controls without repeating
 # any actual old arm. The current live supervisor retains its four followups.
 while read -r name domain mode length; do
