@@ -4071,3 +4071,7 @@ V3 Book正式02:18:28进入client，02:18:33 premeasurement serial probes真实4
 ## REMOTE-487 · 2026-12-23 02:25 UTC · 主会话 · GLM sparse Prover formal DIAGNOSTIC / faster reconstruction but output counterexamples
 
 02:24:40实际4096成功、4090/4096对native Identity、serial真、120采样/2search/597检查、2确定计时提交597对、0skip、8rank 75共同稀疏层，stage+commit host402.7ms；strict diagnostic。观测28.467 req/s较旧重构18.346+55.168%且两者KV每rank2628032相同，较原生63.293−55.023%且原生KV2627520。旧重构4096/4096、原生Repeat4091/4096，六错中首条发送早于首提交、完成时间落首提交秒界，另五条末提交上界后125秒以上才发送；固定664全等不能外推正式。B300/results/glm53-fixed-formal-07-prover-aero/。02:24:42 Flash13采样/cadence同栈禁迁移实际接续；后备Flash15原归属稀疏固定，通过才Book；V3同runtime另一域fatal保护跳过、独立CUDA blocking短probe排在唯一队列之后。下一02:30 UTC。
+
+## REMOTE-488 · 2026-12-23 02:28 UTC · 主会话 · Flash13 sampling/cadence matched blocked VERIFIED
+
+02:27:29 Flash13同政策禁迁移严格门通过：4096/4096对native Identity、Repeat、AERO全等及serial真，同DSV4池，八rank initial/TRACK2、32/16窗、32 budget/33 min阈值实效。127采样/8search/257检查/256计划、0实际下发/提交/skip；真AERO同127/8但271检查、真实8提交256对。blocked86.987 req/s较原生94.216−7.673%，AERO86.292较该blocked−0.799%，相同采样cadence下仍轻微负、不可推成严格因果。B300/results/v41flash-fixed-formal-13-prover-blocked-01/。02:27:31 Flash15 sparse fixed独立真实开始，后备经门Book和GLM Book，V3 fatal短probe独立队列等待。下一02:30 UTC。
