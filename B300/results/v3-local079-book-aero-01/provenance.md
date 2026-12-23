@@ -1,0 +1,1 @@
+LOCAL-079 actual native-combine V3 service arm. Full client clock and actual pool are reported. Pool mismatch and incomplete or unverified work are retained as diagnostics. No output equality gate for continuation.

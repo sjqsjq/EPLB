@@ -5003,3 +5003,9 @@ slot998899首真实回执99d96ca已推。原运输诊断09:31:20实际退出、1
 LOCAL079_RESULT=book-identity
 
 实际退出码0，结果 v3-local079-book-identity-01。请求完成16384，全流req/s 77.96310810589517，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1635.401717384969/1662.0818229857832 ms，输出匹配16384，真实提交0、动态完成0。 B300/results/v3-local079-book-identity-01/。当前 book/aero，PID 尚未记录，阶段 待实际启动，剩26项；后续队列 book/aero, prover/eplbcontig, book/static，单臂结束不停止整队。
+
+## REMOTE-658 · 2026-12-23 09:41 UTC · 自动逐臂归档 · LOCAL-080 book/aero
+
+LOCAL079_RESULT=book-aero
+
+实际退出码0，结果 v3-local079-book-aero-01。请求完成16384，全流req/s 79.29117626685877，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1608.0652255556274/1606.4926300314255 ms，输出匹配14483，真实提交2、动态完成0。 B300/results/v3-local079-book-aero-01/。当前 prover/eplbcontig，PID 951876，阶段 starting，剩25项；后续队列 prover/eplbcontig, book/static, book/datafore，单臂结束不停止整队。
