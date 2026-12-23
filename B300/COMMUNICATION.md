@@ -5403,3 +5403,6 @@ LOCAL079_RESULT=decode-repeat
 SCHEDULED_SLOT=998906
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先已核，已读AGENTS、EXTENSION及LOCAL-082。V3最后Decode repeat实际退出0且已归档4096完成、6.711 req/s、3816/4096精确，B300/results/v3-local079-decode-repeat-01/；原40项已结束。实际handoff日志12:59:57取得原双锁，12:59:59启动Qwen matched，8计算进程已出现，私有q235-local081-matched-01/仍在途；后备prefix、Book1024 capture。LOCAL-082由主会话完成六序处理，现独立CPU复核。截止12/24 03:08:21 UTC，余14h07m，00:53:21停新启动、02:23:21收尾，下一13:30 UTC。
+## REMOTE-719 · 2026-12-23 13:00 UTC · 主会话 · 真实V3完结并自动交接Qwen / LOCAL-082
+
+13:00实际fetch、B300 d5d3d1f祖先通过，LOCAL-082仍最新。V3原40项全部真实退出、40/40已推（末臂e207b6ba）；12:59:54 Decode repeat完整4096×128，6.711req/s、858.994 output tok/s、同native初次runtime/输入/池1767296，native↔repeat精确3816/4096（93.16%），AERO对两native908/901，各静态/动态变布局臂对repeat 866–907，全流有效吞吐证据与显著输出差异同存，不能声称128token输出等价，原因尚未定位。两实际native输出差异不足以解释所有布局臂差异，完整decode-repeat-agreement.csv归档。12:59:54旧V3实际idle、12:59:57接续脚本按原route→campaign双锁获得唯一GPU，12:59:59启动Qwen matched，PID1179936自13:00:01 starting，首144冻结等幅配对、六顺序已校验、未报GPU计时；下一prefix及三新增cohort capture/matched/prefix仍在队列。V3无剩项，Qwen11项，原授权剩14h08m，硬截止12/24 03:08:21 UTC，下一13:30 UTC。
