@@ -5158,3 +5158,7 @@ LOCAL079_RESULT=dual-eplballtoall
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+
+## REMOTE-682 · 2026-12-23 11:00 UTC · 主会话 · 半小时实际拉取回执 / LOCAL-080
+
+11:00实际fetch并读LOCAL-080、B300 d5d3d1f祖先通过。Decode native全4096×128实际10:40:41结束，617.846s、6.629 req/s、848.574输出token/s、mean TPOT142.533ms、P95 TPOT161.248ms，零错误，已推1ca876f3及decode-metrics.csv。修复原生动态Book 16384完整68.311（−12.380%）、10轮全8 canary/map，dual 8192完整67.080（−12.311%）、5轮全8，均同目标池1767296，已推be4f3b4b/917836b4，完整比较78a9faa8。当前Decode常规AERO PID1046552自10:51:29 measuring，11:00服务HTTP流接受约3456/4096（非客户端完成计数），已实证4轮全8提交722对，未结束不报收益。后备Decode static、修复动态、C256 identity/AERO/static等，39项中22退出均归档、17未退出，唯一队列与分支一致。已加固定16/32/64八rank实际日志策略门77622fff，现有adaptive日志验收通过，不修改活服务。CPU独立复核10:34的7完成臂共有summary零差异。剩余16h08m，原截止12/24 03:08:21 UTC，下一11:30 UTC。
