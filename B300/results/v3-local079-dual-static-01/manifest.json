@@ -1,0 +1,42 @@
+{
+  "flow": "dual",
+  "arm": "static",
+  "workload": {
+    "scenario": "prover_book",
+    "count": 8192,
+    "input_len": 1024,
+    "output_len": 1,
+    "recipe": "native-chat-body-pack-v2",
+    "workload_sha256": "ef6e8f147145cf3066f13f9be4099e901eed0210a5775ab4d9001ad0537bf101",
+    "unique_inputs": 3524,
+    "concurrency": 128,
+    "probes": 0
+  },
+  "profile": {
+    "prover": {
+      "calibration_unique": 512,
+      "test_unique": 3524,
+      "overlap": 0,
+      "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+      "actual_native_forward_count": 33
+    },
+    "book": {
+      "calibration_unique": 512,
+      "test_unique": 3524,
+      "overlap": 0,
+      "profile_sha256": "b78fd46c335a81ee0bf2a0fc63be09c6e6478326afa5692056a4b72239ab8a20",
+      "actual_native_forward_count": 33
+    },
+    "actual_pooled_profile_sha256": "8ad7640c77c135aeb8178cc88948a1976c9d1ad1f11713a957cda0be5f883321"
+  },
+  "requested_pool": 1767296,
+  "redundancy": 16,
+  "runtime_source_sha256": {
+    "eplb/expert_location.py": "63f6e73fae930f598b6ff81be423026a2af4020a3480f0d716b8e1a12895b114",
+    "eplb/eplb_manager.py": "7bc1cc1b365bd9015119d4bb2592054b2f1c3889713a519163e79fed67a2d12c",
+    "eplb/expert_location_updater.py": "ecb3a62ed63f616632488d86805b9327ffd075ed0b10aabbd04efb43ad3c3855",
+    "managers/pb_oeplb/controller.py": "b4d09d20eb05c2f6bce930ad24e60844b7dcb84d2d378963babc5dd217e97420",
+    "managers/pb_oeplb/async_swapper.py": "6bd01dba3e3961c446e7817fa7c32683ec359e6841a81c1d486d3d761288a464",
+    "layers/moe/token_dispatcher/deepep.py": "aa3bb2e82ba8b13e8776ae06480f32293b3ab45f1c10bd9d7f50cd16d30be106"
+  }
+}
