@@ -4701,3 +4701,7 @@ SCHEDULED_SLOT=998894
 ## REMOTE-607 · 2026-12-23 07:00 UTC · 主会话 · actual half-hour sync / LOCAL-076 handoff
 
 07:00:12实际fetch/ff-only 96ca68b、B300且含d5d3d1f，LOCAL-076完整读毕。当前FlashInfer 0.7.7 SM103a cub_topk standalone实际06:52:01开始，cicc已完成、ptxas后正在cc1plus封装/链接阶段，未加载服务，600s上限07:02左右，当前无模型GPU。已排076新guard等待原075重接guard退出，待build/load成功且ninja无待编译后从首未跑02 Identity→AERO，旧失败01留存；原076要求一律核真实配置64/同FULL180M池、两旧native/新fresh输出、serial、实际8rank计时迁移/map/count，ETA cache完成后约5分钟。075已实跑：Flash phase两次ready超时，实际FP8同真实holdout shape 40/40层两GEMM GPU中位−20.42%与真实静态服务+0.06%为强反例；V3独立fit静态同池81.230 vs75.137观测+8.11%但24差严格失败、其中17位置已有同alternate输出，不能归因浮点。后备①CPU核24实际批记录可用性，若无逐卡membership明确未知；按076同非平凡static dispatch、每rank本地slot/weight/scale置换、不变所属卡，同4096/同池双native/serial/逆图，预计4–6分钟；若精确再少数跨卡对真实计数/原rank归约，否则优先拆映射路径与批形。后备②现有原生/start_profile限定GPU/CPU prefill实际trace、无改模型源、短native/frozen同形同池，分开各rank整步/专家/通信重叠，约5分钟。已归档多模型coverage03、V3实际差异overlap、两个phase超时及单独kernel证据；不将算子或合成当端到端。剩20h08m，授权截止12/24 03:08:21 UTC，下一07:30 UTC，换组即时同步。
+
+## REMOTE-608 · 2026-12-23 07:02 UTC · 主会话 · actual topk cache verified / resumed native 02
+
+07:00:37 actual独立FlashInfer topk编译并load成功（516s，18,138,216 bytes新artifact），07:00:44旧075 guard实际新LOCAL退出，076同cache `ninja -n` 明确no work to do，07:01:12 actual新02 Identity首未跑臂启动，无重复已测臂。B300/results/flashinfer-topk-precompile-01/记录实际库SHA及编译时间，不当服务结果。私有v41flash-native-deepep64-c128-02/identity、route-local075-flash-deepep64-retry-steps，现约07:04–07:07同配置配对，继续076两后备。07:00独立实际slot998894与主会话回执均保留。下一07:30 UTC。
