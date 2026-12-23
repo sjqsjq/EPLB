@@ -5009,3 +5009,9 @@ LOCAL079_RESULT=book-identity
 LOCAL079_RESULT=book-aero
 
 实际退出码0，结果 v3-local079-book-aero-01。请求完成16384，全流req/s 79.29117626685877，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1608.0652255556274/1606.4926300314255 ms，输出匹配14483，真实提交2、动态完成0。 B300/results/v3-local079-book-aero-01/。当前 prover/eplbcontig，PID 951876，阶段 starting，剩25项；后续队列 prover/eplbcontig, book/static, book/datafore，单臂结束不停止整队。
+
+## REMOTE-659 · 2026-12-23 09:45 UTC · 自动逐臂归档 · LOCAL-080 prover/eplbcontig
+
+LOCAL079_RESULT=prover-eplbcontig
+
+实际退出码0，结果 v3-local079-prover-eplbcontig-01。请求完成1409，全流req/s None，真实后端门False，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT None/1804.1809480055235 ms，输出匹配None，真实提交0、动态完成0。 B300/results/v3-local079-prover-eplbcontig-01/。当前 book/static，PID 尚未记录，阶段 待实际启动，剩25项；后续队列 book/static, prover/eplbcontig2, book/datafore，单臂结束不停止整队。
