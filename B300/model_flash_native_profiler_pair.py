@@ -111,7 +111,7 @@ def assess(root,arm):
     if coverage:
         for trace in traces:
             with gzip.open(trace,'rt') as fp:events=json.load(fp)['traceEvents']
-            steps=sum(e.get('ph')=='X' and e.get('name','').startswith('step[') and 'forward_id=' in e.get('name','') for e in events)
+            steps=sum(e.get('ph')=='X' and e.get('cat')=='user_annotation' and e.get('name','').startswith('step[') and 'forward_id=' in e.get('name','') for e in events)
             kernels=sum(e.get('cat')=='kernel' and e.get('ph')=='X' for e in events)
             coverage=coverage and steps>0 and kernels>0;actual_steps+=steps;actual_kernels+=kernels
     passed=bool(exact==[[128,1024,24],[128,1024,24]] and initial and native and same and coverage)

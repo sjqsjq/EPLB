@@ -78,6 +78,26 @@ def prepare_probes(root):
     run.write(folder/'manifest.json',manifest)
 
 
+def prepare_sparse(root):
+    _,_,folder=paths(root)
+    baseline=folder/'original-rank/gate.json'
+    if not run.read(baseline)['strict_output_gate']:
+        raise ValueError('Strict same-map original-rank baseline required')
+    from patch_sparse_native_handle import patch
+    from model_sparse_probe_diagnostic import use_cached_dummy
+    runtime=folder/'runtime-sparse'
+    shutil.copytree(folder/'runtime',runtime,symlinks=True,ignore=shutil.ignore_patterns('__pycache__'))
+    package=runtime/'sglang'
+    patch(run.HERE,package)
+    use_cached_dummy(package)
+    moe=package/'srt/layers/moe'
+    run.write(folder/'sparse-manifest.json',dict(original_rank_gate_sha256=run.sha(baseline),
+        same_frozen_layout_sha256=run.sha(folder/'frozen-fit-layout.json'),cached_dummy=True,
+        sparse_handle='optimized',dispatcher_sha256=run.sha(moe/'token_dispatcher/deepep.py'),
+        sparse_reduce_sha256=run.sha(moe/'sparse_native_reduce.py'),
+        sparse_exchange_sha256=run.sha(moe/'sparse_exchange.py')))
+
+
 def target_requests(url,http,jobs,targets,capture):
     results=[]
     for group in targets:
@@ -123,8 +143,11 @@ def execute(root,arm,end):
     if end-time.time()<8100:raise RuntimeError('Startup reserve reached')
     if arm=='original-rank' and not run.read(folder/'native/gate.json')['actual_structural_gate']:raise ValueError('Actual native structural gate required')
     launch=run.read(prior/'prover-repeat/launch.json');cmd,flags=launch['argv'],launch['flags']
-    flags['PYTHONPATH']=str(folder/'runtime')
-    for key in ('AERO_CANONICAL_MOE_SUM','AERO_VIRTUAL_RANK_SUM','AERO_NATIVE_RANK_REDUCE'):flags[key]='1' if arm=='original-rank' else '0'
+    flags['PYTHONPATH']=str(folder/('runtime-sparse' if arm=='sparse' else 'runtime'))
+    if arm=='sparse':
+        if not run.read(folder/'original-rank/gate.json')['strict_output_gate']:raise ValueError('Original-rank strict gate required')
+        flags['AERO_SPARSE_NATIVE_HANDLE']='optimized'
+    for key in ('AERO_CANONICAL_MOE_SUM','AERO_VIRTUAL_RANK_SUM','AERO_NATIVE_RANK_REDUCE'):flags[key]='0' if arm=='native' else '1'
     dest=folder/arm;dest.mkdir(exist_ok=False);capture=dest/'capture';capture.mkdir();recorder=capture/'recorder';recorder.mkdir()
     flags['SGLANG_EXPERT_DISTRIBUTION_RECORDER_DIR']=str(recorder);flags['B300_COHORT_TRACE']=str(capture)
     for key,value in (('--init-expert-location',str(folder/'frozen-fit-layout.json')),('--max-total-tokens',str(CAP)),('--expert-distribution-recorder-mode','per_pass')):
@@ -164,7 +187,7 @@ def assess(root,arm):
     serial=probes(dest) is not None and all(probes(dest)==probes(ref) for ref in refs)
     same=len(ranks)==8 and all(r['kv_tokens']==CAP for r in ranks)
     mapping=np.asarray(run.read(folder/'frozen-fit-layout.json')['physical_to_logical_map']);expected={(l,int(mapping[l,p]),int(p),shard,kind) for l,p in zip(*np.where(mapping!=np.arange(256))) for shard in ('w1','w2','w3') for kind in ('weight','scale')}
-    maps={};loads=[];direct={};cross_layers={p['physical_layer'] for p in manifest['selected_independent_fit_pairs']}
+    maps={};loads=[];direct={};sparse=set();cross_layers={p['physical_layer'] for p in manifest['selected_independent_fit_pairs']}
     for line in (dest/'server.log').open(errors='replace'):
         if m:=re.search(r'\[B300\] static map verified rank=(\d+) sha=([a-f0-9]{64})',line):maps[int(m[1])]=m[2]
         if m:=re.search(r'\[B300-LOCAL076-LOAD\] layer=(\d+) logical=(\d+) physical=(\d+) shard=(w[123]) kind=(weight|scale) bytes=(\d+)',line):
@@ -174,9 +197,16 @@ def assess(root,arm):
         if m:=re.search(r'\[AERO-NATIVE-RANK\] layer=(\d+) native original-rank reconstruction active verify=(\d+) direct=(\d+)',line):
             rank=engine._RANK.search(line)
             if rank:direct[(int(rank[1]),int(m[1]))]=bool(int(m[3]))
+        if arm=='sparse' and (m:=re.search(r'\[AERO-SPARSE-NATIVE\] layer=(\d+) mode=optimized original handle active',line)):
+            rank=engine._RANK.search(line)
+            if rank:sparse.add((int(rank[1]),int(m[1])))
     map_ok=set(maps)==set(range(8)) and set(maps.values())=={manifest['actual_expected_map_sha256']}
     loaded={(r['physical_layer'],r['logical_expert'],r['physical_slot'],r['shard'],r['kind']) for r in loads};load_ok=loaded==expected and len(loads)==len(expected)
     rank_path_ok=not direct if arm=='native' else set(direct)=={(r,l) for r in range(8) for l in range(3,61)} and all(v==(l not in cross_layers) for (r,l),v in direct.items())
+    if arm=='sparse':
+        rank_path_ok=(sparse=={(r,l) for r in range(8) for l in cross_layers} and
+            set(direct)=={(r,l) for r in range(8) for l in range(3,61) if l not in cross_layers} and all(direct.values()))
+        write_csv(dest/'sparse-rank-path.csv',[dict(rank=r,physical_layer=l,actual_optimized_handle=True) for r,l in sorted(sparse)])
     write_csv(dest/'load-byte-evidence.csv',loads);write_csv(dest/'initial-map.csv',[dict(rank=r,map_sha256=d) for r,d in sorted(maps.items())]);write_csv(dest/'original-rank-path.csv',[dict(rank=r,physical_layer=l,actual_direct=v) for (r,l),v in sorted(direct.items())])
     count_ok=False;actual_capture_forwards=None;capture_exact=None
     if (capture/'requests.json').is_file() and len(list((capture/'recorder').glob('*.pt')))==8:
@@ -213,20 +243,23 @@ def assess(root,arm):
 def report(root,arm,out):
     _,_,folder=paths(root);dest=folder/arm;out.mkdir(parents=True,exist_ok=False);assess(root,arm)
     if (dest/'gate.json').exists():write_csv(out/'summary.csv',[run.read(dest/'gate.json')])
-    for name in ('load-byte-evidence.csv','initial-map.csv','original-rank-path.csv','actual-cross-layer-counts.csv','target-probe.csv','target-cohort-membership.csv','rank-evidence.csv'):
+    for name in ('load-byte-evidence.csv','initial-map.csv','original-rank-path.csv','actual-cross-layer-counts.csv','target-probe.csv','target-cohort-membership.csv','rank-evidence.csv','sparse-rank-path.csv'):
         if (dest/name).exists():shutil.copyfile(dest/name,out/name)
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
+    if arm=='sparse':run.write(out/'sparse-manifest.json',run.read(folder/'sparse-manifest.json'))
     (out/'provenance.md').write_text('Actual static V3 control with exactly four independently fit-selected cross-rank pairs added to the verified '
         'rank-local map. Same capacity, original native request stream, actual map and all changed weight/scale shard copies verified. '
-        'Native and original-rank mode keep the same map and no online updates. Actual native recorder capture of the first 128 prompts occurs '
+        'Native and original-rank mode keep the same map and no online updates. Actual native recorder capture of the ten fixed eight-request targeted cohorts occurs '
         'after the formal client timing, with real eight-rank raw routing validation and same fixed map. Original-rank path records actual '
-        'direct versus reconstructed physical layers. Structural success does not waive output equality. Static diagnostic, no online AERO claim.\n')
+        'direct versus reconstructed physical layers. Structural success does not waive output equality. Static diagnostic, no online AERO claim.\n'
+        + ('The optimized sparse original-handle path and cached dummy are activated only on the four cross-rank layers; actual per-layer per-rank activation is audited.\n' if arm=='sparse' else ''))
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','prepare-probes','native','original-rank','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--until');p.add_argument('--out',type=Path);p.add_argument('--arm',choices=('native','original-rank'));a=p.parse_args();os.umask(0o077)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','prepare-probes','prepare-sparse','native','original-rank','sparse','report'));p.add_argument('--root',type=Path,required=True);p.add_argument('--until');p.add_argument('--out',type=Path);p.add_argument('--arm',choices=('native','original-rank','sparse'));a=p.parse_args();os.umask(0o077)
     if a.action=='prepare':prepare(a.root)
     elif a.action=='prepare-probes':prepare_probes(a.root)
+    elif a.action=='prepare-sparse':prepare_sparse(a.root)
     elif a.action=='report':report(a.root,a.arm,a.out)
     else:
         def interrupted(*_):raise TimeoutError('Few-cross control interrupted')

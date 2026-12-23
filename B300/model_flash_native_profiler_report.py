@@ -29,6 +29,12 @@ def category(name):
     lower=name.lower()
     if (('deep_ep' in lower or 'deepep' in lower or 'intranode::' in lower) and any(k in lower for k in ('dispatch','combine','notify','layout'))):return 'communication'
     if 'ep_scatter' in lower or 'ep_gather' in lower:return 'expert_permutation'
+    # Actual served expert kernels are FP8 activation / FP4 weight M-grouped contiguous.
+    # The installed deep_gemm/common/types.cuh defines MGroupedContiguous = 1.
+    if ('deep_gemm::sm100_fp8_fp4_gemm_1d1d_impl' in lower and
+            '(deep_gemm::gemmtype)1,' in lower and
+            ('4608u, 5120u,' in lower or '5120u, 2304u,' in lower)):
+        return 'expert_grouped_gemm'
     if 'grouped' in lower and ('gemm' in lower or 'deep_gemm' in lower):return 'expert_grouped_gemm'
     return 'other'
 
@@ -108,7 +114,7 @@ def arm_report(root,arm,out):
     (out/'provenance.md').write_text('Actual built-in native Flash profiler trace, no new model source hooks. GPU kernels are assigned '
         'to annotated model forward spans through actual CUDA runtime correlation or unambiguous external IDs. Unassigned/conflicting '
         'events are retained as coverage counts; no time-window membership is inferred for them. Per-rank GPU span and unions retain '
-        'cross-stream overlap; grouped expert or communication kernels are classified by their actual names, and unclassified kernels remain other. '
+        'cross-stream overlap; expert classification includes the actual DeepGEMM FP8/FP4 MGroupedContiguous (enum value 1) shapes N4608/K5120 and N5120/K2304, corroborated by installed deep_gemm/common/types.cuh. Communication kernels are classified by actual names, and unclassified kernels remain other. '
         'Slowest rank is selected by its own complete associated-kernel span. Instrumented short request throughput is not a paper result.\n')
     return complete
 
