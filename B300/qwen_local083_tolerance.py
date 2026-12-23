@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import subprocess
 import sys
 
 import engine
@@ -31,6 +32,15 @@ PROOF = """
         logger.info('[B300-LOCAL083] initial map verified rank=%d sha=%s', self.moe_ep_rank,
                     _local083_hash.sha256(_local083_json.dumps(_local083_map,separators=(',',':')).encode()).hexdigest())
 """
+PLAN_PROOF = '''
+                import hashlib as _local083_hash
+                logger.info("[B300-LOCAL083-PLAN] window=%d plan=%s start=%s final=%s",
+                            self.window_count,
+                            _local083_hash.sha256(repr(plan.swaps).encode()).hexdigest(),
+                            _local083_hash.sha256(mapping.tobytes()).hexdigest(),
+                            _local083_hash.sha256(plan.placement.tobytes()).hexdigest())
+'''
+PLAN = re.compile(r'\[B300-LOCAL083-PLAN\] window=(\d+) plan=([a-f0-9]{64}) start=([a-f0-9]{64}) final=([a-f0-9]{64})')
 STOP = re.compile(r'\[B300-NEAR-STOP\] window=(\d+) tolerance=(\d+) reason=(\w+) residual_eligible=(\d+) steps=(\d+)')
 
 
@@ -55,8 +65,19 @@ def prepare(private):
     runner=target/'python/sglang/srt/model_executor/model_runner.py'
     if PROOF not in runner.read_text():
         raise ValueError('Initial map proof missing')
+    controller=target/'python/sglang/srt/managers/pb_oeplb/controller.py'
+    text=controller.read_text()
+    if PLAN_PROOF not in text:
+        anchor='self.window_count,self.cfg.stop_tolerance,plan.stop_reason,plan.residual_eligible,plan.steps)\n'
+        if text.count(anchor)!=1:
+            raise ValueError('Plan proof anchor changed')
+        text=text.replace(anchor,anchor+PLAN_PROOF)
+        compile(text,str(controller),'exec')
+        tmp=controller.with_suffix('.local083-new')
+        tmp.write_text(text)
+        tmp.replace(controller)
     hashes={k:run.sha(target/'python/sglang'/k) for k in strict['source_sha256']}
-    if any(v!=strict['source_sha256'][k] for k,v in hashes.items() if k!='srt/model_executor/model_runner.py'):
+    if any(v!=strict['source_sha256'][k] for k,v in hashes.items() if k not in ('srt/model_executor/model_runner.py','srt/managers/pb_oeplb/controller.py')):
         raise ValueError('Unexpected runtime drift')
     manifest=target/'local083-source.json'
     if not manifest.exists():
@@ -95,7 +116,8 @@ def execute(args):
     os.environ.update(PYTHONPATH=str(target/'python'),PYTHONDONTWRITEBYTECODE='1',
                       AERO_NEAR_CAPTURE='0',AERO_STOP_TOLERANCE='1' if method=='identity' else args.arm,
                       AERO_PROFILE_MIGRATION='1',AERO_VERIFY_MIGRATION_BYTES='0')
-    manifest=dict(created=run.utc(),end=end,code_sha=os.environ['LOCAL083_CODE_SHA'],config=previous['config'],
+    driver_code=subprocess.check_output(['git','log','-1','--format=%H','--','B300/qwen_local083_tolerance.py'],text=True).strip()
+    manifest=dict(created=run.utc(),end=end,code_sha=driver_code,config=previous['config'],
                   original_runtime_code_sha=previous['code_sha'],source_sha256=hashes,initial_sha256=choice['initial_sha256'])
     run.write(folder/'manifest.json',manifest)
     original=run.command
@@ -158,6 +180,10 @@ def report(args):
     stops=[dict(zip(('window','tolerance','reason','residual_eligible','steps'),m.groups())) for line in logs if ' EP0]' in line and (m:=STOP.search(line))]
     if args.arm!='identity' and (len(stops)!=row['searches'] or any(s['tolerance']!=args.arm for s in stops)):
         raise ValueError('Reported stops differ from actual planner execution')
+    plans=[dict(zip(('window','plan_sha256','start_sha256','final_sha256'),m.groups())) for line in logs if ' EP0]' in line and (m:=PLAN.search(line))]
+    if len(plans)!=len(stops) or [p['window'] for p in plans]!=[s['window'] for s in stops]:
+        raise ValueError('Missing actual ordered plan evidence')
+    save(args.out/'plans.csv',plans)
     times=sorted(json.loads(line)['ttft_ms'] for line in (path/'requests.jsonl').open())
     reference=export.read_run(next((private/'q235-local083-tolerance-identity-01/runs').glob('*/done.json')))
     pair=export.compare(record,reference)
