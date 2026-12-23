@@ -107,10 +107,11 @@ def assess(root,arm):
     run.write(path/'gate.json',result);return passed
 
 
-def report(root,out):
+def report(root,out,only_arm=None):
     _,_,folder=paths(root);out.mkdir(parents=True,exist_ok=False)
     rows=[];ranks=[];prefill=[]
     for arm in ('native','aero'):
+        if only_arm is not None and arm!=only_arm:continue
         path=folder/arm
         if not (path/'server.log').is_file():continue
         if (path/'summary.json').is_file():assess(root,arm);rows.append(run.read(path/'gate.json'))
@@ -133,9 +134,9 @@ def report(root,out):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','native','aero','report'))
-    p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path);p.add_argument('--until');a=p.parse_args();os.umask(0o077)
+    p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path);p.add_argument('--until');p.add_argument('--arm',choices=('native','aero'));a=p.parse_args();os.umask(0o077)
     if a.action=='prepare':prepare(a.root)
-    elif a.action=='report':report(a.root,a.out)
+    elif a.action=='report':report(a.root,a.out,a.arm)
     else:
         def interrupted(*_):raise TimeoutError('V3 high-prefill interrupted')
         signal.signal(signal.SIGTERM,interrupted);execute(a.root,a.action,run.deadline(a.until))

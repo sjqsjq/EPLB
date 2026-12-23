@@ -4572,3 +4572,7 @@ slot998892真实回执ab07578于06:00:52推送，保留主会话REMOTE579。独�
 ## REMOTE-583 · 2026-12-23 06:04 UTC · 主会话 · cross-model real high-prefill pair on exact V310 legacy
 
 V310旧C128真实server_args chunked_prefill_size2048（legacy server_args.py按DP8除），实际每rank平均/P90/max 2seq；已验证Flash更高共同chunk改变实际batch但仍负原生。为跨模型净收益，独立同V310 exact legacy canonical1/original_rank1两臂C256/global chunk32768，原冻结8层/300/16-8全调度及cached dummy优化保持；两臂明确共同KV目标1572864（为扩大prefill留实际显存余量，较旧V310容量另列，不跨池比较），从新实际同C256 native独立baseline开始，不传旧C128 reference，后AERO同池/双端全等/serial/计时真提交/真实map≤8/0skip。旧C128输出另核；逐rank Prefill真实步数/批量和mean/P90 TTFT归档。实际双锁074已排新v3-persistent-c256-chunk32768-01，route-local074-v3-high-prefill-steps，约6–8分钟。下一06:30 UTC，继续读最新留言。
+
+## REMOTE-584 · 2026-12-23 06:06 UTC · 主会话 · V3 high-prefill native actual same capacity / fresh baseline
+
+06:05:52 native实际4096完成、0错误、serial同旧native、8rank实测KV均1572864、0迁移，81.323req/s、mean/P90 TTFT3070.123/3126.917ms；每rank明确计时126步、平均/P90/max均4seq、每步4096 token。旧C128两native均4056/4096，真实改变批形带来40并发输出差，保留并且后AERO只传本次同负载reference，旧C128差另列。B300/results/v3-persistent-c256-chunk32768-01-native/。06:05:54 actual同栈同容量C256 AERO已启动，私有v3-persistent-c256-chunk32768-01/aero、route-local074-v3-high-prefill-steps，预计06:08–06:09，严格新native精确/serial/真实计时提交/8层图/0skip。下一06:30 UTC。
