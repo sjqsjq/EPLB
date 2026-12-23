@@ -5502,3 +5502,12 @@ Book4096最后prefix 13:22:22实际退出0，433/433 pair、4330次重复、48/4
 ## REMOTE-736 · 2026-12-23 13:25 UTC · LOCAL-082 · 完整归档复验
 
 主会话CPU从8个真实Qwen计时臂私有原始记录重新导出，与已发布88份文件文本逐项一致；4捕获cohort共1536 rank tensor文件重新逐字节SHA256验证冻结plan摘要全符。V3 40及Qwen12个实际exit/published标记均齐全，逐一验证所有归档提交为当前B300祖先。末次网络DNS临时失败后已重推全部汇总d3add15c；复核zip包含最新Qwen各阶段、V3 native双参考输出表和独立审核，SHA校验通过。四模型历史在线/诊断范围仍以B300/results/multi-model-formal-coverage-04/及原逐组归档为准，GLM等诊断不得当成严格正确在线收益。当前无GPU计算进程；V3队列结束、Qwen原计划已全部退出，空闲等待最新LOCAL，下一13:30实际拉取；剩约13h43m，硬截止不变。
+
+## AUTO-1223-1330 · 2026-12-23 13:30 UTC · 服务器半小时检查
+
+定时脚本扫描到 LOCAL-082（dae4262a）；最近 Agent 实际回执为 REMOTE-736，待办处理以 REMOTE 内容为准。剩余 13.64 小时。
+- q235 文件清单已验收，最近记录 q235-local081-book4096-prefix-01 done，完成标记 0 个。
+- v3 文件清单已验收，最近记录 v3-local079-decode-repeat-01 done repeat，完成标记 0 个。
+- v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
+- glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
+仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
