@@ -162,6 +162,23 @@ def execute(root,flow,arm,end):
             run.stop(proc);run.write(folder/'audit.json',engine.audit(folder/'server.log',kind))
     run.event(folder,'done',trial=arm)
 
+def window_ledger(folder,out,summary):
+    rows=[];issued={}
+    for line in (folder/'server.log').open(errors='replace'):
+        rank=engine._RANK.search(line)
+        if rank and int(rank[1])!=0:continue
+        if m:=engine._WINDOW.search(line):
+            h=re.search(r'headroom=([0-9.e+-]+)',line);ratio=re.search(r'worst_ratio=([0-9.e+-]+)',line)
+            rows.append(dict(window=int(m[1]),actual_samples=int(m[2]),actual_state=m[3],actual_search_steps=int(m[4]),actual_candidate_checks=int(m[5]),
+                actual_planned_pairs=int(m[6]),normalized_headroom=float(h[1]) if h else None,worst_ratio=float(ratio[1]) if ratio else None,timestamp_utc=line[1:20]))
+        if m:=engine._ISSUE.search(line):issued[int(m[1])]=int(m[2])
+    for row in rows:row['actual_issued_pairs']=issued.get(row['window'],0)
+    write_csv(out/'actual-windows.csv',rows)
+    if summary.get('start_unix_ns'):
+        bounds=commit_bounds(folder/'server.log',summary['start_unix_ns']/1e9)
+        write_csv(out/'aero-commit-bounds.csv',[dict(ordinal=b[0],actual_pairs=b[1],cumulative_pairs=b[2],latest_rank_time_lower_s=b[3],latest_rank_time_upper_s=b[4],definitely_timed=bool(b[3]>=0 and b[4]<=summary['duration_s'])) for b in bounds])
+
+
 def report(root,flow,arm,out):
     private,folder=paths(root,flow,arm);out.mkdir(exist_ok=False,parents=True)
     summary=run.read(folder/'summary.json') if (folder/'summary.json').exists() else {};audit=run.read(folder/'audit.json') if (folder/'audit.json').exists() else {};manifest=run.read(folder/'manifest.json') if (folder/'manifest.json').exists() else {}
@@ -213,6 +230,7 @@ def report(root,flow,arm,out):
         if arm in ('aero','oneshot','fixed16','fixed32','fixed64','near') and start:
             bounds=commit_bounds(folder/'server.log',start/1e9)
             write_csv(out/'commit-phase.csv',[dict(ordinal=i,committed_pairs=b[1],lower_s=b[3],upper_s=b[4],phase='before_switch' if b[4]<start_book else ('after_switch' if b[3]>=start_book else 'switch_boundary')) for i,b in enumerate(bounds)])
+    if arm in ('aero','oneshot','fixed16','fixed32','fixed64','near') and (folder/'server.log').exists():window_ledger(folder,out,summary)
     run.write(out/'summary.json',result);run.write(out/'manifest.json',manifest);write_csv(out/'rank-evidence.csv',ranks);write_csv(out/'eplb-events.csv',dynamic_rows)
     (out/'provenance.md').write_text('LOCAL-079 actual native-combine V3 service arm. Full client clock and actual pool are reported. Pool mismatch and incomplete or unverified work are retained as diagnostics. No output equality gate for continuation.\n')
     return result
