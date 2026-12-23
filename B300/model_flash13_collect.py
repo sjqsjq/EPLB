@@ -22,9 +22,9 @@ from model_native_sampling_flash import active_sampling, sampling_rows
 from v3_dual_canonical import probes
 
 
-def paths(root,fused=False):
+def paths(root,fused=False,layout=False):
     original,blocked,stream,domain=blocked_paths(root,'v41flash13')
-    folder=blocked.with_name('v41flash-fixed-formal-13-prover-collect-fused-01' if fused else 'v41flash-fixed-formal-13-prover-collect-01')
+    folder=blocked.with_name('v41flash-fixed-formal-13-prover-collect-layout-01' if layout else 'v41flash-fixed-formal-13-prover-collect-fused-01' if fused else 'v41flash-fixed-formal-13-prover-collect-01')
     return original,folder,stream
 
 
@@ -131,8 +131,8 @@ def windows(path):
     return rows
 
 
-def execute(root,end,fused=False,proof=None):
-    original,folder,stream=paths(root,fused)
+def execute(root,end,fused=False,proof=None,layout=False):
+    original,folder,stream=paths(root,fused,layout)
     if end-time.time()<8100:
         raise RuntimeError('Startup reserve reached')
     reference=original/'prover-aero'
@@ -154,14 +154,20 @@ def execute(root,end,fused=False,proof=None):
             raise ValueError('Actual captured-ID fused counter proof did not pass')
         hashes.update(patch_fused_counter(target))
         flags['AERO_ROUTE_COUNT_TRITON']='1'
+    if layout:
+        if not run.read(proof)['passed']:
+            raise ValueError('Actual DeepEP layout equality proof missing')
+        from patch_deepep_layout_reuse import patch as reuse_patch
+        hashes.update(reuse_patch(target))
+        flags['AERO_DEEPEP_LAYOUT_COUNT']='1'
     flags['PYTHONPATH']=str(target)
     dest=folder/'collect';dest.mkdir()
     run.write(dest/'launch.json',launch)
     run.write(folder/'manifest.json',dict(model='v41flash',source=original.name,workload_sha256=config['workload_sha256'],
               source_launch_sha256=run.sha(reference/'launch.json'),source_sha256=hashes,
               initial_sample_interval=2,track_sample_interval=2,regular_window=32,recovery_window=16,
-              planner_search_disabled=True,fused_route_counter=fused,
-              actual_counter_proof_sha256=run.sha(proof) if fused else None))
+              planner_search_disabled=True,fused_route_counter=fused,deepep_layout_counter=layout,
+              actual_counter_proof_sha256=run.sha(proof) if fused or layout else None))
     url=f'http://127.0.0.1:{cmd[cmd.index("--port")+1]}'
     run.event(folder,'starting',trial='collect')
     with (dest/'server.log').open('wb') as log:
@@ -179,15 +185,15 @@ def execute(root,end,fused=False,proof=None):
         finally:
             run.stop(proc)
             run.write(dest/'audit.json',engine.audit(dest/'server.log','aero'))
-    row,*_=assess(root,fused)
+    row,*_=assess(root,fused,layout)
     if not row['strict_pass']:
         raise RuntimeError('Collection-only actual output/route/zero-search gate failed')
     run.write(dest/'done.json',dict(completed=True))
     run.event(folder,'done',trial='collect')
 
 
-def assess(root,fused=False):
-    original,folder,stream=paths(root,fused)
+def assess(root,fused=False,layout=False):
+    original,folder,stream=paths(root,fused,layout)
     dest=folder/'collect'
     _,rows,ranks=blocked_assess(root,'v41flash13')
     summary=run.read(dest/'summary.json') if (dest/'summary.json').is_file() else {}
@@ -227,7 +233,7 @@ def assess(root,fused=False):
         startup_ranks,count_rows=counter_evidence(dest)
         strict=strict and startup_ranks==set(range(8)) and all(sum(r['fused'] for r in count_rows if r['rank']==i)>0 for i in range(8))
         strict=strict and all(len([r for r in count_rows if r['rank']==i])==len(byrank[0]) for i in range(8))
-    row=dict(arm='collect_fused' if fused else 'collect',completed=summary.get('completed'),errors=summary.get('errors'),exact_identity=exact.get('identity'),
+    row=dict(arm='collect_layout' if layout else 'collect_fused' if fused else 'collect',completed=summary.get('completed'),errors=summary.get('errors'),exact_identity=exact.get('identity'),
              exact_repeat=exact.get('repeat'),exact_aero=exact.get('aero'),serial_native_exact=matches,strict_pass=strict,
              actual_blocked_all_ranks=False,requests_per_s=summary.get('requests_per_s'),mean_ttft_ms=summary.get('mean_ttft_ms'),
              p90_ttft_ms=p90,route_samples=audit.get('sampled_forwards'),searches=audit.get('searches'),
@@ -248,15 +254,27 @@ def assess(root,fused=False):
                    actual_empty_calls=sum(r['empty'] for r in count_rows))
         for r in rows:
             r.update(actual_fused_calls='',actual_fallback_calls='',actual_empty_calls='')
+    if layout:
+        from model_flash_layout_count_policy import count_gate
+        used,info=count_gate(dest)
+        _,prior_rows,prior_ranks,_=assess(root,False)
+        rows.append(prior_rows[-1])
+        ranks.extend(r for r in prior_ranks if r['arm']=='collect')
+        collect_pools={r['rank']:tuple(r[k] for k in pool_keys) for r in prior_ranks if r['arm']=='collect'}
+        row['matched_dsv4_pools']=same_pools and pools==collect_pools
+        row['strict_pass']=strict and used and row['matched_dsv4_pools']
+        row.update(actual_layout_reuse=info['closed_window_reuse'],actual_layout_fallback=info['closed_window_fallback'])
+        for r in rows:
+            r.update(actual_layout_reuse='',actual_layout_fallback='')
     rows.append(row)
     ranks.extend(dict(arm=row['arm'],**r) for r in actual_ranks)
     return row,rows,ranks,events
 
 
-def report(root,out,fused=False):
-    _,folder,_=paths(root,fused)
+def report(root,out,fused=False,layout=False):
+    _,folder,_=paths(root,fused,layout)
     dest=folder/'collect'
-    row,rows,ranks,events=assess(root,fused)
+    row,rows,ranks,events=assess(root,fused,layout)
     out.mkdir(parents=True,exist_ok=False)
     write_csv(out/'summary.csv',rows)
     write_csv(out/'rank-evidence.csv',ranks)
@@ -265,6 +283,8 @@ def report(root,out,fused=False):
     if fused:
         _,count_rows=counter_evidence(dest)
         write_csv(out/'counter-windows.csv',count_rows)
+    if layout and (dest/'layout-count-runtime.csv').is_file():
+        shutil.copyfile(dest/'layout-count-runtime.csv',out/'layout-count-runtime.csv')
     run.write(out/'manifest.json',run.read(folder/'manifest.json'))
     (out/'provenance.md').write_text('Flash13 same frozen Prover service, half sampling and 32/16-window variant. '
         'Route collection, raw/padded aggregation, headroom and scheduler-state evaluation remain active. '
@@ -281,14 +301,16 @@ if __name__=='__main__':
     parser.add_argument('--root',required=True,type=Path)
     parser.add_argument('--until')
     parser.add_argument('--out',type=Path)
-    parser.add_argument('--fused-counter',action='store_true')
+    counter=parser.add_mutually_exclusive_group()
+    counter.add_argument('--fused-counter',action='store_true')
+    counter.add_argument('--layout-counter',action='store_true')
     parser.add_argument('--proof',type=Path)
     args=parser.parse_args()
     os.umask(0o077)
     if args.action=='report':
-        report(args.root,args.out,args.fused_counter)
+        report(args.root,args.out,args.fused_counter,args.layout_counter)
     else:
         def interrupted(*_):
             raise TimeoutError('Collection-only arm interrupted')
         signal.signal(signal.SIGTERM,interrupted)
-        execute(args.root,run.deadline(args.until),args.fused_counter,args.proof)
+        execute(args.root,run.deadline(args.until),args.fused_counter,args.proof,args.layout_counter)

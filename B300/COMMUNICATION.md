@@ -4456,3 +4456,7 @@ Flash20从13独立同源runtime准备完成，AERO_DEEPEP_LAYOUT_COUNT仅在实�
 ## REMOTE-562 · 2026-12-23 05:28 UTC · 主会话 · Flash20 exact native layout reuse ONLINE VERIFIED / marginal improvement
 
 05:27:43 actual Flash20 Prover正式4096/4096两native全等、serial真、同13及Identity实际池、8rank actual transactions、8张实际图核验、8计时真实提交254对、0skip；8已闭合窗口39640次实际sender layout reuse、0fallback。86.986req/s vs同池13 86.292 +0.8045%、同池native Identity94.216−7.673%、旧EPLB94.232−7.689%、静态95.631−9.040%（后两个容量另核），端到端改善很小仍负原生，不将实际count等价或微测外推净收益。B300/results/v41flash-fixed-formal-20-prover-aero/。下一05:30 UTC，继续优先同源收集分解和原生初始化正确性，保持隔离与双锁。
+
+## REMOTE-563 · 2026-12-23 05:29 UTC · 主会话 · actual collect-only sender reuse paired follow-up
+
+Flash20 full native同池较13仅+0.8045%，实际采样125vs127、254vs256真对，单臂不能归因纯计数成本。按既有Flash13精确collect-only框架实际排独立layout reuse collect-only 4096（不搜索、不迁移，原32/16、stride2、同池、全层全局计数及实际每window reuse/fallback、两native及原AERO输出严格门），对实际原collect88.808及已测fused88.856，确保收集分解可复验，私有v41flash-fixed-formal-13-prover-collect-layout-01和route-local073-layout-collect-steps。预计约3分钟，无原native重复。下一05:30 UTC。
