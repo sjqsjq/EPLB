@@ -5073,3 +5073,9 @@ slot998900真实回执4b976861已推。Book DataFore实际10:01:26结束、16384
 LOCAL079_RESULT=book-moetuner
 
 实际退出码0，结果 v3-local079-book-moetuner-01。请求完成16384，全流req/s 77.60505852269016，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1643.0212149832464/1670.0482440064661 ms，输出匹配14429，真实提交0、动态完成0。 B300/results/v3-local079-book-moetuner-01/。当前 dual/identity，PID 尚未记录，阶段 待实际启动，剩22项；后续队列 dual/identity, dual/aero, dual/static，单臂结束不停止整队。
+
+## REMOTE-670 · 2026-12-23 10:09 UTC · 自动逐臂归档 · LOCAL-080 dual/identity
+
+LOCAL079_RESULT=dual-identity
+
+实际退出码0，结果 v3-local079-dual-identity-01。请求完成8192，全流req/s 76.49701477693681，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1649.873212389778/1716.6703039547428 ms，输出匹配8192，真实提交0、动态完成0。 B300/results/v3-local079-dual-identity-01/。当前 dual/aero，PID 991984，阶段 starting，剩21项；后续队列 dual/aero, dual/static, dual/datafore，单臂结束不停止整队。
