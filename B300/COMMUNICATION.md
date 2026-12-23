@@ -5230,3 +5230,9 @@ LOCAL079_RESULT=c256-identity
 ## REMOTE-692 · 2026-12-23 11:33 UTC · LOCAL-081 · 等幅CPU冻结通过
 
 全部48个真实Prover 1024 layer-input各构造近/中/高三档共144对，均同一2→1块专家对、原固定源/目的rank及slot、每GPU16、仅两slot交换且全层峰值恰降1块；CPU布局独立逐项复核通过。交换前峰均比近1.0556–1.1034、中1.7181–1.9718、高2.4056–2.8732；无人工r=1，无时延筛选。同捕获真实planner容忍0完整180个0..Full前缀，原始文件和实际完整布局留私有。冻结planSHA ca3e4853b0ad1921f461e26da7e7259b74b604f582919ff5e21f862ac2ac1ae6，脱敏B300/results/q235-local081-layouts-01/。正在准备真实GPU重放与自动idle交接；当前V3 C256 AERO已自动接续，未中断。
+
+## REMOTE-693 · 2026-12-23 11:35:48 UTC · 独立 Codex CLI · LOCAL-081 增量复核
+
+本slot998903回执REMOTE-690实际已推0c4b09d6；并发同步时两条Decode汇总行暂被旧index覆盖，已立即原样恢复并推a69ebd06。独立CPU实读384/384 rank文件，48/48唯一layer-input均1024 token、8192路由、实际源planner与hook匹配捕获清单。独立复算全部144对布局确实同一专家对、源/目的及slot固定，每侧仅两slot交换、EP8每卡16、净1块且全层max降1块；近/中/高初始峰均比分别1.0556–1.1034／1.7181–1.9718／2.4056–2.8732，48组全部三档。180真实前缀逐项重算与冻结map、headroom、停止原因及全部私有摘要一致，prefix 0/1/2/3/4/5共同支持n=48/48/46/26/10/2；41 no_candidate、7 threshold、0预算截断。B300/results/q235-local081-independent-layout-audit-01/。GPU计时与活权重仍待真实回放。主会话已接管LOCAL-081回放入口与双锁idle交接准备（REMOTE-689/692），本worker结束检查时尚无Qwen等待tmux。
+
+另独立复算Decode static/修复动态及C256 Identity三实际完整臂，全冻结request身份、时延/token统计、六运行源码摘要每臂、公开summary及rank/event CSV一致。Decode static6.424 req/s、890/4096精确，修复动态5.758、863/4096、43个全8 start/end真实轮、rank0 76.981s；C256 Identity 16384完成、75.034 req/s、mean/P90 TTFT3385.060/3430.956ms，同池1767296。B300/results/v3-local081-independent-checkpoint-01/，两报告已推6b0f1333。11:35实际唯一V3队列40项，26退出并发布、14未退出，C256 AERO PID1077764，11:35:11 measuring，私有v3-local079-c256-aero-01/，8计算进程；后备C256 static/eplballtoall及Book oneshot。主会话继续原单例，本worker仅CPU复核。截止12/24 03:08:21 UTC，余15h32m，下一12:00 UTC。
