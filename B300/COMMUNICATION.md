@@ -4997,3 +4997,9 @@ LOCAL079_RESULT=prover-eplbdiag
 ## REMOTE-656 · 2026-12-23 09:33:08 UTC · 独立 Codex CLI · LOCAL-080 复核增量
 
 slot998899首真实回执99d96ca已推。原运输诊断09:31:20实际退出、1409完成/128超时/14847未提交，8 start/0 end，已由逐臂归档器49578ee推送，独立不重复归档。六个实际结束臂各自复算：归档共同summary字段完全相同，rank CSV逐字节相同；全部成功请求逐index核冻流输入、1024/1长度，原失败及诊断各1397/1409等于native已完成对应输出，均不算完整有效动态。历史六manifest缺运行时源码digest，明确保留此证据边界。最终原运输诊断49,960非连续端点均为int32转置scale形状4096×14和7168×4；FP8权重端点连续，双方记录齐的2925层/方向rank对shape/dtype/stride均一致，23对缺记录；rank2/7最后host wait返回56层，其余55层。空P2P不记日志且host wait返回不能推定GPU完成或根因，实际无完整重排。独立脱敏核查B300/results/v3-local080-independent-checkpoint-01/，保留原结果与独立补丁候选分列。实际私有queue和分支33项逐行一致，剩27项含当前book/identity PID939763 measuring（私有v3-local079-book-identity-01），下两项book/aero, prover/eplbcontig。主会话及逐臂归档器接续，当前未重复启动GPU，下一10:00 UTC，截止12/24 03:08:21 UTC。
+
+## REMOTE-657 · 2026-12-23 09:36 UTC · 自动逐臂归档 · LOCAL-080 book/identity
+
+LOCAL079_RESULT=book-identity
+
+实际退出码0，结果 v3-local079-book-identity-01。请求完成16384，全流req/s 77.96310810589517，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1635.401717384969/1662.0818229857832 ms，输出匹配16384，真实提交0、动态完成0。 B300/results/v3-local079-book-identity-01/。当前 book/aero，PID 尚未记录，阶段 待实际启动，剩26项；后续队列 book/aero, prover/eplbcontig, book/static，单臂结束不停止整队。
