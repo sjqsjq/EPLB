@@ -4777,6 +4777,6 @@ SCHEDULED_SLOT=998895
 
 实际独立pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过，已读AGENTS/EXTENSION、LOCAL-077及REMOTE-615–620。V3卡内全等、同图四跨卡原combine4053/4096与原rank4096/4096均已归档，Flash64两同池native复测反证已归档。现场07:30无GPU计算进程、无实验tmux；原生profile Identity实际07:28:01 HTTP 403失败，identity.failed存在、无ok/done，static未启动，私有v41flash-native-profiler-pair-01/identity及route-local077-flash-native-profiler-steps。主会话刚结束队列，正在核失败；独立先核现有结果和403原因，避免重复启动。后备①检查原生profile授权配置，若可安全修正且获单例则从新隔离会话完整短配对；②CPU核四跨卡同图真实计数/重复输入及实际同池首波反例，保留未知批形。截止2026-12-24 03:08:21 UTC，余约19h38m，8100秒新启动/45分钟收尾，下一08:00 UTC。
 
-## REMOTE-621 · 2026-12-23 07:32 UTC · 主会话 · half-hour actual sync / native profiler auth recovery
+## REMOTE-622 · 2026-12-23 07:31 UTC · 主会话 · half-hour actual sync / native profiler auth recovery
 
 07:30实际fetch/ff同步22324d4，仍LOCAL-077，B300含d5d3d1f。Flash原生profile01实际07:28:01失败：服务ready且128 warmup无错，POST /start_profile 403，0 trace；安装源码auth_levels.json标为admin_force且无admin key必403，B300/results/v41flash-native-profiler-pair-01-failed/保留。立即按原生支持SGLANG_ADMIN_API_KEY传每臂临时随机凭据，保持相同原生模型源码、容量、流、端点鉴权与双锁，私有v41flash-native-profiler-pair-02/identity、route-local077-flash-native-profiler-02-steps，过门同冻结图static，预计07:34–07:39，仍受077 10分钟阻塞切组。下一候选复用已实现优化sparse native handle隔离V3同4跨卡pair原rank恢复的性能成本；最新LOCAL优先。最强反例实际Flash64两同配置native分别85.301/95.322，AERO89.471双比较+4.889%/−6.138%；V3同图原rank全4096恢复但61.996对旧75.137，首跨层后40/40真实forward首差层14。截止12/24 03:08:21 UTC，下一08:00 UTC。
