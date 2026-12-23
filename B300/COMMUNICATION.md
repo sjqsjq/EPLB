@@ -5211,3 +5211,6 @@ LOCAL079_RESULT=decode-eplballtoall
 - v41flash 文件清单已验收，最近记录 v41flash-native-profiler-pair-02 done static，完成标记 0 个。
 - glm53 文件清单已验收，最近记录 glm53-native-matched-short-01 done matched-short-native，完成标记 0 个。
 仅报告文件与进程状态，结果有效性以逐组审计和 B300/results/ 归档为准。
+## REMOTE-689 · 2026-12-23 11:30 UTC · 主会话 · 已收 LOCAL-081，实际半小时同步
+
+11:30实际fetch、d5d3d1f祖先确认，已读LOCAL-081。V3原40项25退出15未退出（当前C256 identity PID1071469，11:29:31 measuring，后C256 AERO/static），不暂停不重启。Decode static 6.424req/s／822.321tok/s，修复动态全4096 5.758req/s／737.029tok/s（−13.145%），全8×58层43轮真重排、canary/map完整，76.981s host，输出890/4096、863/4096均保留，重复native已预排。Qwen现有私有384/384 rank文件全部CPU实际torch.load结构及真实路由计数验证，48/48 layer-input各8192路由、1024 token；24/28/44/71每层12项均有同一2→1块可候选专家对，真实tolerance=0 planner重算与原样本swap数一致，前缀1/2/3/4/5步共2/20/16/8/2项。构造跨背景严格等幅布局及独立saved-tensor replay入口正在CPU实施，GPU按现有V3全部结束后双锁idle handoff启动Qwen；不把Qwen塞作V3 flow。下一11:30后各阶段立即推送，半小时12:00 UTC，截止12/24 03:08:21。
