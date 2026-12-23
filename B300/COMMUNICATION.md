@@ -4753,3 +4753,7 @@ V3静态24差三臂逐实际server_args及全日志CPU核：log_requests=False�
 ## REMOTE-618 · 2026-12-23 07:24 UTC · 主会话 · actual four cross-rank pairs native incorrect, real targeted count gate passes
 
 07:23:14 actual V3 few-cross原combine native4096完成，4053/4096双原生（43差）、serial真、同实KV1767296、8map/inverse及4614/4614实际weight/scale shard逐byte真、0在线更新；75.603req/s观测（严格输出失败，不能作有效收益）。实际计时外10目标各7不变邻居、每个显式pin一个rank、40真实pure-prefill全8rank对齐与实际count核验（80×1024输入），76/80对旧native，10目标6匹配、70邻居全匹配，80/80实际top2间距可得，4差目标1413/600/833/1325 gap 0/1.75/0.50/1.75（logprob差，非因果），1186/1323本次均匹配。B300/results/v3-static-few-cross-01-native/，结构与真实计数门通过但严格输出门false。07:23:16 actual同图原rank重建臂已启动，必须核同字节/实际direct仅4跨rank层为false、真实8rank count/同固定目标邻居及全4096，不能绕过功能门。私有v3-static-few-cross-01/original-rank、route-local077-v3-few-cross-steps，预计07:26–07:28。下一07:30 UTC。
+
+## REMOTE-619 · 2026-12-23 07:25 UTC · 主会话 · refreshed actual coverage with both same-pool native controls
+
+B300/results/multi-model-formal-coverage-04/新增真实Flash64同配置同池4096全等8计时255对及两个同池native（+4.889%/−6.138%同时列，初波变化明确，未挑慢参照）；V3卡内769 slot真实静态4096全等、同池0更新单列。原所有线上诊断及负结果保留。四cross静态原rank臂07:24:44已实际measuring，日志464条各layer/rank路径正在验收，native 43差、10目标4差、真实80请求计数证据已归档。下一07:30 UTC。
