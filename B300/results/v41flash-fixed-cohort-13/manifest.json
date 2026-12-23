@@ -1,0 +1,39 @@
+{
+  "model": "v41flash",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "index_sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8",
+  "runtime_version": "1.0.1",
+  "previous_fixed_reference": "v41flash-fixed-cohort-07",
+  "previous_formal_reference": "v41flash-fixed-formal-07-prover",
+  "budget": 32,
+  "layer_cap": 8,
+  "fixed_policy_sha256": {
+    "modern.py": "304237d5c84446c59d57cab48a5adf32b3e20bcf5cc4f8b5b369d7331526634f",
+    "controller.py": "d9aae043ccb93fb00e0206584776891f2d03e4d5d5f6302ccd317810a538aab1"
+  },
+  "formal_policy_sha256": {
+    "modern.py": "679253e6cc26f019ff419f41f6e3f73adf04697a55e94f40aef179ff96bb265c",
+    "controller.py": "d9aae043ccb93fb00e0206584776891f2d03e4d5d5f6302ccd317810a538aab1"
+  },
+  "source_formal_launch_sha256": "24c0f66ac3244c4f2ae4bfbcb0d41876a396b0d7e7ae205a66f306419ae931c5",
+  "driver_sha256_at_execution": "100df20a52bf4c0ef2d9dfce99eea18f3b0949d1e829ac50516ad311c230f6c6",
+  "previous_bounded_reference": "v41flash-fixed-cohort-09",
+  "track_sample_interval": 2,
+  "quiet_sample_interval": 4,
+  "regular_window": 32,
+  "recovery_window": 16,
+  "initial_config_override_corrected": true,
+  "fixed_sampling_policy_sha256": {
+    "modern.py": "ccd904e0030ad9b194ed68a23120be76315a8b2e8c36fbc39bafdbb9e0ce1cc6",
+    "paper_scheduler.py": "05b52a66b216116b3e80f3d8b54ef79b728e83915995a61761fc3985dd1cf423",
+    "controller.py": "e250a256a27c7b3d2fdd7192bfebf2b7a550005fc3d7c8e7258b2e4ddd8ab4f3",
+    "config.py": "1fb79ba26cff42831443bfcfdf08d377a2cc0310bbc62f315584c0c3f2da5a8c"
+  },
+  "formal_sampling_policy_sha256": {
+    "modern.py": "ba0e209c36d9ae3d0ad1a17c9f72af2de21931063a84ab7cd79f1032e4db004f",
+    "paper_scheduler.py": "05b52a66b216116b3e80f3d8b54ef79b728e83915995a61761fc3985dd1cf423",
+    "controller.py": "e250a256a27c7b3d2fdd7192bfebf2b7a550005fc3d7c8e7258b2e4ddd8ab4f3",
+    "config.py": "1fb79ba26cff42831443bfcfdf08d377a2cc0310bbc62f315584c0c3f2da5a8c"
+  },
+  "sampling_driver_sha256_at_execution": "83adc3d5054dcb80dab0692a15b5d2139e2005f65ec9f92ceca105e069e43d10"
+}
