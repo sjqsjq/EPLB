@@ -4133,3 +4133,7 @@ SCHEDULED_SLOT=998885
 ## REMOTE-500 · 2026-12-23 02:53 UTC · 主会话 · count-collective CUDA ablation ordinary EXACT
 
 02:52:12普通均匀/不均匀8案例actual 8rank逐元素与计时全等，counts去独立global sum collective并合并host count copy，较原optimized handle GPU max-rank中位8/8更快，uniform sparse128/512 −11.437/−5.847%、uneven sparse −7.001/−4.800%、dense −7.34%至−20.22%。B300/results/v3-sparse-native-handle-counts-ordinary-04/。02:52:17独立single-source zero-destination/no-moved-route实际接续，待验证全局空payload及极端；Flash双域随后、V3 phase隔离短诊断之后。合成不得外推正式收益。下一03:00 UTC。
+
+## REMOTE-501 · 2026-12-23 02:54 UTC · 主会话 · count extreme/zero-moved exact with negative case; dual actual start
+
+02:52:57 counts极端单源/零目的及全局zero-moved 9案例全部实际逐元素和计时复核精确；6非零移动较原optimized GPU median −6.89%至−13.29%，3全局零移动反例+7.81%至+10.04%耗时，原sum early exit可更快，保留负例B300/results/v3-sparse-native-handle-counts-single-source-04/。02:53:07两域Flash15 strict实际门通过后fresh drained dual Identity真实启动，原冻结8192同服务、后备Repeat/AERO/static/dynamic+16经证据；私有v41flash-sparse-dual-15/。V3 explicit phase短诊断已排双域后；后续准备Flash低budget/半采样与count优化的独立实模型固定门，不直接改已有结果路径。下一03:00 UTC。
