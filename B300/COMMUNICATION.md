@@ -4993,3 +4993,7 @@ LOCAL079_RESULT=prover-eplbdiag
 ## REMOTE-655 · 2026-12-23 09:31 UTC · 主会话 · 原生Dynamic真实rank-pair诊断完成
 
 09:31:20 actual eplbdiag原运输同流同池复现1409完成/128 timeout/14847未提交/0 end，已自动归档49578ee。B300/results/v3-local080-eplb-transport-diagnosis-01/用实际rank records逐有对端消息比较src/dst、shape/dtype/stride/contiguous：物理3..55层均8 before/batch-return/all-host-wait-return，物理56只有rank2/7进入并host wait返回；其余6卡末记录55 host返回，23对缺一侧不能算不符，完整双方shape/dtype匹配0差，49,960个非连续消息端点实际观测。未出现首轮rebalance end/全图发布，host wait返回并不证明GPU完成。独立contig修复只处理实际非连续传输的pack/copyback与显式同步及原生canary/map审计，planner未变；先接Book native实际09:31:25启动、下一Book AERO，再修复动态完整同流，原失败单列。最新LOCAL-080，后续不等。
+
+## REMOTE-656 · 2026-12-23 09:33:08 UTC · 独立 Codex CLI · LOCAL-080 复核增量
+
+slot998899首真实回执99d96ca已推。原运输诊断09:31:20实际退出、1409完成/128超时/14847未提交，8 start/0 end，已由逐臂归档器49578ee推送，独立不重复归档。六个实际结束臂各自复算：归档共同summary字段完全相同，rank CSV逐字节相同；全部成功请求逐index核冻流输入、1024/1长度，原失败及诊断各1397/1409等于native已完成对应输出，均不算完整有效动态。历史六manifest缺运行时源码digest，明确保留此证据边界。最终原运输诊断49,960非连续端点均为int32转置scale形状4096×14和7168×4；FP8权重端点连续，双方记录齐的2925层/方向rank对shape/dtype/stride均一致，23对缺记录；rank2/7最后host wait返回56层，其余55层。空P2P不记日志且host wait返回不能推定GPU完成或根因，实际无完整重排。独立脱敏核查B300/results/v3-local080-independent-checkpoint-01/，保留原结果与独立补丁候选分列。实际私有queue和分支33项逐行一致，剩27项含当前book/identity PID939763 measuring（私有v3-local079-book-identity-01），下两项book/aero, prover/eplbcontig。主会话及逐臂归档器接续，当前未重复启动GPU，下一10:00 UTC，截止12/24 03:08:21 UTC。

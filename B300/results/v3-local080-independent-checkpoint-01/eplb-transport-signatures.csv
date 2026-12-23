@@ -1,0 +1,9 @@
+dtype,shape,stride,contiguous,operation,recorded_endpoints,logical_payload_bytes
+torch.float8_e4m3fn,4096x7168,7168x1,True,irecv,12494,366825439232
+torch.float8_e4m3fn,4096x7168,7168x1,True,isend,12486,366590558208
+torch.float8_e4m3fn,7168x2048,2048x1,True,irecv,12494,183412719616
+torch.float8_e4m3fn,7168x2048,2048x1,True,isend,12486,183295279104
+torch.int32,4096x14,1x4096,False,irecv,12494,2865823744
+torch.int32,4096x14,1x4096,False,isend,12486,2863988736
+torch.int32,7168x4,1x7168,False,irecv,12494,1432911872
+torch.int32,7168x4,1x7168,False,isend,12486,1431994368
