@@ -79,7 +79,8 @@ def case(buffer, rank, world, n, scenario, permutation, uneven=False, optimized=
         per_rank, per_rdma, per_expert, in_rank, _ = buffer.get_dispatch_layout(ids, world * slots)
         return buffer.dispatch(payload, topk_idx=ids, topk_weights=weights,
                                num_tokens_per_rank=per_rank, num_tokens_per_rdma_rank=per_rdma,
-                               num_tokens_per_expert=per_expert, is_token_in_rank=in_rank, config=dc)
+                               num_tokens_per_expert=per_expert, is_token_in_rank=in_rank,
+                               expert_alignment=128 if optimized else 1, config=dc)
 
     def expert_dispatch(mapping):
         received, ids, local_weights, _, handle, _ = dispatch(x, mapping[logical])

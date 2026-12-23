@@ -4,7 +4,7 @@ import torch.distributed as dist
 import triton
 import triton.language as tl
 
-from sglang.srt.layers.moe.native_rank_reduce import bare_combine
+from sglang.srt.layers.moe.native_rank_reduce import bare_combine, native_partial
 
 if __package__:
     from .sparse_exchange import exchange
@@ -74,7 +74,7 @@ def source_keys(handle, rank, n, validate):
 
 def restore_with_original_handle(buffer, original_handle, physical_handle, contributions,
                                  mapping, rank, world, slots, combine_config, async_finish=True,
-                                 validate=False):
+                                 validate=False, optimized=True):
     """Use source-rank/source-index lookup supporting unequal and empty source ranks."""
     local = contributions.experts
     if local.dtype != torch.bfloat16 or local.stride(1) != 1:
@@ -119,12 +119,18 @@ def restore_with_original_handle(buffer, original_handle, physical_handle, contr
     group_weights[in_rows, in_slots] = incoming_weights
     if validate and int((which >= 0).sum()) != len(all_keys):
         raise ValueError('Duplicate original expert slot')
-    partial = gather_two(local, incoming_values, which, group_weights, index)
+    if optimized:
+        partial = gather_two(local, incoming_values, which, group_weights, index)
+    else:
+        values = torch.cat((local[indices[~moved].long()], incoming_values))
+        index[kept_rows, kept_slots] = torch.arange(num_kept, dtype=torch.int32, device=local.device)
+        index[in_rows, in_slots] += num_kept
+        partial = native_partial(values.contiguous(), which, group_weights, index)
     result, event = bare_combine(buffer, original_handle, partial, combine_config, async_finish)
     return result, event, int(moved.sum()) if validate else None, len(keys)
 
 
-def rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_config):
+def rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_config, expert_alignment=128):
     if not logical.shape[0]:
         logical = logical.new_empty(logical.shape)
         weights = weights.new_empty(weights.shape)
@@ -132,17 +138,18 @@ def rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_confi
     _, _, _, _, handle, _ = buffer.dispatch(
         dummy, topk_idx=logical, topk_weights=weights,
         num_tokens_per_rank=per_rank, num_tokens_per_rdma_rank=per_rdma,
-        num_tokens_per_expert=per_expert, is_token_in_rank=in_rank, config=dispatch_config)
+        num_tokens_per_expert=per_expert, is_token_in_rank=in_rank, expert_alignment=expert_alignment,
+        config=dispatch_config)
     return handle
 
 
 def combine_sparse_original(buffer, physical_handle, contributions, weights, logical, mapping,
                             rank, world, slots, dispatch_config, combine_config, async_finish=True,
-                            validate=False):
+                            validate=False, optimized=True, expert_alignment=128):
     """Rebuild original metadata on the real logical topology, then use native combine."""
     if dist.get_world_size() != world or dist.get_rank() != rank:
         raise ValueError('Sparse native reduction currently requires global rank to equal EP rank')
     dummy = logical.new_zeros((logical.shape[0], 128), dtype=torch.bfloat16)
-    handle = rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_config)
+    handle = rebuild_handle(buffer, logical, weights, dummy, world, slots, dispatch_config, expert_alignment)
     return restore_with_original_handle(buffer, handle, physical_handle, contributions, mapping,
-                                        rank, world, slots, combine_config, async_finish, validate)
+                                        rank, world, slots, combine_config, async_finish, validate, optimized)
