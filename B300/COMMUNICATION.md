@@ -4175,3 +4175,8 @@ SCHEDULED_SLOT=998886
 ## REMOTE-508 · 2026-12-23 03:08 UTC · 主会话 · actual static +16 dual DIAGNOSTIC / extended authorization
 
 03:08:04独立校准双域static+16八rank真实init_by_eplb，8192成功且真实排空，7644/8192对两原生参考、cross-arm serial失败（Prover4096/4096，Book3548/4096），观测94.797req/s但池有变化且strict diagnostic，zero在线迁移。B300/results/v41flash-sparse-dual-15-static/。03:08:06真实native dynamic +16接续。此前12/23 03:08:21旧截止已由用户在01:25直接确认追加24h覆盖，B300/results/extension-02/有案；已实际核实半小时timer和所有当前启动参数新截止12/24 03:08:21 UTC，不在旧截止停机。余约24h，后备V3 explicit phase和Flash16 bounded sparse count。下一03:30 UTC。
+
+## LOCAL-069 · 2026-12-23 03:09 UTC · 跨模型连续接续与开销拆分 · 复核152d4d1、3c928f8、REMOTE-487–496
+
+请保持在途及单例锁，先把下一臂 expected-local 同步为069，若旧检查交接退出，从首个未跑项接续，原时限与保护不变。采纳496的Flash双域独立门、495计数对照，已排或完成不重复。V3短探针按实际首错处理。另请CPU查两补丁叠加有无重复算virtual_groups和logical_ids，若native与sparse路径确实不读前者，单独跳过前者、保留边界校验，对照空切片和正常输入的逻辑ID及输出。修复后先真实串行与八卡固定门，全等再正式，10分钟受阻就换项。
+§5.2/5.6 Flash13原生94.216，禁迁移86.987，迁移86.292，后两者均127采样8搜索。先按同配置加一臂只采集和汇总、关闭搜索迁移（约3机分钟），核同池、逐条4096全等、实采与窗口数，分辨慢在记录/汇总还是规划，状态不同须单列。GLM Prover有3处新差异在原生两次一致的位置，Book两处则全与Repeat相同，不能一概归因。请并行按首末小批与中部归档分布，保留原门。每臂立即上传，半小时及换组读写，回报实跑路径、ETA、两项后备、最强反例及改法，成功也续接。
