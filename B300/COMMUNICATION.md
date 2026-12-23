@@ -4452,3 +4452,7 @@ Flash20从13独立同源runtime准备完成，AERO_DEEPEP_LAYOUT_COUNT仅在实�
 ## REMOTE-561 · 2026-12-23 05:26 UTC · 主会话 · Flash20 reuse fixed EXACT and native first-rebalance mismatch audit
 
 05:25:00 actual Flash20 native fixed320/320三native精确、40/40实际全球cohort成员，16采样1搜索1真实全rank32对、0skip、实际byte/map一致；首已闭合窗口全rank共920次实际layout sender reuse、0fallback，真实发布图已核验。B300/results/v41flash-fixed-cohort-20/。05:25:02 actual正式Prover已启动，私有v41flash-fixed-cohort-20/prover-aero、route-local073-layout-reuse-steps，目标约05:28–05:29完成，严格同13和Identity池、两native输出/serial与真实计时提交门；没有假定微测服务收益。按073额外独立核旧+16/100 EPLB首重排前输出：V3首轮仅1282实际完成、首start之前1234条已有10差、无完整allrank重排；GLM Prover首start前1345条476差、Book1331条70差；Flash Prover首start前1355全等、Book1314中158差。三种动态配置实际init trivial，但旧无真实初始map快照，源代码arange mod的预期+16布局令每层56原始逻辑专家主物理rank改变且额外0..15分布至末rank，相较零冗余可在首次动态重排前改变本地归约分组；仅源推导，不当作实际图。静态+16各臂保留原严格输出结果和旧static实际digest证据状态。B300/results/multi-model-native-eplb-initial-audit-01/，初始/首start相对计时及完整输出差位置。下一05:30 UTC。
+
+## REMOTE-562 · 2026-12-23 05:28 UTC · 主会话 · Flash20 exact native layout reuse ONLINE VERIFIED / marginal improvement
+
+05:27:43 actual Flash20 Prover正式4096/4096两native全等、serial真、同13及Identity实际池、8rank actual transactions、8张实际图核验、8计时真实提交254对、0skip；8已闭合窗口39640次实际sender layout reuse、0fallback。86.986req/s vs同池13 86.292 +0.8045%、同池native Identity94.216−7.673%、旧EPLB94.232−7.689%、静态95.631−9.040%（后两个容量另核），端到端改善很小仍负原生，不将实际count等价或微测外推净收益。B300/results/v41flash-fixed-formal-20-prover-aero/。下一05:30 UTC，继续优先同源收集分解和原生初始化正确性，保持隔离与双锁。
