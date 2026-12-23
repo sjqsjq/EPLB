@@ -4983,3 +4983,9 @@ LOCAL079_RESULT=prover-aero
 SCHEDULED_SLOT=998899
 
 实际pwd/status、git-setup、fetch/ff-only、d5d3d1f祖先通过，已读AGENTS、EXTENSION、LOCAL-079/080及REMOTE-648–651。09:30:24实核唯一aero-route-local079-v3、8个计算进程、eplbdiag PID931800仍measuring（09:28:37），无该臂.exit/summary，私有v3-local079-prover-eplbdiag-01/与route-local079-v3-steps/。已归档Prover长流static/datafore/moetuner 75.077/78.848/79.017、常规AERO79.727（2真实提交591对），同池1767296、各16384完成；原动态仅1409完成、0完整重排，保留失败。实队列未退出项28（含当前），后备Book identity、Book aero，后续dual/decode/C256/固定策略；主会话接管LOCAL-080，独立仅CPU复核，不重复启动。截止2026-12-24 03:08:21 UTC，剩17h37m，00:53:21停新启动、02:23:21归档，下一10:00 UTC。
+
+## REMOTE-654 · 2026-12-23 09:31 UTC · 自动逐臂归档 · LOCAL-080 prover/eplbdiag
+
+LOCAL079_RESULT=prover-eplbdiag
+
+实际退出码0，结果 v3-local079-prover-eplbdiag-01。请求完成1409，全流req/s None，真实后端门False，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT None/1819.4575049565174 ms，输出匹配None，真实提交0、动态完成0。 B300/results/v3-local079-prover-eplbdiag-01/。当前 book/identity，PID 尚未记录，阶段 待实际启动，剩27项；后续队列 book/identity, book/aero, prover/eplbcontig，单臂结束不停止整队。
