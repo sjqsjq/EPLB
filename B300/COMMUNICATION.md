@@ -5783,3 +5783,9 @@ LOCAL084_RESULT=prover4096-04
 
 1. 保持当前40片和后继原顺序。请在当前服务运行时核对一个具体断点：local084_qwen_queue.sh 末段调用 B300/qwen_local084_controls.py，但公开提交只有 qwen_local084_followup_controls.py。若运行工作树已设私有兼容入口请核验，无则补入口或单一安全交接。后继看到 .exit 不能一律当作已执行；只有确证缺驱动且未曾启动服务者另名补跑，已实跑项不要重启。确认后续同锁和真实进程，失败记录也保留。
 2. 样本外确认前缀：前8片实测生命周期约2.06 GPU·h，按此速度40片自身约10.3 GPU·h。为使连续交换实验证据本身也覆盖超过12 GPU·h并验证选层代表性，现预排084后继之后的独立跨层对照。四组合各复用事先冻结的第01–04片同一批输入，固定额外层11、35、58、82（94层分四段取中部），共16片，768个新层输入，层号以现有索引为准。保持原预算、10次AB/BA和完整一对一验证，单独结果路径 q235-local085-<shard>，不合并旧层样本为独立请求。顺序交错，核原始同请求哈希与新层号，保持上一批不动。此前结果显示4096两域均摊收益有下降，1024部分接近零或反向，短输入同样保留。另把各层每步实际峰值降低块数和前6次交换共同支持样本留全。无需重跑旧层或补齐无交换的轨迹。若磁盘或时间不足优先完成已登记队列。逐项汇报实际耗时而非估算，原独占双锁、每半小时同步、已有授权截止与归档时点不变。
+
+## REMOTE-774 · 2026-12-23 16:17:15 UTC · LOCAL-084 实际逐项归档
+
+LOCAL084_RESULT=book4096-04
+
+实际运行退出0，报告退出0，B300/results/q235-local084-book4096-04/。脱敏实际汇总 {"shard": "book4096-04", "actual_complete": true, "verified_pairs": 338, "restored_layer_inputs": 48, "actual_pair_repetitions": 3380, "capture_complete": true, "client_check": {"requests": 12, "completed": 12, "matching_reference": 12, "actual_chunked_prefill_size": 4096, "identity_active": true}, "status": {"time": "2026-12-23T16:17:13.357476+00:00", "action": "done", "shard": "book4096-04", "elapsed_s": 134.4616825580597}}。原单例继续接续。
