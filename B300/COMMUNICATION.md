@@ -4926,3 +4926,9 @@ Static +16 实际8rank KV均1767296（0.84 fraction，显式cap），实际8rank
 LOCAL079_RESULT=prover-datafore
 
 实际退出码0，结果 v3-local079-prover-datafore-01。请求完成16384，全流req/s 78.84759590350403，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1617.1806353622565/1645.0169469462708 ms，输出匹配16274，真实提交0、动态完成0。 B300/results/v3-local079-prover-datafore-01/。后续队列 prover/moetuner, prover/eplb, prover/aero，单臂结束不停止整队。
+
+## REMOTE-646 · 2026-12-23 09:17 UTC · 自动逐臂归档 · LOCAL-079 prover/moetuner
+
+LOCAL079_RESULT=prover-moetuner
+
+实际退出码0，结果 v3-local079-prover-moetuner-01。请求完成16384，全流req/s 79.01714171733337，真实后端门True，同目标池True，各rank池[1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296, 1767296]，mean/P90 TTFT 1613.7468056677449/1644.8202260071412 ms，输出匹配16243，真实提交0、动态完成0。 B300/results/v3-local079-prover-moetuner-01/。后续队列 prover/eplb, prover/aero, book/identity，单臂结束不停止整队。

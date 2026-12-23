@@ -1,0 +1,501 @@
+{
+  "flow": "prover",
+  "arm": "moetuner",
+  "workload": {
+    "scenario": "prover",
+    "count": 16384,
+    "input_len": 1024,
+    "output_len": 1,
+    "recipe": "native-chat-body-pack-v2",
+    "workload_sha256": "b491dd9336092bcf22c705f064a43899c1d118db6e9d3692f4a3a5ebb11049e4",
+    "unique_inputs": 1477,
+    "concurrency": 128,
+    "probes": 0
+  },
+  "profile": {
+    "calibration_unique": 512,
+    "test_unique": 1477,
+    "overlap": 0,
+    "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+    "actual_native_forward_count": 33,
+    "style": {
+      "calibration_unique": 512,
+      "test_unique": 1477,
+      "overlap": 0,
+      "profile_sha256": "8d16c6cea66fdc07accc25a5e9f1cceb75e3929b03ac0b71ac011a8ebe24f6fa",
+      "actual_native_forward_count": 33,
+      "actual_layers": 58,
+      "seconds": 30.18116325302981,
+      "method": "moetuner",
+      "map_sha256": "428af7ac2e8e434ff2208d7a4fc93a72155f1df5d98660e93bef18d08a365d5e",
+      "layers": [
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001023198208926785,
+          "bound": 524288.0,
+          "incumbent_peak": 524825,
+          "solver_peak": 524825,
+          "peak_ratio": 1.0010242462158203
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0013485817034796456,
+          "bound": 524288.0,
+          "incumbent_peak": 524996,
+          "solver_peak": 524996,
+          "peak_ratio": 1.0013504028320312
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0013618969796360854,
+          "bound": 524288.0,
+          "incumbent_peak": 526671,
+          "solver_peak": 525002,
+          "peak_ratio": 1.001363754272461
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0013485817034796456,
+          "bound": 524288.0,
+          "incumbent_peak": 524996,
+          "solver_peak": 524996,
+          "peak_ratio": 1.0013504028320312
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001074588645942094,
+          "bound": 524288.0,
+          "incumbent_peak": 524852,
+          "solver_peak": 524852,
+          "peak_ratio": 1.0010757446289062
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001074588645942094,
+          "bound": 524288.0,
+          "incumbent_peak": 525615,
+          "solver_peak": 524852,
+          "peak_ratio": 1.0010757446289062
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0014969318610240658,
+          "bound": 524288.0,
+          "incumbent_peak": 533816,
+          "solver_peak": 525073,
+          "peak_ratio": 1.0014991760253906
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012858049043456396,
+          "bound": 524288.0,
+          "incumbent_peak": 524963,
+          "solver_peak": 524963,
+          "peak_ratio": 1.0012874603271484
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0011107491173999626,
+          "bound": 524288.0000000012,
+          "incumbent_peak": 528099,
+          "solver_peak": 524871,
+          "peak_ratio": 1.0011119842529297
+        },
+        {
+          "status": "HighsModelStatus.kTimeLimit",
+          "gap": 0.0023177661146447236,
+          "bound": 524288.0000001575,
+          "incumbent_peak": 536316,
+          "solver_peak": 525506,
+          "peak_ratio": 1.0023231506347656
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0,
+          "bound": 555490.0,
+          "incumbent_peak": 575470,
+          "solver_peak": 555490,
+          "peak_ratio": 1.0595130920410156
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012572673864839946,
+          "bound": 524288.0,
+          "incumbent_peak": 524948,
+          "solver_peak": 524948,
+          "peak_ratio": 1.0012588500976562
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0005090028690985693,
+          "bound": 524288.0,
+          "incumbent_peak": 524555,
+          "solver_peak": 524555,
+          "peak_ratio": 1.000509262084961
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0016338313535664368,
+          "bound": 524288.0,
+          "incumbent_peak": 525840,
+          "solver_peak": 525146,
+          "peak_ratio": 1.0016365051269531
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0010860080250277217,
+          "bound": 524288.0,
+          "incumbent_peak": 524858,
+          "solver_peak": 524858,
+          "peak_ratio": 1.0010871887207031
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0018486118276888164,
+          "bound": 524288.0,
+          "incumbent_peak": 525259,
+          "solver_peak": 525259,
+          "peak_ratio": 1.001852035522461
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0018467115208534687,
+          "bound": 524288.0,
+          "incumbent_peak": 527261,
+          "solver_peak": 525258,
+          "peak_ratio": 1.0018501281738281
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0011450039913200696,
+          "bound": 524288.0,
+          "incumbent_peak": 524889,
+          "solver_peak": 524889,
+          "peak_ratio": 1.0011463165283203
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012705850978028427,
+          "bound": 524288.0,
+          "incumbent_peak": 525859,
+          "solver_peak": 524955,
+          "peak_ratio": 1.001272201538086
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0009299205756360809,
+          "bound": 524288.0,
+          "incumbent_peak": 524776,
+          "solver_peak": 524776,
+          "peak_ratio": 1.0009307861328125
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0018942170220663747,
+          "bound": 524288.0,
+          "incumbent_peak": 525590,
+          "solver_peak": 525283,
+          "peak_ratio": 1.0018978118896484
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0006080742346175328,
+          "bound": 524288.0,
+          "incumbent_peak": 526929,
+          "solver_peak": 524607,
+          "peak_ratio": 1.0006084442138672
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0011583246967002722,
+          "bound": 524288.0,
+          "incumbent_peak": 525464,
+          "solver_peak": 524895,
+          "peak_ratio": 1.00115966796875
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001171645046799123,
+          "bound": 524288.0,
+          "incumbent_peak": 531708,
+          "solver_peak": 524903,
+          "peak_ratio": 1.0011730194091797
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0008461462232131234,
+          "bound": 524288.0000000009,
+          "incumbent_peak": 525485,
+          "solver_peak": 524732,
+          "peak_ratio": 1.0008468627929688
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001875215364201313,
+          "bound": 524288.0,
+          "incumbent_peak": 534142,
+          "solver_peak": 525273,
+          "peak_ratio": 1.0018787384033203
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.00174788559155836,
+          "bound": 524288.0,
+          "incumbent_peak": 525206,
+          "solver_peak": 525206,
+          "peak_ratio": 1.0017509460449219
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0010479424127063971,
+          "bound": 524288.0,
+          "incumbent_peak": 524838,
+          "solver_peak": 524838,
+          "peak_ratio": 1.0010490417480469
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0018106043153546536,
+          "bound": 524288.0,
+          "incumbent_peak": 529717,
+          "solver_peak": 525238,
+          "peak_ratio": 1.0018138885498047
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001860013516986664,
+          "bound": 524288.0,
+          "incumbent_peak": 525265,
+          "solver_peak": 525265,
+          "peak_ratio": 1.0018634796142578
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0013029266322269707,
+          "bound": 524288.0000000265,
+          "incumbent_peak": 532195,
+          "solver_peak": 524972,
+          "peak_ratio": 1.0013046264648438
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0008080623275244325,
+          "bound": 524288.0,
+          "incumbent_peak": 524712,
+          "solver_peak": 524712,
+          "peak_ratio": 1.0008087158203125
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0019094178274518315,
+          "bound": 524288.0,
+          "incumbent_peak": 526115,
+          "solver_peak": 525291,
+          "peak_ratio": 1.001913070678711
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0017421834985692558,
+          "bound": 524288.0000000008,
+          "incumbent_peak": 527774,
+          "solver_peak": 525202,
+          "peak_ratio": 1.0017452239990234
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0006652218581609761,
+          "bound": 524288.0,
+          "incumbent_peak": 524637,
+          "solver_peak": 524637,
+          "peak_ratio": 1.0006656646728516
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001641435780253261,
+          "bound": 524288.0,
+          "incumbent_peak": 525150,
+          "solver_peak": 525150,
+          "peak_ratio": 1.0016441345214844
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.000609979260705136,
+          "bound": 524288.0,
+          "incumbent_peak": 524608,
+          "solver_peak": 524608,
+          "peak_ratio": 1.0006103515625
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0009070744182146641,
+          "bound": 524288.0,
+          "incumbent_peak": 524764,
+          "solver_peak": 524764,
+          "peak_ratio": 1.0009078979492188
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0007604533750597976,
+          "bound": 524288.0,
+          "incumbent_peak": 524687,
+          "solver_peak": 524687,
+          "peak_ratio": 1.0007610321044922
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.00019451171837754343,
+          "bound": 524288.0,
+          "incumbent_peak": 524390,
+          "solver_peak": 524390,
+          "peak_ratio": 1.0001945495605469
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012858049043456396,
+          "bound": 524288.0,
+          "incumbent_peak": 524963,
+          "solver_peak": 524963,
+          "peak_ratio": 1.0012874603271484
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0007547399958832364,
+          "bound": 524288.0,
+          "incumbent_peak": 524684,
+          "solver_peak": 524684,
+          "peak_ratio": 1.0007553100585938
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.00182390727392498,
+          "bound": 524288.0,
+          "incumbent_peak": 538617,
+          "solver_peak": 525246,
+          "peak_ratio": 1.0018272399902344
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0014398793243994789,
+          "bound": 524288.0,
+          "incumbent_peak": 533023,
+          "solver_peak": 525044,
+          "peak_ratio": 1.0014419555664062
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0010917176166642215,
+          "bound": 524288.0,
+          "incumbent_peak": 535629,
+          "solver_peak": 524861,
+          "peak_ratio": 1.0010929107666016
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0003965711845276227,
+          "bound": 524288.0,
+          "incumbent_peak": 524496,
+          "solver_peak": 524496,
+          "peak_ratio": 1.000396728515625
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0016395346844441526,
+          "bound": 524288.0,
+          "incumbent_peak": 525467,
+          "solver_peak": 525149,
+          "peak_ratio": 1.0016422271728516
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012458519226886018,
+          "bound": 524288.0,
+          "incumbent_peak": 524942,
+          "solver_peak": 524942,
+          "peak_ratio": 1.0012474060058594
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0015520764497631893,
+          "bound": 524288.0,
+          "incumbent_peak": 525551,
+          "solver_peak": 525103,
+          "peak_ratio": 1.0015544891357422
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001755488280878125,
+          "bound": 524288.0,
+          "incumbent_peak": 525210,
+          "solver_peak": 525210,
+          "peak_ratio": 1.0017585754394531
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0010517491044878793,
+          "bound": 524288.0,
+          "incumbent_peak": 525388,
+          "solver_peak": 524839,
+          "peak_ratio": 1.0010528564453125
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0014779150732101229,
+          "bound": 524288.0,
+          "incumbent_peak": 525064,
+          "solver_peak": 525064,
+          "peak_ratio": 1.0014801025390625
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.001089814426704264,
+          "bound": 524288.0,
+          "incumbent_peak": 524860,
+          "solver_peak": 524860,
+          "peak_ratio": 1.0010910034179688
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0010879112294921113,
+          "bound": 524288.0,
+          "incumbent_peak": 524859,
+          "solver_peak": 524859,
+          "peak_ratio": 1.001089096069336
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012724875989604534,
+          "bound": 524288.0,
+          "incumbent_peak": 531175,
+          "solver_peak": 524955,
+          "peak_ratio": 1.0012741088867188
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012858049043456396,
+          "bound": 524288.0,
+          "incumbent_peak": 525416,
+          "solver_peak": 524963,
+          "peak_ratio": 1.0012874603271484
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0008689951671672282,
+          "bound": 524288.0,
+          "incumbent_peak": 524744,
+          "solver_peak": 524744,
+          "peak_ratio": 1.0008697509765625
+        },
+        {
+          "status": "HighsModelStatus.kOptimal",
+          "gap": 0.0012953170478962528,
+          "bound": 524288.0,
+          "incumbent_peak": 524968,
+          "solver_peak": 524968,
+          "peak_ratio": 1.0012969970703125
+        }
+      ]
+    }
+  },
+  "requested_pool": 1767296,
+  "redundancy": 0
+}
