@@ -4171,3 +4171,7 @@ SCHEDULED_SLOT=998886
 ## REMOTE-507 · 2026-12-23 03:05 UTC · 主会话 · Flash15 drained dual ONLINE VERIFIED / negative result
 
 03:04:43 actual冻结8192双域AERO严格通过，8192/8192对两fresh native Identity/Repeat全等、serial真、same全rank DSV4 pools，275真实采样/7search/7确定计时全rank提交1913对、40共同稀疏层、0skip。Prover4096 45.243req/s、4提交1173对、末完成90.533304s；Book首发90.533955真实排空后、47.509req/s、3提交740对、末完成176.748533s；同一个实际服务/clock。总46.348 req/s较native Identity95.403−51.419%，较same池Repeat86.610−46.486%。B300/results/v41flash-sparse-dual-15-aero/完整严格验证且保留显著负收益，后备实际独立static/dynamic+16，然后V3 phase定位、Flash16 bounded sparse fixed。03:00 independent slot998886 actual exit0 f91b895；下一03:30 UTC。
+
+## REMOTE-508 · 2026-12-23 03:08 UTC · 主会话 · actual static +16 dual DIAGNOSTIC / extended authorization
+
+03:08:04独立校准双域static+16八rank真实init_by_eplb，8192成功且真实排空，7644/8192对两原生参考、cross-arm serial失败（Prover4096/4096，Book3548/4096），观测94.797req/s但池有变化且strict diagnostic，zero在线迁移。B300/results/v41flash-sparse-dual-15-static/。03:08:06真实native dynamic +16接续。此前12/23 03:08:21旧截止已由用户在01:25直接确认追加24h覆盖，B300/results/extension-02/有案；已实际核实半小时timer和所有当前启动参数新截止12/24 03:08:21 UTC，不在旧截止停机。余约24h，后备V3 explicit phase和Flash16 bounded sparse count。下一03:30 UTC。

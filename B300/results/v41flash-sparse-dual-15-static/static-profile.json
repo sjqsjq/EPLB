@@ -1,0 +1,37 @@
+{
+  "model": "v41flash",
+  "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "profile_sha256": "d55ccb60c3294ddcecba317545d7f2b58388952e1000b6a0f0b6fbf092674abc",
+  "layers": 40,
+  "experts": 384,
+  "source_profiles": [
+    {
+      "domain": "prover",
+      "requests": 512,
+      "profile_sha256": "1e82348db8c243a8a7be619572e222311aa33e8527677d0f18ded1e3b532c0d5",
+      "trace_sha256": "b5835cbbae68a23274c2ecbc9a6fe533cb418fa44fc915a73c68e9e8f23a815c",
+      "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+      "workload_sha256": "16eff0e944fa56b48ffaf70d0366aec24dbdd775a1b3192d0d8a035a85deb130",
+      "actual_native_forward_count": 33,
+      "actual_native_input_tokens": 524288,
+      "total_route_count": 125829120
+    },
+    {
+      "domain": "book",
+      "requests": 512,
+      "profile_sha256": "003e7b0b27a11f3dde8d4c06c3b839eaca94bf00276fa5c6815da94a8f22a327",
+      "trace_sha256": "2317633d9e2cc6ee0941ce44d0c58cc89bd8b3b1553194bcc7025e639b9c88b7",
+      "model_revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+      "workload_sha256": "9a62064a7a43fa60614b1113f6ce8ddbda9777e853ba90c576d374eb18ea99d2",
+      "actual_native_forward_count": 33,
+      "actual_native_input_tokens": 524288,
+      "total_route_count": 125829120
+    }
+  ],
+  "disjoint_from_test": true,
+  "overlap_requests": 0,
+  "unique_calibration_requests": 1024,
+  "test_unique_requests": 3636,
+  "dual_workload_sha256": "20e08651249769fe868eb733f9881a41e545643149b09ffe6a9eed76903d665d",
+  "total_route_count": 251658240
+}
