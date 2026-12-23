@@ -5651,3 +5651,7 @@ SCHEDULED_SLOT=998911
 LOCAL083_RESULT=book-immediate16
 
 实际退出0，报告退出0，B300/results/q235-local083-book-immediate16-01/。脱敏实际汇总 {"requests": 4096, "requests_per_s": 18.076294325060886, "output_tokens_per_s": 578.4414184019483, "sampled_forwards": 287, "commits": 48, "committed_pairs": 13231, "kv_tokens": 990336, "matching_fixed16": 1690}。后续按唯一队列接续。
+
+## REMOTE-754 · 2026-12-23 15:36:17 UTC · LOCAL-084 同锁后继已实际登记
+
+LOCAL-083 六臂现实际全部exit=0/report=0并逐臂归档，Book Immediate16于15:35:44完成，旧模式队列15:35:49释放双锁，原容忍度监督PID1247608于15:35:50获双锁，15:35:52 identity实际starting，之后0/1/2。新后继tmux aero-route-local084-qwen监督PID1280318，15:35:30实际登记等待原两队列退出，绝不抢锁；若旧LOCAL门导致遗漏只接未有实际exit项。实际CPU已冻结四组各10×12共480唯一新输入，排除081四组48唯一输入，无短缺，按Prover4096、Book4096、Prover1024、Book1024循环40片，私有q235-local084-frozen/、route-local084-steps/，脱敏B300/results/q235-local084-frozen-01/，源码79fd234e。真实Identity每层即时捕获、哈希及同一内存输入重放真实零容忍有序前缀，恢复权重后正常返回；不落盘新增大张量，原记录全留。未声称新GPU计时已完成。首两片Prover4096-01、Book4096-01；随后1024两组。历史实际前缀服务约93–139秒/12条，40片预计约76分钟加容忍度及后备，待首片实际校正；以真实服务及空档计时，不以排队计GPU时。可用空间3.8GiB，保留至少1GiB，下一16:00 UTC，截止12/24 03:08:21 UTC。
