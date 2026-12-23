@@ -24,11 +24,13 @@ from v3_dual_canonical import probes
 
 
 SESSION='02'
+CHUNK_OVERRIDE=None
 
 
 def paths(root):
     private=(root/'private').resolve()
-    return private,private/'v41flash-fixed-cohort-20',private/f'v41flash-native-c256-{SESSION}'
+    name=f'v41flash-native-c256-chunk{CHUNK_OVERRIDE}-01' if CHUNK_OVERRIDE else f'v41flash-native-c256-{SESSION}'
+    return private,private/'v41flash-fixed-cohort-20',private/name
 
 
 def prepare(root):
@@ -37,7 +39,7 @@ def prepare(root):
         raise ValueError('Missing actual native Flash20 strict gate')
     folder.mkdir(exist_ok=False)
     run.write(folder/'manifest.json',dict(model='v41flash',domain='prover',concurrency=256,requests=4096,
-        frozen_policy='v41flash-fixed-cohort-20',native_combine=True,source_aero_launch_sha256=run.sha(previous/'prover-aero/launch.json'),
+        frozen_policy='v41flash-fixed-cohort-20',native_combine=True,chunked_prefill_size_override=CHUNK_OVERRIDE,source_aero_launch_sha256=run.sha(previous/'prover-aero/launch.json'),
         source_identity_launch_sha256=run.sha(previous/'prover-identity/launch.json'),
         same_isolated_runtime=True,source_c128_capacity=capacity(previous/'prover-aero','aero')))
 
@@ -52,6 +54,8 @@ def execute(root,arm,end):
     source=previous/f'prover-{arm}'
     launch=run.read(source/'launch.json');cmd,flags=launch['argv'],launch['flags']
     flags['PYTHONPATH']=str(previous/'formal-runtime')
+    if CHUNK_OVERRIDE is not None:
+        cmd[cmd.index('--chunked-prefill-size')+1]=str(CHUNK_OVERRIDE)
     if arm=='aero':flags['AERO_DEEPEP_LAYOUT_COUNT']='1'
     stream=private/'v41flash-fixed-formal-input-01/prover-4096-1024-1.jsonl'
     if client.prepare(stream)[1]['workload_sha256']!=launch['workload_sha256']:
@@ -171,12 +175,12 @@ def report(root,out,arm=None):
         'provides the paired output and actual capacity reference. C128 output equality is also reported independently; '
         'different concurrency may change native batching. Strict online validation requires actual timed all-rank '
         'transactions, exact ordered C256 native output and serial probes, same capacity, zero skips and real mapping '
-        'and count reuse evidence. Prefill step and batch metrics are actual per-rank log records; definite timed steps exclude one-second boundary ambiguity. Client concurrency does not establish realized GPU load.\n')
+        'and count reuse evidence. Any explicit chunk override is applied identically to both arms and recorded in the manifest. Prefill step and batch metrics are actual per-rank log records; definite timed steps exclude one-second boundary ambiguity. Client concurrency does not establish realized GPU load.\n')
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=('prepare','identity','aero','report'))
-    p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path);p.add_argument('--until');p.add_argument('--session',choices=('01','02'),default='02');a=p.parse_args();os.umask(0o077);SESSION=a.session
+    p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path);p.add_argument('--until');p.add_argument('--session',choices=('01','02'),default='02');p.add_argument('--chunked-prefill',type=int,choices=(32768,65536));a=p.parse_args();os.umask(0o077);SESSION=a.session;CHUNK_OVERRIDE=a.chunked_prefill
     if a.action=='prepare':prepare(a.root)
     elif a.action=='report':report(a.root,a.out)
     else:

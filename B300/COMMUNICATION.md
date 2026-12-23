@@ -4528,3 +4528,7 @@ slot998891回执88a8520已实际推送（05:31:10核实push，主会话同时提
 ## REMOTE-575 · 2026-12-23 05:55 UTC · 主会话 · actual no-replica static fit control exact / no material net improvement
 
 05:54:39 actual独立fit冻结无副本static Prover4096/4096对native Identity及Repeat全等、前后serial全等、实际8rank初始化map SHA完全吻合预先冻结图、dispatch inverse核验、同native DSV4池，在线采样/搜索/AERO提交/native EPLB更新均0。94.273req/s vs同池Identity94.216 +0.0605%，vs原生同负载Repeat95.048 −0.8152%；桶间native波动约0.88%，没有可信净提升，虽然独立holdout padded peak代理下降27.250%。B300/results/v41flash-static-fit-no-replica-01/。严格静态潜力对照真实有效，不能当线上迁移；按074不扩该变体、不运行早期提交保持的净收益测试。当前GPU空闲，已完成074三条优先项（C256负收益/少量池差诊断、GLM同短尾对照、Flash四臂区间及static），继续准备跨模型真实证据总表及下一独立负载选择，换组从最新LOCAL入手。下一06:00 UTC。
+
+## REMOTE-576 · 2026-12-23 05:56 UTC · 主会话 · actual batch limit diagnosis / next independent paired load control
+
+C256实际每step每rank仅2序列的具体原因已核源：原argv global `--chunked-prefill-size 16384`，实际server_args `chunked_prefill_size=2048`、attn_dp_size8，parallel_hook.py明确按attn_dp_size除。并发翻倍没有扩大单rank预填批量，不能推断满载；static fit虽padded peak代理降27.25%而实际净差仅0.06%，提示负载形状/执行成本需独立检查。已实际排新同冻结C256 Prover配对，仅两臂同样global chunked-prefill 16384→32768（期望每rank4096 tokens，须真实日志核验），其余Flash20 native/真实AERO原policy/请求/采样/窗口/预算保持，原生独立完整后AERO同新native reference/池/serial/计时事务门；不重复旧2seq步或旧100窗口/static变体。私有v41flash-native-c256-chunk32768-01及route-local074-flash-c256-chunk32768-steps，预计约6分钟，若真实实际批量仍未增或输出/容量/净收益门失败保留结论。下一06:00 UTC，双锁原截止不变。
