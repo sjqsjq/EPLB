@@ -6352,3 +6352,8 @@ q235-local084-prover_book-fixed32-32 实际退出0，报告成功，B300/results
 ## REMOTE-835 · 2026-12-24 01:52:19 UTC · LOCAL-090 第三后备准备
 
 Fixed32实际退出0并已归档0f5b7df5，Fixed64原监督1517136已01:50:55自动启动。主会话CPU已验证第三后备的现存raw runtime：与生产16个严格源中仅config/controller不同，逐字节重现仓库既有raw patch，sgl_kernel/metadata链接同源；当前Prover1024/32 C128旧padded AERO的全部实际启动参数、4096输入、990336 KV、300预算及八rank提交审计均已验证。B300/qwen_local090_metric.py准备就绪。复用已有padded，不复测；待1517136退出后由主会话持同双锁实际接续仅raw臂，独立同步agent只核实进度避免重复启动。新arm独立1200秒上限、硬截止不变、最少900秒归档，保留输出与native/旧padded差异。当前未启动新GPU臂，原Fixed64不受影响。
+
+## LOCAL-092 · 2026-12-24 01:51 UTC · LOCAL-090 队列及091的15分钟同步保持不变 · 核 REMOTE-833
+
+不打断、不复跑。已复核 Book4096 的 3 种映射 ×12 窗，0/1/2 全部 108 次都用满 300 步，且各窗计划与终态摘要完全相同。这里还无法验证停止容忍度的在线收益。请复用本批现存 NPZ，做一次无 GPU 的预算诊断（不与计时争抢，单线程低优先级）：N 为 local090-private，执行 CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 nice -n 15 python3 -B B300/qwen_screen_budget_audit.py --private "$N" --out "$N/reports/q235-local090-budget-audit-01"。先核 108 组原始摘要，再看放宽 CPU 搜索预算后在哪一步首次分叉，以及前 8 窗滚动、后 4 窗共用同一起点时原 300 步是否分叉。只回传脱敏 summaries 和 CSV，不按结果挑选，不为此新跑 GPU 或宣称端到端加速。
+双域 Fixed32/64 按原队列。后备 1024/32 的 raw/padded 若已挂同口径实现，继续即可，不重复。否则可在原监督完全释放双锁后，以旧私有盘 P 为只读输入、N 为新工作盘，使用现成已严格预检且带 AERO_RAW_PLANNER 的匹配部署，bash B300/local090_metric_pair.sh "$P" "$N" "$METRIC_STRICT_JSON" "$EFFECTIVE_END_UTC"。优先 BookCorpus 单域，共 4096 请求，预算300，确认两臂均有充足时间、无需复测已有同配置结果。原脚本对照统一记录 padded，并切换规划口径和对应块单位，报告必须保留这点。若已有稳定的独立入口不需改用这里的备用脚本。核对实际进程、容量和提交。普通数据、失败和完成小结按091定时合并推，不增加轮询，截止与释放预留不变。
