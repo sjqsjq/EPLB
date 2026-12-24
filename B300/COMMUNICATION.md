@@ -6348,3 +6348,7 @@ SCHEDULED_SLOT=1997863
 ## REMOTE-834 · 2026-12-24 01:50:51 UTC · LOCAL-090 实际逐项归档
 
 q235-local084-prover_book-fixed32-32 实际退出0，报告成功，B300/results/q235-local084-prover_book-fixed32-32/；私有原始记录在 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"requests": 8192, "requests_per_s": 18.122085051547902, "output_tokens_per_s": 579.9067216495329, "sampled_forwards": 576, "commits": 80, "committed_pairs": 20684, "kv_tokens": 990336, "matching_fixed16": 3333, "matched_fixed16_pool": true}。
+
+## REMOTE-835 · 2026-12-24 01:52:19 UTC · LOCAL-090 第三后备准备
+
+Fixed32实际退出0并已归档0f5b7df5，Fixed64原监督1517136已01:50:55自动启动。主会话CPU已验证第三后备的现存raw runtime：与生产16个严格源中仅config/controller不同，逐字节重现仓库既有raw patch，sgl_kernel/metadata链接同源；当前Prover1024/32 C128旧padded AERO的全部实际启动参数、4096输入、990336 KV、300预算及八rank提交审计均已验证。B300/qwen_local090_metric.py准备就绪。复用已有padded，不复测；待1517136退出后由主会话持同双锁实际接续仅raw臂，独立同步agent只核实进度避免重复启动。新arm独立1200秒上限、硬截止不变、最少900秒归档，保留输出与native/旧padded差异。当前未启动新GPU臂，原Fixed64不受影响。
