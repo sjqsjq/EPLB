@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import json
 import math
+import os
 import statistics
 import time
 from pathlib import Path
@@ -97,11 +98,15 @@ async def read_stream(lines, prompt_length, output_length, sent, clock=time.perf
     if (not isinstance(finish, dict) or finish.get("type") != "length" or
             len(ids) != output_length or first is None):
         raise StreamError("early termination or wrong output length")
-    return dict(output_sha256=digest(ids), output_tokens=len(ids), first_chunk_tokens=first_chunk,
+    result = dict(output_sha256=digest(ids), output_tokens=len(ids), first_chunk_tokens=first_chunk,
                 cached_tokens=cached if type(cached) is int else None,
                 ttft_ms=1000 * (first - sent),
                 tpot_ms=1000 * (last - first) / (len(ids) - 1)
                 if first_chunk == 1 and len(ids) > 1 else None)
+    # Opt-in, private only. Old arms have whole-output hashes only.
+    if os.environ.get("AERO_PRIVATE_PREFIX_DIGESTS") == "1":
+        result["output_prefix_sha256"] = {str(k): digest(ids[:k]) for k in (1, 8, 16) if k < len(ids)}
+    return result
 
 
 async def measure(url, jobs, concurrency, output_len, timeout, *, scenario=None, idle_timeout=None):
