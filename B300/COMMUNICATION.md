@@ -6384,3 +6384,7 @@ q235-local090-prover-raw-32 实际退出0，报告成功，B300/results/q235-loc
 
 1. 双域 Adaptive64/8 单臂，一次即可。只改常规窗口为64，恢复仍8，保留原三状态、阈值、300步、KV990336和084的8192冻结输入、排空边界、EP8、C128、1024/32。复用已归档 Adaptive16/8 和 Fixed64，不重跑。可从 qwen_local084_followup_controls.py 独立建驱动，Trial 仍用 aero，run.command 返回后显式覆盖 env['AERO_REGULAR_WINDOW']='64'（engine.build 默认会重置为16），禁用 fixed 变体；单独私有目录，实际八卡日志须核 TRACK: window=64 recovery=8、采样状态/空窗、提交及分段吞吐/TPOT和输出差异。此为新敏感性诊断，保留原始负值，勿替换默认主结果。
 2. 时间足够再接 BookCorpus 单域 raw 1024/32，同 Prover 仅补 raw，使用原 16/8，复用084已有 Book padded 30次提交，检验与 Prover 低迁移场景差别。已做同项则跳过。原租期截止和更早平台限制、两把锁、空间和释放预留不变，均受独立准入和超时保护。按091定时合并回传实际进度，勿复测、勿占卡。
+
+## REMOTE-839 · 2026-12-24 02:07:12 UTC · LOCAL-093 接续准备
+
+已实际读取093。Prover raw退出0、866e27ca已推、原双锁与计算进程已释放。增补Adaptive64/8独立会话分支（仅覆盖AERO_REGULAR_WINDOW=64、恢复8、禁fixed；不重跑旧臂），CPU已核原Adaptive16/8及Fixed64的实际窗口167/41和KV990336；输出报告保留现有分段与额外非空最长连续、状态、逐段输出差异。Book raw复用已验证的Prover raw同一脚本、同旧padded；CPU已验Book旧30提交、八rank、同native冻结输入与KV。准备依原两锁串行执行Adaptive64→Book raw，单项限时1200秒，原截止和900秒预留不变。

@@ -1,4 +1,4 @@
-"""Long-output Prover raw-load control against the retained padded AERO arm."""
+"""Long-output single-domain raw-load control against retained padded AERO."""
 import argparse
 import json
 import os
@@ -48,10 +48,10 @@ def execute(a):
     end = run.deadline(a.until)
     if end - run.time.time() < 2100 or shutil.disk_usage(a.work).free < 1024**3:
         raise RuntimeError('Insufficient time or ordinary disk space')
-    root = a.work / 'q235-local090-prover-raw-32'
+    root = a.work / f'q235-local090-{a.domain}-raw-32'
     root.mkdir(exist_ok=False)
     a.model = model
-    job = run.Trial('main', 8, 4096, 1024, 32, 128, 1, 'prover', 'aero')
+    job = run.Trial('main', 8, 4096, 1024, 32, 128, 1, a.domain, 'aero')
     source = a.private / 'q235-02/inputs' / job.stream
     if run.sha(source) != source.with_suffix('.sha256').read_text().strip():
         raise ValueError('Frozen stream changed')
@@ -70,7 +70,7 @@ def execute(a):
         ['git', 'log', '-1', '--format=%H', '--', 'B300/qwen_local090_metric.py'], text=True).strip(),
         end=end, runtime_code_sha=previous['code_sha'], config=previous['config'],
         strict_source_sha256=strict['source_sha256'], raw_source_sha256=hashes,
-        planner_metric='raw', reference='q235-local084-prover-aero-32')
+        planner_metric='raw', reference=f'q235-local084-{a.domain}-aero-32')
     run.write(root / 'manifest.json', manifest)
     original = run.command
 
@@ -124,17 +124,17 @@ def evidence(done, metric):
 
 
 def report(a):
-    root = a.work / 'q235-local090-prover-raw-32'
+    root = a.work / f'q235-local090-{a.domain}-raw-32'
     out = a.out
     out.mkdir(parents=True, exist_ok=False)
-    done = root / 'runs/main-prover-01-aero/done.json'
+    done = root / f'runs/main-{a.domain}-01-aero/done.json'
     if not done.is_file():
         status = run.read(root / 'status.json') if (root / 'status.json').is_file() else {}
         (out / 'provenance.md').write_text(f'Raw control incomplete: {status.get("action", "preflight_failed")}. Private evidence retained.\n')
         print(json.dumps(dict(actual_complete=False, status=status.get('action', 'preflight_failed'))))
         return
-    ref = a.private / 'q235-local084-prover-aero-32'
-    baseline = ref / 'runs/main-prover-01-aero/done.json'
+    ref = a.private / f'q235-local084-{a.domain}-aero-32'
+    baseline = ref / f'runs/main-{a.domain}-01-aero/done.json'
     manifest, original = run.read(root / 'manifest.json'), run.read(ref / 'manifest.json')
     for key in ('runtime_code_sha', 'strict_source_sha256', 'config'):
         if manifest[key] != original[key]:
@@ -156,7 +156,7 @@ def report(a):
     save(out / 'pairs.csv', [pair])
     save(out / 'rank-evidence.csv', padded_ranks + raw_ranks)
     save(out / 'windows.csv', [dict(zip(export.WINDOW_FIELDS, row)) for row in export.window_rows(done.parent, raw[0])])
-    native_done = a.private / 'q235-02/runs/main-prover-01-identity/done.json'
+    native_done = a.private / f'q235-02/runs/main-{a.domain}-01-identity/done.json'
     native = export.read_run(native_done)
     if any(native[0][key] != raw[0][key] for key in export.GROUP if key != 'code_sha'):
         raise ValueError('Native output comparison has different model or frozen inputs')
@@ -167,7 +167,7 @@ def report(a):
              matching_native=sum(x == y for x, y in zip(item[1], native[1])),
              native_kv_matched=native_kv == {990336}, native_code_sha=native[0]['code_sha'])
         for metric, item in (('raw', raw), ('padded', padded))])
-    (out / 'provenance.md').write_text('Actual EP8 C128 Prover 1024/32, 4096 frozen inputs, same KV 990336, regular window 16 and 300 planning budget. Retained padded arm is LOCAL-084; the raw arm reuses the existing LOCAL-060 runtime, with exactly the validated raw planner patch in config/controller and the same pinned kernel. Raw collection remains padded, but planning uses raw token counts and block 1; padded planning uses aligned work and block 128. Timing is a cross-session paired observation, with output agreement and actual all-rank migration evidence recorded. Zero commits are reported as policy no-op, not online migration.\n')
+    (out / 'provenance.md').write_text(f'Actual EP8 C128 {a.domain} 1024/32, 4096 frozen inputs, same KV 990336, regular window 16 and 300 planning budget. Retained padded arm is LOCAL-084; the raw arm reuses the existing LOCAL-060 runtime, with exactly the validated raw planner patch in config/controller and the same pinned kernel. Raw collection remains padded, but planning uses raw token counts and block 1; padded planning uses aligned work and block 128. Timing is a cross-session paired observation, with output agreement and actual all-rank migration evidence recorded. Zero commits are reported as policy no-op, not online migration.\n')
     print(json.dumps(dict(actual_complete=True, requests=raw[0]['requests'], raw_req_s=raw[0]['requests_per_s'],
                           padded_req_s=padded[0]['requests_per_s'], matching_outputs=pair['matching_requests'],
                           raw_commits=raw[0]['commits'], padded_commits=padded[0]['commits'])), flush=True)
@@ -180,6 +180,7 @@ def main():
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--until', default='2026-12-24T03:08:21Z')
     parser.add_argument('--port', type=int, default=31080)
+    parser.add_argument('--domain', choices=('prover', 'book'), default='prover')
     parser.add_argument('--out', type=Path)
     parser.set_defaults(archive_reserve_seconds=900)
     a = parser.parse_args()
