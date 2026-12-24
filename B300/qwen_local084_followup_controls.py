@@ -18,6 +18,8 @@ from qwen_local083_modes import setup, save
 
 
 def path(private,domain,mode,length):
+    if mode == 'adaptive32':
+        return private/f'q235-local094-{domain}-{mode}-{length}'
     if mode == 'adaptive64':
         return private/f'q235-local093-{domain}-{mode}-{length}'
     return private/f'q235-local084-{domain}-{mode}-{length}'
@@ -53,7 +55,7 @@ def execute(a):
     root=path(a.private,a.domain,a.mode,a.length)
     root.mkdir(exist_ok=False)
     count=8192 if a.domain=='prover_book' else 4096
-    job=run.Trial('main',8,count,1024,32,128,1,a.domain,'aero' if a.mode=='adaptive64' else a.mode)
+    job=run.Trial('main',8,count,1024,32,128,1,a.domain,'aero' if a.mode in ('adaptive32','adaptive64') else a.mode)
     base=(a.private/'q235-local084-controls-inputs' if a.domain=='prover_book' else a.private/'q235-02/inputs')
     source=base/job.stream
     if run.sha(source)!=source.with_suffix('.sha256').read_text().strip():
@@ -72,8 +74,8 @@ def execute(a):
     def command(job,model,port):
         kind,argv,env=original(job,model,port)
         argv.extend(('--max-total-tokens','990336'))
-        if a.mode == 'adaptive64':
-            env['AERO_REGULAR_WINDOW']='64'
+        if a.mode in ('adaptive32','adaptive64'):
+            env['AERO_REGULAR_WINDOW']=a.mode.removeprefix('adaptive')
             env['AERO_RECOVERY_WINDOW']='8'
             env['AERO_EXPERIMENT_VARIANT']=''
         return kind,argv,env
@@ -108,7 +110,7 @@ def report(a):
         issues=[(int(m[1]),int(m[2])) for line in logs if (m:=engine._ISSUE.search(line))]
         commits=[(int(m[1]),int(m[3])) for line in logs if (m:=engine._COMMIT.search(line))]
         fixed=sum(line.endswith(f'[B300] variant={a.mode}') for line in logs) if a.mode.startswith('fixed') else 0
-        window=int(a.mode.removeprefix('fixed')) if a.mode.startswith('fixed') else (64 if a.mode=='adaptive64' else 16)
+        window=int(a.mode.removeprefix('fixed')) if a.mode.startswith('fixed') else (int(a.mode[8:]) if a.mode in ('adaptive32','adaptive64') else 16)
         if len(kv)!=1 or not any('qwen audit passed' in line for line in logs) or fixed!=int(a.mode.startswith('fixed')) or not any(f'TRACK: window={window} recovery=8 budget=300 min_swaps=8' in line for line in logs):
             raise ValueError('Actual rank policy, live weights or KV unverified')
         if commits!=[(n,sum(p[1] for p in issues[:i+1])) for i,(_,n) in enumerate(issues)] or (expected is not None and issues!=expected):
@@ -139,11 +141,12 @@ def report(a):
         save(out/'pairs.csv',[pair])
     save(out/'summary.csv',[stats]);save(out/'rank-evidence.csv',ranks)
     save(out/'windows.csv',[dict(zip(export.WINDOW_FIELDS,r)) for r in export.window_rows(local,row)])
-    if a.domain=='prover_book' and a.mode in ('fixed32','fixed64','adaptive64'):
+    if a.domain=='prover_book' and a.mode in ('fixed32','fixed64','adaptive32','adaptive64'):
+        control='fixed32' if a.mode=='adaptive32' else 'fixed64'
         phases=[]
         agreement=[]
         reference_rows=None
-        modes=('fixed16','aero','fixed64',a.mode) if a.mode=='adaptive64' else ('fixed16','aero',a.mode)
+        modes=('fixed16','aero',control,a.mode) if a.mode in ('adaptive32','adaptive64') else ('fixed16','aero',a.mode)
         all_records={}
         for mode in modes:
             trial=next((path(a.private,a.domain,mode,a.length)/'runs').glob('*/done.json')).parent
@@ -161,12 +164,12 @@ def report(a):
                 phases.append(dict(mode=mode,domain=domain,requests=len(segment),seconds=duration,requests_per_s=len(segment)/duration,mean_ttft_ms=sum(r['ttft_ms'] for r in segment)/len(segment),mean_tpot_ms=sum(r['tpot_ms'] for r in segment)/len(segment)))
                 agreement.append(dict(mode=mode,domain=domain,requests=len(segment),matching_fixed16=sum(x['output_sha256']==y['output_sha256'] for x,y in zip(reference_rows[lo:hi],segment))))
         save(out/'dual-phases.csv',phases);save(out/'dual-output-agreement.csv',agreement)
-        if a.mode=='adaptive64':
+        if a.mode in ('adaptive32','adaptive64'):
             from itertools import groupby
             from qwen_local087_window_audit import window_summary, read_arm, kv_tokens
             windows_summary=[]
             comparisons=[]
-            for mode in ('aero','fixed64','adaptive64'):
+            for mode in ('aero',control,a.mode):
                 arm_path,record,windows=read_arm(a.private,path(a.private,a.domain,mode,a.length).name)
                 if kv_tokens(arm_path)!=990336:
                     raise ValueError('Adaptive comparison KV differs')
@@ -174,7 +177,7 @@ def report(a):
                 summary['longest_nonempty']=max((sum(1 for _ in group) for nonempty,group in
                     groupby(w['samples']>0 for w in windows) if nonempty),default=0)
                 windows_summary.append(summary)
-                if mode!='adaptive64':
+                if mode!=a.mode:
                     pair=export.compare((dict(row,code_sha=record[0]['code_sha']),item[1],item[2]),record)
                     pair.update(code_sha=row['code_sha'],reference_code_sha=record[0]['code_sha'],reference_mode=mode)
                     comparisons.append(pair)
@@ -183,18 +186,18 @@ def report(a):
             save(out/'adaptive-output-agreement.csv',[
                 dict(baseline=mode,domain=domain,requests=hi-lo,matching=sum(
                     x['output_sha256']==y['output_sha256'] for x,y in zip(all_records[a.mode][lo:hi],all_records[mode][lo:hi])))
-                for mode in ('aero','fixed64') for domain,lo,hi in (('prover',0,4096),('book',4096,8192))])
+                for mode in ('aero',control) for domain,lo,hi in (('prover',0,4096),('book',4096,8192))])
     (out/'provenance.md').write_text('Actual EP8 C128 1024/32 same strict runtime and explicit KV cap. Single-domain Fixed16 references are already measured LOCAL-083 arms; the dual workload uses exactly the two frozen single-domain streams with drained boundary and one service/clock. Actual all-rank mode, route, weight audit and commit sequence verified. Full outputs compared and differences retained.\n')
-    if a.mode=='adaptive64':
+    if a.mode in ('adaptive32','adaptive64'):
         with (out/'provenance.md').open('a') as f:
-            f.write('LOCAL-093 single-arm sensitivity diagnostic: adaptive regular window 64, recovery window 8, original adaptive thresholds and 300-step budget. Reuses retained Adaptive16/8 and Fixed64 controls. The fixed-policy variant is disabled. Do not replace the default AERO result with this diagnostic.\n')
+            f.write(f'LOCAL-{94 if a.mode=="adaptive32" else 93:03d} single-arm sensitivity diagnostic: adaptive regular window {a.mode[8:]}, recovery window 8, original adaptive thresholds and 300-step budget. Reuses retained Adaptive16/8 and Fixed{a.mode[8:]} controls. The fixed-policy variant is disabled. Do not replace the default AERO result with this diagnostic.\n')
     print(json.dumps({k:stats.get(k) for k in ('requests','requests_per_s','output_tokens_per_s','sampled_forwards','commits','committed_pairs','kv_tokens','matching_fixed16','matched_fixed16_pool')}),flush=True)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('action',choices=('prepare','run','report'));p.add_argument('--private',type=Path,required=True)
-    p.add_argument('--domain',choices=('prover','book','prover_book'));p.add_argument('--mode',choices=('fixed16','fixed32','fixed64','aero','adaptive64'))
+    p.add_argument('--domain',choices=('prover','book','prover_book'));p.add_argument('--mode',choices=('fixed16','fixed32','fixed64','aero','adaptive32','adaptive64'))
     p.add_argument('--length',type=int,default=32);p.add_argument('--until',default='2026-12-24T03:08:21Z')
     p.add_argument('--port',type=int,default=31080);p.add_argument('--out',type=Path)
     p.add_argument('--min-start-seconds',type=int,default=8100)

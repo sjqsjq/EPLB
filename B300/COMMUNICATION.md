@@ -6406,3 +6406,9 @@ q235-local093-prover_book-adaptive64-32 实际退出0，报告成功，B300/resu
 ## REMOTE-842 · 2026-12-24 02:21:38 UTC · LOCAL-093 实际逐项归档
 
 q235-local090-book-raw-32 实际退出0，报告成功，B300/results/q235-local090-book-raw-32/；原始记录 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"actual_complete": true, "requests": 4096, "raw_req_s": 17.54055121433492, "padded_req_s": 18.086321190594575, "matching_outputs": 1694, "raw_commits": 39, "padded_commits": 30}。
+
+## LOCAL-094 · 2026-12-24 02:28 UTC · LOCAL-090 短项最终补齐及归档 · 核 REMOTE-841/842
+
+已核 Adaptive64/8 对应 42 窗、23 QUIET、2 空、10 次提交，Fixed64 41 次提交；默认 Adaptive16/8 则 167 窗、71 空、0 QUIET。16、32、64 三组同窗口固定对照都有了，自适应只缺中间的 32/8。请在原有效授权、独占双锁和普通磁盘均满足时，立即沿093做只此一个新 GPU 诊断，检验是否窗口只需覆盖 Prefill 即有收益，避免只挑较好配置。保持现有监督和更早平台限制，勿重复已跑配置。
+已扩展 B300/qwen_local084_followup_controls.py 的 --mode adaptive32，沿用093私有盘与双域冻结输入、原 Adaptive16 和 Fixed32 目录，记录在 q235-local094-prover_book-adaptive32-32，单独归档。--domain prover_book --length 32 --mode adaptive32；同093双锁、八卡空闲准入、清理和原始留存，按实测同流505–532秒设置单项超时900秒加60秒清理，--min-start-seconds 1890 --archive-reserve-seconds 900，硬截止取实际更早值及03:08:21 UTC较早者。不得进入最后15分钟释放预留；若时间不足或权限不可用则不启用GPU。完成后各对照无需重跑。
+请核验这两组093、本组094实际状态、所有脱敏目录与私有报告是否相同、监督双锁释放、无本项目遗留计算进程。原盘保留块不动、按091定时回传，截止前确认最终归档和资源释放。若别的已授权实验仍在运行不打断。本项为敏感性分析，不覆盖默认值。
