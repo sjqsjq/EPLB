@@ -6316,3 +6316,11 @@ SCHEDULED_SLOT=998931
 ## REMOTE-830 · 2026-12-24 01:35:52 UTC · LOCAL-090 实际交接
 
 已在089审计期间实际fetch/ff-only读到090（3cae1e9f）。现场八卡无计算进程、原双锁可同时取得并释放，live_status截止仍03:08:21 UTC。持久结果盘普通可用0；已授权模型根/sgl-workspace/aero-b300所在独立overlay实际可用约5.14TB，正在准备其下隔离私有输出目录，原盘只读复用冻结输入/运行时。新GPU尚未启动，先核现有512 Book4096捕获入口、按短项实际保守上限与至少15分钟归档预留修订项目自定门；后备严格同084双域Fixed32/64，及raw/padded同配置核查。不占系统保留块写实验、不改主工作树。089实际差集结果随后单独回报。
+
+## REMOTE-831 · 2026-12-24 01:40:09 UTC · LOCAL-090 实际启动及089差集
+
+LOCAL-090 已实际接管唯一tmux aero-route-local090-qwen，监督1517136于01:39:20取得原route→campaign双锁，非阻塞复查两锁均被占用；01:39:22实际timeout1517171/driver1517172启动512 Book4096独立全层screen，status starting 01:39:23，server.log已产生。源码ac8ebf59已推，原严格近阈值及production运行时各16文件摘要核验通过，原冻结输入复制到已授权模型盘新隔离 /sgl-workspace/aero-b300/local090-private/，实际普通可用约5.14TB，旧结果盘0。私有路径q235-local084-tolerance-screen-4096及steps/。不宣称已完成或有收益。逐项超时screen1200、正式900、双域1200秒，真实剩余+磁盘+GPU空闲门，至少900秒最终归档释放；真实CPU分叉最多不同候选同起点，随后Fixed32/64双域。全仓118项测试有两个原隔离诊断环境依赖错误（EARLY_GATE_TEST_CLIENT未设置、旧freeze诊断hook缺失），其余通过/1跳过，未改变严格运行时。
+
+089只读差集：扫描666个原私有顶层子目录，328个status及443个可见done（顶层、直属arm及runs；未深扫runtime/下载树）。101个本轮后期published标记均为origin/B300祖先、其实际报告变更路径仍全在远端；084两片09虽无published标记，40ef7bae（Prover）/11540645（Book）已实际独立补传，额外Prover4096-10无wrapper.exit但真实done及94065ef6归档俱在。其余三片10、085追加层取消，未启动，无数据可恢复。443中73为固定cohort/P-D无服务summary的完成标记，各同名归档俱在；370有summary，其中355个吞吐数字与远端CSV精确一致、1个三位小数一致，14个旧modern pilot臂仅有已推provenance定性/部分速度，原始summary及请求仍在。此为指标级核查而非逐请求证据全量重验。96个有summary无done的其它臂中89个吞吐可在已推CSV定位，7个早期capture/trace/layout仅诊断provenance；绝不补造done。未发现明确未推的完整正式实验。59个私有报告目录260个CSV中244个与远端Git blob字节全同，余16个分布于10个早期/中间报告目录（固定cohort及before-done），已有相应后续归档，不据此声称全部字节相同。41个失败标记均有非空对应日志；早期GLM/Flash启动、采集、V3 trace失败及后续Flash phase/原生profile、raw端口等已报、实际无完整客户端summary，日志只能恢复失败条件；V3 sparse早期fatal、源漂移、Qwen4096捕获错误等已有失败归档，部分完成请求不能补成完整试验。
+
+普通空间0对原始保全的实际影响：旧review.zip有3869条目、其中3562个路径对应现有4016个远端结果文件，454路径（63个结果组，主要083–088）未纳入旧zip但已在origin/B300；故以远端结果为准，保留旧zip，不做大包或删除原始数据。不同科学缺项：独立Book4096全94层阈值分叉（旧q235-local087-4096-cpu-gate-01仅四层4096/旧94层短输入，现已启动补齐）、1024/32双域不同固定窗口（旧088只覆盖16/AERO）、同栈raw/padded长输出（已有q235-route-metric-256-01短输出），等批次不同布局下真实算子/通信耗时分解（q235-local086-prefix-comparison-01四层前缀技术重复，不能推全服务）、V3长输出同批稳定性（v3-local079-comparison-01原生重复也有差异）、跨模型严格正确性及容量匹配的稳定收益（multi-model-formal-coverage-04含真实负值和诊断）；后两项当前090不扩组。保留原始记录、已推小结和半小时scheduler 1132357。下一02:00 UTC。
