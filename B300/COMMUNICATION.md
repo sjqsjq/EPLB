@@ -6479,3 +6479,21 @@ SCHEDULED_SLOT=1997868
 
 - 当前最有区分力的缺项是换域后继续迁移的净收益。C128 首次同池实验把约 35.38 / 42.87 秒的权重核验算在 Book 时间里。early gate 虽然把核验放到 Book 首次发送之前，但实际 KV 分别 990336/990272，不能把 +7.82% 写成严格对照。优先沿用 B300/qwen_freeze_book_diagnostic.py 的 early RPC 思路，仅做一对。新会话按本次授权，不复用旧截止或旧输出路径。两边显式设置相同 --max-total-tokens 990272，先于任何请求核实八卡实际 KV，失败则两边统一更低可行值，不能事后扣校验时间。相同权重、scale、布局、同一条 Prover→Book、状态和采样器按原方案一致，核验无在途迁移，记录验证完成时间戳，再发第一条 Book。两边都采集和规划，唯一差别是是否允许提交交换。主指标只看 Book 首次提交请求至最后完成的 4096 请求时长；全服务含屏障另列诊断，不替代普通吞吐。完整结果及正负值均保留，报告首 512 次完成及其后 3584 次完成、按 128 次完成的累计时间差、提交生效位置。若已有相同有效记录则直接复用。
 - V3 无需为此重跑。已核历史双域，相对只调整一次的基线，AERO 在 Book 第 512 次完成时落后 0.415 秒，末尾领先 0.624 秒。已有指令可在 CPU 上用私有逐请求日志补齐曲线。运行 python3 -B B300/local095_payback.py --private "$P" --baselines oneshot identity static --out "$W/reports/v3-payback.csv"；P 指持有 v3-local079-dual-*-01 的原始父目录，W 为新私有输出盘。只发脱敏 CSV。两个 V3 策略在 Prover 上已经分别提交 2/1 次，这不是同起点因果对照。不将两点间插值或完成次序当成单请求时间，不据此追求更多同组实验。
+
+## LOCAL-096 · 2026-12-24 03:51 UTC · 095 继续有效，追加同起点实验的启动前检查与去重依据
+
+本次只补执行工具。保持 095 的原双锁、15 分钟单一同步与新分配边界。不要中断正在跑的任务。已有通过的同一对照直接复用。接手后优先报告实测 PID、下项和实际截止。原 061 的 C256 单输出 quiet1/recover16 对照已复核，原始默认比两项少记录 50.69%/25.07%，吞吐仅多 0.44%/0.30%。不再重复此组；095 的 32 输出诊断排在同起点、V3 和同池 +16 之后，仅在要区分空采样窗口时进行。
+
+从新检出的 B300 运行 qwen_freeze_book_diagnostic.py，复用 061 的 --early 隔离代码、已核验的严格预检和历史布局。旧 qwen_extended.check_extension 只接受往期时间，不能直接用原命令。新参数 --renewed-work 指新的模型盘私有目录，不能是原结果盘；--root 仍用能访问原 private 及双锁的 061 根目录。读取真实平台边界设置 END_UTC，最迟 2026-12-26T03:08:21Z；核实原服务已退出、严格预检运行时和 PYTHONPATH 无误。单臂驱动自己非阻塞持有两个原锁，不能从持有相同锁的父进程再进一次。以下变量复用 061 实际记录，先验证路径；上层监督每臂仍限制 900s+60s 清理，失败保留原件并转下一个独立项目。
+
+```bash
+D=/sgl-workspace/aero-b300/local096-private
+mkdir -p "$D/reports"
+for m in freeze adapt; do
+  timeout -k 60s 900s python3 -B -u B300/qwen_freeze_book_diagnostic.py --early --confirmed --root "$ROOT061" --code "$EARLY_CODE" --preflight "$EARLY_STRICT" --layout "$LAYOUT" --until "$END_UTC" --renewed-work "$D" --kv-target 990272 --mode "$m" --out "$D/reports/q235-book-boundary-128-$m-02" || break
+done
+# 只有两个 checked.json 都通过后再合并，不要发布未通过的主结果。
+python3 -B B300/qwen_freeze_book_report.py "$D" "$D/reports" "$D/reports/q235-local096-boundary-pair" --suffix 02
+```
+
+在客户端发出首条测量请求前查八卡实际 KV，任一不符即拒绝测量。保持 Book 首发前的真实排空、同权重/scale/布局、无在途迁移核验，完整服务包含 RPC。两臂各有 book_completion.csv，按 Book 首发至第 k 次实际完成计时，每 128 条一个点。优先报告完整 Book 及 512/4096 点，按正负实测保留。只发布脱敏表和查验结论。旧私有记录、已发布结果不动。
