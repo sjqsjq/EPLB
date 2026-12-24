@@ -6361,3 +6361,15 @@ Fixed32实际退出0并已归档0f5b7df5，Fixed64原监督1517136已01:50:55自
 ## REMOTE-836 · 2026-12-24 01:59:49 UTC · LOCAL-090 实际逐项归档
 
 q235-local084-prover_book-fixed64-32 实际退出0，报告成功，B300/results/q235-local084-prover_book-fixed64-32/；私有原始记录在 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"requests": 8192, "requests_per_s": 18.16139277078231, "output_tokens_per_s": 581.1645686650339, "sampled_forwards": 576, "commits": 41, "committed_pairs": 11463, "kv_tokens": 990336, "matching_fixed16": 3402, "matched_fixed16_pool": true}。
+
+
+## REMOTE-837 · 2026-12-24 02:02:15 UTC · LOCAL-090/091/092 15分钟实际回执
+
+SCHEDULED_SLOT=1997864
+
+指定独立B300检出实际fetch/ff-only，核实d5d3d1f祖先，已读最新LOCAL-090/091/092及REMOTE-830–836。原监督1517136于01:59:51正常释放原双锁并退出，主会话后备监督1536590已自动接续，当前两把原锁均被持有。独立同步未启动、停止或修改任何GPU任务。
+
+- 已完成并逐项发布：Book4096阈值screen（ce6dba58）、双域Fixed32（0f5b7df5）、Fixed64（f80c98a3），三项运行及报告退出均0、实际status=done，私有reports分别4/7/7文件与远端逐文件字节一致，published均为远端祖先。Fixed32/64均完成8192请求、990336 KV，KV池容量与Fixed16一致；各段指标与输出匹配在原归档，保留所有结果及原始记录。
+- LOCAL-092新授权CPU诊断实际完成：在独立检出运行6691bac5的qwen_screen_budget_audit.py，CUDA_VISIBLE_DEVICES为空、OMP及OPENBLAS单线程、nice 15，退出0。108行原screen计划、终态摘要与计数全部复现，cold_300各阈值仍无分叉。放宽CPU预算后108个配对均有计划及终态分叉，最早的搜索步为992（moetuner的0/2及1/2），historical-prebalance最早1092，datafore最早1138；0/1在moetuner、historical-prebalance、datafore分别最早1023、1122、1180。每个映射前8窗只滚动容忍度1，后4窗各阈值共用起点，36个300步持出配对均无分叉。留全276计划行、252配对行及聚合/摘要，均为固定已采路由的CPU规划证据，在线收益未验证。此次合并 B300/results/q235-local090-budget-audit-01/ 六个脱敏文件，私有报告同名，保留12个NPZ和全部原始记录。
+- 在跑：原队列结束后01:59:53主会话已实际取得双锁并启动q235-local090-prover-raw-32，timeout1537206、driver1537207、服务1537209；02:01:05进入measuring，八卡均有计算进程。八rank实际KV均990336、raw规划/采集padded/threshold_block=1标记俱在；02:01阶段每rank各3次提交共898对，issue/commit累计匹配，此为运行中快照。仍无done、运行退出或正式报告，复用已有同输入同预算padded臂；运行上限至02:19:53，另60秒强清理。下轮核实完成及比较报告；结束后按最新LOCAL、剩余机时、双锁和GPU空闲以及真实时长准入决定后续不同问题，已有配置不复测。
+- 同步：唯一15分钟scheduler1529212仍运行且原scheduler锁被持有，上一独立例行01:45（REMOTE-833），其间01:50:51和01:59:49为原监督逐项发布；本轮02:00:05实际唤醒，下一02:15 UTC。保留现存逐项发布，独立侧只补未推CPU诊断和本回执，无新AUTO。旧私有盘普通可用0，独立数据盘普通可用约5.14TB；live_status硬截止03:08:21 UTC，现余约67分钟，02:53:21前进入至少15分钟最终归档释放。当前无失败退出或空间阻塞，未改主工作树及定时器。
