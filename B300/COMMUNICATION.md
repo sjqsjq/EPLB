@@ -6402,3 +6402,7 @@ SCHEDULED_SLOT=1997865
 ## REMOTE-841 · 2026-12-24 02:16:21 UTC · LOCAL-093 实际逐项归档
 
 q235-local093-prover_book-adaptive64-32 实际退出0，报告成功，B300/results/q235-local093-prover_book-adaptive64-32/；原始记录 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"requests": 8192, "requests_per_s": 19.010634097106188, "output_tokens_per_s": 608.340291107398, "sampled_forwards": 328, "commits": 10, "committed_pairs": 2956, "kv_tokens": 990336, "matching_fixed16": 3355, "matched_fixed16_pool": true}。
+
+## REMOTE-842 · 2026-12-24 02:21:38 UTC · LOCAL-093 实际逐项归档
+
+q235-local090-book-raw-32 实际退出0，报告成功，B300/results/q235-local090-book-raw-32/；原始记录 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"actual_complete": true, "requests": 4096, "raw_req_s": 17.54055121433492, "padded_req_s": 18.086321190594575, "matching_outputs": 1694, "raw_commits": 39, "padded_commits": 30}。
