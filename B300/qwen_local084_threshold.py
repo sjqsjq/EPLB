@@ -52,7 +52,7 @@ def screen(a):
     target,strict,hashes=previous.prepare(private)
     model=Path(run.read(private/'q235-near-threshold-identity-01/manifest.json')['config']['model'])
     end=run.deadline(a.until)
-    if end-run.time.time()<8100 or shutil.disk_usage(private).free<1024**3:raise RuntimeError('Startup or disk budget')
+    if end-run.time.time()<a.min_start_seconds or shutil.disk_usage(private).free<1024**3:raise RuntimeError('Startup or disk budget')
     source=private/'q235-local084-tolerance-inputs/book-512-4096-1.jsonl'
     if run.sha(source)!=source.with_suffix('.sha256').read_text().strip():raise ValueError('Frozen screen changed')
     jobs,_=client.prepare(source)
@@ -64,7 +64,7 @@ def screen(a):
     with log.open('wb') as fp:
         proc=subprocess.Popen(cmd,env={**os.environ,**env},stdout=fp,stderr=subprocess.STDOUT,start_new_session=True)
         try:
-            run.ready(proc,url,model,log,min(end-2700,run.time.time()+480))
+            run.ready(proc,url,model,log,min(end-a.archive_reserve_seconds,run.time.time()+480))
             run.event(root,'collecting',pid=proc.pid)
             rows,_=asyncio.run(client.measure(url+'/generate',jobs,8,1,600))
             with (root/'requests.jsonl').open('w') as fp2:
@@ -113,7 +113,7 @@ def screen_report(a):
         scores.append(dict(mapping=name,full=full,any=any_sep,windows=sum(r['mapping']==name and r['tolerance']==0 for r in rows)))
     save(out/'windows.csv',rows);save(out/'scores.csv',scores)
     best=max(scores,key=lambda r:(r['full'],r['any']))
-    gate=bool(best['full'])
+    gate=bool(best['full'] or (a.allow_partial_split and best['any']))
     run.write(out/'summary.json',dict(actual_complete=True,gate=gate,selected=best))
     if gate:
         frozen=private/'q235-local084-tolerance-frozen';frozen.mkdir(exist_ok=True)
@@ -124,8 +124,13 @@ def screen_report(a):
                 raise ValueError('Frozen selected map changed')
         else:
             run.write(initial,expected_map)
-        run.write(frozen/'choice.json',dict(initial_sha256=run.sha(initial),requests=1024,measurement_length=4096,measurement_concurrency=8,domain='book',chunked_prefill_size=32768,kv_cap=950272))
-    (out/'provenance.md').write_text('Actual 512 independent Book4096/1 C8 route capture under Identity placement; 1024 different exact Book4096 inputs frozen for prospective service. All tested maps generated only from previous historical 256-token or separate independent calibration records. Selection uses real screen plan divergence, no timings, no measurement stream fit. Three arms only if at least one actual captured window separates all three ordered plans and maps with 300-step budget.\n')
+        chosen_rows=[r for r in rows if r['mapping']==best['mapping']]
+        by_tolerance={t:{r['window']:r for r in chosen_rows if r['tolerance']==t} for t in range(3)}
+        def different(left,right):
+            return any(r['plan_sha']!=by_tolerance[right][w]['plan_sha'] and r['map_sha']!=by_tolerance[right][w]['map_sha'] for w,r in by_tolerance[left].items())
+        representatives=[0,1,2] if all(different(i,j) for i,j in ((0,1),(0,2),(1,2))) else next([i,j] for i,j in ((0,1),(0,2),(1,2)) if different(i,j))
+        run.write(frozen/'choice.json',dict(initial_sha256=run.sha(initial),requests=1024,measurement_length=4096,measurement_concurrency=8,domain='book',chunked_prefill_size=32768,kv_cap=950272,representative_tolerances=representatives))
+    (out/'provenance.md').write_text('Actual 512 independent Book4096/1 C8 route capture under Identity placement; 1024 different exact Book4096 inputs frozen for prospective service. All tested maps generated only from previous historical 256-token or separate independent calibration records. Selection uses real screen plan divergence, no timings, no measurement stream fit. Formal candidates must have a real common window with different ordered plans and final maps under the 300-step budget.\n')
     print(json.dumps(dict(actual_complete=True,gate=gate,selected=best)),flush=True)
 
 
@@ -142,7 +147,7 @@ def execute_threshold(args):
     if run.sha(initial)!=choice['initial_sha256']:
         raise ValueError('Frozen initial map changed')
     end=run.deadline(args.until)
-    if end-run.time.time()<8100 or shutil.disk_usage(private).free<1024**3:
+    if end-run.time.time()<args.min_start_seconds or shutil.disk_usage(private).free<1024**3:
         raise ValueError('Startup or disk cutoff')
     folder=private/f'{getattr(args,"session_prefix","q235-local083-tolerance")}-{args.arm}-01'
     folder.mkdir()
@@ -274,7 +279,12 @@ def main():
     parser.add_argument('--until',default='2026-12-24T03:08:21Z')
     parser.add_argument('--port',type=int,default=31080)
     parser.add_argument('--out',type=Path)
+    parser.add_argument('--min-start-seconds',type=int,default=8100)
+    parser.add_argument('--archive-reserve-seconds',type=int,default=2700)
+    parser.add_argument('--allow-partial-split',action='store_true')
     args=parser.parse_args()
+    if args.archive_reserve_seconds<900 or args.min_start_seconds<=args.archive_reserve_seconds:
+        parser.error('Require at least 15 minutes of archive reserve and positive run budget')
     os.umask(0o077)
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
     if args.action=='run':

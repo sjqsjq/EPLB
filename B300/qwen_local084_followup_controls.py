@@ -46,7 +46,7 @@ def execute(a):
     strict,package,previous,model=setup(a.private)
     a.model=model
     end=run.deadline(a.until)
-    if end-run.time.time()<8100 or shutil.disk_usage(a.private).free<1024**3:
+    if end-run.time.time()<a.min_start_seconds or shutil.disk_usage(a.private).free<1024**3:
         raise RuntimeError('Startup budget or disk')
     root=path(a.private,a.domain,a.mode,a.length)
     root.mkdir(exist_ok=False)
@@ -101,8 +101,9 @@ def report(a):
         kv=[int(m[1]) for line in logs if (m:=re.search(r'KV Cache is allocated\. #tokens: (\d+)',line))]
         issues=[(int(m[1]),int(m[2])) for line in logs if (m:=engine._ISSUE.search(line))]
         commits=[(int(m[1]),int(m[3])) for line in logs if (m:=engine._COMMIT.search(line))]
-        fixed=sum(line.endswith('[B300] variant=fixed16') for line in logs)
-        if len(kv)!=1 or not any('qwen audit passed' in line for line in logs) or fixed!=int(a.mode=='fixed16') or not any('TRACK: window=16 recovery=8 budget=300 min_swaps=8' in line for line in logs):
+        fixed=sum(line.endswith(f'[B300] variant={a.mode}') for line in logs) if a.mode.startswith('fixed') else 0
+        window=int(a.mode.removeprefix('fixed')) if a.mode.startswith('fixed') else 16
+        if len(kv)!=1 or not any('qwen audit passed' in line for line in logs) or fixed!=int(a.mode.startswith('fixed')) or not any(f'TRACK: window={window} recovery=8 budget=300 min_swaps=8' in line for line in logs):
             raise ValueError('Actual rank policy, live weights or KV unverified')
         if commits!=[(n,sum(p[1] for p in issues[:i+1])) for i,(_,n) in enumerate(issues)] or (expected is not None and issues!=expected):
             raise ValueError('Rank actual commit sequence differs')
@@ -132,6 +133,25 @@ def report(a):
         save(out/'pairs.csv',[pair])
     save(out/'summary.csv',[stats]);save(out/'rank-evidence.csv',ranks)
     save(out/'windows.csv',[dict(zip(export.WINDOW_FIELDS,r)) for r in export.window_rows(local,row)])
+    if a.domain=='prover_book' and a.mode in ('fixed32','fixed64'):
+        phases=[]
+        agreement=[]
+        reference_rows=None
+        for mode in ('fixed16','aero',a.mode):
+            trial=next((path(a.private,a.domain,mode,a.length)/'runs').glob('*/done.json')).parent
+            records=[json.loads(line) for line in (trial/'requests.jsonl').open()]
+            if len(records)!=8192 or any((r['index'],r['phase'],r['domain'],r['input_tokens'],r['output_tokens'],r['first_chunk_tokens'])!=(i,i//4096,'prover' if i<4096 else 'book',1024,32,1) for i,r in enumerate(records)):
+                raise ValueError('Invalid drained dual stream')
+            if reference_rows is None:reference_rows=records
+            if any(any(left[k]!=right[k] for k in ('index','phase','domain','input_sha256','input_tokens','output_tokens')) for left,right in zip(reference_rows,records)):
+                raise ValueError('Frozen dual inputs differ')
+            if min(r['start_s'] for r in records[4096:])<max(r['end_s'] for r in records[:4096]):
+                raise ValueError('Prover did not drain before Book')
+            for domain,lo,hi in (('prover',0,4096),('book',4096,8192)):
+                segment=records[lo:hi]; duration=max(r['end_s'] for r in segment)-min(r['start_s'] for r in segment)
+                phases.append(dict(mode=mode,domain=domain,requests=len(segment),seconds=duration,requests_per_s=len(segment)/duration,mean_ttft_ms=sum(r['ttft_ms'] for r in segment)/len(segment),mean_tpot_ms=sum(r['tpot_ms'] for r in segment)/len(segment)))
+                agreement.append(dict(mode=mode,domain=domain,requests=len(segment),matching_fixed16=sum(x['output_sha256']==y['output_sha256'] for x,y in zip(reference_rows[lo:hi],segment))))
+        save(out/'dual-phases.csv',phases);save(out/'dual-output-agreement.csv',agreement)
     (out/'provenance.md').write_text('Actual EP8 C128 1024/32 same strict runtime and explicit KV cap. Single-domain Fixed16 references are already measured LOCAL-083 arms; the dual workload uses exactly the two frozen single-domain streams with drained boundary and one service/clock. Actual all-rank mode, route, weight audit and commit sequence verified. Full outputs compared and differences retained.\n')
     print(json.dumps({k:stats.get(k) for k in ('requests','requests_per_s','output_tokens_per_s','sampled_forwards','commits','committed_pairs','kv_tokens','matching_fixed16','matched_fixed16_pool')}),flush=True)
 
@@ -139,10 +159,14 @@ def report(a):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('action',choices=('prepare','run','report'));p.add_argument('--private',type=Path,required=True)
-    p.add_argument('--domain',choices=('prover','book','prover_book'));p.add_argument('--mode',choices=('fixed16','aero'))
+    p.add_argument('--domain',choices=('prover','book','prover_book'));p.add_argument('--mode',choices=('fixed16','fixed32','fixed64','aero'))
     p.add_argument('--length',type=int,default=32);p.add_argument('--until',default='2026-12-24T03:08:21Z')
     p.add_argument('--port',type=int,default=31080);p.add_argument('--out',type=Path)
+    p.add_argument('--min-start-seconds',type=int,default=8100)
+    p.add_argument('--archive-reserve-seconds',type=int,default=2700)
     a=p.parse_args();os.umask(0o077);signal.signal(signal.SIGTERM,lambda *_:sys.exit(143))
+    if a.archive_reserve_seconds<900 or a.min_start_seconds<=a.archive_reserve_seconds:
+        p.error('Require at least 15 minutes of archive reserve and positive run budget')
     if a.action=='prepare':prepare(a.private)
     elif a.action=='run':execute(a)
     else:report(a)

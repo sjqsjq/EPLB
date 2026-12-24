@@ -217,7 +217,7 @@ def run_one(args, folder, job, manifest):
         dest.rename(dest.with_name(job.key + ".partial-" + str(time.time_ns())))
     dest.mkdir(parents=True)
     start = time.time()
-    end = manifest["end"] - 45*60
+    end = manifest["end"] - getattr(args, "archive_reserve_seconds", 45*60)
     path = folder/"inputs"/job.stream
     path.parent.mkdir(exist_ok=True)
     checksum = path.with_suffix(".sha256")
