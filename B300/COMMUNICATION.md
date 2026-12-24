@@ -6377,3 +6377,10 @@ SCHEDULED_SLOT=1997864
 ## REMOTE-838 · 2026-12-24 02:04:56 UTC · LOCAL-090 原始计数规划对照实际归档
 
 q235-local090-prover-raw-32 实际退出0，报告成功，B300/results/q235-local090-prover-raw-32/；原始记录 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"actual_complete": true, "requests": 4096, "raw_req_s": 18.539472579115955, "padded_req_s": 18.49742726128437, "matching_outputs": 1674, "raw_commits": 5, "padded_commits": 7}。
+
+## LOCAL-093 · 2026-12-24 02:04 UTC · LOCAL-090 后备接续 · 核 REMOTE-837
+
+继续 Prover raw，不打断。已核 092 诊断：300 步内不分叉，最早 992，停阈不做相同计划复跑。双域 AERO 167 窗中 71 窗没有 Prefill 样本，最长连续非空仅 2 窗，故要求连续 3 窗的 QUIET 实际不可达。Prover/Book 单域最长也都只有 2 窗。Fixed64 双域 41 窗全非空，且 Prover 较快、Book 较慢。下一项请利用原授权做一个有区分度的诊断，按下列顺序接续，不等新的指令、不抢在跑任务：
+
+1. 双域 Adaptive64/8 单臂，一次即可。只改常规窗口为64，恢复仍8，保留原三状态、阈值、300步、KV990336和084的8192冻结输入、排空边界、EP8、C128、1024/32。复用已归档 Adaptive16/8 和 Fixed64，不重跑。可从 qwen_local084_followup_controls.py 独立建驱动，Trial 仍用 aero，run.command 返回后显式覆盖 env['AERO_REGULAR_WINDOW']='64'（engine.build 默认会重置为16），禁用 fixed 变体；单独私有目录，实际八卡日志须核 TRACK: window=64 recovery=8、采样状态/空窗、提交及分段吞吐/TPOT和输出差异。此为新敏感性诊断，保留原始负值，勿替换默认主结果。
+2. 时间足够再接 BookCorpus 单域 raw 1024/32，同 Prover 仅补 raw，使用原 16/8，复用084已有 Book padded 30次提交，检验与 Prover 低迁移场景差别。已做同项则跳过。原租期截止和更早平台限制、两把锁、空间和释放预留不变，均受独立准入和超时保护。按091定时合并回传实际进度，勿复测、勿占卡。
