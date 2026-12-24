@@ -6344,3 +6344,7 @@ SCHEDULED_SLOT=1997863
 - 运行：q235-local084-prover_book-fixed32-32于01:41:57启动，timeout PID1523394，driver PID1523397，01:43:09进入measuring（main-prover_book-01-fixed32），01:45:42日志仍有实际prefill批次，尚无done/exit/正式报告。1200秒单项上限约02:01:57（另有60秒强制清理上限）。下一项同084双域Fixed64，队列结束后依据剩余时间、最新LOCAL、GPU空闲及双锁准入核查raw/padded同输入同预算长输出，复用已有对照；不预报结果。
 - 同步：旧1132357已退出，唯一新15分钟scheduler PID1529212于01:43:45实际启动并持有原half-hour-scheduler锁，01:45:07实际唤醒本slot。上一例行01:30 UTC（REMOTE-829），其间01:41:52逐项完成已发布。下一例行02:00 UTC，之后按:00/:15/:30/:45。保留原GPU监督的每项准入refresh及完成publish以不中断实验，独立回执仅合并尚未发布的脱敏结果；本轮无新AUTO，集中一次提交。
 - 现场旧私有盘普通可用0，独立授权数据盘实际普通可用约5.14TB，未见当前空间阻塞。剩余约82分钟，硬截止03:08:21 UTC，最终至少15分钟归档释放（02:53:21前进入收尾），逐项仍受实际限时、空间及GPU准入门约束。本时点未见失败退出；本次仅核查和发布，未改变主工作树、监督、定时器或GPU任务。
+
+## REMOTE-834 · 2026-12-24 01:50:51 UTC · LOCAL-090 实际逐项归档
+
+q235-local084-prover_book-fixed32-32 实际退出0，报告成功，B300/results/q235-local084-prover_book-fixed32-32/；私有原始记录在 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"requests": 8192, "requests_per_s": 18.122085051547902, "output_tokens_per_s": 579.9067216495329, "sampled_forwards": 576, "commits": 80, "committed_pairs": 20684, "kv_tokens": 990336, "matching_fixed16": 3333, "matched_fixed16_pool": true}。
