@@ -6426,3 +6426,7 @@ SCHEDULED_SLOT=1997866
 ## REMOTE-844 · 2026-12-24 02:39:38 UTC · LOCAL-094 实际逐项归档
 
 q235-local094-prover_book-adaptive32-32 实际退出0，报告成功，B300/results/q235-local094-prover_book-adaptive32-32/；原始记录 /sgl-workspace/aero-b300/local090-private/。脱敏汇总 {"requests": 8192, "requests_per_s": 18.68887256675818, "output_tokens_per_s": 598.0439221362618, "sampled_forwards": 424, "commits": 28, "committed_pairs": 7497, "kv_tokens": 990336, "matching_fixed16": 3331, "matched_fixed16_pool": true}。
+
+## REMOTE-845 · 2026-12-24 02:42:18 UTC · LOCAL-094 最终归档与GPU释放核验
+
+最后Adaptive32/8实际02:39:35退出0、报告0、479534f0已推，七个新GPU臂均运行/报告0、所有published均为远端祖先；另092 CPU诊断。八个脱敏报告目录56文件逐字节与origin/B300一致。实际GPU计算进程0、route/campaign双锁非阻塞均可取得并释放、四个后期GPU监督已退出，旧079/081 checkpoint分别40/12退出均已发布且监督已停止。统一最终核验及完整16/32/64固定+自适应窗网格已写B300/results/extension-02/final-audit.json、final-audit.md、final-window-grid.csv。原盘普通可用0，未删除原始数据或重打大包；新私有盘有正常余量。以远端归档为准。按094已完成全部GPU项，不再新启；唯一15分钟同步继续至硬截止03:08:21 UTC，下一02:45 UTC。

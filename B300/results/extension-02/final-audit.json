@@ -1,0 +1,101 @@
+{
+  "observed_utc": "2026-12-24T02:42:18.322341+00:00",
+  "hard_deadline_utc": "2026-12-24T03:08:21+00:00",
+  "branch": "B300",
+  "verified_remote_commit": "479534f0c3e72732691da7d30e0e2c2c77a00758",
+  "required_ancestor_verified": true,
+  "remote_result_directories": 689,
+  "remote_result_files": 4072,
+  "supplemental_report_files": 56,
+  "supplemental_reports": [
+    {
+      "session": "q235-local084-prover_book-fixed32-32",
+      "files": 7,
+      "remote_bytes_match": true,
+      "publication_commit": "0f5b7df52e1f16b1143d2e2ce2184c9459d73908",
+      "run_exit": "0",
+      "report_exit": "0",
+      "evidence": "GPU actual capture or service"
+    },
+    {
+      "session": "q235-local084-prover_book-fixed64-32",
+      "files": 7,
+      "remote_bytes_match": true,
+      "publication_commit": "f80c98a3c58ffd1b14feb829bc4423cf2aeb72ee",
+      "run_exit": "0",
+      "report_exit": "0",
+      "evidence": "GPU actual capture or service"
+    },
+    {
+      "session": "q235-local090-book-raw-32",
+      "files": 6,
+      "remote_bytes_match": true,
+      "publication_commit": "0c8401a16213aa614f8e003b75bd32c048ea18c6",
+      "run_exit": "0",
+      "report_exit": "0",
+      "evidence": "GPU actual capture or service"
+    },
+    {
+      "session": "q235-local090-budget-audit-01",
+      "files": 6,
+      "remote_bytes_match": true,
+      "publication_commit": null,
+      "run_exit": null,
+      "report_exit": null,
+      "evidence": "CPU replay audit"
+    },
+    {
+      "session": "q235-local090-prover-raw-32",
+      "files": 6,
+      "remote_bytes_match": true,
+      "publication_commit": "866e27cae85aeddc039c720399c5e82cfc447fd0",
+      "run_exit": "0",
+      "report_exit": "0",
+      "evidence": "GPU actual capture or service"
+    },
+    {
+      "session": "q235-local090-tolerance-screen-4096",
+      "files": 4,
+      "remote_bytes_match": true,
+      "publication_commit": "ce6dba587eb124cbd0f47679af736b92179e8a3b",
+      "run_exit": "0",
+      "report_exit": "0",
+      "evidence": "GPU actual capture or service"
+    },
+    {
+      "session": "q235-local093-prover_book-adaptive64-32",
+      "files": 10,
+      "remote_bytes_match": true,
+      "publication_commit": "3db46a48e13b82ba2d9508df6218671eec455a84",
+      "run_exit": "0",
+      "report_exit": "0",
+      "evidence": "GPU actual capture or service"
+    },
+    {
+      "session": "q235-local094-prover_book-adaptive32-32",
+      "files": 10,
+      "remote_bytes_match": true,
+      "publication_commit": "479534f0c3e72732691da7d30e0e2c2c77a00758",
+      "run_exit": "0",
+      "report_exit": "0",
+      "evidence": "GPU actual capture or service"
+    }
+  ],
+  "gpu_compute_process_count": 0,
+  "route_and_campaign_locks_released": true,
+  "all_new_gpu_supervisors_exited": true,
+  "older_completed_checkpoint_publishers_stopped": true,
+  "raw_data_retained": true,
+  "disk": {
+    "original_private": {
+      "ordinary_available_bytes": 0,
+      "total_free_bytes": 6026477568
+    },
+    "authorized_model_disk": {
+      "ordinary_available_bytes": 5141624705024,
+      "total_free_bytes": 5141641482240
+    }
+  },
+  "final_archive_is_git": true,
+  "review_zip_stale": true
+}
